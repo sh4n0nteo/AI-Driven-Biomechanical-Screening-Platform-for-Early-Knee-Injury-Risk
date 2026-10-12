@@ -1,0 +1,279 @@
+import 'dart:ui' show Color, FontFeature;
+
+import 'package:flutter/animation.dart' show Curve, Curves;
+import 'package:flutter/painting.dart' show TextStyle, FontWeight;
+
+/// Design tokens: the only place raw colour, size and timing values live.
+/// Components read these through [AppPalette] (via the theme extension) and
+/// the static spacing/type/motion classes below. No component uses a raw hex.
+
+/// Colour roles. One instance per theme; dark is derived from the same roles.
+class AppPalette {
+  const AppPalette({
+    required this.bg,
+    required this.surface,
+    required this.subtle,
+    required this.border,
+    required this.borderStrong,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textTertiary,
+    required this.ink,
+    required this.accent,
+    required this.accentText,
+    required this.accentSubtle,
+    required this.onAccent,
+    required this.focusRing,
+    required this.inverseBg,
+    required this.inverseText,
+    required this.elevatedFg,
+    required this.elevatedBg,
+    required this.elevatedBorder,
+    required this.typicalFg,
+    required this.typicalBg,
+    required this.typicalBorder,
+    required this.insufficientFg,
+    required this.insufficientBg,
+    required this.insufficientBorder,
+    required this.errorFg,
+    required this.errorBg,
+    required this.errorBorder,
+    required this.seriesLeft,
+    required this.seriesRight,
+    required this.referenceBand,
+    required this.overlayScrim,
+    required this.shadow,
+  });
+
+  // Neutrals (slate).
+  final Color bg;
+  final Color surface;
+  final Color subtle;
+  final Color border;
+  final Color borderStrong;
+  final Color textPrimary;
+  final Color textSecondary;
+
+  /// Below 4.5:1 on surface. Use only for placeholders, disabled text and
+  /// decorative separators, never for information a reader needs.
+  final Color textTertiary;
+
+  // Brand: ink plus one accent. Accent = primary actions, focus, selection only.
+  final Color ink;
+  final Color accent;
+
+  /// Accent used as text/glyph colour (links, selected labels). Lighter in dark.
+  final Color accentText;
+  final Color accentSubtle;
+  final Color onAccent;
+
+  /// Keyboard focus ring. Same hue as the accent, tuned for >= 3:1 against
+  /// surface and bg in each theme (WCAG 1.4.11).
+  final Color focusRing;
+
+  /// High-contrast neutral pair for the persistent "Demo data" pill.
+  final Color inverseBg;
+  final Color inverseText;
+
+  // Semantic: risk states. Never reused as brand colours.
+  final Color elevatedFg;
+  final Color elevatedBg;
+  final Color elevatedBorder;
+  final Color typicalFg;
+  final Color typicalBg;
+  final Color typicalBorder;
+  final Color insufficientFg;
+  final Color insufficientBg;
+
+  /// Drawn dashed: the dash pattern is part of the "insufficient" signal.
+  final Color insufficientBorder;
+
+  /// App/system errors only. Never used for risk (red reads as alarm).
+  final Color errorFg;
+  final Color errorBg;
+  final Color errorBorder;
+
+  // Data visualisation. Left/right are told apart by line style + label too.
+  final Color seriesLeft;
+  final Color seriesRight;
+  final Color referenceBand;
+
+  // Overlays.
+  final Color overlayScrim;
+  final Color shadow;
+
+  static const light = AppPalette(
+    bg: Color(0xFFF7F8FA),
+    surface: Color(0xFFFFFFFF),
+    subtle: Color(0xFFF1F3F6),
+    border: Color(0xFFE4E7EC),
+    borderStrong: Color(0xFFD0D5DD),
+    textPrimary: Color(0xFF0F172A),
+    textSecondary: Color(0xFF475467),
+    textTertiary: Color(0xFF98A2B3),
+    ink: Color(0xFF0B1220),
+    accent: Color(0xFF4F46E5),
+    accentText: Color(0xFF4F46E5),
+    accentSubtle: Color(0xFFEEF0FF),
+    onAccent: Color(0xFFFFFFFF),
+    focusRing: Color(0xFF4F46E5),
+    inverseBg: Color(0xFF0B1220),
+    inverseText: Color(0xFFF7F8FA),
+    elevatedFg: Color(0xFFC2410C),
+    elevatedBg: Color(0xFFFFF4ED),
+    elevatedBorder: Color(0xFFF9C9A8),
+    typicalFg: Color(0xFF0F766E),
+    typicalBg: Color(0xFFECFDF8),
+    typicalBorder: Color(0xFFA7E3D5),
+    insufficientFg: Color(0xFF475467),
+    insufficientBg: Color(0xFFF1F3F6),
+    insufficientBorder: Color(0xFF98A2B3),
+    errorFg: Color(0xFFB42318),
+    errorBg: Color(0xFFFEF3F2),
+    errorBorder: Color(0xFFFDA29B),
+    seriesLeft: Color(0xFF0F172A),
+    seriesRight: Color(0xFF667085),
+    referenceBand: Color(0xFFEEF0F3),
+    overlayScrim: Color(0x660B1220),
+    shadow: Color(0x1A0B1220),
+  );
+
+  static const dark = AppPalette(
+    bg: Color(0xFF0B0F17),
+    surface: Color(0xFF111723),
+    subtle: Color(0xFF182030),
+    border: Color(0xFF242D3D),
+    borderStrong: Color(0xFF334055),
+    textPrimary: Color(0xFFE7EBF1),
+    textSecondary: Color(0xFFA6B0BF),
+    textTertiary: Color(0xFF677387),
+    ink: Color(0xFFE7EBF1),
+    accent: Color(0xFF4F46E5),
+    accentText: Color(0xFFA5B4FC),
+    accentSubtle: Color(0xFF1E1F4A),
+    onAccent: Color(0xFFFFFFFF),
+    focusRing: Color(0xFF818CF8),
+    inverseBg: Color(0xFFE7EBF1),
+    inverseText: Color(0xFF0B1220),
+    elevatedFg: Color(0xFFFB923C),
+    elevatedBg: Color(0xFF2A170C),
+    elevatedBorder: Color(0xFF6B2F12),
+    typicalFg: Color(0xFF2DD4BF),
+    typicalBg: Color(0xFF0B2622),
+    typicalBorder: Color(0xFF155E56),
+    insufficientFg: Color(0xFFA6B0BF),
+    insufficientBg: Color(0xFF182030),
+    insufficientBorder: Color(0xFF5B6678),
+    errorFg: Color(0xFFF97066),
+    errorBg: Color(0xFF2D1513),
+    errorBorder: Color(0xFF7A271A),
+    seriesLeft: Color(0xFFE7EBF1),
+    seriesRight: Color(0xFF8C97A8),
+    referenceBand: Color(0xFF1A2232),
+    overlayScrim: Color(0x99000000),
+    shadow: Color(0x66000000),
+  );
+}
+
+/// 4px spacing grid.
+abstract final class Space {
+  static const double x1 = 4;
+  static const double x2 = 8;
+  static const double x3 = 12;
+  static const double x4 = 16;
+  static const double x5 = 20;
+  static const double x6 = 24;
+  static const double x8 = 32;
+  static const double x10 = 40;
+  static const double x12 = 48;
+  static const double x16 = 64;
+}
+
+abstract final class Radii {
+  static const double card = 8;
+  static const double control = 6;
+  static const double pill = 999;
+}
+
+abstract final class Borders {
+  static const double hairline = 1;
+  static const double focusRing = 2;
+}
+
+/// Layout breakpoints and widths.
+abstract final class Layout {
+  /// Below this: single column, nav collapses to a top menu.
+  static const double compact = 768;
+
+  /// Below this (and >= compact): two columns, collapsed nav rail.
+  static const double expanded = 1280;
+  static const double contentMaxWidth = 1440;
+  static const double navRailWide = 232;
+  static const double navRailNarrow = 72;
+  static const double topBarHeight = 56;
+  static const double controlHeight = 36;
+  static const double controlHeightSmall = 28;
+}
+
+/// Motion: short, ease-out, no bounce. Zeroed when reduced motion is requested.
+abstract final class Motion {
+  static const Duration fast = Duration(milliseconds: 150);
+  static const Duration base = Duration(milliseconds: 200);
+  static const Curve curve = Curves.easeOut;
+}
+
+/// Type scale 12/13/14/16/20/24/32; weights 400/500/600 only.
+///
+/// Tabular figures are applied to numeric text only, via [TabularFigures]:
+/// Inter's `tnum` also makes punctuation such as the hyphen tabular, which
+/// opens visible gaps in words like "Elevated-risk" if applied to prose.
+abstract final class TypeScale {
+  static const String sansFamily = 'Inter';
+  static const String monoFamily = 'JetBrainsMono';
+  static const List<FontFeature> tnum = [FontFeature.tabularFigures()];
+
+  static const FontWeight regular = FontWeight.w400;
+  static const FontWeight medium = FontWeight.w500;
+  static const FontWeight semibold = FontWeight.w600;
+
+  static TextStyle _s(
+    double size,
+    double height,
+    FontWeight weight, {
+    double tracking = 0,
+    String family = sansFamily,
+  }) => TextStyle(
+    fontFamily: family,
+    fontSize: size,
+    height: height / size,
+    fontWeight: weight,
+    letterSpacing: tracking,
+    fontFeatures: family == monoFamily ? tnum : null,
+  );
+
+  // Headings >= 20px get slight negative tracking.
+  static final TextStyle display = _s(32, 40, semibold, tracking: -0.64);
+  static final TextStyle h1 = _s(24, 32, semibold, tracking: -0.40);
+  static final TextStyle h2 = _s(20, 28, semibold, tracking: -0.25);
+  static final TextStyle title = _s(16, 24, semibold);
+  static final TextStyle bodyLarge = _s(16, 24, regular);
+  static final TextStyle body = _s(14, 20, regular);
+  static final TextStyle bodyStrong = _s(14, 20, medium);
+  static final TextStyle small = _s(13, 18, regular);
+  static final TextStyle smallStrong = _s(13, 18, medium);
+  static final TextStyle caption = _s(12, 16, regular);
+
+  /// Section labels: 12px uppercase, +0.04em tracking. Apply `.toUpperCase()`
+  /// to the string (Flutter has no text-transform).
+  static final TextStyle label = _s(12, 16, medium, tracking: 0.48);
+
+  /// Runtime details panel only.
+  static final TextStyle mono = _s(13, 18, regular, family: monoFamily);
+  static final TextStyle monoStrong = _s(13, 18, medium, family: monoFamily);
+}
+
+/// `style.tabular`: tabular figures for any text that shows numbers, so
+/// values in columns, counters and timers never jitter as digits change.
+extension TabularFigures on TextStyle {
+  TextStyle get tabular => copyWith(fontFeatures: TypeScale.tnum);
+}

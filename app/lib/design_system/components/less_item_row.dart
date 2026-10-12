@@ -1,0 +1,183 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/strings.dart';
+import '../icons.dart';
+import '../theme.dart';
+import '../tokens.dart';
+import 'chip.dart';
+
+/// Visual state of one LESS checklist item.
+enum LessRowState { flagged, notFlagged, notMeasurable }
+
+/// One LESS item: number, name, state (icon + label + colour), points, and an
+/// optional "Estimated" tag for single-view sagittal items. Tapping jumps the
+/// player to the item's frame.
+class LessItemRow extends StatefulWidget {
+  const LessItemRow({
+    super.key,
+    required this.number,
+    required this.name,
+    required this.state,
+    this.points = 0,
+    this.estimated = false,
+    this.frame,
+    this.onTap,
+    this.selected = false,
+  });
+
+  final int number;
+  final String name;
+  final LessRowState state;
+
+  /// Error points contributed to the LESS score (0, 1 or 2).
+  final int points;
+  final bool estimated;
+  final int? frame;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  @override
+  State<LessItemRow> createState() => _LessItemRowState();
+}
+
+class _LessItemRowState extends State<LessItemRow> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final (IconData icon, Color fg, String label) = switch (widget.state) {
+      LessRowState.flagged => (AppIcons.lessFlagged, p.elevatedFg, S.lessFlagged),
+      LessRowState.notFlagged => (AppIcons.lessNotFlagged, p.textSecondary, S.lessNotFlagged),
+      LessRowState.notMeasurable => (AppIcons.lessNotMeasurable, p.textSecondary, S.lessNotMeasurable),
+    };
+    final measurable = widget.state != LessRowState.notMeasurable;
+    final interactive = widget.onTap != null;
+
+    final bg = widget.selected ? p.accentSubtle : (_hovered && interactive ? p.subtle : Colors.transparent);
+
+    final number = SizedBox(
+      width: 28,
+      child: Text(
+        widget.number.toString().padLeft(2, '0'),
+        style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
+      ),
+    );
+    final name = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Space.x2,
+      runSpacing: 2,
+      children: [
+        Text(
+          widget.name,
+          style: TypeScale.body.copyWith(color: measurable ? p.textPrimary : p.textSecondary),
+        ),
+        if (widget.estimated)
+          const AppChip(label: S.lessEstimated, dense: true, tooltip: S.lessEstimatedTooltip),
+      ],
+    );
+    final status = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: fg),
+        const SizedBox(width: Space.x1 + 2),
+        Flexible(
+          child: Text(
+            label,
+            style: (widget.state == LessRowState.flagged ? TypeScale.smallStrong : TypeScale.small).copyWith(
+              color: fg,
+            ),
+          ),
+        ),
+        if (widget.state == LessRowState.flagged) ...[
+          const SizedBox(width: Space.x2),
+          Text(S.lessPoints(widget.points), style: TypeScale.small.tabular.copyWith(color: p.textSecondary)),
+        ],
+      ],
+    );
+    final chevron = SizedBox(
+      width: 24,
+      child: interactive
+          ? AnimatedOpacity(
+              opacity: _hovered || _focused || widget.selected ? 1 : 0,
+              duration: context.motion(Motion.fast),
+              child: Icon(AppIcons.chevronRight, size: 16, color: p.textSecondary),
+            )
+          : null,
+    );
+
+    // Narrow: the state drops under the item name so long names and
+    // "Not measurable in this view" never compete for one line.
+    final content = LayoutBuilder(
+      builder: (context, c) => c.maxWidth < 460
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                number,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      name,
+                      const SizedBox(height: Space.x1),
+                      status,
+                    ],
+                  ),
+                ),
+                chevron,
+              ],
+            )
+          : Row(
+              children: [
+                number,
+                Expanded(child: name),
+                const SizedBox(width: Space.x3),
+                status,
+                chevron,
+              ],
+            ),
+    );
+
+    Widget row = AnimatedContainer(
+      duration: context.motion(Motion.fast),
+      curve: Motion.curve,
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: Space.x2, vertical: Space.x2),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: Border.all(color: _focused ? p.focusRing : Colors.transparent, width: Borders.focusRing),
+      ),
+      child: content,
+    );
+
+    final semantics = StringBuffer(S.lessItemSemantics(widget.number, widget.name, label));
+    if (widget.state == LessRowState.flagged) semantics.write(', ${S.lessPoints(widget.points)}');
+    if (widget.estimated) semantics.write(', ${S.lessEstimated}');
+
+    if (interactive) {
+      row = FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap!())},
+        child: GestureDetector(onTap: widget.onTap, child: row),
+      );
+      if (widget.frame != null) {
+        row = Tooltip(
+          message: S.lessJumpToFrame(widget.frame!),
+          waitDuration: const Duration(milliseconds: 600),
+          child: row,
+        );
+      }
+    }
+    return Semantics(
+      label: semantics.toString(),
+      button: interactive,
+      selected: widget.selected,
+      excludeSemantics: true,
+      child: row,
+    );
+  }
+}

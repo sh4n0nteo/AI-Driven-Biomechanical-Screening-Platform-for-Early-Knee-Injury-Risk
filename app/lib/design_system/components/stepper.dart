@@ -1,0 +1,246 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../../l10n/strings.dart';
+import '../icons.dart';
+import '../theme.dart';
+import '../tokens.dart';
+
+enum StepStatus { pending, active, done, failed }
+
+@immutable
+class StepData {
+  const StepData({required this.title, required this.status, this.progress = 0, this.elapsedMs, this.detail});
+
+  final String title;
+  final StepStatus status;
+
+  /// 0..1, meaningful while [status] is active.
+  final double progress;
+
+  /// Shown once the step completes.
+  final int? elapsedMs;
+  final String? detail;
+}
+
+/// Vertical pipeline stepper. Active steps show determinate progress (a ring
+/// and a hairline bar), never an indeterminate spinner: each stage reports
+/// real progress.
+class AppStepper extends StatelessWidget {
+  const AppStepper({super.key, required this.steps});
+
+  final List<StepData> steps;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (var i = 0; i < steps.length; i++)
+        _StepRow(
+          step: steps[i],
+          isLast: i == steps.length - 1,
+          nextStarted: i < steps.length - 1 && steps[i + 1].status != StepStatus.pending,
+        ),
+    ],
+  );
+}
+
+class _StepRow extends StatelessWidget {
+  const _StepRow({required this.step, required this.isLast, required this.nextStarted});
+
+  final StepData step;
+  final bool isLast;
+  final bool nextStarted;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final s = step;
+    final titleColor = switch (s.status) {
+      StepStatus.pending => p.textSecondary,
+      StepStatus.failed => p.errorFg,
+      _ => p.textPrimary,
+    };
+    final trailing = switch (s.status) {
+      StepStatus.done when s.elapsedMs != null => S.stageMs(s.elapsedMs!),
+      StepStatus.active => S.stagePercent((s.progress * 100).round()),
+      StepStatus.pending => S.stagePending,
+      StepStatus.failed => S.stageFailed,
+      _ => '',
+    };
+    final statusWord = switch (s.status) {
+      StepStatus.pending => S.stepWaiting,
+      StepStatus.active => S.stepInProgress,
+      StepStatus.done => S.stepComplete,
+      StepStatus.failed => S.stepStopped,
+    };
+
+    return Semantics(
+      label: '${s.title}, $statusWord${trailing.isEmpty ? '' : ', $trailing'}',
+      liveRegion: s.status == StepStatus.active,
+      excludeSemantics: true,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: 24,
+              child: Column(
+                children: [
+                  _StepGlyph(status: s.status, progress: s.progress),
+                  if (!isLast)
+                    Expanded(
+                      child: Container(
+                        width: 1,
+                        margin: const EdgeInsets.symmetric(vertical: Space.x1),
+                        color: nextStarted ? p.textSecondary : p.border,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Space.x3),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(bottom: isLast ? 0 : Space.x4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      height: 24,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              s.title,
+                              style: (s.status == StepStatus.active ? TypeScale.bodyStrong : TypeScale.body)
+                                  .copyWith(color: titleColor),
+                            ),
+                          ),
+                          Text(
+                            trailing,
+                            style: TypeScale.small.tabular.copyWith(
+                              color: s.status == StepStatus.failed ? p.errorFg : p.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (s.status == StepStatus.active) ...[
+                      const SizedBox(height: Space.x1 + 2),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(1),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(end: s.progress),
+                          duration: context.motion(Motion.base),
+                          curve: Motion.curve,
+                          builder: (_, v, _) => LinearProgressIndicator(
+                            value: v,
+                            minHeight: 2,
+                            backgroundColor: p.border,
+                            color: p.accent,
+                          ),
+                        ),
+                      ),
+                    ],
+                    if (s.detail != null) ...[
+                      const SizedBox(height: Space.x1),
+                      Text(s.detail!, style: TypeScale.caption.copyWith(color: p.textSecondary)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StepGlyph extends StatelessWidget {
+  const _StepGlyph({required this.status, required this.progress});
+
+  final StepStatus status;
+  final double progress;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return SizedBox(
+      width: 24,
+      height: 24,
+      child: switch (status) {
+        StepStatus.pending => Center(
+          child: Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: p.borderStrong),
+            ),
+          ),
+        ),
+        StepStatus.active => TweenAnimationBuilder<double>(
+          tween: Tween(end: progress),
+          duration: context.motion(Motion.base),
+          curve: Motion.curve,
+          builder: (_, v, _) => CustomPaint(
+            painter: _RingPainter(progress: v, track: p.border, color: p.accent),
+          ),
+        ),
+        StepStatus.done => Center(
+          child: Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: p.ink),
+            child: Icon(AppIcons.check, size: 12, color: p.surface),
+          ),
+        ),
+        StepStatus.failed => Center(
+          child: Container(
+            width: 18,
+            height: 18,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: p.errorBg,
+              border: Border.all(color: p.errorFg),
+            ),
+            child: Icon(AppIcons.close, size: 12, color: p.errorFg),
+          ),
+        ),
+      },
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({required this.progress, required this.track, required this.color});
+
+  final double progress;
+  final Color track;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    const r = 8.0;
+    final stroke = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    canvas.drawCircle(c, r, stroke..color = track);
+    canvas.drawArc(
+      Rect.fromCircle(center: c, radius: r),
+      -math.pi / 2,
+      2 * math.pi * progress.clamp(0.0, 1.0),
+      false,
+      stroke..color = color,
+    );
+    canvas.drawCircle(c, 3, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.progress != progress || old.color != color;
+}
