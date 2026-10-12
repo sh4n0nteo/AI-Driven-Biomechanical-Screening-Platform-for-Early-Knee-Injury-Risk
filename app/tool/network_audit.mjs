@@ -1,0 +1,84 @@
+// Automated version of the "record the DevTools network panel" privacy audit.
+//
+// Serves build/web on a local port, loads each route in headless Chromium and
+// records every request the page makes. Fails (exit 1) if any request goes to
+// another origin. blob: and data: URLs are in-memory reads, not network
+// traffic, and are reported separately.
+//
+// Usage (after tool/build_web.sh):
+//   node tool/network_audit.mjs                 # default routes
+//   node tool/network_audit.mjs /design-system  # specific routes
+//
+// Requires Playwright: `npm i -g playwright` (or set PLAYWRIGHT_MODULE to its
+// path). Uses an already-installed Chromium; it never downloads one.
+import { createServer } from 'node:http';
+import { readFile, stat } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('../build/web/', import.meta.url));
+const routes = process.argv.slice(2).length ? process.argv.slice(2) : ['/', '/design-system'];
+const settleMs = 2500;
+
+const types = {
+  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
+  '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.otf': 'font/otf', '.png': 'image/png',
+  '.frag': 'application/octet-stream', '.bin': 'application/octet-stream', '.symbols': 'text/plain',
+};
+
+const server = createServer(async (req, res) => {
+  try {
+    let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+    let file = join(root, path);
+    if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const origin = `http://127.0.0.1:${server.address().port}`;
+
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
+const browser = await chromium.launch({
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
+
+let failed = false;
+for (const route of routes) {
+  const page = await browser.newPage({ locale: 'en-GB' });
+  const external = [];
+  const local = [];
+  const inMemory = [];
+  page.on('request', (r) => {
+    const url = r.url();
+    if (url.startsWith('blob:') || url.startsWith('data:')) inMemory.push(url.slice(0, 60));
+    else if (url.startsWith(origin)) local.push(url.slice(origin.length));
+    else external.push(url);
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.goto(`${origin}/#${route}`, { waitUntil: 'networkidle' });
+  const afterLoad = local.length;
+  await page.waitForTimeout(settleMs);
+  const lateRequests = local.slice(afterLoad);
+
+  console.log(`\nroute #${route}`);
+  console.log(`  same-origin requests during load: ${afterLoad}`);
+  console.log(`  same-origin requests after load:  ${lateRequests.length}${lateRequests.length ? ' ' + JSON.stringify(lateRequests) : ''}`);
+  console.log(`  in-memory (blob:/data:) reads:    ${inMemory.length}`);
+  console.log(`  EXTERNAL requests:                ${external.length}`);
+  for (const u of external) console.log(`    - ${u}`);
+  for (const e of errors) console.log(`  page error: ${e.slice(0, 200)}`);
+  if (external.length || errors.length) failed = true;
+  await page.close();
+}
+
+await browser.close();
+server.close();
+console.log(failed ? '\nFAIL: external requests or page errors detected' : '\nPASS: no request left the origin');
+process.exit(failed ? 1 : 0);
