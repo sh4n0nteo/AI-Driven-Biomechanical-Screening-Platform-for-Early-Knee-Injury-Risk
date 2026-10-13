@@ -1,14 +1,14 @@
 /// LESS checklist: the 17 items, their metadata and automated scoring.
 ///
 /// The LESS is normally scored by a trained rater from video. These rules
-/// score each item with a threshold on a measured feature. Thresholds live in
-/// [LessRules] (screening_config.dart), each tagged published or provisional;
-/// items 16 and 17 are approximated (see [LessItemSource]).
+/// score each item with a threshold on a measured feature. Every threshold,
+/// band and tag comes from shared/less_rules.json through [LessRules].
 library;
 
 import 'features.dart';
 import 'kinematics.dart';
 import 'landing_events.dart';
+import 'less_rules.dart';
 import 'screening_config.dart';
 
 enum LessGroup { initialContact, peakFlexion, overall }
@@ -16,7 +16,7 @@ enum LessGroup { initialContact, peakFlexion, overall }
 /// The plane an item needs. Sagittal items need the side camera.
 enum LessPlane { frontal, sagittal, both }
 
-/// The 17 LESS items in published order.
+/// The 17 LESS items in published order (Padua et al., 2015, Table 1).
 enum LessItem {
   kneeFlexionIc(1, LessGroup.initialContact, LessPlane.sagittal),
   hipFlexionIc(2, LessGroup.initialContact, LessPlane.sagittal),
@@ -26,67 +26,33 @@ enum LessItem {
   lateralTrunkFlexionIc(6, LessGroup.initialContact, LessPlane.frontal),
   stanceWidthWide(7, LessGroup.initialContact, LessPlane.frontal),
   stanceWidthNarrow(8, LessGroup.initialContact, LessPlane.frontal),
-  footPositionToeIn(9, LessGroup.initialContact, LessPlane.frontal),
-  footPositionToeOut(10, LessGroup.initialContact, LessPlane.frontal),
+  footPositionToeOut(9, LessGroup.initialContact, LessPlane.frontal),
+  footPositionToeIn(10, LessGroup.initialContact, LessPlane.frontal),
   symmetricFootContact(11, LessGroup.initialContact, LessPlane.frontal),
   kneeFlexionDisplacement(12, LessGroup.peakFlexion, LessPlane.sagittal),
   hipFlexionAtPeak(13, LessGroup.peakFlexion, LessPlane.sagittal),
   trunkFlexionAtPeak(14, LessGroup.peakFlexion, LessPlane.sagittal),
   kneeValgusDisplacement(15, LessGroup.peakFlexion, LessPlane.frontal),
-  jointDisplacement(16, LessGroup.overall, LessPlane.sagittal, maxPoints: 2),
-  overallImpression(17, LessGroup.overall, LessPlane.both, maxPoints: 2);
+  jointDisplacement(16, LessGroup.overall, LessPlane.sagittal),
+  overallImpression(17, LessGroup.overall, LessPlane.both);
 
-  const LessItem(this.number, this.group, this.plane, {this.maxPoints = 1});
+  const LessItem(this.number, this.group, this.plane);
 
   final int number;
   final LessGroup group;
   final LessPlane plane;
-  final int maxPoints;
-}
-
-/// How faithfully the automated rule follows the published item.
-enum LessItemSource {
-  /// Every threshold the rule uses is a published LESS criterion.
-  published,
-
-  /// The rule operationalises a visual criterion with a provisional threshold.
-  provisional,
-
-  /// The item is a rater's holistic judgement (items 16 and 17); the rule is
-  /// an approximation of it, not a measurement.
-  approximated,
 }
 
 extension LessItemRules on LessItem {
-  /// The config thresholds this item's rule uses.
-  List<RuleThreshold> get thresholds => switch (this) {
-    LessItem.kneeFlexionIc => const [LessRules.kneeFlexionIcMinDeg],
-    LessItem.hipFlexionIc => const [LessRules.hipFlexionIcMinDeg],
-    LessItem.trunkFlexionIc => const [LessRules.trunkFlexionIcMinDeg],
-    LessItem.anklePlantarFlexionIc => const [LessRules.footAngleIcMinDeg],
-    LessItem.kneeValgusIc => const [LessRules.fppaIcMaxDeg],
-    LessItem.lateralTrunkFlexionIc => const [LessRules.trunkLateralIcMaxDeg],
-    LessItem.stanceWidthWide => const [LessRules.stanceWideMaxRatio],
-    LessItem.stanceWidthNarrow => const [LessRules.stanceNarrowMinRatio],
-    LessItem.footPositionToeIn => const [LessRules.toeInMaxDeg],
-    LessItem.footPositionToeOut => const [LessRules.toeOutMaxDeg],
-    LessItem.symmetricFootContact => const [LessRules.contactOffsetMaxMs],
-    LessItem.kneeFlexionDisplacement => const [LessRules.kneeFlexionDisplacementMinDeg],
-    LessItem.hipFlexionAtPeak => const [LessRules.hipFlexionAtPeakMinDeg],
-    LessItem.trunkFlexionAtPeak => const [LessRules.trunkFlexionAtPeakMinDeg],
-    LessItem.kneeValgusDisplacement => const [LessRules.valgusDisplacementMaxDeg],
-    LessItem.jointDisplacement => const [LessRules.softLandingMinDeg, LessRules.stiffLandingMaxDeg],
-    LessItem.overallImpression => const [LessRules.overallAverageMinFlags, LessRules.overallPoorMinFlags],
-  };
+  LessItemSpec get spec => LessRules.current.items[this]!;
 
-  LessItemSource get source {
-    if (this == LessItem.jointDisplacement || this == LessItem.overallImpression) {
-      return LessItemSource.approximated;
-    }
-    return thresholds.every((t) => t.source == ThresholdSource.published)
-        ? LessItemSource.published
-        : LessItemSource.provisional;
-  }
+  /// Highest error points this item can add (1, or 2 for items 16 and 17).
+  int get maxPoints => spec.maxPoints;
+
+  /// How the rule relates to the published item.
+  LessItemSource get source => spec.tag;
+
+  List<RuleThreshold> get thresholds => spec.thresholds.values.toList();
 
   /// The publication behind a published rule.
   LessCitation? get citation => source == LessItemSource.published ? thresholds.first.citation : null;
@@ -227,16 +193,16 @@ LessResult scoreLess(FeatureVector fv, LandingEvents events) {
       ic,
     ),
     rule(
+      LessItem.footPositionToeOut,
+      toeOut == null ? null : FeatureValue(toeOut, MeasurementBasis.measured),
+      (x) => x > LessRules.toeOutMaxDeg.value,
+      ic,
+    ),
+    rule(
       LessItem.footPositionToeIn,
       toeIn == null ? null : FeatureValue(toeIn, MeasurementBasis.measured),
       // Foot progression is negative when the toes point in.
       (x) => -x > LessRules.toeInMaxDeg.value,
-      ic,
-    ),
-    rule(
-      LessItem.footPositionToeOut,
-      toeOut == null ? null : FeatureValue(toeOut, MeasurementBasis.measured),
-      (x) => x > LessRules.toeOutMaxDeg.value,
       ic,
     ),
     rule(
@@ -271,34 +237,48 @@ LessResult scoreLess(FeatureVector fv, LandingEvents events) {
     ),
   ];
 
-  // Item 16, joint displacement (soft 0 / average 1 / stiff 2), from peak
-  // knee flexion.
-  final peakFlexion = fv.kneeFlexionPeakWorst;
-  final peakBasis = fv[FeatureId.kneeFlexionPeakLeft]?.basis ?? MeasurementBasis.measured;
-  final int? jointPoints = peakFlexion == null
-      ? null
-      : peakFlexion >= LessRules.softLandingMinDeg.value
-      ? 0
-      : peakFlexion < LessRules.stiffLandingMaxDeg.value
-      ? 2
-      : 1;
-  items.add(
-    jointPoints == null
-        ? LessItemResult(
-            item: LessItem.jointDisplacement,
-            state: LessItemState.notMeasurable,
-            points: 0,
-            frame: peak,
-          )
-        : LessItemResult(
-            item: LessItem.jointDisplacement,
-            state: jointPoints > 0 ? LessItemState.flagged : LessItemState.notFlagged,
-            points: jointPoints,
-            basis: peakBasis,
-            frame: peak,
-            evidence: FeatureValue(peakFlexion!, peakBasis),
-          ),
-  );
+  // Item 16, joint displacement (soft 0 / average 1 / stiff 2). LESS judges
+  // sagittal motion of the trunk, hips and knees together, so the rule sums
+  // their displacement from initial contact to peak knee flexion.
+  FeatureValue? displacement(FeatureId atPeak, FeatureId atIc) {
+    final a = fv[atPeak];
+    final b = fv[atIc];
+    return a == null || b == null ? null : FeatureValue(a.value - b.value, _weaker(a.basis, b.basis));
+  }
+
+  final parts = [
+    displacement(FeatureId.trunkFlexionAtPeak, FeatureId.trunkFlexionIc),
+    displacement(FeatureId.hipFlexionAtPeak, FeatureId.hipFlexionIc),
+    fv[FeatureId.kneeFlexionDisplacement],
+  ];
+  if (parts.contains(null)) {
+    items.add(
+      LessItemResult(
+        item: LessItem.jointDisplacement,
+        state: LessItemState.notMeasurable,
+        points: 0,
+        frame: peak,
+      ),
+    );
+  } else {
+    final sum = parts.fold(0.0, (total, p) => total + p!.value);
+    final basis = parts.map((p) => p!.basis).reduce(_weaker);
+    final jointPoints = sum >= LessRules.jointSoftMinSumDeg.value
+        ? 0
+        : sum < LessRules.jointStiffBelowSumDeg.value
+        ? 2
+        : 1;
+    items.add(
+      LessItemResult(
+        item: LessItem.jointDisplacement,
+        state: jointPoints > 0 ? LessItemState.flagged : LessItemState.notFlagged,
+        points: jointPoints,
+        basis: basis,
+        frame: peak,
+        evidence: FeatureValue(sum, basis),
+      ),
+    );
+  }
 
   // Item 17, overall impression (excellent 0 / average 1 / poor 2). A
   // rater's holistic judgement; approximated from how many of items 1-16 are
@@ -329,3 +309,6 @@ LessResult scoreLess(FeatureVector fv, LandingEvents events) {
   assert(items.length == lessItemCount);
   return LessResult(items);
 }
+
+MeasurementBasis _weaker(MeasurementBasis a, MeasurementBasis b) =>
+    a == MeasurementBasis.estimated || b == MeasurementBasis.estimated ? MeasurementBasis.estimated : a;

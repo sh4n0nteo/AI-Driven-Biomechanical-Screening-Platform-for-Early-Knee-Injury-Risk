@@ -5,7 +5,8 @@ import '../../domain/domain.dart';
 import 'synthetic_dvj.dart';
 
 /// A: elevated-risk pattern, two-view, high landmark quality. Knees move
-///    inward and are fairly straight at contact, stance is narrow.
+///    inward and are fairly straight at contact, the trunk and hips are
+///    upright, stance is narrow.
 /// B: no elevated-risk pattern, single-view frontal (reduced confidence,
 ///    sagittal items estimated or not measurable).
 /// C: unable to assess: foot landmarks below the confidence gate during the
@@ -36,7 +37,7 @@ enum DemoTrial {
       peakKneeFlexionDeg: 80,
       icValgusDeg: 20,
       peakValgusDeg: 19,
-      trunkLeanIcDeg: 15,
+      trunkLeanIcDeg: 8,
       trunkLeanPeakDeg: 40,
       stanceWidthRatio: 0.78,
       contactAsymmetryMs: 20,
@@ -70,8 +71,9 @@ enum DemoTrial {
       seed: 4404,
       icKneeFlexionDeg: 33,
       peakKneeFlexionDeg: 92,
-      icValgusDeg: 14,
-      peakValgusDeg: 17,
+      icValgusDeg: 16,
+      peakValgusDeg: 19,
+      trunkLeanPeakDeg: 50,
       stanceWidthRatio: 0.95,
       contactAsymmetryMs: 30,
     ),

@@ -45,6 +45,49 @@ void main() {
     });
   });
 
+  group('item numbering (Padua et al., 2015, Table 1)', () {
+    test('9 is toe-out, 10 is toe-in, 15 is medial knee displacement, 16 is joint displacement', () {
+      expect(LessItem.footPositionToeOut.number, 9);
+      expect(LessItem.footPositionToeIn.number, 10);
+      expect(LessItem.kneeValgusDisplacement.number, 15);
+      expect(LessItem.kneeValgusDisplacement.maxPoints, 1);
+      expect(LessItem.jointDisplacement.number, 16);
+      expect(LessItem.jointDisplacement.maxPoints, 2);
+      expect(LessItem.overallImpression.maxPoints, 2);
+      expect(lessMaxScore, 19);
+    });
+  });
+
+  group('item 16: summed sagittal displacement of trunk, hips and knees', () {
+    Map<FeatureId, double> landing({required double trunk, required double hip, required double knee}) => {
+      FeatureId.trunkFlexionIc: 10,
+      FeatureId.trunkFlexionAtPeak: 10 + trunk,
+      FeatureId.hipFlexionIc: 30,
+      FeatureId.hipFlexionAtPeak: 30 + hip,
+      FeatureId.kneeFlexionDisplacement: knee,
+    };
+    int points(Map<FeatureId, double> v) => _score(v).of(LessItem.jointDisplacement).points;
+    final soft = LessRules.jointSoftMinSumDeg.value;
+    final stiff = LessRules.jointStiffBelowSumDeg.value;
+
+    test('bands on the sum, not on the knee alone', () {
+      expect(points(landing(trunk: 20, hip: 40, knee: soft - 60)), 0);
+      expect(points(landing(trunk: 20, hip: 40, knee: soft - 60 - 0.1)), 1);
+      expect(points(landing(trunk: 20, hip: 40, knee: stiff - 60)), 1);
+      expect(points(landing(trunk: 20, hip: 40, knee: stiff - 60 - 0.1)), 2);
+      // The same knee displacement is soft or stiff depending on trunk and hips.
+      expect(
+        points(landing(trunk: 30, hip: 60, knee: 50)),
+        lessThan(points(landing(trunk: 0, hip: 10, knee: 50))),
+      );
+    });
+
+    test('is not measurable without the side view (trunk and hips missing)', () {
+      final r = _score({FeatureId.kneeFlexionDisplacement: 60});
+      expect(r.of(LessItem.jointDisplacement).state, LessItemState.notMeasurable);
+    });
+  });
+
   group('item rules', () {
     LessItemState toeIn(double progression) => _score({
       FeatureId.footProgressionLeft: progression,

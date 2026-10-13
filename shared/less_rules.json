@@ -1,0 +1,168 @@
+{
+  "$comment": "Single source of truth for every LESS threshold, band and tag. Read by the Flutter app (bundled asset, never fetched) and by the Python pipeline. Item numbers follow Padua et al. (2015), J Athl Train 50(6):589-595, Table 1.",
+  "version": "less-rules 0.3",
+  "cutoff": {
+    "value": 5,
+    "comparison": ">=",
+    "source": "published",
+    "citation": "padua2015"
+  },
+  "sensitivityCutoffs": [4, 6],
+  "items": [
+    {
+      "number": 1,
+      "key": "kneeFlexionIc",
+      "tag": "published",
+      "maxPoints": 1,
+      "thresholds": {
+        "minDeg": { "value": 30, "source": "published", "citation": "padua2009" }
+      }
+    },
+    {
+      "number": 2,
+      "key": "hipFlexionIc",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "minDeg": { "value": 30, "source": "provisional" }
+      }
+    },
+    {
+      "number": 3,
+      "key": "trunkFlexionIc",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "minDeg": { "value": 10, "source": "provisional" }
+      }
+    },
+    {
+      "number": 4,
+      "key": "anklePlantarFlexionIc",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "minFootAngleDeg": { "value": 5, "source": "provisional" }
+      }
+    },
+    {
+      "number": 5,
+      "key": "kneeValgusIc",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxFppaDeg": { "value": 8, "source": "provisional" }
+      }
+    },
+    {
+      "number": 6,
+      "key": "lateralTrunkFlexionIc",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxDeg": { "value": 7, "source": "provisional" }
+      }
+    },
+    {
+      "number": 7,
+      "key": "stanceWidthWide",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxShoulderWidths": { "value": 1.4, "source": "provisional" }
+      }
+    },
+    {
+      "number": 8,
+      "key": "stanceWidthNarrow",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "minShoulderWidths": { "value": 0.9, "source": "provisional" }
+      }
+    },
+    {
+      "number": 9,
+      "key": "footPositionToeOut",
+      "tag": "published",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxExternalRotationDeg": { "value": 30, "source": "published", "citation": "padua2009" }
+      }
+    },
+    {
+      "number": 10,
+      "key": "footPositionToeIn",
+      "tag": "published",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxInternalRotationDeg": { "value": 30, "source": "published", "citation": "padua2009" }
+      }
+    },
+    {
+      "number": 11,
+      "key": "symmetricFootContact",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxContactOffsetMs": { "value": 20, "source": "provisional" }
+      }
+    },
+    {
+      "number": 12,
+      "key": "kneeFlexionDisplacement",
+      "tag": "published",
+      "maxPoints": 1,
+      "thresholds": {
+        "minDeg": { "value": 45, "source": "published", "citation": "padua2009" }
+      }
+    },
+    {
+      "number": 13,
+      "key": "hipFlexionAtPeak",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "minDeg": { "value": 60, "source": "provisional" }
+      }
+    },
+    {
+      "number": 14,
+      "key": "trunkFlexionAtPeak",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "minDeg": { "value": 25, "source": "provisional" }
+      }
+    },
+    {
+      "number": 15,
+      "key": "kneeValgusDisplacement",
+      "tag": "provisional",
+      "maxPoints": 1,
+      "thresholds": {
+        "maxFppaIncreaseDeg": { "value": 6, "source": "provisional" }
+      }
+    },
+    {
+      "number": 16,
+      "key": "jointDisplacement",
+      "tag": "approximated",
+      "maxPoints": 2,
+      "thresholds": {
+        "softMinSumDeg": { "value": 130, "source": "provisional" },
+        "stiffBelowSumDeg": { "value": 90, "source": "provisional" }
+      }
+    },
+    {
+      "number": 17,
+      "key": "overallImpression",
+      "tag": "approximated",
+      "maxPoints": 2,
+      "thresholds": {
+        "averageMinFlags": { "value": 2, "source": "provisional" },
+        "poorMinFlags": { "value": 5, "source": "provisional" }
+      }
+    }
+  ]
+}

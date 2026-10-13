@@ -1,11 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:acl_screening/domain/less_rules.dart';
 import 'package:flutter/services.dart';
 
-/// Loads the bundled Inter and JetBrains Mono into the test engine so layout
+/// Installs the shared LESS rule set (the same file the app bundles), then
+/// loads the bundled Inter and JetBrains Mono into the test engine so layout
 /// tests measure real glyph widths instead of the square "Ahem" test font.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
+  LessRules.install(LessRules.fromJson(jsonDecode(File('assets/shared/less_rules.json').readAsStringSync())));
+
   Future<void> load(String family, List<String> files) async {
     final loader = FontLoader(family);
     for (final f in files) {

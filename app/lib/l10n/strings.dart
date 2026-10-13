@@ -1,6 +1,7 @@
 import '../domain/capture.dart';
 import '../domain/features.dart';
 import '../domain/less.dart';
+import '../domain/less_rules.dart';
 import '../domain/quality.dart';
 import '../domain/screening_config.dart';
 
@@ -71,7 +72,8 @@ abstract final class S {
   // LESS
   // ---------------------------------------------------------------------------
   static String lessScoreLine(int score) => 'LESS score: $score (flagged at $lessThreshold or more)';
-  static const lessCutoffCitation = 'Cut-off: LESS ≥ $lessThreshold (Padua et al., 2015).';
+  static String get lessCutoffCitation =>
+      'Cut-off: LESS ≥ $lessThreshold (${citation(lessThresholdCitation)}).';
   static const lessGroupInitialContact = 'Initial contact';
   static const lessGroupPeakFlexion = 'Peak flexion';
   static const lessGroupOverall = 'Overall';
@@ -85,7 +87,9 @@ abstract final class S {
 
   /// Why an item is marked approximated; null for items scored by a rule.
   static String? lessApproximation(int itemNumber) => switch (itemNumber) {
-    16 => 'A rater judges how soft the landing looks. Approximated here from peak knee flexion.',
+    16 =>
+      'A rater judges how much the trunk, hips and knees give on landing. Approximated here from their summed '
+          'flexion from contact to peak knee flexion.',
     17 =>
       'A rater gives an overall impression. Approximated here from how many of items 1 to 16 are flagged.',
     _ => null,
@@ -103,13 +107,13 @@ abstract final class S {
     'Lateral trunk flexion at initial contact',
     'Stance width: wide',
     'Stance width: narrow',
-    'Foot position: toe-in',
     'Foot position: toe-out',
+    'Foot position: toe-in',
     'Symmetric initial foot contact',
     'Knee flexion displacement',
     'Hip flexion at peak knee flexion',
     'Trunk flexion at peak knee flexion',
-    'Knee valgus displacement',
+    'Medial knee displacement',
     'Joint displacement',
     'Overall impression',
   ];
@@ -541,13 +545,15 @@ abstract final class S {
 
   static const methodRulesTitle = 'LESS checklist rules';
   static const methodRulesIntro =
-      'Every threshold lives in one configuration file. Each item is tagged with where its rule comes from.';
+      'Every threshold lives in one rules file that this app and the analysis pipeline both read. Each item '
+      'is tagged with where its rule comes from.';
   static const methodColItem = 'Item';
   static const methodColRule = 'Automated rule';
   static const methodColSource = 'Source';
   static const tagPublished = 'Published';
   static const tagProvisional = 'Provisional';
   static const tagApproximated = 'Approximated';
+  static const tagOperationalised = 'Operationalised';
   static const tagPublishedNote = 'A numeric criterion stated in the cited LESS publication.';
   static const tagProvisionalNote =
       'An operational choice for an item LESS defines visually. To be recalibrated on expert item-level '
@@ -556,6 +562,8 @@ abstract final class S {
       "A rater's holistic judgement. The rule approximates it from other measurements.";
   static const sourceOperational = 'Operational choice';
   static const sourceApproximation = 'Approximation';
+  static const tagOperationalisedNote =
+      'Follows the published definition, built from the other items. The overlap is part of LESS itself.';
 
   static String citation(LessCitation c) => switch (c) {
     LessCitation.padua2009 => 'Padua et al., 2009',
@@ -593,9 +601,9 @@ abstract final class S {
     LessItem.kneeValgusDisplacement =>
       'Error if the knee moves more than ${_n(LessRules.valgusDisplacementMaxDeg.value)}° further inward',
     LessItem.jointDisplacement =>
-      'Peak knee flexion ${_n(LessRules.softLandingMinDeg.value)}° or more: soft (0). '
-          '${_n(LessRules.stiffLandingMaxDeg.value)}° to ${_n(LessRules.softLandingMinDeg.value)}°: average (1). '
-          'Below ${_n(LessRules.stiffLandingMaxDeg.value)}°: stiff (2)',
+      'Trunk + hip + knee flexion from contact to peak: ${_n(LessRules.jointSoftMinSumDeg.value)}° or more is '
+          'soft (0), ${_n(LessRules.jointStiffBelowSumDeg.value)}° to ${_n(LessRules.jointSoftMinSumDeg.value)}° '
+          'average (1), below ${_n(LessRules.jointStiffBelowSumDeg.value)}° stiff (2)',
     LessItem.overallImpression =>
       'Items 1 to 16 flagged: ${_n(LessRules.overallPoorMinFlags.value)} or more is poor (2), '
           '${_n(LessRules.overallAverageMinFlags.value)} or more is average (1), fewer is excellent (0)',
@@ -604,7 +612,7 @@ abstract final class S {
   static const methodLimitationsTitle = 'Limitations';
   static const methodLimitations = <String>[
     'Single-view capture estimates knee flexion from the frontal view, to within about ±7°. '
-        'Hip, trunk and ankle items need the side view and are skipped.',
+        'Hip, trunk and ankle items, and joint displacement (item 16), need the side view and are skipped.',
     'Contact timing is limited by the frame rate: at 60 fps one frame is 16.7 ms, so item 11 is decided '
         'within one frame of its threshold.',
     'Provisional thresholds are operational choices, not published criteria. They will be recalibrated '
