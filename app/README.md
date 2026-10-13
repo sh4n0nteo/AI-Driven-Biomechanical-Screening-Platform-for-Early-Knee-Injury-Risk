@@ -47,5 +47,7 @@ constant (`lib/domain/screening_config.dart`).
 
 ## Screenshots
 
-`docs/screenshots/` holds the gallery in light, dark, side by side and phone
-width, captured from the release build.
+`docs/screenshots/accent-*.png` compare the three accent candidates
+(monochrome, steel, orange), light and dark side by side, captured from the
+release build. Open any variant directly with
+`/#/design-system?accent=monochrome|steel|orange`.

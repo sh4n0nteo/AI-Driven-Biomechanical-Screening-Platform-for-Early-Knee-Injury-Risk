@@ -130,7 +130,7 @@ class _StepRow extends StatelessWidget {
                     if (s.status == StepStatus.active) ...[
                       const SizedBox(height: Space.x1 + 2),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(1),
+                        borderRadius: BorderRadius.circular(Radii.mark),
                         child: TweenAnimationBuilder<double>(
                           tween: Tween(end: s.progress),
                           duration: context.motion(Motion.base),

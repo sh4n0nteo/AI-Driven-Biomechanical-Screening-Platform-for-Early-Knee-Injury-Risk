@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../theme.dart';
 import '../tokens.dart';
@@ -10,8 +11,10 @@ enum AppButtonSize { medium, small }
 /// The one button. Built on [TextButton] so focus, keyboard activation and
 /// semantics come from the framework; only the visuals are ours.
 ///
-/// Focus shows a 2px accent ring (keyboard focus only, via Material's focus
-/// highlight mode), hover shifts the fill one step, there is no ripple.
+/// Focus shows a 2px ring offset 2px outside the button (keyboard focus only,
+/// via Material's focus highlight mode). The offset keeps the ring visible on
+/// any fill, including a primary button the same colour as the ring. Hover
+/// shifts the fill one step; there is no ripple.
 class AppButton extends StatelessWidget {
   const AppButton({
     super.key,
@@ -74,7 +77,9 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.primary => (
         p.onAccent,
         p.accent,
-        Color.alphaBlend(p.ink.withValues(alpha: 0.12), p.accent),
+        // Mixing in the mid-grey moves the fill toward the middle in both
+        // themes: lighter for an ink button, darker for a near-white one.
+        Color.alphaBlend(p.textSecondary.withValues(alpha: 0.22), p.accent),
         p.accent,
       ),
       AppButtonVariant.secondary => (p.textPrimary, p.surface, p.subtle, p.border),
@@ -112,13 +117,6 @@ class AppButton extends StatelessWidget {
         return bg;
       }),
       side: WidgetStateProperty.resolveWith((s) {
-        if (s.contains(WidgetState.focused)) {
-          return BorderSide(
-            color: p.accent,
-            width: Borders.focusRing,
-            strokeAlign: BorderSide.strokeAlignOutside,
-          );
-        }
         if (s.contains(WidgetState.disabled)) {
           return BorderSide(color: variant == AppButtonVariant.ghost ? Colors.transparent : p.border);
         }
@@ -139,15 +137,101 @@ class AppButton extends StatelessWidget {
       ],
     );
 
-    Widget button = TextButton(
-      onPressed: onPressed,
-      style: style,
-      statesController: statesController,
-      child: child,
+    Widget button = _FocusRing(
+      controller: statesController,
+      builder: (controller) =>
+          TextButton(onPressed: onPressed, style: style, statesController: controller, child: child),
     );
     if (expand) button = SizedBox(width: double.infinity, child: button);
     if (tooltip != null) button = Tooltip(message: tooltip, child: button);
     return button;
+  }
+}
+
+/// Draws the keyboard focus ring outside its child without affecting layout
+/// (like CSS `outline-offset`), driven by the button's own widget states.
+class _FocusRing extends StatefulWidget {
+  const _FocusRing({required this.builder, this.controller});
+
+  final WidgetStatesController? controller;
+  final Widget Function(WidgetStatesController controller) builder;
+
+  @override
+  State<_FocusRing> createState() => _FocusRingState();
+}
+
+class _FocusRingState extends State<_FocusRing> {
+  WidgetStatesController? _own;
+
+  WidgetStatesController get _controller => widget.controller ?? (_own ??= WidgetStatesController());
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_FocusRing old) {
+    super.didUpdateWidget(old);
+    final previous = old.controller ?? _own;
+    if (previous != _controller) {
+      previous?.removeListener(_changed);
+      _controller.addListener(_changed);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_changed);
+    _own?.dispose();
+    super.dispose();
+  }
+
+  bool _focused = false;
+
+  // The button updates its controller during its own build (e.g. marking
+  // itself disabled), so only react to focus changes, and defer the rebuild
+  // to after the frame if one arrives mid-build.
+  void _changed() {
+    final focused = _controller.value.contains(WidgetState.focused);
+    if (focused == _focused) return;
+    void apply() {
+      if (mounted) setState(() => _focused = _controller.value.contains(WidgetState.focused));
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => apply());
+    } else {
+      apply();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const offset = Borders.focusRing * 2;
+    final focused = _focused;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        widget.builder(_controller),
+        if (focused)
+          Positioned(
+            left: -offset,
+            top: -offset,
+            right: -offset,
+            bottom: -offset,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(Radii.control + offset),
+                  border: Border.all(color: context.palette.focusRing, width: Borders.focusRing),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
   }
 }
 

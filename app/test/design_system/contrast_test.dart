@@ -7,7 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// WCAG 2.1 AA on every token pair the UI actually renders.
 /// Text: 4.5:1 (1.4.3). Non-text UI and chart marks: 3:1 (1.4.11).
 void main() {
-  for (final (name, p) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
+  final palettes = [
+    for (final accent in AccentScheme.values) ...[
+      ('${accent.name} light', AppPalette.light(accent)),
+      ('${accent.name} dark', AppPalette.dark(accent)),
+    ],
+  ];
+  for (final (name, p) in palettes) {
     group('$name palette', () {
       final text = <String, (Color, Color)>{
         'text-primary on surface': (p.textPrimary, p.surface),

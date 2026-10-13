@@ -9,7 +9,10 @@ enum _GalleryMode { light, dark, sideBySide }
 /// /design-system: every token and component in every state, rendered from
 /// the same tokens in light and dark. Used for review and thesis figures.
 class GalleryPage extends StatefulWidget {
-  const GalleryPage({super.key});
+  const GalleryPage({super.key, this.initialAccent});
+
+  /// From `/design-system?accent=steel`, so each variant has a shareable URL.
+  final AccentScheme? initialAccent;
 
   @override
   State<GalleryPage> createState() => _GalleryPageState();
@@ -17,6 +20,7 @@ class GalleryPage extends StatefulWidget {
 
 class _GalleryPageState extends State<GalleryPage> {
   _GalleryMode? _mode;
+  late AccentScheme _accent = widget.initialAccent ?? appAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +40,13 @@ class _GalleryPageState extends State<GalleryPage> {
     );
 
     final body = switch (mode) {
-      _GalleryMode.light => themed(AppTheme.light()),
-      _GalleryMode.dark => themed(AppTheme.dark()),
+      _GalleryMode.light => themed(AppTheme.light(_accent)),
+      _GalleryMode.dark => themed(AppTheme.dark(_accent)),
       _GalleryMode.sideBySide => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: themed(AppTheme.light())),
-          Expanded(child: themed(AppTheme.dark())),
+          Expanded(child: themed(AppTheme.light(_accent))),
+          Expanded(child: themed(AppTheme.dark(_accent))),
         ],
       ),
     };
@@ -71,6 +75,18 @@ class _GalleryPageState extends State<GalleryPage> {
                     Text(S.galleryTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
                     const SizedBox(height: Space.x1),
                     Text(S.gallerySubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
+                    const SizedBox(height: Space.x2),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: Text(
+                        '${S.galleryAccent}: ${switch (_accent) {
+                          AccentScheme.monochrome => S.accentMonochromeNote,
+                          AccentScheme.steel => S.accentSteelNote,
+                          AccentScheme.orange => S.accentOrangeNote,
+                        }}',
+                        style: TypeScale.small.copyWith(color: p.textSecondary),
+                      ),
+                    ),
                   ],
                 ),
                 Wrap(
@@ -79,6 +95,16 @@ class _GalleryPageState extends State<GalleryPage> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const DemoDataPill(),
+                    SegmentedControl<AccentScheme>(
+                      options: AccentScheme.values,
+                      selected: _accent,
+                      onChanged: (a) => setState(() => _accent = a),
+                      labelOf: (a) => switch (a) {
+                        AccentScheme.monochrome => S.accentMonochrome,
+                        AccentScheme.steel => S.accentSteel,
+                        AccentScheme.orange => S.accentOrange,
+                      },
+                    ),
                     SegmentedControl<_GalleryMode>(
                       // Side by side needs room for two columns.
                       options: width >= Layout.compact
