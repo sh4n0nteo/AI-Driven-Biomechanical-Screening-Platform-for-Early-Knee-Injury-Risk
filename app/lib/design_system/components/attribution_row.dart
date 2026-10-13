@@ -12,6 +12,9 @@ import 'measure.dart';
 /// Direction is encoded three ways so it never depends on colour: bar side
 /// (right = toward elevated, left = toward not flagged), the signed number,
 /// and an arrow glyph.
+///
+/// Uses a LayoutBuilder for its narrow layout, so do not place it inside
+/// IntrinsicHeight/IntrinsicWidth (LayoutBuilder cannot report intrinsic sizes).
 class AttributionRow extends StatefulWidget {
   const AttributionRow({
     super.key,

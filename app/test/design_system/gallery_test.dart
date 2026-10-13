@@ -23,8 +23,55 @@ void main() {
     expect(find.byType(VerdictBadge), findsNWidgets(2 * 3 * 3));
   });
 
+  // Regression: between the compact and expanded breakpoints the gallery
+  // shows one theme, so cards lay out at full width (different code paths).
+  for (final width in [800.0, 1024, 1100, 1279]) {
+    testWidgets('gallery renders single column at ${width.toInt()} px without layout errors', (tester) async {
+      await _pump(tester, Size(width.toDouble(), 900));
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('gallery renders single column at phone width without layout errors', (tester) async {
     await _pump(tester, const Size(390, 844));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('switching to a single theme at desktop width lays out cleanly', (tester) async {
+    await _pump(tester, const Size(1440, 900));
+    await tester.tap(find.text(S.themeLight));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text(S.themeDark));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('AppCard with a header is safe inside IntrinsicHeight', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: const Scaffold(
+          body: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: AppCard(
+                    title: S.galleryCardTitle,
+                    trailing: OnDeviceBadge(),
+                    child: Text(S.galleryCardBody),
+                  ),
+                ),
+                Expanded(
+                  child: AppCard(title: S.galleryInteractive, child: Text(S.galleryCardBody)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     expect(tester.takeException(), isNull);
   });
 
