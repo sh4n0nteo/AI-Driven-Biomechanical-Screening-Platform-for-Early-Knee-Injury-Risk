@@ -47,6 +47,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  for (final size in const [Size(1440, 900), Size(1024, 900), Size(390, 844)]) {
+    testWidgets('instrument details render cleanly at ${size.width.toInt()} px', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: const GalleryPage(initialAccent: AccentScheme.volt, initialInstrument: true),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      // Indexed section headings appear only in the instrument layer.
+      expect(find.text('01'), findsWidgets);
+    });
+  }
+
   testWidgets('AppCard with a header is safe inside IntrinsicHeight', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

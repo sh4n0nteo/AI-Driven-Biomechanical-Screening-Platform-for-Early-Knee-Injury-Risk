@@ -112,18 +112,28 @@ class AppCard extends StatelessWidget {
       ),
     );
 
+    final marks = context.instrument;
     final decorated = _HoverBorder(
       enabled: onTap != null,
-      builder: (hovered) => AnimatedContainer(
-        duration: context.motion(Motion.fast),
-        curve: Motion.curve,
-        decoration: BoxDecoration(
-          color: tone == AppCardTone.surface ? p.surface : p.subtle,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: hovered ? p.borderStrong : p.border),
-        ),
-        child: content,
-      ),
+      builder: (hovered) {
+        final box = AnimatedContainer(
+          duration: context.motion(Motion.fast),
+          curve: Motion.curve,
+          decoration: BoxDecoration(
+            color: tone == AppCardTone.surface ? p.surface : p.subtle,
+            borderRadius: BorderRadius.circular(Radii.card),
+            border: Border.all(color: hovered ? p.borderStrong : p.border),
+          ),
+          child: content,
+        );
+        // Marks sit on the border's corners, outside the content.
+        return marks
+            ? CustomPaint(
+                foregroundPainter: CornerMarksPainter(color: p.markNeutral),
+                child: box,
+              )
+            : box;
+      },
     );
 
     final card = onTap == null
@@ -213,9 +223,123 @@ class SectionLabel extends StatelessWidget {
     header: true,
     child: Text(
       text.toUpperCase(),
-      style: TypeScale.label.copyWith(color: color ?? context.palette.textSecondary),
+      style: (context.instrument ? TypeScale.monoLabel : TypeScale.label).copyWith(
+        color: color ?? context.palette.textSecondary,
+      ),
     ),
   );
+}
+
+/// Page or section heading. In the instrument layer it carries a mono index
+/// ("01") above the title, like a numbered figure in a technical document.
+class SectionHeading extends StatelessWidget {
+  const SectionHeading(this.title, {super.key, this.index});
+
+  final String title;
+  final int? index;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final heading = Text(title, style: TypeScale.h2.copyWith(color: p.textPrimary));
+    if (!context.instrument || index == null) return Semantics(header: true, child: heading);
+    return Semantics(
+      header: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ExcludeSemantics(
+            child: Text(
+              index!.toString().padLeft(2, '0'),
+              style: TypeScale.monoLabel.copyWith(color: p.textSecondary),
+            ),
+          ),
+          const SizedBox(height: 2),
+          heading,
+        ],
+      ),
+    );
+  }
+}
+
+/// Short L-shaped marks at each corner, like registration marks on a
+/// technical drawing. Instrument layer only.
+class CornerMarksPainter extends CustomPainter {
+  const CornerMarksPainter({required this.color, this.length = 7});
+
+  final Color color;
+  final double length;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    final w = size.width - 0.5;
+    final h = size.height - 0.5;
+    const o = 0.5;
+    final path = Path()
+      ..moveTo(o, length)
+      ..lineTo(o, o)
+      ..lineTo(length, o)
+      ..moveTo(w - length, o)
+      ..lineTo(w, o)
+      ..lineTo(w, length)
+      ..moveTo(w, h - length)
+      ..lineTo(w, h)
+      ..lineTo(w - length, h)
+      ..moveTo(length, h)
+      ..lineTo(o, h)
+      ..lineTo(o, h - length);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(CornerMarksPainter old) => old.color != color || old.length != length;
+}
+
+/// Page background. In the instrument layer it carries a faint dot grid, the
+/// "graph paper" a measurement tool sits on; otherwise a flat fill.
+class PageBackdrop extends StatelessWidget {
+  const PageBackdrop({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return ColoredBox(
+      color: p.bg,
+      child: context.instrument
+          ? CustomPaint(
+              painter: _DotGridPainter(color: p.borderStrong),
+              child: child,
+            )
+          : child,
+    );
+  }
+}
+
+class _DotGridPainter extends CustomPainter {
+  const _DotGridPainter({required this.color});
+
+  final Color color;
+  static const double _step = 24;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (var y = _step; y < size.height; y += _step) {
+      for (var x = _step; x < size.width; x += _step) {
+        canvas.drawRect(Rect.fromLTWH(x, y, 1, 1), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotGridPainter old) => old.color != color;
 }
 
 /// Keyboard key cap for shortcut hints.

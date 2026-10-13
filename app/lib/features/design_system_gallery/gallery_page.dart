@@ -9,10 +9,12 @@ enum _GalleryMode { light, dark, sideBySide }
 /// /design-system: every token and component in every state, rendered from
 /// the same tokens in light and dark. Used for review and thesis figures.
 class GalleryPage extends StatefulWidget {
-  const GalleryPage({super.key, this.initialAccent});
+  const GalleryPage({super.key, this.initialAccent, this.initialInstrument});
 
-  /// From `/design-system?accent=forest`, so each candidate has a shareable URL.
+  /// From `/design-system?accent=volt&details=instrument`, so each candidate
+  /// has a shareable URL.
   final AccentScheme? initialAccent;
+  final bool? initialInstrument;
 
   @override
   State<GalleryPage> createState() => _GalleryPageState();
@@ -21,6 +23,7 @@ class GalleryPage extends StatefulWidget {
 class _GalleryPageState extends State<GalleryPage> {
   _GalleryMode? _mode;
   late AccentScheme _accent = widget.initialAccent ?? appAccent;
+  late bool _instrument = widget.initialInstrument ?? appInstrumentDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -34,19 +37,21 @@ class _GalleryPageState extends State<GalleryPage> {
 
     Widget themed(ThemeData theme) => Theme(
       data: theme,
-      child: Builder(
-        builder: (context) => ColoredBox(color: context.palette.bg, child: const _GalleryContent()),
-      ),
+      child: Builder(builder: (context) => const PageBackdrop(child: _GalleryContent())),
     );
 
     final body = switch (mode) {
-      _GalleryMode.light => themed(AppTheme.light(_accent)),
-      _GalleryMode.dark => themed(AppTheme.dark(_accent)),
+      _GalleryMode.light => themed(AppTheme.light(accent: _accent, instrument: _instrument)),
+      _GalleryMode.dark => themed(AppTheme.dark(accent: _accent, instrument: _instrument)),
       _GalleryMode.sideBySide => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: themed(AppTheme.light(_accent))),
-          Expanded(child: themed(AppTheme.dark(_accent))),
+          Expanded(
+            child: themed(AppTheme.light(accent: _accent, instrument: _instrument)),
+          ),
+          Expanded(
+            child: themed(AppTheme.dark(accent: _accent, instrument: _instrument)),
+          ),
         ],
       ),
     };
@@ -89,9 +94,14 @@ class _GalleryPageState extends State<GalleryPage> {
                       onChanged: (a) => setState(() => _accent = a),
                       labelOf: (a) => switch (a) {
                         AccentScheme.graphite => S.accentGraphite,
-                        AccentScheme.forest => S.accentForest,
-                        AccentScheme.bronze => S.accentBronze,
+                        AccentScheme.volt => S.accentVolt,
                       },
+                    ),
+                    SegmentedControl<bool>(
+                      options: const [false, true],
+                      selected: _instrument,
+                      onChanged: (v) => setState(() => _instrument = v),
+                      labelOf: (v) => v ? S.detailsInstrument : S.detailsClean,
                     ),
                     SegmentedControl<_GalleryMode>(
                       // Side by side needs room for two columns.
@@ -132,29 +142,30 @@ class _GalleryContent extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Section(S.gallerySectionColour, _ColourSection()),
-        _Section(S.gallerySectionType, _TypeSection()),
-        _Section(S.gallerySectionSpacing, _SpacingSection()),
-        _Section(S.gallerySectionIcons, _IconSection()),
-        _Section(S.gallerySectionButtons, _ButtonSection()),
-        _Section(S.gallerySectionChips, _ChipSection()),
-        _Section(S.gallerySectionVerdict, _VerdictSection()),
-        _Section(S.gallerySectionStats, _StatSection()),
-        _Section(S.gallerySectionCards, _CardSection()),
-        _Section(S.gallerySectionAttribution, _AttributionSection()),
-        _Section(S.gallerySectionLess, _LessSection()),
-        _Section(S.gallerySectionStepper, _StepperSection()),
-        _Section(S.gallerySectionEmpty, _EmptySection()),
-        _Section(S.gallerySectionFeedback, _FeedbackSection()),
-        _Section(S.gallerySectionControls, _ControlSection()),
+        _Section(1, S.gallerySectionColour, _ColourSection()),
+        _Section(2, S.gallerySectionType, _TypeSection()),
+        _Section(3, S.gallerySectionSpacing, _SpacingSection()),
+        _Section(4, S.gallerySectionIcons, _IconSection()),
+        _Section(5, S.gallerySectionButtons, _ButtonSection()),
+        _Section(6, S.gallerySectionChips, _ChipSection()),
+        _Section(7, S.gallerySectionVerdict, _VerdictSection()),
+        _Section(8, S.gallerySectionStats, _StatSection()),
+        _Section(9, S.gallerySectionCards, _CardSection()),
+        _Section(10, S.gallerySectionAttribution, _AttributionSection()),
+        _Section(11, S.gallerySectionLess, _LessSection()),
+        _Section(12, S.gallerySectionStepper, _StepperSection()),
+        _Section(13, S.gallerySectionEmpty, _EmptySection()),
+        _Section(14, S.gallerySectionFeedback, _FeedbackSection()),
+        _Section(15, S.gallerySectionControls, _ControlSection()),
       ],
     ),
   );
 }
 
 class _Section extends StatelessWidget {
-  const _Section(this.title, this.child);
+  const _Section(this.index, this.title, this.child);
 
+  final int index;
   final String title;
   final Widget child;
 
@@ -164,10 +175,7 @@ class _Section extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(
-          header: true,
-          child: Text(title, style: TypeScale.h2.copyWith(color: context.palette.textPrimary)),
-        ),
+        SectionHeading(title, index: index),
         const SizedBox(height: Space.x3),
         child,
       ],
