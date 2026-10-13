@@ -7,6 +7,13 @@ import 'package:flutter/painting.dart' show TextStyle, FontWeight;
 /// Components read these through [AppPalette] (via the theme extension) and
 /// the static spacing/type/motion classes below. No component uses a raw hex.
 
+/// Accent candidates under review in the /design-system gallery.
+/// Once one is chosen, the others are deleted and [appAccent] becomes fixed.
+enum AccentScheme { monochrome, steel, orange }
+
+/// The accent the app ships with (provisional until chosen).
+const AccentScheme appAccent = AccentScheme.monochrome;
+
 /// Colour roles. One instance per theme; dark is derived from the same roles.
 class AppPalette {
   const AppPalette({
@@ -102,7 +109,7 @@ class AppPalette {
   final Color overlayScrim;
   final Color shadow;
 
-  static const light = AppPalette(
+  static const _lightBase = AppPalette(
     bg: Color(0xFFF7F8FA),
     surface: Color(0xFFFFFFFF),
     subtle: Color(0xFFF1F3F6),
@@ -138,7 +145,7 @@ class AppPalette {
     shadow: Color(0x1A0B1220),
   );
 
-  static const dark = AppPalette(
+  static const _darkBase = AppPalette(
     bg: Color(0xFF0B0F17),
     surface: Color(0xFF111723),
     subtle: Color(0xFF182030),
@@ -173,6 +180,123 @@ class AppPalette {
     overlayScrim: Color(0x99000000),
     shadow: Color(0x66000000),
   );
+
+  /// Light palette for an accent scheme. Defaults to the app's current scheme.
+  static AppPalette light([AccentScheme accent = appAccent]) => _lightBase._withAccent(accent, dark: false);
+
+  /// Dark palette for an accent scheme, derived from the same roles.
+  static AppPalette dark([AccentScheme accent = appAccent]) => _darkBase._withAccent(accent, dark: true);
+
+  AppPalette _withAccent(AccentScheme accent, {required bool dark}) => switch ((accent, dark)) {
+    // Monochrome: actions are ink on light, near-white on dark. Colour on
+    // screen then only ever means something (risk state, SHAP direction).
+    (AccentScheme.monochrome, false) => _copy(
+      accent: const Color(0xFF0B1220),
+      accentText: const Color(0xFF0F172A),
+      accentSubtle: const Color(0xFFE9ECF1),
+      onAccent: const Color(0xFFFFFFFF),
+      focusRing: const Color(0xFF0B1220),
+    ),
+    (AccentScheme.monochrome, true) => _copy(
+      accent: const Color(0xFFE7EBF1),
+      accentText: const Color(0xFFFFFFFF),
+      accentSubtle: const Color(0xFF232B3A),
+      onAccent: const Color(0xFF0B1220),
+      focusRing: const Color(0xFFE7EBF1),
+    ),
+    // Steel: a desaturated blue-grey, clearly not a semantic colour.
+    (AccentScheme.steel, false) => _copy(
+      accent: const Color(0xFF3B5A74),
+      accentText: const Color(0xFF3B5A74),
+      accentSubtle: const Color(0xFFE8EEF3),
+      onAccent: const Color(0xFFFFFFFF),
+      focusRing: const Color(0xFF3B5A74),
+    ),
+    (AccentScheme.steel, true) => _copy(
+      accent: const Color(0xFF3B5A74),
+      accentText: const Color(0xFF9DB6CB),
+      accentSubtle: const Color(0xFF1A2633),
+      onAccent: const Color(0xFFFFFFFF),
+      focusRing: const Color(0xFF8FAAC1),
+    ),
+    // Orange: orange becomes the action colour, so the risk pair has to move
+    // off orange or every primary button would read as a risk flag.
+    // Elevated -> magenta, typical -> blue (a weaker colour-blind pair).
+    (AccentScheme.orange, false) => _copy(
+      accent: const Color(0xFFC2410C),
+      accentText: const Color(0xFFC2410C),
+      accentSubtle: const Color(0xFFFFF1E8),
+      onAccent: const Color(0xFFFFFFFF),
+      focusRing: const Color(0xFFC2410C),
+      elevatedFg: const Color(0xFFA21CAF),
+      elevatedBg: const Color(0xFFFDF4FF),
+      elevatedBorder: const Color(0xFFF0ABFC),
+      typicalFg: const Color(0xFF1D4ED8),
+      typicalBg: const Color(0xFFEFF6FF),
+      typicalBorder: const Color(0xFFBFDBFE),
+    ),
+    (AccentScheme.orange, true) => _copy(
+      accent: const Color(0xFFC2410C),
+      accentText: const Color(0xFFFB923C),
+      accentSubtle: const Color(0xFF2A1609),
+      onAccent: const Color(0xFFFFFFFF),
+      focusRing: const Color(0xFFFB923C),
+      elevatedFg: const Color(0xFFE879F9),
+      elevatedBg: const Color(0xFF2A0E2E),
+      elevatedBorder: const Color(0xFF701A75),
+      typicalFg: const Color(0xFF60A5FA),
+      typicalBg: const Color(0xFF0C1A33),
+      typicalBorder: const Color(0xFF1E3A8A),
+    ),
+  };
+
+  AppPalette _copy({
+    Color? accent,
+    Color? accentText,
+    Color? accentSubtle,
+    Color? onAccent,
+    Color? focusRing,
+    Color? elevatedFg,
+    Color? elevatedBg,
+    Color? elevatedBorder,
+    Color? typicalFg,
+    Color? typicalBg,
+    Color? typicalBorder,
+  }) => AppPalette(
+    bg: bg,
+    surface: surface,
+    subtle: subtle,
+    border: border,
+    borderStrong: borderStrong,
+    textPrimary: textPrimary,
+    textSecondary: textSecondary,
+    textTertiary: textTertiary,
+    ink: ink,
+    accent: accent ?? this.accent,
+    accentText: accentText ?? this.accentText,
+    accentSubtle: accentSubtle ?? this.accentSubtle,
+    onAccent: onAccent ?? this.onAccent,
+    focusRing: focusRing ?? this.focusRing,
+    inverseBg: inverseBg,
+    inverseText: inverseText,
+    elevatedFg: elevatedFg ?? this.elevatedFg,
+    elevatedBg: elevatedBg ?? this.elevatedBg,
+    elevatedBorder: elevatedBorder ?? this.elevatedBorder,
+    typicalFg: typicalFg ?? this.typicalFg,
+    typicalBg: typicalBg ?? this.typicalBg,
+    typicalBorder: typicalBorder ?? this.typicalBorder,
+    insufficientFg: insufficientFg,
+    insufficientBg: insufficientBg,
+    insufficientBorder: insufficientBorder,
+    errorFg: errorFg,
+    errorBg: errorBg,
+    errorBorder: errorBorder,
+    seriesLeft: seriesLeft,
+    seriesRight: seriesRight,
+    referenceBand: referenceBand,
+    overlayScrim: overlayScrim,
+    shadow: shadow,
+  );
 }
 
 /// 4px spacing grid.
@@ -189,10 +313,16 @@ abstract final class Space {
   static const double x16 = 64;
 }
 
+/// Sharp corners: a technical, instrument-like feel rather than soft cards.
 abstract final class Radii {
-  static const double card = 8;
-  static const double control = 6;
-  static const double pill = 999;
+  static const double card = 4;
+  static const double control = 2;
+
+  /// Pills are deliberately not round either.
+  static const double pill = 2;
+
+  /// Data marks: bars, meter segments, progress tracks.
+  static const double mark = 1;
 }
 
 abstract final class Borders {

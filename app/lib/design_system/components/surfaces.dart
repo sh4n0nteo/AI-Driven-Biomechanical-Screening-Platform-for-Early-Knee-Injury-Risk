@@ -51,7 +51,7 @@ class DashedBorderPainter extends CustomPainter {
 
 enum AppCardTone { surface, subtle }
 
-/// Content container: 1px border, radius 8, no shadow.
+/// Content container: 1px border, sharp 4px corners, no shadow.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -216,7 +216,7 @@ class KeyCap extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.x1 + 2),
       decoration: BoxDecoration(
         color: p.subtle,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(Radii.control),
         border: Border.all(color: p.borderStrong),
       ),
       child: Align(

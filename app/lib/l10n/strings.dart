@@ -208,6 +208,17 @@ abstract final class S {
   static const galleryCardBody =
       'Cards use a 1px border instead of a shadow. Shadows are reserved for overlays.';
   static const galleryKeyboard = 'Keyboard';
+  static const galleryAccent = 'Accent';
+  static const accentMonochrome = 'Monochrome';
+  static const accentSteel = 'Steel';
+  static const accentOrange = 'Orange';
+  static const accentMonochromeNote =
+      'Actions are ink on light and near-white on dark. Colour appears only where it carries meaning.';
+  static const accentSteelNote =
+      'A muted blue-grey for actions and focus. The orange and teal risk pair is unchanged.';
+  static const accentOrangeNote =
+      'Orange becomes the action colour, so risk moves to magenta (elevated) and blue (not flagged). '
+      'That pair is harder to tell apart for some colour-vision deficiencies.';
   static const galleryHover = 'Hover';
   static const galleryFocus = 'Focus';
   static const galleryIcon = 'Icon';
@@ -216,8 +227,8 @@ abstract final class S {
   static const galleryInteractive = 'Interactive';
   static const galleryNarrow = 'Narrow (under 520 px)';
   static const galleryOverlayShadow = 'Overlay shadow';
-  static const galleryRadiusControl = 'Control 6';
-  static const galleryRadiusCard = 'Card 8';
+  static const galleryRadiusControl = 'Control 2';
+  static const galleryRadiusCard = 'Card 4';
   static const galleryTabular = 'Tabular';
   static const gallerySwatchSample = 'Aa 24.3\u00B0';
   static const galleryStatCaption = 'Left, at frame 61';

@@ -221,12 +221,15 @@ class _DivergingBarPainter extends CustomPainter {
     final barH = 8.0;
     final top = (size.height - barH) / 2;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(Rect.fromLTWH(0, top, size.width, barH), const Radius.circular(2)),
+      RRect.fromRectAndRadius(Rect.fromLTWH(0, top, size.width, barH), const Radius.circular(Radii.mark)),
       Paint()..color = track,
     );
     final len = mid * fraction;
     final rect = positive ? Rect.fromLTWH(mid, top, len, barH) : Rect.fromLTWH(mid - len, top, len, barH);
-    canvas.drawRRect(RRect.fromRectAndRadius(rect, const Radius.circular(2)), Paint()..color = color);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, const Radius.circular(Radii.mark)),
+      Paint()..color = color,
+    );
     canvas.drawLine(
       Offset(mid, 0),
       Offset(mid, size.height),
@@ -254,7 +257,7 @@ class AttributionLegend extends StatelessWidget {
         Container(
           width: 10,
           height: 10,
-          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(2)),
+          decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(Radii.mark)),
         ),
         const SizedBox(width: Space.x1 + 2),
         Icon(icon, size: 14, color: c),

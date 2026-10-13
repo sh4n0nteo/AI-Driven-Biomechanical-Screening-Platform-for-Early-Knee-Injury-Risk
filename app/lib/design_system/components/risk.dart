@@ -179,7 +179,7 @@ class ConfidenceBand extends StatelessWidget {
             height: 6,
             decoration: BoxDecoration(
               color: i < filled ? p.textPrimary : p.border,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(Radii.mark),
             ),
           ),
         ],

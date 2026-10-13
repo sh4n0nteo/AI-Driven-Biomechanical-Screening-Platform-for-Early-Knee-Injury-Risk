@@ -269,7 +269,7 @@ class SegmentedControl<T> extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
         color: p.subtle,
-        borderRadius: BorderRadius.circular(Radii.control + 2),
+        borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: p.border),
       ),
       child: Row(
@@ -327,7 +327,7 @@ class _SegmentState extends State<_Segment> {
             padding: const EdgeInsets.symmetric(horizontal: Space.x3),
             decoration: BoxDecoration(
               color: widget.selected ? p.surface : Colors.transparent,
-              borderRadius: BorderRadius.circular(Radii.control - 1),
+              borderRadius: BorderRadius.circular(Radii.control),
               border: Border.all(
                 color: _focused ? p.focusRing : (widget.selected ? p.border : Colors.transparent),
                 width: _focused ? Borders.focusRing : 1,
