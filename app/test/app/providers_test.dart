@@ -11,6 +11,9 @@ class _RealPipeline implements ScreeningPipeline {
   bool get isDemo => false;
 
   @override
+  String get modelVersion => 'test';
+
+  @override
   Stream<PipelineEvent> run(VideoInput input, CaptureConfig config) => const Stream.empty();
 }
 

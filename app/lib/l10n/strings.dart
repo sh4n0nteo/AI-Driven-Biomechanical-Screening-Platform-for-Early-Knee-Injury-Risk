@@ -1,3 +1,7 @@
+import '../domain/capture.dart';
+import '../domain/features.dart';
+import '../domain/less.dart';
+import '../domain/quality.dart';
 import '../domain/screening_config.dart';
 
 /// Every user-visible string in the app.
@@ -151,6 +155,235 @@ abstract final class S {
   static const emptySessionTitle = 'No screenings yet';
   static const emptySessionBody =
       'Trials you run in this tab appear here. They are cleared when the tab closes.';
+
+  // ---------------------------------------------------------------------------
+  // Shell
+  // ---------------------------------------------------------------------------
+  static const navHome = 'Home';
+  static const navNewScreening = 'New screening';
+  static const navSession = 'Session';
+  static const navMethodology = 'Methodology';
+  static const navMenu = 'Menu';
+  static const toggleTheme = 'Switch light or dark theme';
+  static String trialContext(String id) => 'Trial $id';
+  static String demoTrialName(String id) => 'Demo trial $id';
+  static const uploadedTrial = 'Uploaded clip';
+  static const comingNextBuild = 'Arrives in the next build';
+  static const comingNextBuildBody = 'This screen is part of the next build phase.';
+
+  // ---------------------------------------------------------------------------
+  // Home
+  // ---------------------------------------------------------------------------
+  static const homeTitle = 'Landing screen';
+  static const homeSubtitle =
+      'Film a drop vertical jump, and the landing is checked against the LESS checklist in this browser.';
+  static const homeSessionTitle = 'This session';
+  static const homeColTrial = 'Trial';
+  static const homeColTime = 'Time';
+  static const homeColCapture = 'Capture';
+  static const homeColResult = 'Result';
+  static const homeColLess = 'LESS';
+  static const homeColConfidence = 'Confidence';
+  static const notAvailable = '—';
+  static const footerVersion = 'Version';
+  static const footerModel = 'Model build';
+
+  // ---------------------------------------------------------------------------
+  // New screening
+  // ---------------------------------------------------------------------------
+  static const newTitle = 'New screening';
+  static const newSubtitle = 'Choose how the jump was filmed, add the clip, then run the screening.';
+  static const newStepCapture = 'Capture setup';
+  static const newStepVideo = 'Video';
+  static const newStepChecklist = 'Before you film';
+  static const newStepDemo = 'Demo trials';
+  static const twoViewTradeoff = 'Every LESS item is measured. Needs two cameras filmed at the same time.';
+  static const singleViewTradeoff =
+      'One camera. Side-view items are estimated or skipped, so confidence is lower.';
+  static const diagramCameraFront = 'Front';
+  static const diagramCameraSide = 'Side';
+  static const diagramBox = 'Box';
+  static const diagramLanding = 'Landing';
+  static const tabUpload = 'Upload';
+  static const tabWebcam = 'Record with webcam';
+  static const slotFrontal = 'Front camera';
+  static const slotSagittal = 'Side camera';
+  static const dropHint = 'Drop a video here or choose a file';
+  static const dropFormats = 'MP4, MOV or WebM · 1.5 to 12 s · 60 fps recommended';
+  static const chooseFile = 'Choose file';
+  static const replaceFile = 'Replace';
+  static const removeFile = 'Remove';
+  static const readingMetadata = 'Reading video details';
+  static String clipSummary(String duration, String size) => '$duration · $size';
+  static String megabytes(String mb) => '$mb MB';
+  static String secondsShort(String s) => '$s s';
+  static const webcamStubTitle = 'Webcam recording';
+  static const webcamStubBody =
+      'Recording in the browser arrives in a later build. Upload a clip or use a demo trial for now.';
+  static const preflightFullBody = 'Whole body in frame, from head to feet, for the whole jump';
+  static const preflightCameraHeight = 'Camera at hip height, on a tripod, not moving';
+  static const preflightFrameRate = '60 frames per second recommended (30 minimum)';
+  static const preflightClothing = 'Fitted clothing that contrasts with the background';
+  static const demoTrialsBody = 'Built-in synthetic trials for demonstration. No file is needed.';
+  static const demoTrialA = 'A · Elevated pattern';
+  static const demoTrialB = 'B · Single view';
+  static const demoTrialC = 'C · Low confidence';
+  static const demoTrialD = 'D · No landing';
+  static const runScreening = 'Run screening';
+  static const uploadDemoNote =
+      'Demo mode: uploaded clips are checked, then a synthetic movement is analysed in their place.';
+
+  static String validationMessage(ValidationCode code) => switch (code) {
+    ValidationCode.unsupportedFormat => 'This file type is not supported. Use MP4, MOV or WebM.',
+    ValidationCode.tooShort => 'The clip is shorter than $minClipSeconds s. Include the whole jump.',
+    ValidationCode.tooLong => 'The clip is longer than ${maxClipSeconds.toInt()} s. Trim it to the jump.',
+    ValidationCode.resolutionTooLow => 'The video is below ${minShortSidePx}p. Film at 720p or higher.',
+    ValidationCode.frameRateTooLow => 'The frame rate is below ${minFps.toInt()} fps. Contact can be missed.',
+    ValidationCode.frameRateBelowRecommended =>
+      'Below ${recommendedFps.toInt()} fps. Results may be less precise.',
+    ValidationCode.missingSideView => 'Two-view capture needs a side camera clip as well.',
+  };
+
+  // ---------------------------------------------------------------------------
+  // Processing
+  // ---------------------------------------------------------------------------
+  static const processingTitle = 'Screening in progress';
+  static const processingSubtitle =
+      'Every step runs in this browser tab. The video never leaves this device.';
+  static const processingPreview = 'Pose preview';
+  static const processingPreviewNote = 'Synthetic skeleton (demo data)';
+  static const cancelScreening = 'Cancel screening';
+  static const noRunTitle = 'No screening is running';
+  static const noRunBody = 'Start a screening from the New screening page.';
+  static const stageFailedQuality = 'Landmarks fell below the confidence gate';
+  static const stageFailedLanding = 'No landing was found in the clip';
+  static const runFailedTitle = 'The screening could not run';
+  static const runFailedValidation = 'The video did not pass the checks:';
+  static const runFailedSystem = 'Something went wrong in this browser. Try again, or use a demo trial.';
+
+  // ---------------------------------------------------------------------------
+  // Results
+  // ---------------------------------------------------------------------------
+  static const resultsVerdict = 'Result';
+  static const howToReadTitle = 'How to read this result';
+  static const howToReadBody =
+      'This result says whether this landing shows movement patterns that agree with an elevated LESS '
+      'score. It is not a forecast that the athlete will be injured, and a landing without a flag does '
+      'not mean the athlete is safe. Use it alongside clinical judgement and other assessments, and '
+      're-screen if the clip quality was limited.';
+  static String lessMeasurableLine(int measured) =>
+      '$measured of $lessItemCount items measurable in this view';
+  static const resultsPlayer = 'Landing';
+  static const playerFront = 'Front';
+  static const playerSide = 'Side';
+  static const playerSyntheticNote = 'Synthetic skeleton on a neutral backdrop (demo data)';
+  static const play = 'Play';
+  static const pause = 'Pause';
+  static const stepBack = 'Previous frame';
+  static const stepForward = 'Next frame';
+  static const jumpToIc = 'Go to initial contact';
+  static const jumpToKfmax = 'Go to peak knee flexion';
+  static const markerIc = 'IC';
+  static const markerKfmax = 'KFmax';
+  static const markerIcLong = 'Initial contact';
+  static const markerKfmaxLong = 'Peak knee flexion';
+  static String frameCounter(int frame, int total, int ms) => 'Frame $frame / $total · $ms ms';
+  static const playerKeysHint = 'Keyboard';
+  static const readoutKnee = 'Knee flexion';
+  static const readoutFppa = 'FPPA';
+  static const left = 'Left';
+  static const right = 'Right';
+  static const leftShort = 'L';
+  static const rightShort = 'R';
+  static const lessChecklist = 'LESS checklist';
+  static String attributionFootnote(String base, String output) =>
+      'Contributions in model output units (log-odds). Base value $base + contributions = $output.';
+  static const gateLabel = 'Gate';
+  static const belowGate = 'Below gate';
+  static String framesOf(int a, int b) => '$a / $b';
+  static const curvesTitle = 'Kinematic curves';
+  static const curvesSubtitle = 'Landing phase, from just before initial contact to after peak knee flexion.';
+  static const curveKnee = 'Knee flexion';
+  static const curveFppa = 'Frontal-plane projection angle';
+  static const landingPhase = 'Landing phase';
+  static String curveSummary(String name, String left, String right, String ic, String peak) =>
+      '$name over the landing phase. Left peaks at $left, right at $right. '
+      'Initial contact at $ic, peak knee flexion at $peak of the phase.';
+  static const qualityTitle = 'Quality and provenance';
+  static const landmarkConfidence = 'Landmark confidence';
+  static const framesAnalysed = 'Frames analysed';
+  static const frameRate = 'Frame rate';
+  static const captureLabel = 'Capture';
+  static const processingTime = 'Processing time';
+  static String processedOnDevice(String seconds) => 'Processed on this device in $seconds s';
+  static const modelLabel = 'Model';
+  static const rulesLabel = 'LESS rules';
+  static const backendLabel = 'Compute';
+  static const trialNotFoundTitle = 'This trial is no longer available';
+  static const trialNotFoundBody =
+      'Results live only in this tab. Reloading or closing the tab clears them. Run the screening again to see it.';
+  static const backHome = 'Back to home';
+  static const unableBody = 'The quality checks did not pass, so no result was produced for this landing.';
+
+  static String jointGroup(JointGroup g) => switch (g) {
+    JointGroup.head => 'Head',
+    JointGroup.shoulders => 'Shoulders',
+    JointGroup.hips => 'Hips',
+    JointGroup.knees => 'Knees',
+    JointGroup.ankles => 'Ankles',
+    JointGroup.feet => 'Feet',
+  };
+
+  static String captureName(CaptureConfig c) =>
+      c == CaptureConfig.twoView ? captureTwoView : captureSingleView;
+
+  static String lessGroup(LessGroup g) => switch (g) {
+    LessGroup.initialContact => lessGroupInitialContact,
+    LessGroup.peakFlexion => lessGroupPeakFlexion,
+    LessGroup.overall => lessGroupOverall,
+  };
+
+  /// Plain-language description of what was observed for a feature.
+  /// Describes the observation and its direction only, never a cause.
+  static String driverSentence(FeatureId id, {required bool towardElevated}) {
+    String side(String leftText, String rightText) => id.name.endsWith('Left') ? leftText : rightText;
+    return switch (id) {
+      FeatureId.fppaIcLeft || FeatureId.fppaIcRight =>
+        towardElevated
+            ? side('Left knee moved inward at initial contact', 'Right knee moved inward at initial contact')
+            : side(
+                'Left knee stayed over the foot at initial contact',
+                'Right knee stayed over the foot at initial contact',
+              ),
+      FeatureId.kneeFlexionIcLeft || FeatureId.kneeFlexionIcRight =>
+        towardElevated
+            ? side(
+                'Left knee was fairly straight at initial contact',
+                'Right knee was fairly straight at initial contact',
+              )
+            : side(
+                'Left knee was well bent at initial contact',
+                'Right knee was well bent at initial contact',
+              ),
+      FeatureId.stanceWidthIc =>
+        towardElevated
+            ? 'Feet landed closer together than shoulder width'
+            : 'Feet landed about shoulder width apart',
+      FeatureId.trunkFlexionIc =>
+        towardElevated
+            ? 'Trunk was fairly upright at initial contact'
+            : 'Trunk leaned forward at initial contact',
+      FeatureId.kneeFlexionDisplacement =>
+        towardElevated ? 'Knees bent less through the landing' : 'Knees bent deeply through the landing',
+      FeatureId.valgusDisplacement =>
+        towardElevated
+            ? 'Knees moved further inward during the landing'
+            : 'Knees held their alignment during the landing',
+      FeatureId.contactOffset =>
+        towardElevated ? 'Feet touched down at different times' : 'Feet touched down together',
+      _ => id.name,
+    };
+  }
 
   // ---------------------------------------------------------------------------
   // Units (number and unit are rendered separately; see MeasureText)

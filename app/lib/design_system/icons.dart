@@ -71,4 +71,7 @@ abstract final class AppIcons {
   static const IconData moon = LucideIcons.moon300;
   static const IconData workflow = LucideIcons.workflow300;
   static const IconData panel = LucideIcons.panelRight300;
+  static const IconData menu = LucideIcons.menu300;
+  static const IconData trash = LucideIcons.trash2300;
+  static const IconData film = LucideIcons.film300;
 }

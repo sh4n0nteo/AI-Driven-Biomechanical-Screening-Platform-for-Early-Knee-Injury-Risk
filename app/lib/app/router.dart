@@ -1,20 +1,38 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/capture/new_screening_page.dart';
 import '../features/design_system_gallery/gallery_page.dart';
+import '../features/home/home_page.dart';
+import '../features/placeholder_page.dart';
+import '../features/processing/processing_page.dart';
+import '../features/results/results_page.dart';
+import 'routes.dart';
+import 'shell.dart';
 
-/// Route paths. Hash URLs (Flutter's web default) are kept so the static
-/// build works on any file server without rewrite rules.
-abstract final class Routes {
-  static const home = '/';
-  static const designSystem = '/design-system';
-}
+export 'routes.dart';
 
-// Phase 1: only the gallery exists, so Home redirects to it. Phase 3 adds the
-// shell and screens.
+/// Screens swap with a short fade; no slide, no bounce.
+Page<void> _page(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
+
 GoRouter buildRouter() => GoRouter(
-  initialLocation: Routes.designSystem,
+  initialLocation: Routes.home,
   routes: [
-    GoRoute(path: Routes.home, redirect: (_, _) => Routes.designSystem),
+    ShellRoute(
+      builder: (context, state, child) =>
+          AppShell(location: state.uri.path, resultId: state.pathParameters['id'], child: child),
+      routes: [
+        GoRoute(path: Routes.home, pageBuilder: (_, s) => _page(s, const HomePage())),
+        GoRoute(path: Routes.newScreening, pageBuilder: (_, s) => _page(s, const NewScreeningPage())),
+        GoRoute(path: Routes.processing, pageBuilder: (_, s) => _page(s, const ProcessingPage())),
+        GoRoute(
+          path: '${Routes.results}/:id',
+          pageBuilder: (_, s) => _page(s, ResultsPage(id: s.pathParameters['id']!)),
+        ),
+        GoRoute(path: Routes.session, pageBuilder: (_, s) => _page(s, const PlaceholderPage())),
+        GoRoute(path: Routes.methodology, pageBuilder: (_, s) => _page(s, const PlaceholderPage())),
+      ],
+    ),
     GoRoute(path: Routes.designSystem, builder: (_, _) => const GalleryPage()),
   ],
 );

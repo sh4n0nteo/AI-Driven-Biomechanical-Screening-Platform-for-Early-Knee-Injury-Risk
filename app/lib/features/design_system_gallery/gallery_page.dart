@@ -725,9 +725,9 @@ class _ChipSection extends StatelessWidget {
           spacing: Space.x6,
           runSpacing: Space.x3,
           children: [
-            const ConfidenceBand(level: ConfidenceLevel.low),
-            const ConfidenceBand(level: ConfidenceLevel.moderate),
-            ConfidenceBand(level: ConfidenceLevel.high, scoreTooltip: S.calibratedScoreTooltip('0.81')),
+            const ConfidenceMeter(level: ConfidenceLevel.low),
+            const ConfidenceMeter(level: ConfidenceLevel.moderate),
+            ConfidenceMeter(level: ConfidenceLevel.high, scoreTooltip: S.calibratedScoreTooltip('0.81')),
           ],
         ),
       ],

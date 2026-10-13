@@ -1,0 +1,61 @@
+/// Maps domain values onto design-system vocabulary and formats numbers.
+/// Keeps components free of domain types and screens free of formatting.
+library;
+
+import '../../design_system/design_system.dart';
+import '../../domain/domain.dart';
+import '../../l10n/strings.dart';
+
+RiskTone toneOf(Verdict v) => switch (v) {
+  Verdict.elevatedPattern => RiskTone.elevated,
+  Verdict.noElevatedPattern => RiskTone.typical,
+  Verdict.unableToAssess => RiskTone.insufficient,
+};
+
+ConfidenceLevel levelOf(ConfidenceBand b) => switch (b) {
+  ConfidenceBand.low => ConfidenceLevel.low,
+  ConfidenceBand.moderate => ConfidenceLevel.moderate,
+  ConfidenceBand.high => ConfidenceLevel.high,
+};
+
+String bandLabel(ConfidenceBand b) => switch (b) {
+  ConfidenceBand.low => S.confidenceLow,
+  ConfidenceBand.moderate => S.confidenceModerate,
+  ConfidenceBand.high => S.confidenceHigh,
+};
+
+LessRowState rowStateOf(LessItemState s) => switch (s) {
+  LessItemState.flagged => LessRowState.flagged,
+  LessItemState.notFlagged => LessRowState.notFlagged,
+  LessItemState.notMeasurable => LessRowState.notMeasurable,
+};
+
+/// Value and unit as separate strings, for MeasureText.
+(String, String) formatFeature(double value, FeatureUnit unit) => switch (unit) {
+  FeatureUnit.degrees => (value.toStringAsFixed(1), S.unitDegrees),
+  FeatureUnit.shoulderWidths => (value.toStringAsFixed(2), S.unitShoulderWidth),
+  FeatureUnit.milliseconds => (value.round().toString(), S.unitMs),
+};
+
+String degrees(double v) => '${v.toStringAsFixed(1)}${S.unitDegrees}';
+
+String seconds(int ms) => (ms / 1000).toStringAsFixed(1);
+
+String clockTime(DateTime t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:${t.second.toString().padLeft(2, '0')}';
+
+String trialLabel(ScreeningResult r) =>
+    r.input.isDemo ? S.demoTrialName(r.input.demoTrialId!) : (r.input.frontal?.name ?? S.uploadedTrial);
+
+/// Frame a feature is judged at (for "show in player").
+int frameForFeature(FeatureId id, LandingEvents e) => switch (id) {
+  FeatureId.kneeFlexionIcLeft || FeatureId.fppaIcLeft || FeatureId.footAngleIcLeft => e.left.icFrame,
+  FeatureId.kneeFlexionIcRight || FeatureId.fppaIcRight || FeatureId.footAngleIcRight => e.right.icFrame,
+  FeatureId.kneeFlexionPeakLeft || FeatureId.fppaPeakLeft => e.left.kfmaxFrame,
+  FeatureId.kneeFlexionPeakRight || FeatureId.fppaPeakRight => e.right.kfmaxFrame,
+  FeatureId.kneeFlexionDisplacement ||
+  FeatureId.valgusDisplacement ||
+  FeatureId.hipFlexionAtPeak ||
+  FeatureId.trunkFlexionAtPeak => e.kfmaxFrame,
+  _ => e.icFrame,
+};
