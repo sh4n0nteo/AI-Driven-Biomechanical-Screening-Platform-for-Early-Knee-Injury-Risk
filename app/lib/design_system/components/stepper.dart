@@ -204,7 +204,6 @@ class _StepGlyph extends StatelessWidget {
             height: 18,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: p.errorBg,
               border: Border.all(color: p.errorFg),
             ),
             child: Icon(AppIcons.close, size: 12, color: p.errorFg),

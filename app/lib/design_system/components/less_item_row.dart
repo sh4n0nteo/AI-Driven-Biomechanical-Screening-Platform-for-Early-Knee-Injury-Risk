@@ -5,6 +5,7 @@ import '../icons.dart';
 import '../theme.dart';
 import '../tokens.dart';
 import 'chip.dart';
+import 'surfaces.dart';
 
 /// Visual state of one LESS checklist item.
 enum LessRowState { flagged, notFlagged, notMeasurable }
@@ -51,14 +52,14 @@ class _LessItemRowState extends State<LessItemRow> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final (IconData icon, Color fg, String label) = switch (widget.state) {
-      LessRowState.flagged => (AppIcons.lessFlagged, p.elevatedFg, S.lessFlagged),
+      LessRowState.flagged => (AppIcons.lessFlagged, p.elevated, S.lessFlagged),
       LessRowState.notFlagged => (AppIcons.lessNotFlagged, p.textSecondary, S.lessNotFlagged),
       LessRowState.notMeasurable => (AppIcons.lessNotMeasurable, p.textSecondary, S.lessNotMeasurable),
     };
     final measurable = widget.state != LessRowState.notMeasurable;
     final interactive = widget.onTap != null;
 
-    final bg = widget.selected ? p.accentSubtle : (_hovered && interactive ? p.subtle : Colors.transparent);
+    final bg = widget.selected || (_hovered && interactive) ? p.subtle : Colors.transparent;
 
     final number = SizedBox(
       width: 28,
@@ -154,6 +155,13 @@ class _LessItemRowState extends State<LessItemRow> {
       ),
       child: content,
     );
+    // Selection: neutral fill plus an accent rule on the left, never a tint.
+    if (widget.selected) {
+      row = CustomPaint(
+        foregroundPainter: AccentBarPainter(color: p.accentText),
+        child: row,
+      );
+    }
 
     final semantics = StringBuffer(S.lessItemSemantics(widget.number, widget.name, label));
     if (widget.state == LessRowState.flagged) semantics.write(', ${S.lessPoints(widget.points)}');

@@ -49,6 +49,23 @@ class DashedBorderPainter extends CustomPainter {
       old.color != color || old.radius != radius || old.dash != dash || old.gap != gap;
 }
 
+/// A 2px rule down the left edge. Marks selection and callout tone without a
+/// translucent tint. Painted (not a one-sided Border) because Flutter cannot
+/// combine non-uniform borders with rounded corners.
+class AccentBarPainter extends CustomPainter {
+  const AccentBarPainter({required this.color, this.width = 2});
+
+  final Color color;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      canvas.drawRect(Rect.fromLTWH(0, 0, width, size.height), Paint()..color = color);
+
+  @override
+  bool shouldRepaint(AccentBarPainter old) => old.color != color || old.width != width;
+}
+
 enum AppCardTone { surface, subtle }
 
 /// Content container: 1px border, sharp 4px corners, no shadow.

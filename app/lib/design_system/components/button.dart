@@ -271,7 +271,7 @@ class AppIconButton extends StatelessWidget {
           ),
           overlayColor: const WidgetStatePropertyAll(Colors.transparent),
           backgroundColor: WidgetStateProperty.resolveWith((s) {
-            if (selected) return p.accentSubtle;
+            if (selected) return p.subtle;
             if (s.contains(WidgetState.hovered)) return p.subtle;
             return Colors.transparent;
           }),

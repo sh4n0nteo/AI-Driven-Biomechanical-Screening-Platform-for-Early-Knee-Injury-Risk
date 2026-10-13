@@ -208,6 +208,9 @@ abstract final class S {
   static const galleryCardBody =
       'Cards use a 1px border instead of a shadow. Shadows are reserved for overlays.';
   static const galleryKeyboard = 'Keyboard';
+  static const accentGraphite = 'Graphite';
+  static const accentForest = 'Forest';
+  static const accentBronze = 'Bronze';
   static const galleryHover = 'Hover';
   static const galleryFocus = 'Focus';
   static const galleryIcon = 'Icon';

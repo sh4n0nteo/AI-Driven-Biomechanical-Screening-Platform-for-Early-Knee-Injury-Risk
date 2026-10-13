@@ -7,7 +7,20 @@ import 'package:flutter/painting.dart' show TextStyle, FontWeight;
 /// Components read these through [AppPalette] (via the theme extension) and
 /// the static spacing/type/motion classes below. No component uses a raw hex.
 
+/// Accent candidates under review in the /design-system gallery. Once one
+/// is chosen, the others are deleted and [appAccent] becomes fixed.
+enum AccentScheme { graphite, forest, bronze }
+
+/// The accent the app ships with (provisional until chosen).
+const AccentScheme appAccent = AccentScheme.forest;
+
 /// Colour roles. One instance per theme; dark is derived from the same roles.
+///
+/// Colour policy (after clinical lab reports, which colour only the abnormal
+/// value): the chrome is neutral grey plus one accent for actions, focus and
+/// selection. Exactly one risk colour exists, [elevated], and it is always
+/// solid, never a translucent tint. "Not flagged" and "unable to assess" are
+/// neutral, so the screen never implies an athlete is cleared or safe.
 class AppPalette {
   const AppPalette({
     required this.bg,
@@ -21,23 +34,15 @@ class AppPalette {
     required this.ink,
     required this.accent,
     required this.accentText,
-    required this.accentSubtle,
     required this.onAccent,
     required this.focusRing,
     required this.inverseBg,
     required this.inverseText,
-    required this.elevatedFg,
-    required this.elevatedBg,
-    required this.elevatedBorder,
-    required this.typicalFg,
-    required this.typicalBg,
-    required this.typicalBorder,
-    required this.insufficientFg,
-    required this.insufficientBg,
-    required this.insufficientBorder,
+    required this.elevated,
+    required this.elevatedSolid,
+    required this.onElevatedSolid,
+    required this.markNeutral,
     required this.errorFg,
-    required this.errorBg,
-    required this.errorBorder,
     required this.seriesLeft,
     required this.seriesRight,
     required this.referenceBand,
@@ -45,7 +50,6 @@ class AppPalette {
     required this.shadow,
   });
 
-  // Neutrals (true grey).
   final Color bg;
   final Color surface;
   final Color subtle;
@@ -57,125 +61,210 @@ class AppPalette {
   /// Below 4.5:1 on surface. Use only for placeholders, disabled text and
   /// decorative separators, never for information a reader needs.
   final Color textTertiary;
-
-  // Brand: ink plus one accent. Accent = primary actions, focus, selection only.
   final Color ink;
+
+  /// Fill for primary actions.
   final Color accent;
 
-  /// Accent used as text/glyph colour (links, selected labels). Lighter in dark.
+  /// Accent as text or glyph colour (links, selected labels, icons).
   final Color accentText;
-  final Color accentSubtle;
   final Color onAccent;
 
-  /// Keyboard focus ring. Same hue as the accent, tuned for >= 3:1 against
-  /// surface and bg in each theme (WCAG 1.4.11).
+  /// Keyboard focus ring, >= 3:1 against surface and bg (WCAG 1.4.11).
   final Color focusRing;
 
   /// High-contrast neutral pair for the persistent "Demo data" pill.
   final Color inverseBg;
   final Color inverseText;
 
-  // Semantic: risk states. Never reused as brand colours.
-  final Color elevatedFg;
-  final Color elevatedBg;
-  final Color elevatedBorder;
-  final Color typicalFg;
-  final Color typicalBg;
-  final Color typicalBorder;
-  final Color insufficientFg;
-  final Color insufficientBg;
+  /// The only risk colour: text, icons and data marks for an elevated finding.
+  final Color elevated;
 
-  /// Drawn dashed: the dash pattern is part of the "insufficient" signal.
-  final Color insufficientBorder;
+  /// Solid fill for the elevated verdict block.
+  final Color elevatedSolid;
+  final Color onElevatedSolid;
 
-  /// App/system errors only. Never used for risk (red reads as alarm).
+  /// Data marks with no risk meaning (e.g. attributions toward "not flagged").
+  final Color markNeutral;
+
+  /// App and system faults only. Never used for risk (red reads as alarm).
   final Color errorFg;
-  final Color errorBg;
-  final Color errorBorder;
 
-  // Data visualisation. Left/right are told apart by line style + label too.
+  /// Chart series. Left and right also differ by line style and label.
   final Color seriesLeft;
   final Color seriesRight;
   final Color referenceBand;
-
-  // Overlays.
   final Color overlayScrim;
   final Color shadow;
 
-  // Neutrals are true grey (no blue cast): an off-white page and white
-  // cards in light; graphite greys in dark. The only hue in the chrome is the
-  // steel accent, kept for actions, focus and selection.
-  static const light = AppPalette(
-    bg: Color(0xFFF7F7F5),
-    surface: Color(0xFFFFFFFF),
-    subtle: Color(0xFFF1F1EF),
-    border: Color(0xFFE4E4E1),
-    borderStrong: Color(0xFFD2D2CE),
-    textPrimary: Color(0xFF171717),
-    textSecondary: Color(0xFF525252),
-    textTertiary: Color(0xFFA3A3A3),
-    ink: Color(0xFF171717),
-    accent: Color(0xFF3B5A74),
-    accentText: Color(0xFF3B5A74),
-    accentSubtle: Color(0xFFE8EEF3),
-    onAccent: Color(0xFFFFFFFF),
-    focusRing: Color(0xFF3B5A74),
-    inverseBg: Color(0xFF171717),
-    inverseText: Color(0xFFFAFAF9),
-    elevatedFg: Color(0xFFC2410C),
-    elevatedBg: Color(0xFFFFF4ED),
-    elevatedBorder: Color(0xFFF9C9A8),
-    typicalFg: Color(0xFF0F766E),
-    typicalBg: Color(0xFFECFDF8),
-    typicalBorder: Color(0xFFA7E3D5),
-    insufficientFg: Color(0xFF525252),
-    insufficientBg: Color(0xFFF1F1EF),
-    insufficientBorder: Color(0xFFA3A3A3),
-    errorFg: Color(0xFFB42318),
-    errorBg: Color(0xFFFEF3F2),
-    errorBorder: Color(0xFFFDA29B),
-    seriesLeft: Color(0xFF171717),
-    seriesRight: Color(0xFF737373),
-    referenceBand: Color(0xFFEFEFEC),
-    overlayScrim: Color(0x66171717),
-    shadow: Color(0x1A000000),
-  );
+  static AppPalette light([AccentScheme accent = appAccent]) => _of(accent, dark: false);
 
-  static const dark = AppPalette(
-    bg: Color(0xFF121212),
-    surface: Color(0xFF1A1A1A),
-    subtle: Color(0xFF222222),
-    border: Color(0xFF2C2C2C),
-    borderStrong: Color(0xFF3D3D3D),
-    textPrimary: Color(0xFFEDEDED),
-    textSecondary: Color(0xFFA3A3A3),
-    textTertiary: Color(0xFF6E6E6E),
-    ink: Color(0xFFEDEDED),
-    accent: Color(0xFF3B5A74),
-    accentText: Color(0xFF9DB6CB),
-    accentSubtle: Color(0xFF1C2630),
-    onAccent: Color(0xFFFFFFFF),
-    focusRing: Color(0xFF8FAAC1),
-    inverseBg: Color(0xFFEDEDED),
-    inverseText: Color(0xFF171717),
-    elevatedFg: Color(0xFFFB923C),
-    elevatedBg: Color(0xFF2A170C),
-    elevatedBorder: Color(0xFF6B2F12),
-    typicalFg: Color(0xFF2DD4BF),
-    typicalBg: Color(0xFF0B2622),
-    typicalBorder: Color(0xFF155E56),
-    insufficientFg: Color(0xFFA3A3A3),
-    insufficientBg: Color(0xFF222222),
-    insufficientBorder: Color(0xFF5C5C5C),
-    errorFg: Color(0xFFF97066),
-    errorBg: Color(0xFF2D1513),
-    errorBorder: Color(0xFF7A271A),
-    seriesLeft: Color(0xFFEDEDED),
-    seriesRight: Color(0xFF8F8F8F),
-    referenceBand: Color(0xFF232323),
-    overlayScrim: Color(0x99000000),
-    shadow: Color(0x66000000),
-  );
+  static AppPalette dark([AccentScheme accent = appAccent]) => _of(accent, dark: true);
+
+  static AppPalette _of(AccentScheme accent, {required bool dark}) => switch ((accent, dark)) {
+    (AccentScheme.graphite, false) => const AppPalette(
+      bg: Color(0xFFF7F7F5),
+      surface: Color(0xFFFFFFFF),
+      subtle: Color(0xFFF1F1EF),
+      border: Color(0xFFE4E4E1),
+      borderStrong: Color(0xFFD2D2CE),
+      textPrimary: Color(0xFF171717),
+      textSecondary: Color(0xFF525252),
+      textTertiary: Color(0xFFA3A3A3),
+      ink: Color(0xFF171717),
+      accent: Color(0xFF171717),
+      accentText: Color(0xFF171717),
+      onAccent: Color(0xFFFFFFFF),
+      focusRing: Color(0xFF171717),
+      inverseBg: Color(0xFF171717),
+      inverseText: Color(0xFFFAFAF9),
+      elevated: Color(0xFFC2410C),
+      elevatedSolid: Color(0xFFC2410C),
+      onElevatedSolid: Color(0xFFFFFFFF),
+      markNeutral: Color(0xFF737373),
+      errorFg: Color(0xFFB42318),
+      seriesLeft: Color(0xFF171717),
+      seriesRight: Color(0xFF737373),
+      referenceBand: Color(0xFFEFEFEC),
+      overlayScrim: Color(0x66171717),
+      shadow: Color(0x1A000000),
+    ),
+    (AccentScheme.graphite, true) => const AppPalette(
+      bg: Color(0xFF121212),
+      surface: Color(0xFF1A1A1A),
+      subtle: Color(0xFF222222),
+      border: Color(0xFF2C2C2C),
+      borderStrong: Color(0xFF3D3D3D),
+      textPrimary: Color(0xFFEDEDED),
+      textSecondary: Color(0xFFA3A3A3),
+      textTertiary: Color(0xFF6E6E6E),
+      ink: Color(0xFFEDEDED),
+      accent: Color(0xFFEDEDED),
+      accentText: Color(0xFFFFFFFF),
+      onAccent: Color(0xFF171717),
+      focusRing: Color(0xFFEDEDED),
+      inverseBg: Color(0xFFEDEDED),
+      inverseText: Color(0xFF171717),
+      elevated: Color(0xFFFF8A4C),
+      elevatedSolid: Color(0xFFC2410C),
+      onElevatedSolid: Color(0xFFFFFFFF),
+      markNeutral: Color(0xFF8F8F8F),
+      errorFg: Color(0xFFF97066),
+      seriesLeft: Color(0xFFEDEDED),
+      seriesRight: Color(0xFF8F8F8F),
+      referenceBand: Color(0xFF232323),
+      overlayScrim: Color(0x99000000),
+      shadow: Color(0x66000000),
+    ),
+    (AccentScheme.forest, false) => const AppPalette(
+      bg: Color(0xFFF7F7F5),
+      surface: Color(0xFFFFFFFF),
+      subtle: Color(0xFFF1F1EF),
+      border: Color(0xFFE4E4E1),
+      borderStrong: Color(0xFFD2D2CE),
+      textPrimary: Color(0xFF171717),
+      textSecondary: Color(0xFF525252),
+      textTertiary: Color(0xFFA3A3A3),
+      ink: Color(0xFF171717),
+      accent: Color(0xFF2D5A47),
+      accentText: Color(0xFF2D5A47),
+      onAccent: Color(0xFFFFFFFF),
+      focusRing: Color(0xFF2D5A47),
+      inverseBg: Color(0xFF171717),
+      inverseText: Color(0xFFFAFAF9),
+      elevated: Color(0xFFC2410C),
+      elevatedSolid: Color(0xFFC2410C),
+      onElevatedSolid: Color(0xFFFFFFFF),
+      markNeutral: Color(0xFF737373),
+      errorFg: Color(0xFFB42318),
+      seriesLeft: Color(0xFF171717),
+      seriesRight: Color(0xFF737373),
+      referenceBand: Color(0xFFEFEFEC),
+      overlayScrim: Color(0x66171717),
+      shadow: Color(0x1A000000),
+    ),
+    (AccentScheme.forest, true) => const AppPalette(
+      bg: Color(0xFF121212),
+      surface: Color(0xFF1A1A1A),
+      subtle: Color(0xFF222222),
+      border: Color(0xFF2C2C2C),
+      borderStrong: Color(0xFF3D3D3D),
+      textPrimary: Color(0xFFEDEDED),
+      textSecondary: Color(0xFFA3A3A3),
+      textTertiary: Color(0xFF6E6E6E),
+      ink: Color(0xFFEDEDED),
+      accent: Color(0xFF2D5A47),
+      accentText: Color(0xFF93C5AE),
+      onAccent: Color(0xFFFFFFFF),
+      focusRing: Color(0xFF7FB59C),
+      inverseBg: Color(0xFFEDEDED),
+      inverseText: Color(0xFF171717),
+      elevated: Color(0xFFFF8A4C),
+      elevatedSolid: Color(0xFFC2410C),
+      onElevatedSolid: Color(0xFFFFFFFF),
+      markNeutral: Color(0xFF8F8F8F),
+      errorFg: Color(0xFFF97066),
+      seriesLeft: Color(0xFFEDEDED),
+      seriesRight: Color(0xFF8F8F8F),
+      referenceBand: Color(0xFF232323),
+      overlayScrim: Color(0x99000000),
+      shadow: Color(0x66000000),
+    ),
+    (AccentScheme.bronze, false) => const AppPalette(
+      bg: Color(0xFFF7F7F5),
+      surface: Color(0xFFFFFFFF),
+      subtle: Color(0xFFF1F1EF),
+      border: Color(0xFFE4E4E1),
+      borderStrong: Color(0xFFD2D2CE),
+      textPrimary: Color(0xFF171717),
+      textSecondary: Color(0xFF525252),
+      textTertiary: Color(0xFFA3A3A3),
+      ink: Color(0xFF171717),
+      accent: Color(0xFF7A5A2B),
+      accentText: Color(0xFF7A5A2B),
+      onAccent: Color(0xFFFFFFFF),
+      focusRing: Color(0xFF7A5A2B),
+      inverseBg: Color(0xFF171717),
+      inverseText: Color(0xFFFAFAF9),
+      elevated: Color(0xFFC2410C),
+      elevatedSolid: Color(0xFFC2410C),
+      onElevatedSolid: Color(0xFFFFFFFF),
+      markNeutral: Color(0xFF737373),
+      errorFg: Color(0xFFB42318),
+      seriesLeft: Color(0xFF171717),
+      seriesRight: Color(0xFF737373),
+      referenceBand: Color(0xFFEFEFEC),
+      overlayScrim: Color(0x66171717),
+      shadow: Color(0x1A000000),
+    ),
+    (AccentScheme.bronze, true) => const AppPalette(
+      bg: Color(0xFF121212),
+      surface: Color(0xFF1A1A1A),
+      subtle: Color(0xFF222222),
+      border: Color(0xFF2C2C2C),
+      borderStrong: Color(0xFF3D3D3D),
+      textPrimary: Color(0xFFEDEDED),
+      textSecondary: Color(0xFFA3A3A3),
+      textTertiary: Color(0xFF6E6E6E),
+      ink: Color(0xFFEDEDED),
+      accent: Color(0xFF7A5A2B),
+      accentText: Color(0xFFD2B482),
+      onAccent: Color(0xFFFFFFFF),
+      focusRing: Color(0xFFC4A36E),
+      inverseBg: Color(0xFFEDEDED),
+      inverseText: Color(0xFF171717),
+      elevated: Color(0xFFFF8A4C),
+      elevatedSolid: Color(0xFFC2410C),
+      onElevatedSolid: Color(0xFFFFFFFF),
+      markNeutral: Color(0xFF8F8F8F),
+      errorFg: Color(0xFFF97066),
+      seriesLeft: Color(0xFFEDEDED),
+      seriesRight: Color(0xFF8F8F8F),
+      referenceBand: Color(0xFF232323),
+      overlayScrim: Color(0x99000000),
+      shadow: Color(0x66000000),
+    ),
+  };
 }
 
 /// 4px spacing grid.

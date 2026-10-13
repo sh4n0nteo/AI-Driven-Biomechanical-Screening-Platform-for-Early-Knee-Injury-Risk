@@ -29,8 +29,10 @@ extension AppThemeContext on BuildContext {
 }
 
 abstract final class AppTheme {
-  static ThemeData light() => _build(AppPalette.light, Brightness.light);
-  static ThemeData dark() => _build(AppPalette.dark, Brightness.dark);
+  static ThemeData light([AccentScheme accent = appAccent]) =>
+      _build(AppPalette.light(accent), Brightness.light);
+  static ThemeData dark([AccentScheme accent = appAccent]) =>
+      _build(AppPalette.dark(accent), Brightness.dark);
 
   static ThemeData _build(AppPalette p, Brightness brightness) {
     final scheme = ColorScheme(
@@ -97,7 +99,7 @@ abstract final class AppTheme {
       splashColor: Colors.transparent,
       highlightColor: Colors.transparent,
       hoverColor: p.subtle,
-      focusColor: p.accentSubtle,
+      focusColor: p.subtle,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       extensions: [AppTokens(p)],
