@@ -88,7 +88,7 @@ void main() {
     expect(find.text(S.verdictTypical), findsOneWidget);
     expect(find.byIcon(AppIcons.typical), findsWidgets);
     expect(find.text(S.singleViewNote), findsWidgets);
-    expect(find.text(S.lessNotMeasurable), findsNWidgets(5));
+    expect(find.text(S.lessNotMeasurable), findsNWidgets(6));
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 

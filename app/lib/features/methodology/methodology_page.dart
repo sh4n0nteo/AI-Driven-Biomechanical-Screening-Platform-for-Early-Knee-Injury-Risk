@@ -88,7 +88,7 @@ class MethodologyPage extends ConsumerWidget {
                       ),
                     ),
                   const _Divider(),
-                  const _Statement(
+                  _Statement(
                     label: S.methodChecklistLabel,
                     lines: [S.lessCutoffCitation, S.methodBaseline, S.methodReferenceLabels],
                   ),
@@ -118,7 +118,7 @@ class MethodologyPage extends ConsumerWidget {
                   const _Divider(),
                   const _KeyValue(S.versionLabel, appVersion, mono: true),
                   _KeyValue(S.modelLabel, pipeline.modelVersion, mono: true),
-                  const _KeyValue(S.rulesLabel, rulesVersion, mono: true),
+                  _KeyValue(S.rulesLabel, rulesVersion, mono: true),
                 ],
               ),
             ),
@@ -285,18 +285,20 @@ String _tagLabel(LessItemSource s) => switch (s) {
   LessItemSource.published => S.tagPublished,
   LessItemSource.provisional => S.tagProvisional,
   LessItemSource.approximated => S.tagApproximated,
+  LessItemSource.operationalised => S.tagOperationalised,
 };
 
 String _tagNote(LessItemSource s) => switch (s) {
   LessItemSource.published => S.tagPublishedNote,
   LessItemSource.provisional => S.tagProvisionalNote,
   LessItemSource.approximated => S.tagApproximatedNote,
+  LessItemSource.operationalised => S.tagOperationalisedNote,
 };
 
 String _sourceText(LessItem item) => switch (item.source) {
   LessItemSource.published => S.citation(item.citation!),
   LessItemSource.provisional => S.sourceOperational,
-  LessItemSource.approximated => S.sourceApproximation,
+  LessItemSource.approximated || LessItemSource.operationalised => S.sourceApproximation,
 };
 
 class _RulesTable extends StatelessWidget {
@@ -315,7 +317,8 @@ class _RulesTable extends StatelessWidget {
           spacing: Space.x6,
           runSpacing: Space.x3,
           children: [
-            for (final s in LessItemSource.values)
+            // Only the tags the installed rule set uses.
+            for (final s in LessItemSource.values.where((s) => LessItem.values.any((i) => i.source == s)))
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 360),
                 child: Row(

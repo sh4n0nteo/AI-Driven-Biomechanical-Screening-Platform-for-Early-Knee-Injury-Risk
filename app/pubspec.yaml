@@ -26,6 +26,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/shared/less_rules.json
+
   # Fonts are bundled so the app never fetches from a font CDN at runtime (hard rule 1).
   fonts:
     - family: Inter

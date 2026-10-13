@@ -1,8 +1,19 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
+import 'domain/domain.dart';
 
-void main() {
+/// Bundled with the app (pubspec assets); a symlink to shared/less_rules.json,
+/// the rule file the Python pipeline also reads. Loaded from the app's own
+/// origin at start-up, never from the network.
+const lessRulesAsset = 'assets/shared/less_rules.json';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LessRules.install(LessRules.fromJson(jsonDecode(await rootBundle.loadString(lessRulesAsset))));
   runApp(const ProviderScope(child: ScreeningApp()));
 }

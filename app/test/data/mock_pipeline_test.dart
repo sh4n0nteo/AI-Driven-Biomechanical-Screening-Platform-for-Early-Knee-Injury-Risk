@@ -102,8 +102,14 @@ void main() {
 
     test('top drivers: knee valgus at contact, low knee flexion at contact, narrow stance', () {
       final top = r.explanation!.ranked.take(3).map((a) => a.feature).toList();
-      expect(top[0], anyOf(FeatureId.fppaIcLeft, FeatureId.fppaIcRight));
-      expect(top[1], anyOf(FeatureId.kneeFlexionIcLeft, FeatureId.kneeFlexionIcRight));
+      // Valgus and knee flexion at contact contribute almost equally, so
+      // their order is not asserted.
+      final firstTwo = top.take(2).toSet();
+      expect(firstTwo.intersection({FeatureId.fppaIcLeft, FeatureId.fppaIcRight}), hasLength(1));
+      expect(
+        firstTwo.intersection({FeatureId.kneeFlexionIcLeft, FeatureId.kneeFlexionIcRight}),
+        hasLength(1),
+      );
       expect(top[2], FeatureId.stanceWidthIc);
       expect(r.explanation!.ranked.take(3).every((a) => a.value > 0), isTrue);
     });
@@ -129,7 +135,7 @@ void main() {
       }
       expect(
         less.items.where((i) => i.state == LessItemState.notMeasurable).map((i) => i.item.number),
-        containsAll([2, 3, 4, 13, 14]),
+        containsAll([2, 3, 4, 13, 14, 16]),
       );
       expect(less.isPartial, isTrue);
       expect(less.flagged, isFalse);
@@ -179,7 +185,7 @@ void main() {
   });
 
   group('LESS cut-off on real pipeline output (score >= 5 is flagged)', () {
-    // Trial A flags items 1, 2, 5, 8 and 16 (5 flags), so item 17 is 2:
+    // Trial A flags items 1, 2, 3, 5 and 8 (5 flags), so item 17 is 2:
     // score 7. With a normal stance width it loses item 8, and with 4 flags
     // item 17 drops to 1: 7 -> 5.
     test('a trial scoring exactly 5 is flagged', () {
@@ -188,10 +194,10 @@ void main() {
       expect(less.flagged, isTrue);
     });
 
-    // ...and with more trunk lean the hips are flexed at contact, so item 2
-    // clears too (3 flags, item 17 stays 1): 5 -> 4.
+    // ...and with more trunk lean at contact item 3 clears (3 flags, item 17
+    // stays 1): 5 -> 4.
     test('a trial scoring 4 is not flagged', () {
-      final less = _less(_variantOfA(stance: 1.0, trunkIc: 25));
+      final less = _less(_variantOfA(stance: 1.0, trunkIc: 12));
       expect(less.score, 4);
       expect(less.flagged, isFalse);
     });

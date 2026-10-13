@@ -318,6 +318,33 @@ SyntheticTrial generateDvj(DvjParams p) {
   final landingAnkleHalf = p.stanceWidthRatio * shoulderWidth / 2;
   const boxAnkleHalf = _hipHalf * 0.9;
 
+  // The trailing (right) foot is held higher only by what it will descend
+  // during the contact asymmetry, so it touches down exactly that much later.
+  double trail(double t, Side side) =>
+      p.dropFromBox && side == Side.right && t >= tStep ? math.max(0, tIcR - math.max(t, tIcL)) * 2.6 : 0.0;
+
+  // The trailing (right) leg lags the leading one by the contact asymmetry:
+  // it holds its contact angle in the air, then follows the same landing
+  // profile. The lag fades out before take-off so both feet leave together.
+  double kneeOf(double t, Side side) {
+    final lag = tIcR - tIcL;
+    if (side == Side.left || !p.dropFromBox || lag <= 0 || t < tIcL || t >= tTo) return knee(t);
+    final fade = t < tKf ? 1.0 : 1 - _smooth((t - tKf) / (tTo - tKf));
+    return knee(math.max(tIcL, t - lag * fade));
+  }
+
+  // The pelvis tilts to carry the trailing leg: that hip sits where its own
+  // foot height and knee angle put it, instead of the knee folding to reach.
+  ({double y, double z}) hipOffset(double t, Side side) {
+    if (side == Side.left || !p.dropFromBox || t < tStep) return (y: 0, z: 0);
+    final kL = knee(t);
+    final kR = kneeOf(t, side);
+    return (
+      y: trail(t, side) + _legVertical(kR) - _legVertical(kL),
+      z: _pelvisForward(kR) - _pelvisForward(kL),
+    );
+  }
+
   _V3 ankle(double t, Side side, ({double y, double z}) pel) {
     final sign = side == Side.left ? 1.0 : -1.0;
     final tIc = side == Side.left ? tIcL : tIcR;
@@ -333,10 +360,7 @@ SyntheticTrial generateDvj(DvjParams p) {
 
     if (t < tIc) {
       // Airborne. The trailing (right) foot is held higher so it lands later.
-      // The trailing foot is held higher only by what it will descend during
-      // the contact asymmetry, so it touches down exactly that much later.
-      final trail = side == Side.right ? math.max(0, tIcR - math.max(t, tIcL)) * 2.6 : 0.0;
-      final y = math.max(floor, (t < tIcL ? hangingY : _ankleHeight) + trail);
+      final y = math.max(floor, (t < tIcL ? hangingY : _ankleHeight) + trail(t, side));
       return _V3(x, y, t < tIcL ? hangingZ : 0);
     }
     if (t < tTo) return _V3(x, floor, 0);
@@ -403,7 +427,8 @@ SyntheticTrial generateDvj(DvjParams p) {
       );
 
       // Lower limb.
-      final hip = pelvisCentre + _V3(sign * _hipHalf, 0, 0);
+      final tilt = hipOffset(t, side);
+      final hip = pelvisCentre + _V3(sign * _hipHalf, tilt.y, tilt.z);
       final ank = ankle(t, side, pel);
       var kneePt = _kneeIk(hip, ank);
       final above = hip.y - kneePt.y;
