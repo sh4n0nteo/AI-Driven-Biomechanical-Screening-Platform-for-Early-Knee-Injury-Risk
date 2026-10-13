@@ -1,0 +1,317 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../design_system/design_system.dart';
+import '../domain/domain.dart';
+import '../features/shared/presentation.dart';
+import '../l10n/strings.dart';
+import 'providers.dart';
+import 'routes.dart';
+import 'session.dart';
+import 'theme_mode.dart';
+
+class _NavItem {
+  const _NavItem(this.label, this.icon, this.path);
+
+  final String label;
+  final IconData icon;
+  final String path;
+}
+
+const _navItems = [
+  _NavItem(S.navHome, AppIcons.home, Routes.home),
+  _NavItem(S.navNewScreening, AppIcons.newScreening, Routes.newScreening),
+  _NavItem(S.navSession, AppIcons.session, Routes.session),
+  _NavItem(S.navMethodology, AppIcons.methodology, Routes.methodology),
+];
+
+/// Persistent frame around every screen: nav rail, top bar, backdrop.
+class AppShell extends StatelessWidget {
+  const AppShell({super.key, required this.location, required this.child, this.resultId});
+
+  final String location;
+  final String? resultId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final compact = width < Layout.compact;
+    final wide = width >= Layout.expanded;
+    final p = context.palette;
+
+    final content = Column(
+      children: [
+        _TopBar(location: location, resultId: resultId, showMenu: compact),
+        Expanded(
+          child: Stack(
+            children: [
+              const Positioned.fill(child: PageBackdrop()),
+              child,
+            ],
+          ),
+        ),
+      ],
+    );
+
+    return Scaffold(
+      backgroundColor: p.bg,
+      drawer: compact ? Drawer(child: _NavList(location: location, wide: true, inDrawer: true)) : null,
+      body: compact
+          ? content
+          : Row(
+              children: [
+                _NavList(location: location, wide: wide),
+                Expanded(child: content),
+              ],
+            ),
+    );
+  }
+}
+
+class _ProductMark extends StatelessWidget {
+  const _ProductMark({required this.showName});
+
+  final bool showName;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 24,
+          height: 24,
+          decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(Radii.control)),
+          child: Icon(AppIcons.activity, size: 15, color: p.onAccent),
+        ),
+        if (showName) ...[
+          const SizedBox(width: Space.x2 + 2),
+          Text(S.productName, style: TypeScale.bodyStrong.copyWith(color: p.textPrimary)),
+        ],
+      ],
+    );
+  }
+}
+
+class _NavList extends StatelessWidget {
+  const _NavList({required this.location, required this.wide, this.inDrawer = false});
+
+  final String location;
+  final bool wide;
+  final bool inDrawer;
+
+  bool _selected(String path) => path == Routes.home ? location == Routes.home : location.startsWith(path);
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Container(
+      width: wide ? Layout.navRailWide : Layout.navRailNarrow,
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(right: BorderSide(color: p.border)),
+      ),
+      child: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              height: Layout.topBarHeight,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: wide ? Space.x5 : 0),
+                child: Align(
+                  alignment: wide ? Alignment.centerLeft : Alignment.center,
+                  child: _ProductMark(showName: wide),
+                ),
+              ),
+            ),
+            Divider(color: p.border),
+            const SizedBox(height: Space.x3),
+            for (final item in _navItems)
+              _NavButton(
+                item: item,
+                wide: wide,
+                selected: _selected(item.path),
+                onTap: () {
+                  if (inDrawer) {
+                    Navigator.of(context).pop();
+                  }
+                  context.go(item.path);
+                },
+              ),
+            const Spacer(),
+            if (wide)
+              Padding(
+                padding: const EdgeInsets.all(Space.x5),
+                child: Text(S.privacyStatement, style: TypeScale.caption.copyWith(color: p.textSecondary)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NavButton extends StatefulWidget {
+  const _NavButton({required this.item, required this.wide, required this.selected, required this.onTap});
+
+  final _NavItem item;
+  final bool wide;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<_NavButton> createState() => _NavButtonState();
+}
+
+class _NavButtonState extends State<_NavButton> {
+  bool _hovered = false;
+  bool _focused = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final active = widget.selected;
+    final fg = active || _hovered ? p.textPrimary : p.textSecondary;
+    Widget tile = AnimatedContainer(
+      duration: context.motion(Motion.fast),
+      height: 36,
+      margin: EdgeInsets.symmetric(horizontal: widget.wide ? Space.x3 : Space.x3 - 2, vertical: 2),
+      padding: EdgeInsets.symmetric(horizontal: widget.wide ? Space.x3 : 0),
+      decoration: BoxDecoration(
+        color: active || _hovered ? p.subtle : Colors.transparent,
+        borderRadius: BorderRadius.circular(Radii.control),
+        border: Border.all(color: _focused ? p.focusRing : Colors.transparent, width: Borders.focusRing),
+      ),
+      child: Row(
+        mainAxisAlignment: widget.wide ? MainAxisAlignment.start : MainAxisAlignment.center,
+        children: [
+          Icon(widget.item.icon, size: 18, color: fg),
+          if (widget.wide) ...[
+            const SizedBox(width: Space.x3),
+            Text(
+              widget.item.label,
+              style: (active ? TypeScale.bodyStrong : TypeScale.body).copyWith(color: fg),
+            ),
+          ],
+        ],
+      ),
+    );
+    if (active) {
+      tile = CustomPaint(
+        foregroundPainter: AccentBarPainter(color: p.accentText),
+        child: tile,
+      );
+    }
+    tile = FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _hovered = v),
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
+      child: GestureDetector(onTap: widget.onTap, child: tile),
+    );
+    tile = Semantics(button: true, selected: active, label: widget.item.label, child: tile);
+    return widget.wide ? tile : Tooltip(message: widget.item.label, child: tile);
+  }
+}
+
+class _TopBar extends ConsumerWidget {
+  const _TopBar({required this.location, required this.resultId, required this.showMenu});
+
+  final String location;
+  final String? resultId;
+  final bool showMenu;
+
+  String _title() {
+    if (location.startsWith(Routes.newScreening)) return S.newTitle;
+    if (location.startsWith(Routes.processing)) return S.processingTitle;
+    if (location.startsWith(Routes.session)) return S.navSession;
+    if (location.startsWith(Routes.methodology)) return S.navMethodology;
+    return S.navHome;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final isDemo = ref.watch(pipelineProvider).isDemo;
+    final result = resultId == null ? null : ref.watch(sessionProvider.notifier).byId(resultId!);
+    final compact = MediaQuery.sizeOf(context).width < Layout.compact;
+
+    return Container(
+      height: Layout.topBarHeight,
+      padding: const EdgeInsets.symmetric(horizontal: Space.x4),
+      decoration: BoxDecoration(
+        color: p.surface,
+        border: Border(bottom: BorderSide(color: p.border)),
+      ),
+      child: Row(
+        children: [
+          if (showMenu) ...[
+            AppIconButton(
+              icon: AppIcons.menu,
+              tooltip: S.navMenu,
+              onPressed: () => Scaffold.of(context).openDrawer(),
+            ),
+            const SizedBox(width: Space.x2),
+          ],
+          Expanded(
+            child: result == null
+                ? Text(_title(), style: TypeScale.bodyStrong.copyWith(color: p.textPrimary))
+                : Row(
+                    children: [
+                      Flexible(
+                        child: Text(
+                          '${S.trialContext(result.id)} · ${trialLabel(result)}',
+                          style: TypeScale.bodyStrong.copyWith(color: p.textPrimary),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      if (!compact) ...[
+                        const SizedBox(width: Space.x3),
+                        AppChip(
+                          label: S.captureName(result.config),
+                          icon: AppIcons.camera,
+                          tooltip: result.config == CaptureConfig.singleViewFrontal ? S.singleViewNote : null,
+                        ),
+                      ],
+                    ],
+                  ),
+          ),
+          if (isDemo) ...[const DemoDataPill(), const SizedBox(width: Space.x3)],
+          if (!compact) ...[const OnDeviceBadge(), const SizedBox(width: Space.x3)],
+          AppIconButton(
+            icon: Theme.of(context).brightness == Brightness.dark ? AppIcons.sun : AppIcons.moon,
+            tooltip: S.toggleTheme,
+            onPressed: () => ref.read(themeModeProvider.notifier).toggle(Theme.of(context).brightness),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Standard scrolling page body: max content width, gutters, and a
+/// transparent background so the shell's backdrop shows behind it.
+class ShellPage extends StatelessWidget {
+  const ShellPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final gutter = width < Layout.compact ? Space.x4 : Space.x8;
+    return SingleChildScrollView(
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: Layout.contentMaxWidth),
+          child: Padding(padding: EdgeInsets.fromLTRB(gutter, Space.x8, gutter, Space.x12), child: child),
+        ),
+      ),
+    );
+  }
+}

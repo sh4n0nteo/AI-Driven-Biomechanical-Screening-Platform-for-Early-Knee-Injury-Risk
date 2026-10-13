@@ -86,3 +86,6 @@ const double fullConfidenceQuality = 0.85;
 // -----------------------------------------------------------------------------
 
 const String rulesVersion = 'less-rules 0.1';
+
+/// App build shown in the footer and on reports.
+const String appVersion = '0.3.0';

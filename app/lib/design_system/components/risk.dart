@@ -168,8 +168,8 @@ enum ConfidenceLevel { low, moderate, high }
 /// Three-segment confidence meter. Always labelled "Confidence: X" so it is
 /// never read as a risk level; the exact calibrated score lives in the tooltip
 /// because two decimals of a mock score would be false precision.
-class ConfidenceBand extends StatelessWidget {
-  const ConfidenceBand({super.key, required this.level, this.scoreTooltip});
+class ConfidenceMeter extends StatelessWidget {
+  const ConfidenceMeter({super.key, required this.level, this.scoreTooltip});
 
   final ConfidenceLevel level;
   final String? scoreTooltip;

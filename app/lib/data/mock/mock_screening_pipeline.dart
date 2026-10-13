@@ -42,6 +42,9 @@ class MockScreeningPipeline implements ScreeningPipeline {
   @override
   bool get isDemo => true;
 
+  @override
+  String get modelVersion => MockRiskModel.version;
+
   /// Uploads have no real analysis yet: two-view uploads replay trial A's
   /// movement, single-view uploads trial B's, with a seed from the file name
   /// so repeated uploads differ slightly. Demo inputs use their own trial.

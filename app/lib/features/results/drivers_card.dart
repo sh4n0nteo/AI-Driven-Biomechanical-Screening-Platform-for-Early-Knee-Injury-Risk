@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+import '../../design_system/design_system.dart';
+import '../../domain/domain.dart';
+import '../../l10n/strings.dart';
+import '../shared/playback_controller.dart';
+import '../shared/presentation.dart';
+
+/// "What drove this result": ranked signed attributions, top 5 by default.
+class DriversCard extends StatefulWidget {
+  const DriversCard({super.key, required this.explanation, required this.events, required this.controller});
+
+  final Explanation explanation;
+  final LandingEvents events;
+  final PlaybackController controller;
+
+  @override
+  State<DriversCard> createState() => _DriversCardState();
+}
+
+class _DriversCardState extends State<DriversCard> {
+  static const _collapsed = 5;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final ranked = widget.explanation.ranked;
+    final shown = _all ? ranked : ranked.take(_collapsed).toList();
+    final maxAbs = ranked.isEmpty ? 0.0 : ranked.first.value.abs();
+    return AppCard(
+      title: S.driversTitle,
+      trailing: const AttributionLegend(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < shown.length; i++)
+            Builder(
+              builder: (context) {
+                final a = shown[i];
+                final (value, unit) = formatFeature(a.observed.value, a.feature.unit);
+                return AttributionRow(
+                  rank: i + 1,
+                  sentence: S.driverSentence(a.feature, towardElevated: a.value > 0),
+                  value: value,
+                  unit: unit,
+                  attribution: a.value,
+                  maxAbsAttribution: maxAbs,
+                  onTap: () => widget.controller
+                    ..pause()
+                    ..seek(frameForFeature(a.feature, widget.events)),
+                );
+              },
+            ),
+          if (ranked.length > _collapsed)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AppButton.ghost(
+                label: _all ? S.showFewer : S.showAll,
+                trailingIcon: _all ? AppIcons.chevronUp : AppIcons.chevronDown,
+                size: AppButtonSize.small,
+                onPressed: () => setState(() => _all = !_all),
+              ),
+            ),
+          const SizedBox(height: Space.x3),
+          Text(
+            S.attributionFootnote(
+              widget.explanation.baseValue.toStringAsFixed(2),
+              widget.explanation.outputLogit.toStringAsFixed(2),
+            ),
+            style: TypeScale.caption.tabular.copyWith(color: p.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}

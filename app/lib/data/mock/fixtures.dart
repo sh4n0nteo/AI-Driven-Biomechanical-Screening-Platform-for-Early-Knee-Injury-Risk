@@ -28,14 +28,14 @@ enum DemoTrial {
   DvjParams get params => switch (this) {
     DemoTrial.a => const DvjParams(
       seed: 1101,
-      icKneeFlexionDeg: 8,
+      icKneeFlexionDeg: 4,
       peakKneeFlexionDeg: 80,
-      icValgusDeg: 16,
-      peakValgusDeg: 16,
+      icValgusDeg: 20,
+      peakValgusDeg: 19,
       trunkLeanIcDeg: 25,
       trunkLeanPeakDeg: 40,
-      stanceWidthRatio: 0.82,
-      contactAsymmetryMs: 8,
+      stanceWidthRatio: 0.78,
+      contactAsymmetryMs: 20,
     ),
     DemoTrial.b => const DvjParams(
       seed: 2202,

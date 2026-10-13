@@ -139,7 +139,7 @@ class _StepRow extends StatelessWidget {
                             value: v,
                             minHeight: 2,
                             backgroundColor: p.border,
-                            color: p.accent,
+                            color: p.accentText,
                           ),
                         ),
                       ),
@@ -187,7 +187,7 @@ class _StepGlyph extends StatelessWidget {
           duration: context.motion(Motion.base),
           curve: Motion.curve,
           builder: (_, v, _) => CustomPaint(
-            painter: _RingPainter(progress: v, track: p.border, color: p.accent),
+            painter: _RingPainter(progress: v, track: p.border, color: p.accentText),
           ),
         ),
         StepStatus.done => Center(

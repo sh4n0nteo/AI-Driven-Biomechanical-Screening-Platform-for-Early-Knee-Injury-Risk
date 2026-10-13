@@ -73,7 +73,7 @@ class DvjParams {
     this.contactAsymmetryMs = 8,
     this.toeAngleIcDeg = 20,
     this.footProgressionDeg = 8,
-    this.noise = 0.0015,
+    this.noise = 0.001,
     this.dropouts = const [],
     this.dropFromBox = true,
     this.twoView = true,
@@ -268,6 +268,7 @@ SyntheticTrial generateDvj(DvjParams p) {
     if (!p.dropFromBox || t < tStep) return 0;
     if (t < tIc) return p.toeAngleIcDeg;
     if (t < tIc + 0.08) return _lerp(p.toeAngleIcDeg, 0, _smooth((t - tIc) / 0.08));
+    if (t >= tTo - 0.06 && t < tTo) return _lerp(0, 15, _smooth((t - tTo + 0.06) / 0.06));
     if (t >= tTo && t < tL2) return 15;
     if (t >= tL2 && t < tL2 + 0.08) return _lerp(15, 0, (t - tL2) / 0.08);
     return 0;
@@ -332,7 +333,9 @@ SyntheticTrial generateDvj(DvjParams p) {
 
     if (t < tIc) {
       // Airborne. The trailing (right) foot is held higher so it lands later.
-      final trail = side == Side.right ? math.max(0, tIcR - t) * 2.6 : 0.0;
+      // The trailing foot is held higher only by what it will descend during
+      // the contact asymmetry, so it touches down exactly that much later.
+      final trail = side == Side.right ? math.max(0, tIcR - math.max(t, tIcL)) * 2.6 : 0.0;
       final y = math.max(floor, (t < tIcL ? hangingY : _ankleHeight) + trail);
       return _V3(x, y, t < tIcL ? hangingZ : 0);
     }

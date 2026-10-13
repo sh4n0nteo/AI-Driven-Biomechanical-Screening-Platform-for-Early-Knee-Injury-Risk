@@ -77,4 +77,7 @@ abstract interface class ScreeningPipeline {
 
   /// True while results are synthetic; drives the "Demo data" pill.
   bool get isDemo;
+
+  /// Model build tag shown in the footer and provenance.
+  String get modelVersion;
 }

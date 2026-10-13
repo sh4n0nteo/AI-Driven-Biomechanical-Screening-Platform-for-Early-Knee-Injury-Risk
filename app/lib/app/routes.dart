@@ -1,0 +1,13 @@
+/// Route paths. Hash URLs (Flutter's web default) keep the static build
+/// working on any file server without rewrite rules.
+abstract final class Routes {
+  static const home = '/';
+  static const newScreening = '/new';
+  static const processing = '/processing';
+  static const results = '/results';
+  static const session = '/session';
+  static const methodology = '/methodology';
+  static const designSystem = '/design-system';
+
+  static String resultsFor(String id) => '$results/$id';
+}
