@@ -90,6 +90,29 @@ double fppa(LandmarkSequence s, int f, Side side) {
 }
 
 /// Stance width: ankle separation divided by shoulder width (front view).
+/// Medial knee position in the front view (LESS items 5 and 15): how far the
+/// knee sits medial to the straight line from the hip to the midfoot (midway
+/// between heel and toe), measured horizontally at the knee's height.
+///
+/// Measured against the hip-midfoot line rather than a vertical through the
+/// midfoot: when the feet are wider than the hips an aligned leg slants
+/// inward, so a vertical would flag most wide-stance landings.
+///
+/// Signed medial only: a knee lateral to the line returns 0. Normalised by
+/// hip width in the same frame, which, unlike thigh length, does not
+/// foreshorten in the front view as the knee bends.
+double kneeMedialOffset(LandmarkSequence s, int f, Side side) {
+  final hip = s.px(f, side.hip);
+  final knee = s.px(f, side.knee);
+  final midfoot = Px.mid(s.px(f, side.heel), s.px(f, side.footIndex));
+  final hipWidth = (s.px(f, PoseLandmark.leftHip).x - s.px(f, PoseLandmark.rightHip).x).abs();
+  final dy = midfoot.y - hip.y;
+  if (hipWidth == 0 || dy == 0) return 0;
+  final lineX = hip.x + (midfoot.x - hip.x) * ((knee.y - hip.y) / dy);
+  final medialDirection = (_midlineX(s, f) - hip.x).sign;
+  return math.max(0, (knee.x - lineX) * medialDirection / hipWidth);
+}
+
 double stanceWidthRatio(LandmarkSequence s, int f) {
   final ankles = (s.px(f, PoseLandmark.leftAnkle).x - s.px(f, PoseLandmark.rightAnkle).x).abs();
   final shoulders = (s.px(f, PoseLandmark.leftShoulder).x - s.px(f, PoseLandmark.rightShoulder).x).abs();

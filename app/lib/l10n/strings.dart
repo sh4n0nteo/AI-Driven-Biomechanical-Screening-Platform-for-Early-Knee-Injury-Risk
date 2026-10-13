@@ -83,17 +83,6 @@ abstract final class S {
   static const lessEstimated = 'Estimated';
   static const lessEstimatedTooltip =
       'Estimated from the frontal view only. A side view is needed to measure this directly.';
-  static const lessApproximated = 'Approximated';
-
-  /// Why an item is marked approximated; null for items scored by a rule.
-  static String? lessApproximation(int itemNumber) => switch (itemNumber) {
-    16 =>
-      'A rater judges how much the trunk, hips and knees give on landing. Approximated here from their summed '
-          'flexion from contact to peak knee flexion.',
-    17 =>
-      'A rater gives an overall impression. Approximated here from how many of items 1 to 16 are flagged.',
-    _ => null,
-  };
   static String lessPoints(int points) => points == 1 ? '1 pt' : '$points pts';
   static String lessJumpToFrame(int frame) => 'Show in player, frame $frame';
 
@@ -103,7 +92,7 @@ abstract final class S {
     'Hip flexion at initial contact',
     'Trunk flexion at initial contact',
     'Ankle plantar flexion at initial contact',
-    'Knee valgus at initial contact',
+    'Medial knee position at initial contact',
     'Lateral trunk flexion at initial contact',
     'Stance width: wide',
     'Stance width: narrow',
@@ -111,8 +100,8 @@ abstract final class S {
     'Foot position: toe-in',
     'Symmetric initial foot contact',
     'Knee flexion displacement',
-    'Hip flexion at peak knee flexion',
-    'Trunk flexion at peak knee flexion',
+    'Hip flexion displacement',
+    'Trunk flexion displacement',
     'Medial knee displacement',
     'Joint displacement',
     'Overall impression',
@@ -411,6 +400,7 @@ abstract final class S {
   static const unitMs = 'ms';
   static const unitFps = 'fps';
   static const unitShoulderWidth = '\u00D7 shoulder';
+  static const unitHipWidth = '\u00D7 hip width';
 
   // ---------------------------------------------------------------------------
   // Accessibility labels
@@ -552,18 +542,34 @@ abstract final class S {
   static const methodColSource = 'Source';
   static const tagPublished = 'Published';
   static const tagProvisional = 'Provisional';
-  static const tagApproximated = 'Approximated';
   static const tagOperationalised = 'Operationalised';
-  static const tagPublishedNote = 'A numeric criterion stated in the cited LESS publication.';
-  static const tagProvisionalNote =
-      'An operational choice for an item LESS defines visually. To be recalibrated on expert item-level '
-      'scores if they become available.';
-  static const tagApproximatedNote =
-      "A rater's holistic judgement. The rule approximates it from other measurements.";
-  static const sourceOperational = 'Operational choice';
-  static const sourceApproximation = 'Approximation';
-  static const tagOperationalisedNote =
-      'Follows the published definition, built from the other items. The overlap is part of LESS itself.';
+  static String tagLabel(LessItemSource s) => switch (s) {
+    LessItemSource.published => tagPublished,
+    LessItemSource.provisional => tagProvisional,
+    LessItemSource.operationalised => tagOperationalised,
+  };
+  static String tagNote(LessItemSource s) => switch (s) {
+    LessItemSource.published =>
+      'The rule is the published criterion: a number or a definition stated in the cited LESS publication.',
+    LessItemSource.provisional =>
+      'The rule needs a value LESS does not publish (a threshold, tolerance, margin or bands). An '
+          'operational choice, to be recalibrated on expert item-level scores if they become available.',
+    LessItemSource.operationalised =>
+      'Built from the published definition using the other items. The overlap with those items is part of '
+          'LESS itself, not an artefact of this implementation.',
+  };
+
+  /// Which part of an item's rule is published and which is chosen here.
+  static String basisNote(LessRuleBasis b) => switch (b) {
+    LessRuleBasis.numeric => citation(LessCitation.padua2009),
+    LessRuleBasis.definition => '${citation(LessCitation.padua2009)} (definition)',
+    LessRuleBasis.definitionTolerance => 'Published definition, provisional tolerance',
+    LessRuleBasis.definitionMargin => 'Published definition, provisional margin',
+    LessRuleBasis.operational => 'Provisional threshold',
+    LessRuleBasis.tolerance => 'Provisional tolerance',
+    LessRuleBasis.bands => 'Provisional bands (no published numbers)',
+    LessRuleBasis.rule => 'Built from the published definition',
+  };
 
   static String citation(LessCitation c) => switch (c) {
     LessCitation.padua2009 => 'Padua et al., 2009',
@@ -572,53 +578,90 @@ abstract final class S {
 
   static String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
 
-  /// The automated rule for each item, built from the configured thresholds.
+  static String _pct(double v) => '${(v * 100).round()}%';
+  static String _items(List<LessItem> items, {String conjunction = 'or'}) {
+    final n = [for (final i in items) '${i.number}'];
+    return n.length < 2 ? n.join() : '${n.sublist(0, n.length - 1).join(', ')} $conjunction ${n.last}';
+  }
+
+  /// The automated rule for each item, built from the installed rule set.
   static String lessRule(LessItem item) => switch (item) {
     LessItem.kneeFlexionIc => 'Error if knee flexion is below ${_n(LessRules.kneeFlexionIcMinDeg.value)}°',
-    LessItem.hipFlexionIc => 'Error if hip flexion is below ${_n(LessRules.hipFlexionIcMinDeg.value)}°',
-    LessItem.trunkFlexionIc => 'Error if trunk flexion is below ${_n(LessRules.trunkFlexionIcMinDeg.value)}°',
+    LessItem.hipFlexionIc =>
+      'Error if hip flexion is ${_n(LessRules.hipInLineMaxDeg.value)}° or less (thigh in line with trunk)',
+    LessItem.trunkFlexionIc =>
+      'Error if trunk flexion is ${_n(LessRules.trunkUprightMaxDeg.value)}° or less (trunk vertical or extended)',
     LessItem.anklePlantarFlexionIc =>
-      'Error if the foot is flatter than ${_n(LessRules.footAngleIcMinDeg.value)}° (not toe to heel)',
-    LessItem.kneeValgusIc =>
-      'Error if the knee projects more than ${_n(LessRules.fppaIcMaxDeg.value)}° inward (not over midfoot)',
+      'Error if the foot is flatter than ${_n(LessRules.toeFirstMinDeg.value)}° at contact (heel first or flat)',
+    LessItem.medialKneePositionIc =>
+      'Error if the knee is more than ${_n(LessRules.medialKneeTolerance.value)} hip widths medial to the '
+          'hip–midfoot line',
     LessItem.lateralTrunkFlexionIc =>
       'Error if the trunk leans sideways more than ${_n(LessRules.trunkLateralIcMaxDeg.value)}°',
     LessItem.stanceWidthWide =>
-      'Error if stance is wider than ${_n(LessRules.stanceWideMaxRatio.value)} shoulder widths',
+      'Error if the feet are more than ${_pct(LessRules.stanceWideMargin.value)} wider than shoulder width',
     LessItem.stanceWidthNarrow =>
-      'Error if stance is narrower than ${_n(LessRules.stanceNarrowMinRatio.value)} shoulder widths',
-    LessItem.footPositionToeIn => 'Error if the foot turns in more than ${_n(LessRules.toeInMaxDeg.value)}°',
+      'Error if the feet are more than ${_pct(LessRules.stanceNarrowMargin.value)} narrower than shoulder width',
     LessItem.footPositionToeOut =>
       'Error if the foot turns out more than ${_n(LessRules.toeOutMaxDeg.value)}°',
+    LessItem.footPositionToeIn => 'Error if the foot turns in more than ${_n(LessRules.toeInMaxDeg.value)}°',
     LessItem.symmetricFootContact =>
-      'Error if the feet land more than ${_n(LessRules.contactOffsetMaxMs.value)} ms apart',
+      'Error if the feet land more than ${_n(LessRules.contactOffsetMaxMs.value)} ms apart, or one lands '
+          'toe-first and the other does not',
     LessItem.kneeFlexionDisplacement =>
       'Error if the knee flexes less than ${_n(LessRules.kneeFlexionDisplacementMinDeg.value)}° after contact',
-    LessItem.hipFlexionAtPeak =>
-      'Error if hip flexion at peak knee flexion is below ${_n(LessRules.hipFlexionAtPeakMinDeg.value)}°',
-    LessItem.trunkFlexionAtPeak =>
-      'Error if trunk flexion at peak knee flexion is below ${_n(LessRules.trunkFlexionAtPeakMinDeg.value)}°',
-    LessItem.kneeValgusDisplacement =>
-      'Error if the knee moves more than ${_n(LessRules.valgusDisplacementMaxDeg.value)}° further inward',
+    LessItem.hipFlexionDisplacement => _notGreater('hip', LessRules.hipMinIncreaseDeg.value),
+    LessItem.trunkFlexionDisplacement => _notGreater('trunk', LessRules.trunkMinIncreaseDeg.value),
+    LessItem.medialKneeDisplacement =>
+      'Error if, at its most medial point, the knee is more than '
+          '${_n(LessRules.medialKneeDisplacementTolerance.value)} hip widths medial to the hip–midfoot line',
     LessItem.jointDisplacement =>
       'Trunk + hip + knee flexion from contact to peak: ${_n(LessRules.jointSoftMinSumDeg.value)}° or more is '
           'soft (0), ${_n(LessRules.jointStiffBelowSumDeg.value)}° to ${_n(LessRules.jointSoftMinSumDeg.value)}° '
           'average (1), below ${_n(LessRules.jointStiffBelowSumDeg.value)}° stiff (2)',
-    LessItem.overallImpression =>
-      'Items 1 to 16 flagged: ${_n(LessRules.overallPoorMinFlags.value)} or more is poor (2), '
-          '${_n(LessRules.overallAverageMinFlags.value)} or more is average (1), fewer is excellent (0)',
+    LessItem.overallImpression => _overallRule(LessRules.current.overallImpression),
   };
+
+  static String _notGreater(String segment, double v) => v == 0
+      ? 'Error if $segment flexion at peak knee flexion is not greater than at contact'
+      : 'Error if $segment flexion increases by ${_n(v)}° or less from contact to peak knee flexion';
+
+  static String _overallRule(OverallImpressionRule r) =>
+      'Excellent (0): soft landing (item 16 = 0) and none of items ${_items(r.frontalTransverseItems)} flagged. '
+      'Poor (2): item ${r.largeMotionItem.number} flagged, or a stiff landing (item 16 = 2) with any of them. '
+      'Otherwise average (1)';
+
+  static const methodMedialKneeNote =
+      "Medial knee position is measured relative to the hip–midfoot line, so stance width doesn't confound it "
+      '(a literal vertical through the midfoot flags most wide-stance landings).';
+  static String methodNormaliserNote(LengthNormaliser n) => switch (n) {
+    LengthNormaliser.hipWidth =>
+      'Frontal-plane distances are in hip widths, measured in the same frame. Unlike thigh length, hip width '
+          'does not shorten in the front view as the knee bends.',
+  };
+
+  /// What item 17's overlap with other items means for the score, derived
+  /// from the installed rule.
+  static String methodOverlapNote(OverallImpressionRule r) =>
+      'Item 17 reuses items ${_items([...r.frontalTransverseItems, LessItem.jointDisplacement], conjunction: 'and')}, '
+      'as the published definition does; the '
+      'overlap is part of LESS itself, not an artefact of this implementation. So a flagged item '
+      '${r.largeMotionItem.number} adds 3 points (1, plus 2 for item 17), and a stiff landing with any of those '
+      'items flagged scores at least 5 from them alone. A soft landing with none of them flagged scores 0 for '
+      'item 17.';
+  static const methodMedialRedundancyNote =
+      'Items 5 and 15 apply one rule at contact and at the most medial point, so a knee flagged at contact is '
+      'always flagged at item 15 too. With item 17 that is 4 points from one observation.';
 
   static const methodLimitationsTitle = 'Limitations';
   static const methodLimitations = <String>[
     'Single-view capture estimates knee flexion from the frontal view, to within about ±7°. '
-        'Hip, trunk and ankle items, and joint displacement (item 16), need the side view and are skipped.',
+        'Hip, trunk and ankle items and joint displacement (item 16) need the side view and are skipped; '
+        'item 17 is scored only when the missing items could not change it.',
     'Contact timing is limited by the frame rate: at 60 fps one frame is 16.7 ms, so item 11 is decided '
         'within one frame of its threshold.',
-    'Provisional thresholds are operational choices, not published criteria. They will be recalibrated '
+    'Provisional values are operational choices, not published criteria. They will be recalibrated '
         'if expert item-level scores become available.',
-    "Items 16 and 17 approximate a rater's judgement. Item 17 is derived from items 1 to 16, so it "
-        'partly counts the same errors twice.',
     'Angles are 2D projections in the camera image, so camera placement changes them.',
   ];
 

@@ -1,4 +1,5 @@
-/// LESS rule set: every threshold, band and tag the checklist uses.
+/// LESS rule set: every threshold, band, tag and rule parameter the
+/// checklist uses.
 ///
 /// The values live in `shared/less_rules.json` at the repository root, the
 /// one file the app and the Python pipeline both read. This file only parses
@@ -19,29 +20,62 @@ enum LessCitation {
 
 /// Where a single threshold value comes from.
 enum ThresholdSource {
-  /// A numeric criterion stated in the cited LESS publication.
+  /// Stated in the cited LESS publication (a number, or a definition such as
+  /// "not greater than at initial contact").
   published,
 
-  /// An operational choice for a criterion LESS states visually. To be
-  /// recalibrated on expert item-level scores if they become available.
+  /// An operational choice. To be recalibrated on expert item-level scores
+  /// if they become available.
   provisional,
 }
 
-/// How faithfully an item's automated rule follows the published item.
+/// An item's status in the rule table.
 enum LessItemSource {
-  /// Every threshold the rule uses is a published LESS criterion.
+  /// The rule is the published criterion.
   published,
 
-  /// The rule turns a visual criterion into a provisional threshold.
+  /// The rule needs at least one provisional value (a threshold, tolerance,
+  /// margin or band).
   provisional,
 
-  /// The item is a rater's judgement; the rule approximates it from a
-  /// related measurement.
-  approximated,
-
-  /// The rule follows the published definition, built from the other items'
-  /// measurements.
+  /// The rule is built from the published definition and the other items.
   operationalised,
+}
+
+/// Which part of an item's rule is published and which is an operational
+/// choice. Shown as the item's source on the Methodology page.
+enum LessRuleBasis {
+  /// A published numeric criterion.
+  numeric,
+
+  /// A published definition with no number to choose (e.g. "not greater
+  /// than at initial contact").
+  definition,
+
+  /// A published geometric definition with a provisional tolerance.
+  definitionTolerance,
+
+  /// A published definition with a provisional margin.
+  definitionMargin,
+
+  /// A visual criterion turned into a provisional threshold.
+  operational,
+
+  /// A provisional tolerance on a published criterion.
+  tolerance,
+
+  /// Provisional bands; no published numbers exist.
+  bands,
+
+  /// Built from the published definition and the other items.
+  rule,
+}
+
+/// Body length frontal-plane distances are divided by.
+enum LengthNormaliser {
+  /// Hip width in the same frame. Thigh length foreshortens in the front view
+  /// as the knee bends; hip width does not.
+  hipWidth,
 }
 
 class RuleThreshold {
@@ -52,11 +86,27 @@ class RuleThreshold {
   final LessCitation? citation;
 }
 
+/// Item 17's definition-based rule: 0 if item 16 is 0 and none of
+/// [frontalTransverseItems] is flagged; 2 if [largeMotionItem] is flagged,
+/// or item 16 is 2 and any of [frontalTransverseItems] is flagged; else 1.
+class OverallImpressionRule {
+  const OverallImpressionRule({required this.frontalTransverseItems, required this.largeMotionItem});
+
+  final List<LessItem> frontalTransverseItems;
+  final LessItem largeMotionItem;
+}
+
 /// One item's entry in the rule set.
 class LessItemSpec {
-  const LessItemSpec({required this.tag, required this.maxPoints, required this.thresholds});
+  const LessItemSpec({
+    required this.tag,
+    required this.basis,
+    required this.maxPoints,
+    required this.thresholds,
+  });
 
   final LessItemSource tag;
+  final LessRuleBasis basis;
   final int maxPoints;
 
   /// Keyed by the names used in the JSON (e.g. `minDeg`).
@@ -80,7 +130,9 @@ class LessRules {
     required this.cutoff,
     required this.cutoffCitation,
     required this.sensitivityCutoffs,
+    required this.lengthNormaliser,
     required this.items,
+    required this.overallImpression,
   });
 
   factory LessRules.fromJson(Object? json) {
@@ -94,6 +146,8 @@ class LessRules {
 
     T byName<T extends Enum>(List<T> values, String name, String where) =>
         values.where((v) => v.name == name).firstOrNull ?? fail('$where: unknown value "$name"');
+    LessItem byNumber(Object? n, String where) =>
+        LessItem.values.where((i) => i.number == n).firstOrNull ?? fail('$where: no item $n');
 
     final root = obj(json, 'root');
     final cutoff = obj(root['cutoff'], 'cutoff');
@@ -104,6 +158,7 @@ class LessRules {
       fail('expected ${LessItem.values.length} items, found ${rawItems.length}');
     }
     final items = <LessItem, LessItemSpec>{};
+    OverallImpressionRule? overall;
     for (final (i, raw) in rawItems.indexed) {
       final where = 'items[$i]';
       final o = obj(raw, where);
@@ -114,8 +169,7 @@ class LessRules {
       if (i != item.index) fail('$where: items must be in published order');
 
       final rawThresholds = obj(o['thresholds'], '$where.thresholds');
-      if (rawThresholds.keys.toSet().difference(expectedKeys[item]!).isNotEmpty ||
-          expectedKeys[item]!.difference(rawThresholds.keys.toSet()).isNotEmpty) {
+      if (!_setEquals(rawThresholds.keys.toSet(), expectedKeys[item]!)) {
         fail('$where.thresholds must be exactly ${expectedKeys[item]}');
       }
       final thresholds = <String, RuleThreshold>{};
@@ -132,21 +186,57 @@ class LessRules {
       }
 
       final tag = byName(LessItemSource.values, read<String>(o, 'tag', where), where);
-      final allPublished = thresholds.values.every((t) => t.source == ThresholdSource.published);
-      if (tag == LessItemSource.published && !allPublished) {
-        fail('$where: tagged published but uses provisional values');
-      }
-      if (tag == LessItemSource.provisional && allPublished) {
-        fail('$where: tagged provisional but fully published');
+      final basis = byName(LessRuleBasis.values, read<String>(o, 'basis', where), where);
+      final anyProvisional = thresholds.values.any((t) => t.source == ThresholdSource.provisional);
+      final consistent = switch (tag) {
+        LessItemSource.published =>
+          !anyProvisional && (basis == LessRuleBasis.numeric || basis == LessRuleBasis.definition),
+        LessItemSource.provisional =>
+          anyProvisional &&
+              const {
+                LessRuleBasis.operational,
+                LessRuleBasis.definitionTolerance,
+                LessRuleBasis.definitionMargin,
+                LessRuleBasis.tolerance,
+                LessRuleBasis.bands,
+              }.contains(basis),
+        LessItemSource.operationalised => basis == LessRuleBasis.rule,
+      };
+      if (!consistent) fail('$where: tag "${tag.name}" does not match basis "${basis.name}" and its values');
+
+      if (item == LessItem.overallImpression) {
+        final rule = obj(o['rule'], '$where.rule');
+        final set = [
+          for (final n in read<List<Object?>>(rule, 'frontalTransverseItems', '$where.rule'))
+            byNumber(n, '$where.rule'),
+        ];
+        final large = byNumber(rule['largeMotionItem'], '$where.rule');
+        if (set.contains(item) || set.contains(LessItem.jointDisplacement) || !set.contains(large)) {
+          fail('$where.rule: frontalTransverseItems must exclude 16 and 17 and include largeMotionItem');
+        }
+        overall = OverallImpressionRule(
+          frontalTransverseItems: List.unmodifiable(set),
+          largeMotionItem: large,
+        );
+      } else if (o.containsKey('rule')) {
+        fail('$where: only item 17 has a rule block');
       }
 
       items[item] = LessItemSpec(
         tag: tag,
+        basis: basis,
         maxPoints: read<num>(o, 'maxPoints', where).toInt(),
         thresholds: Map.unmodifiable(thresholds),
       );
     }
 
+    // Items 5 and 15 are one geometric rule at two moments: same tolerance.
+    double tolerance(LessItem i) => items[i]!.thresholds['medialToleranceHipWidths']!.value;
+    if (tolerance(LessItem.medialKneePositionIc) != tolerance(LessItem.medialKneeDisplacement)) {
+      fail('items 5 and 15 must share one medial tolerance');
+    }
+
+    final normaliser = obj(root['lengthNormaliser'], 'lengthNormaliser');
     return LessRules._(
       version: read<String>(root, 'version', 'root'),
       cutoff: read<num>(cutoff, 'value', 'cutoff').toInt(),
@@ -154,7 +244,13 @@ class LessRules {
       sensitivityCutoffs: List.unmodifiable(
         read<List<Object?>>(root, 'sensitivityCutoffs', 'root').map((v) => (v as num).toInt()),
       ),
+      lengthNormaliser: byName(
+        LengthNormaliser.values,
+        read<String>(normaliser, 'value', 'lengthNormaliser'),
+        'lengthNormaliser',
+      ),
       items: Map.unmodifiable(items),
+      overallImpression: overall ?? fail('item 17 needs a rule block'),
     );
   }
 
@@ -166,29 +262,33 @@ class LessRules {
 
   /// Reported on the Methodology page only; never decide a verdict.
   final List<int> sensitivityCutoffs;
+  final LengthNormaliser lengthNormaliser;
   final Map<LessItem, LessItemSpec> items;
+  final OverallImpressionRule overallImpression;
 
   /// The threshold names each item's rule reads. The parser rejects a file
   /// whose items carry other names, so a renamed or missing key fails loudly.
   static const Map<LessItem, Set<String>> expectedKeys = {
     LessItem.kneeFlexionIc: {'minDeg'},
-    LessItem.hipFlexionIc: {'minDeg'},
-    LessItem.trunkFlexionIc: {'minDeg'},
-    LessItem.anklePlantarFlexionIc: {'minFootAngleDeg'},
-    LessItem.kneeValgusIc: {'maxFppaDeg'},
+    LessItem.hipFlexionIc: {'inLineMaxDeg'},
+    LessItem.trunkFlexionIc: {'uprightMaxDeg'},
+    LessItem.anklePlantarFlexionIc: {'toeFirstMinDeg'},
+    LessItem.medialKneePositionIc: {'medialToleranceHipWidths'},
     LessItem.lateralTrunkFlexionIc: {'maxDeg'},
-    LessItem.stanceWidthWide: {'maxShoulderWidths'},
-    LessItem.stanceWidthNarrow: {'minShoulderWidths'},
+    LessItem.stanceWidthWide: {'marginShoulderWidths'},
+    LessItem.stanceWidthNarrow: {'marginShoulderWidths'},
     LessItem.footPositionToeOut: {'maxExternalRotationDeg'},
     LessItem.footPositionToeIn: {'maxInternalRotationDeg'},
     LessItem.symmetricFootContact: {'maxContactOffsetMs'},
     LessItem.kneeFlexionDisplacement: {'minDeg'},
-    LessItem.hipFlexionAtPeak: {'minDeg'},
-    LessItem.trunkFlexionAtPeak: {'minDeg'},
-    LessItem.kneeValgusDisplacement: {'maxFppaIncreaseDeg'},
+    LessItem.hipFlexionDisplacement: {'minIncreaseDeg'},
+    LessItem.trunkFlexionDisplacement: {'minIncreaseDeg'},
+    LessItem.medialKneeDisplacement: {'medialToleranceHipWidths'},
     LessItem.jointDisplacement: {'softMinSumDeg', 'stiffBelowSumDeg'},
-    LessItem.overallImpression: {'averageMinFlags', 'poorMinFlags'},
+    LessItem.overallImpression: <String>{},
   };
+
+  static bool _setEquals(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
 
   // ---------------------------------------------------------------------------
   // The installed rule set
@@ -208,23 +308,22 @@ class LessRules {
   static RuleThreshold _t(LessItem item, String key) => current.threshold(item, key);
 
   static RuleThreshold get kneeFlexionIcMinDeg => _t(LessItem.kneeFlexionIc, 'minDeg');
-  static RuleThreshold get hipFlexionIcMinDeg => _t(LessItem.hipFlexionIc, 'minDeg');
-  static RuleThreshold get trunkFlexionIcMinDeg => _t(LessItem.trunkFlexionIc, 'minDeg');
-  static RuleThreshold get footAngleIcMinDeg => _t(LessItem.anklePlantarFlexionIc, 'minFootAngleDeg');
-  static RuleThreshold get fppaIcMaxDeg => _t(LessItem.kneeValgusIc, 'maxFppaDeg');
+  static RuleThreshold get hipInLineMaxDeg => _t(LessItem.hipFlexionIc, 'inLineMaxDeg');
+  static RuleThreshold get trunkUprightMaxDeg => _t(LessItem.trunkFlexionIc, 'uprightMaxDeg');
+  static RuleThreshold get toeFirstMinDeg => _t(LessItem.anklePlantarFlexionIc, 'toeFirstMinDeg');
+  static RuleThreshold get medialKneeTolerance =>
+      _t(LessItem.medialKneePositionIc, 'medialToleranceHipWidths');
   static RuleThreshold get trunkLateralIcMaxDeg => _t(LessItem.lateralTrunkFlexionIc, 'maxDeg');
-  static RuleThreshold get stanceWideMaxRatio => _t(LessItem.stanceWidthWide, 'maxShoulderWidths');
-  static RuleThreshold get stanceNarrowMinRatio => _t(LessItem.stanceWidthNarrow, 'minShoulderWidths');
+  static RuleThreshold get stanceWideMargin => _t(LessItem.stanceWidthWide, 'marginShoulderWidths');
+  static RuleThreshold get stanceNarrowMargin => _t(LessItem.stanceWidthNarrow, 'marginShoulderWidths');
   static RuleThreshold get toeOutMaxDeg => _t(LessItem.footPositionToeOut, 'maxExternalRotationDeg');
   static RuleThreshold get toeInMaxDeg => _t(LessItem.footPositionToeIn, 'maxInternalRotationDeg');
   static RuleThreshold get contactOffsetMaxMs => _t(LessItem.symmetricFootContact, 'maxContactOffsetMs');
   static RuleThreshold get kneeFlexionDisplacementMinDeg => _t(LessItem.kneeFlexionDisplacement, 'minDeg');
-  static RuleThreshold get hipFlexionAtPeakMinDeg => _t(LessItem.hipFlexionAtPeak, 'minDeg');
-  static RuleThreshold get trunkFlexionAtPeakMinDeg => _t(LessItem.trunkFlexionAtPeak, 'minDeg');
-  static RuleThreshold get valgusDisplacementMaxDeg =>
-      _t(LessItem.kneeValgusDisplacement, 'maxFppaIncreaseDeg');
+  static RuleThreshold get hipMinIncreaseDeg => _t(LessItem.hipFlexionDisplacement, 'minIncreaseDeg');
+  static RuleThreshold get trunkMinIncreaseDeg => _t(LessItem.trunkFlexionDisplacement, 'minIncreaseDeg');
+  static RuleThreshold get medialKneeDisplacementTolerance =>
+      _t(LessItem.medialKneeDisplacement, 'medialToleranceHipWidths');
   static RuleThreshold get jointSoftMinSumDeg => _t(LessItem.jointDisplacement, 'softMinSumDeg');
   static RuleThreshold get jointStiffBelowSumDeg => _t(LessItem.jointDisplacement, 'stiffBelowSumDeg');
-  static RuleThreshold get overallAverageMinFlags => _t(LessItem.overallImpression, 'averageMinFlags');
-  static RuleThreshold get overallPoorMinFlags => _t(LessItem.overallImpression, 'poorMinFlags');
 }

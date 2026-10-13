@@ -30,18 +30,18 @@ LessResult _less(DvjParams p) {
   return scoreLess(extractFeatures(pose, k, e), e);
 }
 
-DvjParams _variantOfA({double? stance, double? trunkIc}) {
+DvjParams _variantOfA({double? icValgus, double? peakValgus, double? contactAsymmetryMs}) {
   final a = DemoTrial.a.params;
   return DvjParams(
     seed: a.seed,
     icKneeFlexionDeg: a.icKneeFlexionDeg,
     peakKneeFlexionDeg: a.peakKneeFlexionDeg,
-    icValgusDeg: a.icValgusDeg,
-    peakValgusDeg: a.peakValgusDeg,
-    trunkLeanIcDeg: trunkIc ?? a.trunkLeanIcDeg,
+    icValgusDeg: icValgus ?? a.icValgusDeg,
+    peakValgusDeg: peakValgus ?? a.peakValgusDeg,
+    trunkLeanIcDeg: a.trunkLeanIcDeg,
     trunkLeanPeakDeg: a.trunkLeanPeakDeg,
-    stanceWidthRatio: stance ?? a.stanceWidthRatio,
-    contactAsymmetryMs: a.contactAsymmetryMs,
+    stanceWidthRatio: a.stanceWidthRatio,
+    contactAsymmetryMs: contactAsymmetryMs ?? a.contactAsymmetryMs,
   );
 }
 
@@ -93,8 +93,8 @@ void main() {
       expect(r.risk.band, ConfidenceBand.high);
     });
 
-    test('LESS score is 7, so the LESS checklist agrees', () {
-      expect(r.explanation!.less.score, 7);
+    test('LESS score is 8, so the LESS checklist agrees', () {
+      expect(r.explanation!.less.score, 8);
       expect(r.checklistDisagrees, isFalse);
       expect(r.explanation!.less.flagged, isTrue);
       expect(r.explanation!.less.isPartial, isFalse);
@@ -135,7 +135,7 @@ void main() {
       }
       expect(
         less.items.where((i) => i.state == LessItemState.notMeasurable).map((i) => i.item.number),
-        containsAll([2, 3, 4, 13, 14, 16]),
+        containsAll([2, 3, 4, 13, 14, 16, 17]),
       );
       expect(less.isPartial, isTrue);
       expect(less.flagged, isFalse);
@@ -162,9 +162,9 @@ void main() {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.d));
 
-    test('model flags the landing; checklist scores 3', () {
+    test('model flags the landing; checklist scores 4', () {
       expect(r.verdict, Verdict.elevatedPattern);
-      expect(r.explanation!.less.score, 3);
+      expect(r.explanation!.less.score, 4);
       expect(r.explanation!.less.flagged, isFalse);
     });
 
@@ -185,21 +185,34 @@ void main() {
   });
 
   group('LESS cut-off on real pipeline output (score >= 5 is flagged)', () {
-    // Trial A flags items 1, 2, 3, 5 and 8 (5 flags), so item 17 is 2:
-    // score 7. With a normal stance width it loses item 8, and with 4 flags
-    // item 17 drops to 1: 7 -> 5.
-    test('a trial scoring exactly 5 is flagged', () {
-      final less = _less(_variantOfA(stance: 1.0));
-      expect(less.score, 5);
-      expect(less.flagged, isTrue);
+    // Trial A without its knee valgus flags items 1, 2, 3 and 8 on a soft
+    // landing with no frontal or transverse error, so item 17 is 0: score 4.
+    test('a trial scoring 4 is not flagged', () {
+      final less = _less(_variantOfA(icValgus: 2, peakValgus: 3));
+      expect(less.score, 4);
+      expect(
+        [
+          for (final r in less.items)
+            if (r.points > 0) r.item.number,
+        ],
+        [1, 2, 3, 8],
+      );
+      expect(less.flagged, isFalse);
     });
 
-    // ...and with more trunk lean at contact item 3 clears (3 flags, item 17
-    // stays 1): 5 -> 4.
-    test('a trial scoring 4 is not flagged', () {
-      final less = _less(_variantOfA(stance: 1.0, trunkIc: 12));
-      expect(less.score, 4);
-      expect(less.flagged, isFalse);
+    // ...and with the feet landing 35 ms apart, item 11 adds one point (it is
+    // not a frontal or transverse item, so item 17 stays 0): 4 -> 5.
+    test('a trial scoring exactly 5 is flagged', () {
+      final less = _less(_variantOfA(icValgus: 2, peakValgus: 3, contactAsymmetryMs: 35));
+      expect(less.score, 5);
+      expect(
+        [
+          for (final r in less.items)
+            if (r.points > 0) r.item.number,
+        ],
+        [1, 2, 3, 8, 11],
+      );
+      expect(less.flagged, isTrue);
     });
   });
 

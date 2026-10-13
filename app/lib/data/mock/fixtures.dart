@@ -12,8 +12,9 @@ import 'synthetic_dvj.dart';
 /// C: unable to assess: foot landmarks below the confidence gate during the
 ///    landing.
 /// D: the model and the LESS checklist disagree. Knees cave in at contact
-///    and the feet land out of step, but the landing is otherwise soft and
-///    well flexed: the model flags it, the checklist scores 3.
+///    and keep moving in, but the landing is otherwise soft and well flexed:
+///    the model weighs the knee motion heavily and flags it; the checklist
+///    scores 4 (items 5, 15 and 17).
 /// E: unable to assess: no landing found (the athlete squats on the floor
 ///    instead of dropping from the box). Drives the second failure screen.
 enum DemoTrial {
@@ -69,13 +70,14 @@ enum DemoTrial {
     ),
     DemoTrial.d => const DvjParams(
       seed: 4404,
-      icKneeFlexionDeg: 33,
+      icKneeFlexionDeg: 31,
       peakKneeFlexionDeg: 92,
       icValgusDeg: 16,
-      peakValgusDeg: 19,
+      peakValgusDeg: 24,
+      trunkLeanIcDeg: 13,
       trunkLeanPeakDeg: 50,
-      stanceWidthRatio: 0.95,
-      contactAsymmetryMs: 30,
+      stanceWidthRatio: 0.88,
+      contactAsymmetryMs: 12,
     ),
     DemoTrial.e => const DvjParams(seed: 5505, dropFromBox: false),
   };
