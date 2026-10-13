@@ -32,6 +32,12 @@ void main() {
     expect(hits, isEmpty, reason: 'Banned wording found:\n${hits.join('\n')}');
   });
 
+  test('the classifier cut-off is never described as not hand-picked', () {
+    // It is selected on validation data; see decisionThreshold.
+    final hits = scan(dartFiles, RegExp(r'hand-?picked', caseSensitive: false));
+    expect(hits, isEmpty, reason: 'Wording found:\n${hits.join('\n')}');
+  });
+
   test('rule 5: no browser storage or persistence APIs referenced', () {
     final storage = RegExp(
       r'localStorage|sessionStorage|indexedDB|IDBFactory|document\.cookie|\.cookie\b|'

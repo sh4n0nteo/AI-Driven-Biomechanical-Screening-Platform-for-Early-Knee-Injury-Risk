@@ -130,14 +130,19 @@ class MockScreeningPipeline implements ScreeningPipeline {
     yield* stage(PipelineStage.score);
     final output = const MockRiskModel().evaluate(features);
     final score = output.score;
+    final verdict = verdictFor(score);
+    // The rule-based checklist is scored here, not in M6, because the
+    // confidence band depends on whether it agrees with the classifier.
+    final less = scoreLess(features, events);
     final risk = RiskOutput(
-      verdict: verdictFor(score),
+      verdict: verdict,
       score: score,
       logit: output.logit,
       band: confidenceFor(
         score: score,
         config: effectiveConfig,
         minimumLandmarkConfidence: quality.minimumGroupConfidence,
+        checklistAgrees: checklistAgrees(verdict, less),
       ),
     );
     yield StageCompleted(PipelineStage.score, stageMs[PipelineStage.score]!);
@@ -147,7 +152,7 @@ class MockScreeningPipeline implements ScreeningPipeline {
     final explanation = Explanation(
       baseValue: output.baseValue,
       attributions: output.attributions,
-      less: scoreLess(features, events),
+      less: less,
     );
     yield StageCompleted(PipelineStage.explain, stageMs[PipelineStage.explain]!);
 

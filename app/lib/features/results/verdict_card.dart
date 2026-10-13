@@ -45,6 +45,10 @@ class VerdictCard extends StatelessWidget {
               AppChip(label: S.captureName(r.config), icon: AppIcons.camera),
             ],
           ),
+          if (r.checklistDisagrees) ...[
+            const SizedBox(height: Space.x3),
+            const Callout(icon: AppIcons.disagree, body: S.checklistDisagrees),
+          ],
           if (r.config == CaptureConfig.singleViewFrontal) ...[
             const SizedBox(height: Space.x3),
             const Callout(body: S.singleViewNote),

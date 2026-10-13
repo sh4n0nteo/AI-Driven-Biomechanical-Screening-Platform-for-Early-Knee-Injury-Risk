@@ -10,13 +10,17 @@ import 'synthetic_dvj.dart';
 ///    sagittal items estimated or not measurable).
 /// C: unable to assess: foot landmarks below the confidence gate during the
 ///    landing.
-/// D: unable to assess: no landing found (the athlete squats on the floor
+/// D: the model and the LESS checklist disagree. Knees cave in at contact
+///    and the feet land out of step, but the landing is otherwise soft and
+///    well flexed: the model flags it, the checklist scores 3.
+/// E: unable to assess: no landing found (the athlete squats on the floor
 ///    instead of dropping from the box). Drives the second failure screen.
 enum DemoTrial {
   a('A', CaptureConfig.twoView),
   b('B', CaptureConfig.singleViewFrontal),
   c('C', CaptureConfig.twoView),
-  d('D', CaptureConfig.twoView);
+  d('D', CaptureConfig.twoView),
+  e('E', CaptureConfig.twoView);
 
   const DemoTrial(this.id, this.config);
 
@@ -32,7 +36,7 @@ enum DemoTrial {
       peakKneeFlexionDeg: 80,
       icValgusDeg: 20,
       peakValgusDeg: 19,
-      trunkLeanIcDeg: 25,
+      trunkLeanIcDeg: 15,
       trunkLeanPeakDeg: 40,
       stanceWidthRatio: 0.78,
       contactAsymmetryMs: 20,
@@ -62,7 +66,16 @@ enum DemoTrial {
         ),
       ],
     ),
-    DemoTrial.d => const DvjParams(seed: 4404, dropFromBox: false),
+    DemoTrial.d => const DvjParams(
+      seed: 4404,
+      icKneeFlexionDeg: 33,
+      peakKneeFlexionDeg: 92,
+      icValgusDeg: 14,
+      peakValgusDeg: 17,
+      stanceWidthRatio: 0.95,
+      contactAsymmetryMs: 30,
+    ),
+    DemoTrial.e => const DvjParams(seed: 5505, dropFromBox: false),
   };
 
   /// Simulated stage durations (ms). A's total is 8.4 s.
@@ -84,6 +97,14 @@ enum DemoTrial {
       PipelineStage.explain: 1650,
     },
     DemoTrial.c => const {PipelineStage.validate: 205, PipelineStage.pose: 4890},
-    DemoTrial.d => const {PipelineStage.validate: 190, PipelineStage.pose: 4980, PipelineStage.events: 260},
+    DemoTrial.d => const {
+      PipelineStage.validate: 204,
+      PipelineStage.pose: 4870,
+      PipelineStage.events: 320,
+      PipelineStage.kinematics: 395,
+      PipelineStage.score: 250,
+      PipelineStage.explain: 1980,
+    },
+    DemoTrial.e => const {PipelineStage.validate: 190, PipelineStage.pose: 4980, PipelineStage.events: 260},
   };
 }

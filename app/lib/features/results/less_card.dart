@@ -43,6 +43,7 @@ class _LessCardState extends State<LessCard> {
                 state: rowStateOf(r.state),
                 points: r.points,
                 estimated: r.basis == MeasurementBasis.estimated && r.state != LessItemState.notMeasurable,
+                approximation: S.lessApproximation(r.item.number),
                 frame: r.frame == null ? null : r.frame! + 1,
                 selected: _selected == r.item,
                 onTap: r.frame == null

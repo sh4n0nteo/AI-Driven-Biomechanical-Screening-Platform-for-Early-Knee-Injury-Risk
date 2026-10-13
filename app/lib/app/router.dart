@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../features/capture/new_screening_page.dart';
 import '../features/design_system_gallery/gallery_page.dart';
 import '../features/home/home_page.dart';
+import '../features/methodology/methodology_page.dart';
 import '../features/placeholder_page.dart';
 import '../features/processing/processing_page.dart';
 import '../features/results/results_page.dart';
@@ -30,7 +31,7 @@ GoRouter buildRouter() => GoRouter(
           pageBuilder: (_, s) => _page(s, ResultsPage(id: s.pathParameters['id']!)),
         ),
         GoRoute(path: Routes.session, pageBuilder: (_, s) => _page(s, const PlaceholderPage())),
-        GoRoute(path: Routes.methodology, pageBuilder: (_, s) => _page(s, const PlaceholderPage())),
+        GoRoute(path: Routes.methodology, pageBuilder: (_, s) => _page(s, const MethodologyPage())),
       ],
     ),
     GoRoute(path: Routes.designSystem, builder: (_, _) => const GalleryPage()),

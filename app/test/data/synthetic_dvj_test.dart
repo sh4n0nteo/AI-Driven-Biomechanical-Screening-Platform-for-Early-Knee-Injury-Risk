@@ -60,7 +60,7 @@ void main() {
   });
 
   test('no drop from the box means no landing is detected', () {
-    final trial = generateDvj(DemoTrial.d.params);
+    final trial = generateDvj(DemoTrial.e.params);
     expect(detectLandingEvents(trial.pose, KinematicSeries.fromPose(trial.pose)), isNull);
   });
 }

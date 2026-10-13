@@ -161,6 +161,7 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
                 (DemoTrial.b, S.demoTrialB),
                 (DemoTrial.c, S.demoTrialC),
                 (DemoTrial.d, S.demoTrialD),
+                (DemoTrial.e, S.demoTrialE),
               ]) ...[
                 AppButton(
                   label: label,
