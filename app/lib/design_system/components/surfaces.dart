@@ -1,4 +1,5 @@
-import 'dart:ui' show PathMetric;
+import 'dart:typed_data';
+import 'dart:ui' show PathMetric, PointMode;
 
 import 'package:flutter/material.dart';
 
@@ -112,7 +113,6 @@ class AppCard extends StatelessWidget {
       ),
     );
 
-    final marks = context.instrument;
     final decorated = _HoverBorder(
       enabled: onTap != null,
       builder: (hovered) {
@@ -127,12 +127,10 @@ class AppCard extends StatelessWidget {
           child: content,
         );
         // Marks sit on the border's corners, outside the content.
-        return marks
-            ? CustomPaint(
-                foregroundPainter: CornerMarksPainter(color: p.markNeutral),
-                child: box,
-              )
-            : box;
+        return CustomPaint(
+          foregroundPainter: CornerMarksPainter(color: p.markNeutral),
+          child: box,
+        );
       },
     );
 
@@ -223,15 +221,13 @@ class SectionLabel extends StatelessWidget {
     header: true,
     child: Text(
       text.toUpperCase(),
-      style: (context.instrument ? TypeScale.monoLabel : TypeScale.label).copyWith(
-        color: color ?? context.palette.textSecondary,
-      ),
+      style: TypeScale.monoLabel.copyWith(color: color ?? context.palette.textSecondary),
     ),
   );
 }
 
-/// Page or section heading. In the instrument layer it carries a mono index
-/// ("01") above the title, like a numbered figure in a technical document.
+/// Page or section heading, with an optional mono index ("01") above the
+/// title, like a numbered figure in a technical document.
 class SectionHeading extends StatelessWidget {
   const SectionHeading(this.title, {super.key, this.index});
 
@@ -242,7 +238,7 @@ class SectionHeading extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final heading = Text(title, style: TypeScale.h2.copyWith(color: p.textPrimary));
-    if (!context.instrument || index == null) return Semantics(header: true, child: heading);
+    if (index == null) return Semantics(header: true, child: heading);
     return Semantics(
       header: true,
       child: Column(
@@ -264,7 +260,7 @@ class SectionHeading extends StatelessWidget {
 }
 
 /// Short L-shaped marks at each corner, like registration marks on a
-/// technical drawing. Instrument layer only.
+/// technical drawing.
 class CornerMarksPainter extends CustomPainter {
   const CornerMarksPainter({required this.color, this.length = 7});
 
@@ -300,46 +296,74 @@ class CornerMarksPainter extends CustomPainter {
   bool shouldRepaint(CornerMarksPainter old) => old.color != color || old.length != length;
 }
 
-/// Page background. In the instrument layer it carries a faint dot grid, the
-/// "graph paper" a measurement tool sits on; otherwise a flat fill.
+/// Page background: the bg colour with a faint dot grid, the "graph paper" a
+/// measurement tool sits on.
+///
+/// Place it BEHIND a scroll view (e.g. in a Stack), never inside one: the
+/// grid is sized to the viewport, isolated in a RepaintBoundary and marked
+/// complex, so the engine rasterises it once and reuses it on every scroll
+/// frame. Painting it inside scrolling content repaints thousands of dots per
+/// frame, which is what made the first version lag.
 class PageBackdrop extends StatelessWidget {
-  const PageBackdrop({super.key, required this.child});
-
-  final Widget child;
+  const PageBackdrop({super.key});
 
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    return ColoredBox(
-      color: p.bg,
-      child: context.instrument
-          ? CustomPaint(
-              painter: _DotGridPainter(color: p.borderStrong),
-              child: child,
-            )
-          : child,
+    return RepaintBoundary(
+      child: CustomPaint(
+        painter: _DotGridPainter(dot: p.borderStrong, background: p.bg),
+        isComplex: true,
+        child: const SizedBox.expand(),
+      ),
     );
   }
 }
 
 class _DotGridPainter extends CustomPainter {
-  const _DotGridPainter({required this.color});
+  _DotGridPainter({required this.dot, required this.background});
 
-  final Color color;
+  final Color dot;
+  final Color background;
   static const double _step = 24;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    for (var y = _step; y < size.height; y += _step) {
-      for (var x = _step; x < size.width; x += _step) {
-        canvas.drawRect(Rect.fromLTWH(x, y, 1, 1), paint);
+  Size? _cachedSize;
+  Float32List? _points;
+
+  /// All dot positions for [size], computed once per size and drawn with a
+  /// single drawRawPoints call.
+  Float32List _pointsFor(Size size) {
+    final cached = _points;
+    if (_cachedSize == size && cached != null) return cached;
+    final cols = (size.width / _step).floor();
+    final rows = (size.height / _step).floor();
+    final list = Float32List(cols * rows * 2);
+    var i = 0;
+    for (var r = 1; r <= rows; r++) {
+      for (var c = 1; c <= cols; c++) {
+        list[i++] = c * _step + 0.5;
+        list[i++] = r * _step + 0.5;
       }
     }
+    _cachedSize = size;
+    return _points = list;
   }
 
   @override
-  bool shouldRepaint(_DotGridPainter old) => old.color != color;
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = background);
+    canvas.drawRawPoints(
+      PointMode.points,
+      _pointsFor(size),
+      Paint()
+        ..color = dot
+        ..strokeWidth = 1
+        ..strokeCap = StrokeCap.square,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DotGridPainter old) => old.dot != dot || old.background != background;
 }
 
 /// Keyboard key cap for shortcut hints.

@@ -9,12 +9,7 @@ enum _GalleryMode { light, dark, sideBySide }
 /// /design-system: every token and component in every state, rendered from
 /// the same tokens in light and dark. Used for review and thesis figures.
 class GalleryPage extends StatefulWidget {
-  const GalleryPage({super.key, this.initialAccent, this.initialInstrument});
-
-  /// From `/design-system?accent=volt&details=instrument`, so each candidate
-  /// has a shareable URL.
-  final AccentScheme? initialAccent;
-  final bool? initialInstrument;
+  const GalleryPage({super.key});
 
   @override
   State<GalleryPage> createState() => _GalleryPageState();
@@ -22,8 +17,6 @@ class GalleryPage extends StatefulWidget {
 
 class _GalleryPageState extends State<GalleryPage> {
   _GalleryMode? _mode;
-  late AccentScheme _accent = widget.initialAccent ?? appAccent;
-  late bool _instrument = widget.initialInstrument ?? appInstrumentDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -35,26 +28,31 @@ class _GalleryPageState extends State<GalleryPage> {
             ? _GalleryMode.sideBySide
             : (platformDark ? _GalleryMode.dark : _GalleryMode.light));
 
-    Widget themed(ThemeData theme) => Theme(
-      data: theme,
-      child: Builder(builder: (context) => const PageBackdrop(child: _GalleryContent())),
-    );
-
-    final body = switch (mode) {
-      _GalleryMode.light => themed(AppTheme.light(accent: _accent, instrument: _instrument)),
-      _GalleryMode.dark => themed(AppTheme.dark(accent: _accent, instrument: _instrument)),
-      _GalleryMode.sideBySide => Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: themed(AppTheme.light(accent: _accent, instrument: _instrument)),
-          ),
-          Expanded(
-            child: themed(AppTheme.dark(accent: _accent, instrument: _instrument)),
-          ),
-        ],
-      ),
+    final themes = switch (mode) {
+      _GalleryMode.light => [AppTheme.light()],
+      _GalleryMode.dark => [AppTheme.dark()],
+      _GalleryMode.sideBySide => [AppTheme.light(), AppTheme.dark()],
     };
+
+    // Backdrops sit BEHIND the scroll view (fixed, cached), and the content
+    // scrolls over them; see PageBackdrop for why.
+    final backdrops = Row(
+      children: [
+        for (final t in themes)
+          Expanded(
+            child: Theme(data: t, child: const PageBackdrop()),
+          ),
+      ],
+    );
+    final content = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final t in themes)
+          Expanded(
+            child: Theme(data: t, child: const _GalleryContent()),
+          ),
+      ],
+    );
 
     final p = context.palette;
     return Scaffold(
@@ -88,21 +86,6 @@ class _GalleryPageState extends State<GalleryPage> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const DemoDataPill(),
-                    SegmentedControl<AccentScheme>(
-                      options: AccentScheme.values,
-                      selected: _accent,
-                      onChanged: (a) => setState(() => _accent = a),
-                      labelOf: (a) => switch (a) {
-                        AccentScheme.graphite => S.accentGraphite,
-                        AccentScheme.volt => S.accentVolt,
-                      },
-                    ),
-                    SegmentedControl<bool>(
-                      options: const [false, true],
-                      selected: _instrument,
-                      onChanged: (v) => setState(() => _instrument = v),
-                      labelOf: (v) => v ? S.detailsInstrument : S.detailsClean,
-                    ),
                     SegmentedControl<_GalleryMode>(
                       // Side by side needs room for two columns.
                       options: width >= Layout.compact
@@ -126,7 +109,14 @@ class _GalleryPageState extends State<GalleryPage> {
               ],
             ),
           ),
-          Expanded(child: SingleChildScrollView(child: body)),
+          Expanded(
+            child: Stack(
+              children: [
+                Positioned.fill(child: backdrops),
+                SingleChildScrollView(child: content),
+              ],
+            ),
+          ),
         ],
       ),
     );
