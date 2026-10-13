@@ -2,6 +2,7 @@
 library;
 
 import 'capture.dart';
+import 'less.dart';
 import 'screening_config.dart';
 
 /// The screening outcome. Never a statement about injury: it reports whether
@@ -38,11 +39,15 @@ class RiskOutput {
 }
 
 /// Confidence from the score's distance to the threshold, reduced one band for
-/// single-view capture and one for weak landmark quality.
+/// single-view capture and one for weak landmark quality. When the classifier
+/// and the rule-based LESS checklist disagree, the band is capped at moderate:
+/// a cap, not a blend, because there is no principled way to average a
+/// calibrated score with a rule count.
 ConfidenceBand confidenceFor({
   required double score,
   required CaptureConfig config,
   required double minimumLandmarkConfidence,
+  bool checklistAgrees = true,
 }) {
   final margin = (score - decisionThreshold).abs();
   var level = margin >= highConfidenceMargin
@@ -52,9 +57,16 @@ ConfidenceBand confidenceFor({
       : 0;
   if (config == CaptureConfig.singleViewFrontal) level--;
   if (minimumLandmarkConfidence < fullConfidenceQuality) level--;
+  if (!checklistAgrees && level > ConfidenceBand.moderate.index) level = ConfidenceBand.moderate.index;
   return ConfidenceBand.values[level.clamp(0, 2)];
 }
 
 /// Verdict for a calibrated score.
 Verdict verdictFor(double score) =>
     score >= decisionThreshold ? Verdict.elevatedPattern : Verdict.noElevatedPattern;
+
+/// Whether the classifier's verdict and the rule-based LESS checklist
+/// (score >= [lessThreshold]) point the same way. A trial that could not be
+/// assessed has nothing to disagree about.
+bool checklistAgrees(Verdict verdict, LessResult less) =>
+    verdict == Verdict.unableToAssess || (verdict == Verdict.elevatedPattern) == less.flagged;

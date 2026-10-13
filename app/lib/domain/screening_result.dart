@@ -60,5 +60,12 @@ class ScreeningResult {
 
   Verdict get verdict => risk.verdict;
 
+  /// True when the classifier and the rule-based LESS checklist point
+  /// different ways. Shown as a neutral banner; confidence is capped.
+  bool get checklistDisagrees {
+    final less = explanation?.less;
+    return less != null && !checklistAgrees(verdict, less);
+  }
+
   int get totalMs => timings.fold(0, (sum, t) => sum + t.ms);
 }

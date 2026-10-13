@@ -24,6 +24,7 @@ class LessItemRow extends StatefulWidget {
     required this.state,
     this.points = 0,
     this.estimated = false,
+    this.approximation,
     this.frame,
     this.onTap,
     this.selected = false,
@@ -36,6 +37,10 @@ class LessItemRow extends StatefulWidget {
   /// Error points contributed to the LESS score (0, 1 or 2).
   final int points;
   final bool estimated;
+
+  /// When set, the item is a rater's judgement that the rule only
+  /// approximates; shown as an "Approximated" chip with this as its tooltip.
+  final String? approximation;
   final int? frame;
   final VoidCallback? onTap;
   final bool selected;
@@ -77,6 +82,8 @@ class _LessItemRowState extends State<LessItemRow> {
           widget.name,
           style: TypeScale.body.copyWith(color: measurable ? p.textPrimary : p.textSecondary),
         ),
+        if (widget.approximation case final note?)
+          AppChip(label: S.lessApproximated, dense: true, tooltip: note),
         if (widget.estimated)
           const AppChip(label: S.lessEstimated, dense: true, tooltip: S.lessEstimatedTooltip),
       ],
@@ -165,6 +172,7 @@ class _LessItemRowState extends State<LessItemRow> {
 
     final semantics = StringBuffer(S.lessItemSemantics(widget.number, widget.name, label));
     if (widget.state == LessRowState.flagged) semantics.write(', ${S.lessPoints(widget.points)}');
+    if (widget.approximation != null) semantics.write(', ${S.lessApproximated}');
     if (widget.estimated) semantics.write(', ${S.lessEstimated}');
 
     if (interactive) {

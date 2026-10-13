@@ -30,15 +30,15 @@ LessResult _less(DvjParams p) {
   return scoreLess(extractFeatures(pose, k, e), e);
 }
 
-DvjParams _variantOfA({double? stance, double? peakValgus}) {
+DvjParams _variantOfA({double? stance, double? trunkIc}) {
   final a = DemoTrial.a.params;
   return DvjParams(
     seed: a.seed,
     icKneeFlexionDeg: a.icKneeFlexionDeg,
     peakKneeFlexionDeg: a.peakKneeFlexionDeg,
     icValgusDeg: a.icValgusDeg,
-    peakValgusDeg: peakValgus ?? a.peakValgusDeg,
-    trunkLeanIcDeg: a.trunkLeanIcDeg,
+    peakValgusDeg: a.peakValgusDeg,
+    trunkLeanIcDeg: trunkIc ?? a.trunkLeanIcDeg,
     trunkLeanPeakDeg: a.trunkLeanPeakDeg,
     stanceWidthRatio: stance ?? a.stanceWidthRatio,
     contactAsymmetryMs: a.contactAsymmetryMs,
@@ -78,7 +78,7 @@ void main() {
 
     test('fixtures that cannot be assessed carry no explanation', () async {
       expect((await _result(DemoTrial.c)).explanation, isNull);
-      expect((await _result(DemoTrial.d)).explanation, isNull);
+      expect((await _result(DemoTrial.e)).explanation, isNull);
     });
   });
 
@@ -93,8 +93,9 @@ void main() {
       expect(r.risk.band, ConfidenceBand.high);
     });
 
-    test('LESS score is 6, so the LESS checklist agrees', () {
-      expect(r.explanation!.less.score, 6);
+    test('LESS score is 7, so the LESS checklist agrees', () {
+      expect(r.explanation!.less.score, 7);
+      expect(r.checklistDisagrees, isFalse);
       expect(r.explanation!.less.flagged, isTrue);
       expect(r.explanation!.less.isPartial, isFalse);
     });
@@ -151,27 +152,46 @@ void main() {
     });
   });
 
-  group('fixture D: unable to assess, landing not detected', () {
+  group('fixture D: the model flags, the LESS checklist does not', () {
+    late ScreeningResult r;
+    setUpAll(() async => r = await _result(DemoTrial.d));
+
+    test('model flags the landing; checklist scores 3', () {
+      expect(r.verdict, Verdict.elevatedPattern);
+      expect(r.explanation!.less.score, 3);
+      expect(r.explanation!.less.flagged, isFalse);
+    });
+
+    test('is reported as a disagreement with confidence capped at moderate', () {
+      expect(r.checklistDisagrees, isTrue);
+      expect(r.risk.band, isNot(ConfidenceBand.high));
+    });
+  });
+
+  group('fixture E: unable to assess, landing not detected', () {
     test('fails at the events stage', () async {
-      final failed = (await _run(const VideoInput.demo('D'), CaptureConfig.twoView)).last as PipelineFailed;
+      final failed = (await _run(const VideoInput.demo('E'), CaptureConfig.twoView)).last as PipelineFailed;
       expect(failed.stage, PipelineStage.events);
       expect(failed.result!.quality.reasons, contains(QualityReasonCode.landingNotDetected));
       expect(failed.result!.verdict, Verdict.unableToAssess);
+      expect(failed.result!.checklistDisagrees, isFalse);
     });
   });
 
   group('LESS cut-off on real pipeline output (score >= 5 is flagged)', () {
-    // Trial A with a normal stance width loses item 8: 6 -> 5.
+    // Trial A flags items 1, 2, 5, 8 and 16 (5 flags), so item 17 is 2:
+    // score 7. With a normal stance width it loses item 8, and with 4 flags
+    // item 17 drops to 1: 7 -> 5.
     test('a trial scoring exactly 5 is flagged', () {
       final less = _less(_variantOfA(stance: 1.0));
       expect(less.score, 5);
       expect(less.flagged, isTrue);
     });
 
-    // ...and with less knee valgus at peak flexion, item 17 (overall
-    // impression) drops from 2 (large frontal-plane motion) to 1: 5 -> 4.
+    // ...and with more trunk lean the hips are flexed at contact, so item 2
+    // clears too (3 flags, item 17 stays 1): 5 -> 4.
     test('a trial scoring 4 is not flagged', () {
-      final less = _less(_variantOfA(stance: 1.0, peakValgus: 14.5));
+      final less = _less(_variantOfA(stance: 1.0, trunkIc: 25));
       expect(less.score, 4);
       expect(less.flagged, isFalse);
     });

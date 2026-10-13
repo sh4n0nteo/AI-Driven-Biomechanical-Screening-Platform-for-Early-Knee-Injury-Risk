@@ -81,6 +81,15 @@ abstract final class S {
   static const lessEstimated = 'Estimated';
   static const lessEstimatedTooltip =
       'Estimated from the frontal view only. A side view is needed to measure this directly.';
+  static const lessApproximated = 'Approximated';
+
+  /// Why an item is marked approximated; null for items scored by a rule.
+  static String? lessApproximation(int itemNumber) => switch (itemNumber) {
+    16 => 'A rater judges how soft the landing looks. Approximated here from peak knee flexion.',
+    17 =>
+      'A rater gives an overall impression. Approximated here from how many of items 1 to 16 are flagged.',
+    _ => null,
+  };
   static String lessPoints(int points) => points == 1 ? '1 pt' : '$points pts';
   static String lessJumpToFrame(int frame) => 'Show in player, frame $frame';
 
@@ -134,6 +143,8 @@ abstract final class S {
   static const captureTwoView = 'Two-view';
   static const captureTwoViewLong = 'Two-view (frontal + side)';
   static const captureSingleView = 'Single-view frontal';
+  static const checklistDisagrees =
+      'The model and the LESS checklist disagree on this landing. Review the video at the marked frames.';
   static const singleViewNote = 'Single view: sagittal items are estimated, so confidence is reduced.';
 
   // ---------------------------------------------------------------------------
@@ -228,7 +239,8 @@ abstract final class S {
   static const demoTrialA = 'A · Elevated pattern';
   static const demoTrialB = 'B · Single view';
   static const demoTrialC = 'C · Low confidence';
-  static const demoTrialD = 'D · No landing';
+  static const demoTrialD = 'D · Model and checklist disagree';
+  static const demoTrialE = 'E · No landing';
   static const runScreening = 'Run screening';
   static const uploadDemoNote =
       'Demo mode: uploaded clips are checked, then a synthetic movement is analysed in their place.';
@@ -471,4 +483,142 @@ abstract final class S {
   static const sampleStatFppa = 'FPPA at IC';
   static const sampleStatStance = 'Stance width';
   static const sampleStatFrames = 'Frames analysed';
+
+  // ---------------------------------------------------------------------------
+  // Methodology
+  // ---------------------------------------------------------------------------
+  static const methodologyTitle = 'Methodology';
+  static const methodologySubtitle =
+      'How a landing is screened, which rules the checklist uses, where each threshold comes from, '
+      'and what the screen cannot do.';
+
+  static const methodScopeTitle = 'What this screen does';
+  static const methodDoesLabel = 'Does';
+  static const methodDoesNotLabel = 'Does not';
+  static const methodDoes = <String>[
+    'Tracks body landmarks in a drop vertical jump video, on this device.',
+    'Measures joint angles at initial contact and at peak knee flexion.',
+    'Flags landings whose pattern agrees with an elevated Landing Error Scoring System (LESS) score.',
+    'Shows which measurements moved the result, and the LESS checklist behind it.',
+  ];
+  static const methodDoesNot = <String>[
+    'Assess injury, forecast future injury or replace a qualified clinician.',
+    'Measure 3D joint angles. Angles are 2D projections in the camera image.',
+    'Upload, store or share any video or result.',
+  ];
+
+  static const methodPipelineTitle = 'Pipeline';
+  static const methodPipelineSteps = <(String, String)>[
+    ('Validate video', 'Format, length, resolution and frame rate.'),
+    ('Detect pose', '33 body landmarks per frame, with a confidence gate.'),
+    ('Find landing events', 'Initial contact and peak knee flexion.'),
+    ('Measure kinematics', 'Knee, hip and trunk angles, stance width, contact timing.'),
+    ('Score', 'The classifier flags or does not flag the landing.'),
+    ('Explain', 'Feature attributions and the rule-based LESS checklist.'),
+  ];
+
+  static const methodDecisionTitle = 'How the decision is made';
+  static const methodClassifierLabel = 'Classifier';
+  static const methodClassifierCutoff =
+      "The classifier's cut-off is selected on validation data to maximise recall at a minimum precision.";
+  static String methodDemoCutoff(String value) =>
+      'Demo build: the mock model has no validation set and uses a placeholder cut-off of $value.';
+  static const methodChecklistLabel = 'LESS checklist';
+  static const methodBaseline =
+      'The checklist applies the 17 LESS rules to the video kinematics. It is the rule-based baseline '
+      'the model is compared against.';
+  static const methodReferenceLabels =
+      'Reference labels come from the same rules applied to marker-based motion capture (OpenCap), '
+      'not from expert raters.';
+  static const methodSensitivityLabel = 'Sensitivity analysis';
+  static String methodSensitivity(List<int> cutoffs) =>
+      'Agreement is also reported at LESS ≥ ${cutoffs.join(' and ≥ ')}. These alternatives never decide '
+      'a verdict.';
+  static const methodDisagreementLabel = 'When they disagree';
+  static const methodDisagreement =
+      'If the classifier and the checklist point different ways, the result says so and confidence is '
+      'capped at Moderate. The two are not blended into one number.';
+
+  static const methodRulesTitle = 'LESS checklist rules';
+  static const methodRulesIntro =
+      'Every threshold lives in one configuration file. Each item is tagged with where its rule comes from.';
+  static const methodColItem = 'Item';
+  static const methodColRule = 'Automated rule';
+  static const methodColSource = 'Source';
+  static const tagPublished = 'Published';
+  static const tagProvisional = 'Provisional';
+  static const tagApproximated = 'Approximated';
+  static const tagPublishedNote = 'A numeric criterion stated in the cited LESS publication.';
+  static const tagProvisionalNote =
+      'An operational choice for an item LESS defines visually. To be recalibrated on expert item-level '
+      'scores if they become available.';
+  static const tagApproximatedNote =
+      "A rater's holistic judgement. The rule approximates it from other measurements.";
+  static const sourceOperational = 'Operational choice';
+  static const sourceApproximation = 'Approximation';
+
+  static String citation(LessCitation c) => switch (c) {
+    LessCitation.padua2009 => 'Padua et al., 2009',
+    LessCitation.padua2015 => 'Padua et al., 2015',
+  };
+
+  static String _n(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toString();
+
+  /// The automated rule for each item, built from the configured thresholds.
+  static String lessRule(LessItem item) => switch (item) {
+    LessItem.kneeFlexionIc => 'Error if knee flexion is below ${_n(LessRules.kneeFlexionIcMinDeg.value)}°',
+    LessItem.hipFlexionIc => 'Error if hip flexion is below ${_n(LessRules.hipFlexionIcMinDeg.value)}°',
+    LessItem.trunkFlexionIc => 'Error if trunk flexion is below ${_n(LessRules.trunkFlexionIcMinDeg.value)}°',
+    LessItem.anklePlantarFlexionIc =>
+      'Error if the foot is flatter than ${_n(LessRules.footAngleIcMinDeg.value)}° (not toe to heel)',
+    LessItem.kneeValgusIc =>
+      'Error if the knee projects more than ${_n(LessRules.fppaIcMaxDeg.value)}° inward (not over midfoot)',
+    LessItem.lateralTrunkFlexionIc =>
+      'Error if the trunk leans sideways more than ${_n(LessRules.trunkLateralIcMaxDeg.value)}°',
+    LessItem.stanceWidthWide =>
+      'Error if stance is wider than ${_n(LessRules.stanceWideMaxRatio.value)} shoulder widths',
+    LessItem.stanceWidthNarrow =>
+      'Error if stance is narrower than ${_n(LessRules.stanceNarrowMinRatio.value)} shoulder widths',
+    LessItem.footPositionToeIn => 'Error if the foot turns in more than ${_n(LessRules.toeInMaxDeg.value)}°',
+    LessItem.footPositionToeOut =>
+      'Error if the foot turns out more than ${_n(LessRules.toeOutMaxDeg.value)}°',
+    LessItem.symmetricFootContact =>
+      'Error if the feet land more than ${_n(LessRules.contactOffsetMaxMs.value)} ms apart',
+    LessItem.kneeFlexionDisplacement =>
+      'Error if the knee flexes less than ${_n(LessRules.kneeFlexionDisplacementMinDeg.value)}° after contact',
+    LessItem.hipFlexionAtPeak =>
+      'Error if hip flexion at peak knee flexion is below ${_n(LessRules.hipFlexionAtPeakMinDeg.value)}°',
+    LessItem.trunkFlexionAtPeak =>
+      'Error if trunk flexion at peak knee flexion is below ${_n(LessRules.trunkFlexionAtPeakMinDeg.value)}°',
+    LessItem.kneeValgusDisplacement =>
+      'Error if the knee moves more than ${_n(LessRules.valgusDisplacementMaxDeg.value)}° further inward',
+    LessItem.jointDisplacement =>
+      'Peak knee flexion ${_n(LessRules.softLandingMinDeg.value)}° or more: soft (0). '
+          '${_n(LessRules.stiffLandingMaxDeg.value)}° to ${_n(LessRules.softLandingMinDeg.value)}°: average (1). '
+          'Below ${_n(LessRules.stiffLandingMaxDeg.value)}°: stiff (2)',
+    LessItem.overallImpression =>
+      'Items 1 to 16 flagged: ${_n(LessRules.overallPoorMinFlags.value)} or more is poor (2), '
+          '${_n(LessRules.overallAverageMinFlags.value)} or more is average (1), fewer is excellent (0)',
+  };
+
+  static const methodLimitationsTitle = 'Limitations';
+  static const methodLimitations = <String>[
+    'Single-view capture estimates knee flexion from the frontal view, to within about ±7°. '
+        'Hip, trunk and ankle items need the side view and are skipped.',
+    'Contact timing is limited by the frame rate: at 60 fps one frame is 16.7 ms, so item 11 is decided '
+        'within one frame of its threshold.',
+    'Provisional thresholds are operational choices, not published criteria. They will be recalibrated '
+        'if expert item-level scores become available.',
+    "Items 16 and 17 approximate a rater's judgement. Item 17 is derived from items 1 to 16, so it "
+        'partly counts the same errors twice.',
+    'Angles are 2D projections in the camera image, so camera placement changes them.',
+  ];
+
+  static const methodDataTitle = 'Data and versions';
+  static const methodDataReference = 'Reference labels';
+  static const methodDataReferenceValue = 'LESS rules applied to marker-based motion capture (OpenCap)';
+  static const methodDataPrevalence = 'Prevalence check';
+  static const methodDataPrevalenceValue = 'Limroongreungrat dataset (item-level LESS scores, no video)';
+  static const methodDataDemo = 'This build';
+  static const methodDataDemoValue = 'Synthetic landmarks and a demo model. No real athlete data.';
 }

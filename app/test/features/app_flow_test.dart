@@ -74,7 +74,8 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(S.verdictElevated), findsOneWidget);
     expect(find.byIcon(AppIcons.elevated), findsWidgets);
-    expect(find.text(S.lessScoreLine(6)), findsWidgets);
+    expect(find.text(S.lessScoreLine(7)), findsWidgets);
+    expect(find.text(S.checklistDisagrees), findsNothing);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
   });
@@ -89,6 +90,24 @@ void main() {
     expect(find.text(S.singleViewNote), findsWidgets);
     expect(find.text(S.lessNotMeasurable), findsNWidgets(5));
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
+  });
+
+  testWidgets('model and checklist disagree: neutral banner, confidence capped, disclaimer', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialD);
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.verdictElevated), findsOneWidget);
+    expect(find.text(S.lessScoreLine(3)), findsWidgets);
+    expect(find.text(S.checklistDisagrees), findsOneWidget);
+    expect(find.byIcon(AppIcons.disagree), findsOneWidget);
+    expect(find.textContaining(S.confidenceHigh), findsNothing);
+    expect(find.byKey(Disclaimer.testKey), findsOneWidget);
+  });
+
+  testWidgets('LESS rows mark items 16 and 17 as approximated', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialA);
+    expect(find.text(S.lessApproximated), findsNWidgets(2));
   });
 
   testWidgets('unable-to-assess result: dashed state, disclaimer, no drivers', (tester) async {
@@ -154,6 +173,27 @@ void main() {
       await _runDemo(tester, S.demoTrialA);
       expect(tester.takeException(), isNull);
       expect(find.text(S.verdictElevated), findsOneWidget);
+    });
+  }
+
+  for (final size in const [Size(1440, 5200), Size(390, 9000)]) {
+    testWidgets('methodology states provenance and the cut-offs at ${size.width.toInt()} px', (tester) async {
+      await _pumpApp(tester, size: size);
+      final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!;
+      (router as dynamic).go('/methodology');
+      await tester.pump();
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(find.text(S.methodClassifierCutoff), findsOneWidget);
+      expect(find.text(S.lessCutoffCitation), findsOneWidget);
+      expect(find.text(S.methodBaseline), findsOneWidget);
+      expect(find.text(S.methodSensitivity(lessSensitivityThresholds)), findsOneWidget);
+      // One chip per item plus one in the legend.
+      expect(find.text(S.tagPublished), findsNWidgets(4 + 1));
+      expect(find.text(S.tagApproximated), findsNWidgets(2 + 1));
+      expect(find.text(S.tagProvisional), findsNWidgets(11 + 1));
+      expect(find.text(S.lessRule(LessItem.footPositionToeIn)), findsOneWidget);
+      expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     });
   }
 }
