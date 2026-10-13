@@ -1,0 +1,33 @@
+# OS / tools
+.DS_Store
+graphify-out/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.env
+.coverage
+.pytest_cache/
+.ruff_cache/
+
+# Video never enters the repo (RULES.md non-negotiable 3)
+*.mp4
+*.mov
+*.avi
+*.webm
+
+# Model binaries. When the app bundles its ONNX model (M5), add a negation for
+# that one asset path here.
+*.onnx
+models/*
+!models/MODELS.md
+
+# Raw and derived data live outside the repo at $ACLSCREEN_DATA_ROOT.
+# Only the README and the small, reviewable manifests are committed.
+data/*
+!data/README.md
+!data/manifests/
+
+# Spike renders may contain frames of participants: never committed.
+ml/spikes/**/renders/

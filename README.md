@@ -10,3 +10,11 @@ statement about injury.
   for how to run and verify it, the mock-to-real swap point and the design decisions.
 - `shared/less_rules.json`: every LESS threshold, band and tag, read by both the app and the
   Python pipeline.
+- `shared/pipeline_config.json`: pipeline constants (seed, gates, filter, windows), read by the
+  Python pipeline; the app migrates to it per `decisions/D-006`.
+- `ml/`: offline Python pipeline (pose, features, labels, training, evaluation). Never a
+  runtime service. See `ml/README.md`.
+- `data/`: README and committed manifests only; the data itself lives outside the repo at
+  `$ACLSCREEN_DATA_ROOT` (see `data/README.md`).
+- `decisions/`: every deviation from the CP1 proposal, logged before the code changes.
+- `logbook/`: weekly log. `RULES.md`: rules for AI-assisted sessions.
