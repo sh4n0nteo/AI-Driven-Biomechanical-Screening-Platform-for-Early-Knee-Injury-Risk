@@ -48,20 +48,20 @@ void main() {
   });
 
   for (final size in const [Size(1440, 900), Size(1024, 900), Size(390, 844)]) {
-    testWidgets('instrument details render cleanly at ${size.width.toInt()} px', (tester) async {
+    testWidgets('indexed headings and backdrop render cleanly at ${size.width.toInt()} px', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light(),
-          home: const GalleryPage(initialAccent: AccentScheme.volt, initialInstrument: true),
-        ),
-      );
+      await tester.pumpWidget(MaterialApp(theme: AppTheme.light(), home: const GalleryPage()));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      // Indexed section headings appear only in the instrument layer.
       expect(find.text('01'), findsWidgets);
+      // Performance guard: the dot-grid backdrop must sit behind the scroll
+      // view, never inside it, or every scroll frame repaints the grid.
+      for (final element in find.byType(PageBackdrop).evaluate()) {
+        expect(element.findAncestorWidgetOfExactType<SingleChildScrollView>(), isNull);
+        expect(element.findAncestorWidgetOfExactType<Scrollable>(), isNull);
+      }
     });
   }
 

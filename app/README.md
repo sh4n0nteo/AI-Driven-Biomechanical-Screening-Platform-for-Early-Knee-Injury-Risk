@@ -47,7 +47,7 @@ constant (`lib/domain/screening_config.dart`).
 
 ## Screenshots
 
-`docs/screenshots/{graphite,volt}-{clean,instrument}.png` compare the accent
-candidates and the optional "instrument" detail layer, light and dark side by
-side, from the release build. Open any combination directly with
-`/#/design-system?accent=graphite|volt&details=clean|instrument`.
+`docs/screenshots/` holds the gallery from the release build, light and dark
+side by side: `design-system-colour.png` (tokens), `design-system-components.png`
+(buttons, chips, verdict badges, attribution rows, LESS rows) and
+`design-system-phone.png` (390 px).
