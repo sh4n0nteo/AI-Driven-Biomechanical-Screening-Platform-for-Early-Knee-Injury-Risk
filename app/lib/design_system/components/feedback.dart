@@ -29,45 +29,46 @@ class Callout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final (Color bg, Color border, Color iconColor, IconData defaultIcon) = switch (tone) {
-      CalloutTone.neutral => (p.subtle, p.border, p.textSecondary, AppIcons.info),
-      CalloutTone.info => (p.accentSubtle, p.accent.withValues(alpha: 0.25), p.accentText, AppIcons.info),
-      CalloutTone.systemError => (p.errorBg, p.errorBorder, p.errorFg, AppIcons.systemError),
+    // Neutral fill for every tone; the tone shows as a solid 2px rule and the
+    // icon colour, not as a translucent tinted box.
+    final (Color bar, Color iconColor, IconData defaultIcon) = switch (tone) {
+      CalloutTone.neutral => (p.borderStrong, p.textSecondary, AppIcons.info),
+      CalloutTone.info => (p.accentText, p.accentText, AppIcons.info),
+      CalloutTone.systemError => (p.errorFg, p.errorFg, AppIcons.systemError),
     };
     return Semantics(
       container: true,
-      child: Container(
-        padding: const EdgeInsets.all(Space.x3 + 2),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(Radii.card),
-          border: Border.all(color: border),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: Icon(icon ?? defaultIcon, size: 16, color: iconColor),
-            ),
-            const SizedBox(width: Space.x3 - 2),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (title != null) ...[
-                    Text(title!, style: TypeScale.smallStrong.copyWith(color: p.textPrimary)),
-                    const SizedBox(height: 2),
-                  ],
-                  Text(body, style: TypeScale.small.copyWith(color: p.textSecondary)),
-                  if (actions.isNotEmpty) ...[
-                    const SizedBox(height: Space.x3),
-                    Wrap(spacing: Space.x2, runSpacing: Space.x2, children: actions),
-                  ],
-                ],
+      child: CustomPaint(
+        foregroundPainter: AccentBarPainter(color: bar),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(Space.x4, Space.x3 + 2, Space.x3 + 2, Space.x3 + 2),
+          decoration: BoxDecoration(color: p.subtle, borderRadius: BorderRadius.circular(Radii.card)),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(icon ?? defaultIcon, size: 16, color: iconColor),
               ),
-            ),
-          ],
+              const SizedBox(width: Space.x3 - 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (title != null) ...[
+                      Text(title!, style: TypeScale.smallStrong.copyWith(color: p.textPrimary)),
+                      const SizedBox(height: 2),
+                    ],
+                    Text(body, style: TypeScale.small.copyWith(color: p.textSecondary)),
+                    if (actions.isNotEmpty) ...[
+                      const SizedBox(height: Space.x3),
+                      Wrap(spacing: Space.x2, runSpacing: Space.x2, children: actions),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

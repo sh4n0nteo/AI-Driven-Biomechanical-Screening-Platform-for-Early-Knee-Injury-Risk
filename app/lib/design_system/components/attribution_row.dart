@@ -51,7 +51,10 @@ class _AttributionRowState extends State<AttributionRow> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final positive = widget.attribution >= 0;
-    final dirColor = positive ? p.elevatedFg : p.typicalFg;
+    // Only "toward elevated" carries the risk colour; the other direction is a
+    // neutral mark, so the list never paints anything as reassuring green.
+    final dirColor = positive ? p.elevated : p.markNeutral;
+    final numberColor = positive ? p.elevated : p.textSecondary;
     final signed = '${positive ? '+' : '−'}${widget.attribution.abs().toStringAsFixed(2)}';
     final direction = positive ? S.towardElevated : S.towardTypical;
     final fraction = widget.maxAbsAttribution == 0
@@ -87,9 +90,9 @@ class _AttributionRowState extends State<AttributionRow> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Icon(positive ? AppIcons.towardElevated : AppIcons.towardTypical, size: 14, color: dirColor),
+          Icon(positive ? AppIcons.towardElevated : AppIcons.towardTypical, size: 14, color: numberColor),
           const SizedBox(width: 2),
-          Text(signed, style: TypeScale.smallStrong.tabular.copyWith(color: dirColor)),
+          Text(signed, style: TypeScale.smallStrong.tabular.copyWith(color: numberColor)),
         ],
       ),
     );
@@ -269,8 +272,8 @@ class AttributionLegend extends StatelessWidget {
       spacing: Space.x4,
       runSpacing: Space.x1,
       children: [
-        item(AppIcons.towardTypical, p.typicalFg, S.towardTypical),
-        item(AppIcons.towardElevated, p.elevatedFg, S.towardElevated),
+        item(AppIcons.towardTypical, p.markNeutral, S.towardTypical),
+        item(AppIcons.towardElevated, p.elevated, S.towardElevated),
       ],
     );
   }

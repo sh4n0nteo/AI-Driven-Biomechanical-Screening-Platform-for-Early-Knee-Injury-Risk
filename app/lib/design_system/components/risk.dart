@@ -12,12 +12,16 @@ import 'surfaces.dart';
 enum RiskTone { elevated, typical, insufficient }
 
 /// The colour + icon + label triple for a tone (WCAG 1.4.1: never colour alone).
+///
+/// Only [RiskTone.elevated] carries a hue. "Not flagged" and "unable to
+/// assess" are neutral and differ by glyph shape (check vs dashed circle) and
+/// by the dashed outline, the way a lab report leaves normal values unmarked.
 @immutable
 class RiskStyle {
   const RiskStyle({
-    required this.fg,
-    required this.bg,
-    required this.border,
+    required this.mark,
+    required this.solidFill,
+    required this.onSolid,
     required this.dashed,
     required this.icon,
     required this.shortLabel,
@@ -28,27 +32,27 @@ class RiskStyle {
     final p = context.palette;
     return switch (tone) {
       RiskTone.elevated => RiskStyle(
-        fg: p.elevatedFg,
-        bg: p.elevatedBg,
-        border: p.elevatedBorder,
+        mark: p.elevated,
+        solidFill: p.elevatedSolid,
+        onSolid: p.onElevatedSolid,
         dashed: false,
         icon: AppIcons.elevated,
         shortLabel: S.toneElevatedShort,
         longLabel: S.verdictElevated,
       ),
       RiskTone.typical => RiskStyle(
-        fg: p.typicalFg,
-        bg: p.typicalBg,
-        border: p.typicalBorder,
+        mark: p.textPrimary,
+        solidFill: p.subtle,
+        onSolid: p.textPrimary,
         dashed: false,
         icon: AppIcons.typical,
         shortLabel: S.toneTypicalShort,
         longLabel: S.verdictTypical,
       ),
       RiskTone.insufficient => RiskStyle(
-        fg: p.insufficientFg,
-        bg: p.insufficientBg,
-        border: p.insufficientBorder,
+        mark: p.textSecondary,
+        solidFill: p.bg,
+        onSolid: p.textSecondary,
         dashed: true,
         icon: AppIcons.insufficient,
         shortLabel: S.toneInsufficientShort,
@@ -57,9 +61,14 @@ class RiskStyle {
     };
   }
 
-  final Color fg;
-  final Color bg;
-  final Color border;
+  /// Glyph colour on a neutral background.
+  final Color mark;
+
+  /// Fill of the large verdict block.
+  final Color solidFill;
+
+  /// Text and glyph colour on [solidFill].
+  final Color onSolid;
   final bool dashed;
   final IconData icon;
   final String shortLabel;
@@ -68,10 +77,12 @@ class RiskStyle {
 
 enum VerdictBadgeSize { small, medium, large }
 
-/// Risk-state badge: tinted container, state glyph, text label.
+/// Risk-state badge. No translucent tints anywhere:
 ///
-/// small = table chip (short label), medium = inline (long label),
-/// large = verdict card header.
+/// - small / medium: neutral outlined container, the state glyph in its
+///   colour, the label in primary text (a status marker, as in table rows).
+/// - large: the verdict block. Elevated is a solid fill with white text;
+///   not flagged is a quiet neutral fill; unable to assess is a dashed outline.
 class VerdictBadge extends StatelessWidget {
   const VerdictBadge({super.key, required this.tone, this.size = VerdictBadgeSize.medium, this.label});
 
@@ -83,7 +94,9 @@ class VerdictBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     final s = RiskStyle.of(context, tone);
+    final large = size == VerdictBadgeSize.large;
     final text = label ?? (size == VerdictBadgeSize.small ? s.shortLabel : s.longLabel);
 
     final (double h, double iconSize, TextStyle style, EdgeInsets pad, double radius) = switch (size) {
@@ -103,22 +116,27 @@ class VerdictBadge extends StatelessWidget {
       ),
       VerdictBadgeSize.large => (
         48.0,
-        22.0,
+        20.0,
         TypeScale.title,
         const EdgeInsets.symmetric(horizontal: Space.x4),
         Radii.card,
       ),
     };
 
+    final glyph = large ? s.onSolid : s.mark;
+    final textColor = large ? s.onSolid : (tone == RiskTone.insufficient ? p.textSecondary : p.textPrimary);
+    final fill = large ? s.solidFill : Colors.transparent;
+    final outline = s.dashed ? null : (large ? null : Border.all(color: p.border));
+
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(s.icon, size: iconSize, color: s.fg),
-        SizedBox(width: size == VerdictBadgeSize.large ? Space.x3 : Space.x1 + 2),
+        Icon(s.icon, size: iconSize, color: glyph),
+        SizedBox(width: large ? Space.x3 : Space.x1 + 2),
         Flexible(
           child: Text(
             text,
-            style: style.copyWith(color: s.fg),
+            style: style.copyWith(color: textColor),
             overflow: TextOverflow.ellipsis,
           ),
         ),
@@ -128,11 +146,7 @@ class VerdictBadge extends StatelessWidget {
     final box = Container(
       constraints: BoxConstraints(minHeight: h),
       padding: pad,
-      decoration: BoxDecoration(
-        color: s.bg,
-        borderRadius: BorderRadius.circular(radius),
-        border: s.dashed ? null : Border.all(color: s.border),
-      ),
+      decoration: BoxDecoration(color: fill, borderRadius: BorderRadius.circular(radius), border: outline),
       child: Align(widthFactor: 1, child: row),
     );
 
@@ -141,7 +155,7 @@ class VerdictBadge extends StatelessWidget {
       excludeSemantics: true,
       child: s.dashed
           ? CustomPaint(
-              foregroundPainter: DashedBorderPainter(color: s.border, radius: radius),
+              foregroundPainter: DashedBorderPainter(color: p.markNeutral, radius: radius),
               child: box,
             )
           : box,

@@ -9,7 +9,10 @@ enum _GalleryMode { light, dark, sideBySide }
 /// /design-system: every token and component in every state, rendered from
 /// the same tokens in light and dark. Used for review and thesis figures.
 class GalleryPage extends StatefulWidget {
-  const GalleryPage({super.key});
+  const GalleryPage({super.key, this.initialAccent});
+
+  /// From `/design-system?accent=forest`, so each candidate has a shareable URL.
+  final AccentScheme? initialAccent;
 
   @override
   State<GalleryPage> createState() => _GalleryPageState();
@@ -17,6 +20,7 @@ class GalleryPage extends StatefulWidget {
 
 class _GalleryPageState extends State<GalleryPage> {
   _GalleryMode? _mode;
+  late AccentScheme _accent = widget.initialAccent ?? appAccent;
 
   @override
   Widget build(BuildContext context) {
@@ -36,13 +40,13 @@ class _GalleryPageState extends State<GalleryPage> {
     );
 
     final body = switch (mode) {
-      _GalleryMode.light => themed(AppTheme.light()),
-      _GalleryMode.dark => themed(AppTheme.dark()),
+      _GalleryMode.light => themed(AppTheme.light(_accent)),
+      _GalleryMode.dark => themed(AppTheme.dark(_accent)),
       _GalleryMode.sideBySide => Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: themed(AppTheme.light())),
-          Expanded(child: themed(AppTheme.dark())),
+          Expanded(child: themed(AppTheme.light(_accent))),
+          Expanded(child: themed(AppTheme.dark(_accent))),
         ],
       ),
     };
@@ -79,6 +83,16 @@ class _GalleryPageState extends State<GalleryPage> {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     const DemoDataPill(),
+                    SegmentedControl<AccentScheme>(
+                      options: AccentScheme.values,
+                      selected: _accent,
+                      onChanged: (a) => setState(() => _accent = a),
+                      labelOf: (a) => switch (a) {
+                        AccentScheme.graphite => S.accentGraphite,
+                        AccentScheme.forest => S.accentForest,
+                        AccentScheme.bronze => S.accentBronze,
+                      },
+                    ),
                     SegmentedControl<_GalleryMode>(
                       // Side by side needs room for two columns.
                       options: width >= Layout.compact
@@ -212,7 +226,6 @@ class _ColourSection extends StatelessWidget {
               _Swatch('ink', p.ink, against: p.surface),
               _Swatch('accent', p.accent, against: p.surface),
               _Swatch('accent-text', p.accentText, against: p.surface),
-              _Swatch('accent-subtle', p.accentSubtle),
               _Swatch('focus-ring', p.focusRing, against: p.surface),
             ],
           ),
@@ -222,16 +235,11 @@ class _ColourSection extends StatelessWidget {
             spacing: Space.x3,
             runSpacing: Space.x3,
             children: [
-              _PairSwatch('elevated', p.elevatedFg, p.elevatedBg, p.elevatedBorder),
-              _PairSwatch('typical', p.typicalFg, p.typicalBg, p.typicalBorder),
-              _PairSwatch(
-                'insufficient',
-                p.insufficientFg,
-                p.insufficientBg,
-                p.insufficientBorder,
-                dashed: true,
-              ),
-              _PairSwatch('system-error', p.errorFg, p.errorBg, p.errorBorder),
+              _Swatch('elevated', p.elevated, against: p.surface),
+              _PairSwatch('elevated-solid', p.onElevatedSolid, p.elevatedSolid, p.elevatedSolid),
+              _Swatch('mark-neutral', p.markNeutral, against: p.subtle),
+              _PairSwatch('insufficient', p.textSecondary, p.bg, p.markNeutral, dashed: true),
+              _Swatch('system-error', p.errorFg, against: p.surface),
             ],
           ),
         ],
@@ -454,7 +462,7 @@ class _SpacingSection extends StatelessWidget {
                           style: TypeScale.caption.tabular.copyWith(color: p.textSecondary),
                         ),
                       ),
-                      Container(width: s * 3, height: 8, color: p.accent.withValues(alpha: 0.7)),
+                      Container(width: s * 3, height: 8, color: p.markNeutral),
                     ],
                   ),
                 ),

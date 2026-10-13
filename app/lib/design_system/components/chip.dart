@@ -38,8 +38,8 @@ class _AppChipState extends State<AppChip> {
     final p = context.palette;
     final interactive = widget.onTap != null;
     final fg = widget.selected ? p.accentText : p.textSecondary;
-    final bg = widget.selected ? p.accentSubtle : (_hovered && interactive ? p.subtle : p.surface);
-    final border = _focused ? p.focusRing : (widget.selected ? p.accent.withValues(alpha: 0.5) : p.border);
+    final bg = _hovered && interactive ? p.subtle : p.surface;
+    final border = _focused || widget.selected ? (_focused ? p.focusRing : p.accentText) : p.border;
 
     Widget chip = AnimatedContainer(
       duration: context.motion(Motion.fast),

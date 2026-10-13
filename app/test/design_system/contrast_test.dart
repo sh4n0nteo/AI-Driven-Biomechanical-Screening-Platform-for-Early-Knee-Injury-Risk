@@ -7,7 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// WCAG 2.1 AA on every token pair the UI actually renders.
 /// Text: 4.5:1 (1.4.3). Non-text UI and chart marks: 3:1 (1.4.11).
 void main() {
-  for (final (name, p) in [('light', AppPalette.light), ('dark', AppPalette.dark)]) {
+  final palettes = [
+    for (final accent in AccentScheme.values) ...[
+      ('${accent.name} light', AppPalette.light(accent)),
+      ('${accent.name} dark', AppPalette.dark(accent)),
+    ],
+  ];
+  for (final (name, p) in palettes) {
     group('$name palette', () {
       final text = <String, (Color, Color)>{
         'text-primary on surface': (p.textPrimary, p.surface),
@@ -17,23 +23,24 @@ void main() {
         'text-secondary on bg': (p.textSecondary, p.bg),
         'text-secondary on subtle': (p.textSecondary, p.subtle),
         'accent-text on surface': (p.accentText, p.surface),
-        'accent-text on accent-subtle': (p.accentText, p.accentSubtle),
         'on-accent on accent (primary button)': (p.onAccent, p.accent),
         'inverse text on inverse bg (demo pill)': (p.inverseText, p.inverseBg),
-        'elevated fg on elevated bg': (p.elevatedFg, p.elevatedBg),
-        'elevated fg on surface (LESS flagged label)': (p.elevatedFg, p.surface),
-        'typical fg on typical bg': (p.typicalFg, p.typicalBg),
-        'typical fg on surface (attribution value)': (p.typicalFg, p.surface),
-        'insufficient fg on insufficient bg': (p.insufficientFg, p.insufficientBg),
-        'error fg on error bg': (p.errorFg, p.errorBg),
+        'elevated on surface (LESS flagged label)': (p.elevated, p.surface),
+        'elevated on bg': (p.elevated, p.bg),
+        'elevated on subtle (selected row)': (p.elevated, p.subtle),
+        'on-elevated-solid on elevated-solid (verdict block)': (p.onElevatedSolid, p.elevatedSolid),
+        'error on surface': (p.errorFg, p.surface),
+        'error on subtle (callout)': (p.errorFg, p.subtle),
       };
       final nonText = <String, (Color, Color)>{
         'focus ring on surface': (p.focusRing, p.surface),
         'focus ring on bg': (p.focusRing, p.bg),
+        'accent rule on subtle (selection, callout)': (p.accentText, p.subtle),
         'series left on surface': (p.seriesLeft, p.surface),
         'series right on surface': (p.seriesRight, p.surface),
-        'elevated bar on track': (p.elevatedFg, p.subtle),
-        'typical bar on track': (p.typicalFg, p.subtle),
+        'elevated bar on track': (p.elevated, p.subtle),
+        'neutral bar on track': (p.markNeutral, p.subtle),
+        'dashed outline on bg (unable to assess)': (p.markNeutral, p.bg),
       };
 
       text.forEach((label, pair) {
