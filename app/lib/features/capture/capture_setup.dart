@@ -27,6 +27,7 @@ class CaptureSetup {
     durationSeconds: c.durationSeconds,
     width: c.width,
     height: c.height,
+    fps: c.fps,
   );
 
   List<ValidationIssue> issuesFor(CameraView view) {
