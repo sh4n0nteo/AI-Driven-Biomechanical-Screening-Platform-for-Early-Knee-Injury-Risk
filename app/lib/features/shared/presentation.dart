@@ -34,6 +34,7 @@ LessRowState rowStateOf(LessItemState s) => switch (s) {
 (String, String) formatFeature(double value, FeatureUnit unit) => switch (unit) {
   FeatureUnit.degrees => (value.toStringAsFixed(1), S.unitDegrees),
   FeatureUnit.shoulderWidths => (value.toStringAsFixed(2), S.unitShoulderWidth),
+  FeatureUnit.hipWidths => (value.toStringAsFixed(2), S.unitHipWidth),
   FeatureUnit.milliseconds => (value.round().toString(), S.unitMs),
 };
 
@@ -55,6 +56,7 @@ int frameForFeature(FeatureId id, LandingEvents e) => switch (id) {
   FeatureId.kneeFlexionPeakRight || FeatureId.fppaPeakRight => e.right.kfmaxFrame,
   FeatureId.kneeFlexionDisplacement ||
   FeatureId.valgusDisplacement ||
+  FeatureId.kneeMedialOffsetMax ||
   FeatureId.hipFlexionAtPeak ||
   FeatureId.trunkFlexionAtPeak => e.kfmaxFrame,
   _ => e.icFrame,

@@ -74,7 +74,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(S.verdictElevated), findsOneWidget);
     expect(find.byIcon(AppIcons.elevated), findsWidgets);
-    expect(find.text(S.lessScoreLine(7)), findsWidgets);
+    expect(find.text(S.lessScoreLine(8)), findsWidgets);
     expect(find.text(S.checklistDisagrees), findsNothing);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
@@ -88,7 +88,7 @@ void main() {
     expect(find.text(S.verdictTypical), findsOneWidget);
     expect(find.byIcon(AppIcons.typical), findsWidgets);
     expect(find.text(S.singleViewNote), findsWidgets);
-    expect(find.text(S.lessNotMeasurable), findsNWidgets(6));
+    expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
@@ -97,17 +97,20 @@ void main() {
     await _runDemo(tester, S.demoTrialD);
     expect(tester.takeException(), isNull);
     expect(find.text(S.verdictElevated), findsOneWidget);
-    expect(find.text(S.lessScoreLine(3)), findsWidgets);
+    expect(find.text(S.lessScoreLine(4)), findsWidgets);
     expect(find.text(S.checklistDisagrees), findsOneWidget);
     expect(find.byIcon(AppIcons.disagree), findsOneWidget);
     expect(find.textContaining(S.confidenceHigh), findsNothing);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
-  testWidgets('LESS rows mark items 16 and 17 as approximated', (tester) async {
+  testWidgets('LESS rows tag every item whose rule is not simply the published criterion', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialA);
-    expect(find.text(S.lessApproximated), findsNWidgets(2));
+    int count(LessItemSource s) => LessItem.values.where((i) => i.source == s).length;
+    expect(find.text(S.tagProvisional), findsNWidgets(count(LessItemSource.provisional)));
+    expect(find.text(S.tagOperationalised), findsNWidgets(count(LessItemSource.operationalised)));
+    expect(find.text(S.tagPublished), findsNothing);
   });
 
   testWidgets('unable-to-assess result: dashed state, disclaimer, no drivers', (tester) async {
@@ -188,10 +191,13 @@ void main() {
       expect(find.text(S.lessCutoffCitation), findsOneWidget);
       expect(find.text(S.methodBaseline), findsOneWidget);
       expect(find.text(S.methodSensitivity(lessSensitivityThresholds)), findsOneWidget);
-      // One chip per item plus one in the legend.
-      expect(find.text(S.tagPublished), findsNWidgets(4 + 1));
-      expect(find.text(S.tagApproximated), findsNWidgets(2 + 1));
-      expect(find.text(S.tagProvisional), findsNWidgets(11 + 1));
+      // One chip per item plus one in the legend: items 1, 9, 10, 12, 13, 14
+      // are published; 17 is operationalised; the rest are provisional.
+      expect(find.text(S.tagPublished), findsNWidgets(6 + 1));
+      expect(find.text(S.tagOperationalised), findsNWidgets(1 + 1));
+      expect(find.text(S.tagProvisional), findsNWidgets(10 + 1));
+      expect(find.text(S.methodMedialKneeNote), findsOneWidget);
+      expect(find.text(S.methodOverlapNote(LessRules.current.overallImpression)), findsOneWidget);
       expect(find.text(S.lessRule(LessItem.footPositionToeIn)), findsOneWidget);
       expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     });

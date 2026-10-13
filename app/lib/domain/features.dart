@@ -7,7 +7,7 @@ import 'kinematics.dart';
 import 'landing_events.dart';
 import 'pose.dart';
 
-enum FeatureUnit { degrees, shoulderWidths, milliseconds }
+enum FeatureUnit { degrees, shoulderWidths, hipWidths, milliseconds }
 
 /// Named features with units. Display names live in the strings file.
 enum FeatureId {
@@ -35,7 +35,15 @@ enum FeatureId {
   footAngleIcRight(FeatureUnit.degrees),
   footProgressionLeft(FeatureUnit.degrees),
   footProgressionRight(FeatureUnit.degrees),
-  contactOffset(FeatureUnit.milliseconds);
+  contactOffset(FeatureUnit.milliseconds),
+
+  /// Medial distance of the knee from the hip-midfoot line at initial
+  /// contact, worse leg, in hip widths (lateral = 0). LESS item 5.
+  kneeMedialOffsetIc(FeatureUnit.hipWidths),
+
+  /// The same distance at the frame of maximum medial knee excursion from
+  /// initial contact to peak knee flexion, worse leg. LESS item 15.
+  kneeMedialOffsetMax(FeatureUnit.hipWidths);
 
   const FeatureId(this.unit);
 
@@ -43,10 +51,15 @@ enum FeatureId {
 }
 
 class FeatureValue {
-  const FeatureValue(this.value, this.basis);
+  const FeatureValue(this.value, this.basis, {this.frame});
 
   final double value;
   final MeasurementBasis basis;
+
+  /// The frame the value was taken at, when it is not simply initial
+  /// contact or peak flexion (e.g. the frame of maximum medial knee
+  /// excursion). The player jumps here.
+  final int? frame;
 }
 
 /// Features for one trial. A missing key means "not measurable in this view".
@@ -139,6 +152,17 @@ FeatureVector extractFeatures(PoseData pose, KinematicSeries k, LandingEvents e)
     ].reduce(math.max),
     measured,
   );
+  // Medial knee position (LESS items 5 and 15), worse leg.
+  final medialIc = [
+    for (final side in Side.values) (kneeMedialOffset(frontal, e.of(side).icFrame, side), e.of(side).icFrame),
+  ].reduce((a, b) => b.$1 > a.$1 ? b : a);
+  v[FeatureId.kneeMedialOffsetIc] = FeatureValue(medialIc.$1, measured, frame: medialIc.$2);
+  final medialMax = [
+    for (final side in Side.values)
+      for (var f = e.of(side).icFrame; f <= e.of(side).kfmaxFrame; f++)
+        (kneeMedialOffset(frontal, f, side), f),
+  ].reduce((a, b) => b.$1 > a.$1 ? b : a);
+  v[FeatureId.kneeMedialOffsetMax] = FeatureValue(medialMax.$1, measured, frame: medialMax.$2);
   v[FeatureId.stanceWidthIc] = FeatureValue(stanceWidthRatio(frontal, ic), measured);
   v[FeatureId.trunkLateralIc] = FeatureValue(trunkLateralFlexion(frontal, ic), measured);
   v[FeatureId.contactOffset] = FeatureValue(e.contactOffsetMs.abs(), measured);

@@ -104,7 +104,17 @@ class MethodologyPage extends ConsumerWidget {
             ),
           ),
           section(4, S.methodRulesTitle, const _RulesTable()),
-          section(5, S.methodLimitationsTitle, const AppCard(child: _Bullets(S.methodLimitations))),
+          section(
+            5,
+            S.methodLimitationsTitle,
+            AppCard(
+              child: _Bullets([
+                ...S.methodLimitations,
+                S.methodOverlapNote(LessRules.current.overallImpression),
+                S.methodMedialRedundancyNote,
+              ]),
+            ),
+          ),
           section(
             6,
             S.methodDataTitle,
@@ -281,25 +291,7 @@ class _Pipeline extends StatelessWidget {
   }
 }
 
-String _tagLabel(LessItemSource s) => switch (s) {
-  LessItemSource.published => S.tagPublished,
-  LessItemSource.provisional => S.tagProvisional,
-  LessItemSource.approximated => S.tagApproximated,
-  LessItemSource.operationalised => S.tagOperationalised,
-};
-
-String _tagNote(LessItemSource s) => switch (s) {
-  LessItemSource.published => S.tagPublishedNote,
-  LessItemSource.provisional => S.tagProvisionalNote,
-  LessItemSource.approximated => S.tagApproximatedNote,
-  LessItemSource.operationalised => S.tagOperationalisedNote,
-};
-
-String _sourceText(LessItem item) => switch (item.source) {
-  LessItemSource.published => S.citation(item.citation!),
-  LessItemSource.provisional => S.sourceOperational,
-  LessItemSource.approximated || LessItemSource.operationalised => S.sourceApproximation,
-};
+String _sourceText(LessItem item) => S.basisNote(item.basis);
 
 class _RulesTable extends StatelessWidget {
   const _RulesTable();
@@ -325,10 +317,10 @@ class _RulesTable extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AppChip(label: _tagLabel(s), dense: true),
+                    AppChip(label: S.tagLabel(s), dense: true),
                     const SizedBox(width: Space.x2),
                     Flexible(
-                      child: Text(_tagNote(s), style: TypeScale.small.copyWith(color: p.textSecondary)),
+                      child: Text(S.tagNote(s), style: TypeScale.small.copyWith(color: p.textSecondary)),
                     ),
                   ],
                 ),
@@ -371,6 +363,8 @@ class _RulesTable extends StatelessWidget {
             },
           ),
         ),
+        const SizedBox(height: Space.x4),
+        _Bullets([S.methodMedialKneeNote, S.methodNormaliserNote(LessRules.current.lengthNormaliser)]),
       ],
     );
   }
@@ -424,7 +418,7 @@ class _RuleRow extends StatelessWidget {
     );
     final name = Text(S.lessItems[item.number - 1], style: TypeScale.body.copyWith(color: p.textPrimary));
     final rule = Text(S.lessRule(item), style: TypeScale.small.copyWith(color: p.textPrimary));
-    final tag = AppChip(label: _tagLabel(item.source), dense: true, tooltip: _tagNote(item.source));
+    final tag = AppChip(label: S.tagLabel(item.source), dense: true, tooltip: S.tagNote(item.source));
     final source = Text(_sourceText(item), style: TypeScale.small.copyWith(color: p.textSecondary));
 
     final row = tabular
@@ -457,7 +451,7 @@ class _RuleRow extends StatelessWidget {
       container: true,
       label:
           '${S.lessItemSemantics(item.number, S.lessItems[item.number - 1], S.lessRule(item))}, '
-          '${_tagLabel(item.source)}, ${_sourceText(item)}',
+          '${S.tagLabel(item.source)}, ${_sourceText(item)}',
       excludeSemantics: true,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: Space.x3),

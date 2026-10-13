@@ -126,9 +126,9 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
           listenable: _c,
           builder: (context, _) {
             final f = _c.frame;
-            final flaggedAtIc = less?.of(LessItem.kneeValgusIc).state == LessItemState.flagged;
+            final flaggedAtIc = less?.of(LessItem.medialKneePositionIc).state == LessItemState.flagged;
             final flaggedAtPeak =
-                less?.of(LessItem.kneeValgusDisplacement).state == LessItemState.flagged ||
+                less?.of(LessItem.medialKneeDisplacement).state == LessItemState.flagged ||
                 (less?.of(LessItem.overallImpression).points ?? 0) == 2;
             final highlight = events == null
                 ? null

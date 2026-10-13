@@ -25,13 +25,31 @@ void main() {
     for (final item in LessItem.values) {
       for (final key in LessRules.expectedKeys[item]!) {
         final json = fresh();
-        final entry = (json['items']! as List).cast<Map<String, Object?>>()[item.index];
-        final t = (entry['thresholds']! as Map<String, Object?>)[key]! as Map<String, Object?>;
-        t['value'] = (t['value']! as num) + 3;
+        final all = (json['items']! as List).cast<Map<String, Object?>>();
+        // Items 5 and 15 must share their tolerance, so they move together.
+        final shared = key == 'medialToleranceHipWidths';
+        for (final entry in shared ? [all[4], all[14]] : [all[item.index]]) {
+          final t = (entry['thresholds']! as Map<String, Object?>)[key]! as Map<String, Object?>;
+          t['value'] = (t['value']! as num) + 3;
+        }
         LessRules.install(LessRules.fromJson(json));
         expect(S.lessRule(item), isNot(base[item]), reason: '${item.name}.$key is not read from the file');
       }
     }
+  });
+
+  test('item 17\'s rule parameters come from the file', () {
+    final base = S.lessRule(LessItem.overallImpression);
+    final json = fresh();
+    final rule = (json['items']! as List).cast<Map<String, Object?>>()[16]['rule']! as Map<String, Object?>;
+    rule['frontalTransverseItems'] = [5, 6, 15];
+    LessRules.install(LessRules.fromJson(json));
+    expect(S.lessRule(LessItem.overallImpression), isNot(base));
+    expect(LessRules.current.overallImpression.frontalTransverseItems, [
+      LessItem.medialKneePositionIc,
+      LessItem.lateralTrunkFlexionIc,
+      LessItem.medialKneeDisplacement,
+    ]);
   });
 
   test('the cut-off, its citation and the sensitivity cut-offs come from the file', () {
@@ -123,6 +141,16 @@ void main() {
       'an item tagged published that uses a provisional value',
       () => expectRejected((j) => item(j, 2)['tag'] = 'published'),
     );
+    test('items 5 and 15 with different tolerances', () {
+      expectRejected((j) {
+        final t = (item(j, 15)['thresholds']! as Map)['medialToleranceHipWidths']! as Map;
+        t['value'] = (t['value']! as num) + 0.05;
+      });
+    });
+    test('item 17 without its rule', () => expectRejected((j) => item(j, 17).remove('rule')));
+    test('an unknown length normaliser', () {
+      expectRejected((j) => (j['lengthNormaliser']! as Map)['value'] = 'thighLength');
+    });
     test('a cut-off compared with anything but >=', () {
       expectRejected((j) => (j['cutoff']! as Map)['comparison'] = '>');
     });
