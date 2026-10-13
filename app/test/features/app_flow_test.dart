@@ -4,6 +4,8 @@ import 'package:acl_screening/app/session.dart';
 import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
+import 'package:acl_screening/features/results/failure_card.dart';
+import 'package:acl_screening/features/runtime/runtime_drawer.dart';
 import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -113,13 +115,58 @@ void main() {
     expect(find.text(S.tagPublished), findsNothing);
   });
 
-  testWidgets('unable-to-assess result: dashed state, disclaimer, no drivers', (tester) async {
+  testWidgets('failure (low landmark confidence): which joints, when, three tips, two ways on', (
+    tester,
+  ) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialC);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(FailureCard.testKey), findsOneWidget);
     expect(find.text(S.verdictInsufficient), findsOneWidget);
     expect(find.byIcon(AppIcons.insufficient), findsWidgets);
+    expect(find.text(S.failQualityTitle), findsOneWidget);
+    // Fixture C drops the foot landmarks for frames 37 to 59 (1-based).
+    expect(
+      find.text(S.failSpanTitle(S.jointGroup(JointGroup.feet), S.cameraName(CameraView.frontal))),
+      findsOneWidget,
+    );
+    expect(find.text(S.failSpanFrames(37, 59, '0.60', '0.97')), findsWidgets);
+    expect(find.text(S.timelineLowConfidence.toUpperCase()), findsOneWidget);
+    for (final tip in S.failQualityTips) {
+      expect(find.text(tip), findsOneWidget);
+    }
+    expect(find.text(S.tryAgain), findsOneWidget);
+    expect(find.text(S.useDemoTrial), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     expect(find.text(S.driversTitle.toUpperCase()), findsNothing);
+    // The player opens on the first failed frame.
+    expect(find.text(S.frameCounter(37, 150, (36 / 60 * 1000).round())), findsOneWidget);
+  });
+
+  testWidgets('failure (no landing): what was checked, three tips, two ways on', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialE);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(FailureCard.testKey), findsOneWidget);
+    expect(find.text(S.failLandingTitle), findsOneWidget);
+    for (final line in [...S.failLandingChecks, ...S.failLandingTips]) {
+      expect(find.text(line), findsOneWidget);
+    }
+    expect(find.text(S.tryAgain), findsOneWidget);
+    expect(find.text(S.useDemoTrial), findsOneWidget);
+    expect(find.byKey(Disclaimer.testKey), findsOneWidget);
+  });
+
+  testWidgets('"Use a demo trial" on a failure screen runs trial A', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialE);
+    await tester.ensureVisible(find.text(S.useDemoTrial));
+    await tester.tap(find.text(S.useDemoTrial));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(milliseconds: 1200));
+    expect(find.text(S.verdictElevated), findsOneWidget);
   });
 
   testWidgets('player keys: K jumps to peak flexion, I to contact, arrows step', (tester) async {
@@ -159,6 +206,35 @@ void main() {
       find.text(S.frameCounter(events.kfmaxFrame + 1, 150, (events.kfmaxFrame / 60 * 1000).round())),
       findsOneWidget,
     );
+  });
+
+  testWidgets('session page: every trial with its verdict, the not-saved banner, and clear', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialA);
+    final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as dynamic;
+    router.go('/new');
+    await tester.pump();
+    await tester.tap(find.text(S.demoTrialD));
+    for (var i = 0; i < 30; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.pump(const Duration(milliseconds: 1200));
+    router.go('/session');
+    await tester.pump();
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.sessionNotSaved), findsOneWidget);
+    expect(find.text('S001'), findsOneWidget);
+    expect(find.text('S002'), findsOneWidget);
+    expect(find.byType(VerdictBadge), findsNWidgets(2));
+    expect(find.text(S.sessionDisagrees), findsOneWidget);
+
+    await tester.tap(find.text(S.clearSession));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(AppButton, S.clearSession).last);
+    await tester.pumpAndSettle();
+    expect(find.text(S.emptySessionTitle), findsOneWidget);
+    expect(find.text(S.sessionNotSaved), findsOneWidget);
   });
 
   testWidgets('a stale results link explains that results live only in this tab', (tester) async {
@@ -202,4 +278,49 @@ void main() {
       expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     });
   }
+
+  for (final size in const [Size(1440, 3000), Size(390, 3000)]) {
+    for (final (trial, pages) in [(S.demoTrialA, 2), (S.demoTrialC, 1)]) {
+      testWidgets('report preview for ${trial.split(' ').first} at ${size.width.toInt()} px', (tester) async {
+        await _pumpApp(tester, size: size);
+        await _runDemo(tester, trial);
+        await tester.tap(find.text(S.reportOpen));
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+        expect(find.text(S.reportDownload), findsOneWidget);
+        expect(find.text(S.reportPrint), findsOneWidget);
+        expect(find.text(S.reportPreviewNote), findsOneWidget);
+        // Every page carries the disclaimer and the demo stamp.
+        expect(find.byKey(Disclaimer.testKey), findsNWidgets(pages));
+        expect(find.text(S.reportDemoStamp), findsNWidgets(pages));
+      });
+    }
+  }
+
+  testWidgets('Ctrl+. opens Runtime details with the last run, and closes it again', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialA);
+    Future<void> chord(LogicalKeyboardKey modifier) async {
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.period);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    await chord(LogicalKeyboardKey.controlLeft);
+    expect(find.byKey(RuntimeDrawer.testKey), findsOneWidget);
+    expect(find.text(S.runtimeTitle), findsOneWidget);
+    expect(find.text(S.stageMs(8400)), findsOneWidget);
+    expect(find.text(S.stageMs(5120)), findsOneWidget);
+    expect(find.text(S.runtimeModelNone), findsOneWidget);
+    expect(find.text(S.runtimeUnavailable), findsOneWidget);
+
+    await chord(LogicalKeyboardKey.controlLeft);
+    expect(find.byKey(RuntimeDrawer.testKey), findsNothing);
+
+    await chord(LogicalKeyboardKey.metaLeft);
+    expect(find.byKey(RuntimeDrawer.testKey), findsOneWidget);
+  });
 }

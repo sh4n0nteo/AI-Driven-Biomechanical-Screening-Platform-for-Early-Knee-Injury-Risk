@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../design_system/design_system.dart';
 import '../domain/domain.dart';
+import '../features/runtime/runtime_drawer.dart';
 import '../features/shared/presentation.dart';
 import '../l10n/strings.dart';
 import 'providers.dart';
@@ -26,8 +28,9 @@ const _navItems = [
   _NavItem(S.navMethodology, AppIcons.methodology, Routes.methodology),
 ];
 
-/// Persistent frame around every screen: nav rail, top bar, backdrop.
-class AppShell extends StatelessWidget {
+/// Persistent frame around every screen: nav rail, top bar, backdrop, and
+/// the Runtime details drawer (Ctrl/Cmd + . from anywhere).
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.location, required this.child, this.resultId});
 
   final String location;
@@ -35,7 +38,23 @@ class AppShell extends StatelessWidget {
   final Widget child;
 
   @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  final _scaffold = GlobalKey<ScaffoldState>();
+
+  void _toggleRuntime() {
+    final s = _scaffold.currentState;
+    if (s == null) return;
+    s.isEndDrawerOpen ? s.closeEndDrawer() : s.openEndDrawer();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final location = widget.location;
+    final resultId = widget.resultId;
+    final child = widget.child;
     final width = MediaQuery.sizeOf(context).width;
     final compact = width < Layout.compact;
     final wide = width >= Layout.expanded;
@@ -43,7 +62,7 @@ class AppShell extends StatelessWidget {
 
     final content = Column(
       children: [
-        _TopBar(location: location, resultId: resultId, showMenu: compact),
+        _TopBar(location: location, resultId: resultId, showMenu: compact, onRuntime: _toggleRuntime),
         Expanded(
           child: Stack(
             children: [
@@ -55,17 +74,30 @@ class AppShell extends StatelessWidget {
       ],
     );
 
-    return Scaffold(
-      backgroundColor: p.bg,
-      drawer: compact ? Drawer(child: _NavList(location: location, wide: true, inDrawer: true)) : null,
-      body: compact
-          ? content
-          : Row(
-              children: [
-                _NavList(location: location, wide: wide),
-                Expanded(child: content),
-              ],
-            ),
+    // Ctrl + . (Cmd + . on macOS) toggles the drawer. Bound here so it works
+    // whichever control has focus, the player included.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.period, control: true): _toggleRuntime,
+        const SingleActivator(LogicalKeyboardKey.period, meta: true): _toggleRuntime,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          key: _scaffold,
+          backgroundColor: p.bg,
+          drawer: compact ? Drawer(child: _NavList(location: location, wide: true, inDrawer: true)) : null,
+          endDrawer: const RuntimeDrawer(),
+          body: compact
+              ? content
+              : Row(
+                  children: [
+                    _NavList(location: location, wide: wide),
+                    Expanded(child: content),
+                  ],
+                ),
+        ),
+      ),
     );
   }
 }
@@ -219,11 +251,17 @@ class _NavButtonState extends State<_NavButton> {
 }
 
 class _TopBar extends ConsumerWidget {
-  const _TopBar({required this.location, required this.resultId, required this.showMenu});
+  const _TopBar({
+    required this.location,
+    required this.resultId,
+    required this.showMenu,
+    required this.onRuntime,
+  });
 
   final String location;
   final String? resultId;
   final bool showMenu;
+  final VoidCallback onRuntime;
 
   String _title() {
     if (location.startsWith(Routes.newScreening)) return S.newTitle;
@@ -282,6 +320,12 @@ class _TopBar extends ConsumerWidget {
           ),
           if (isDemo) ...[const DemoDataPill(), const SizedBox(width: Space.x3)],
           if (!compact) ...[const OnDeviceBadge(), const SizedBox(width: Space.x3)],
+          AppIconButton(
+            icon: AppIcons.runtime,
+            tooltip: S.runtimeTooltip(S.runtimeShortcut),
+            onPressed: onRuntime,
+          ),
+          const SizedBox(width: Space.x1),
           AppIconButton(
             icon: Theme.of(context).brightness == Brightness.dark ? AppIcons.sun : AppIcons.moon,
             tooltip: S.toggleTheme,

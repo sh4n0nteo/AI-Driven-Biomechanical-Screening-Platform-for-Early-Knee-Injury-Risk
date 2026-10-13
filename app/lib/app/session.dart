@@ -11,6 +11,9 @@ class SessionNotifier extends Notifier<List<ScreeningResult>> {
   void add(ScreeningResult result) => state = [result, ...state.where((r) => r.id != result.id)];
 
   ScreeningResult? byId(String id) => state.where((r) => r.id == id).firstOrNull;
+
+  /// Forgets every trial in this tab. There is nothing on disk to delete.
+  void clear() => state = const [];
 }
 
 final sessionProvider = NotifierProvider<SessionNotifier, List<ScreeningResult>>(SessionNotifier.new);

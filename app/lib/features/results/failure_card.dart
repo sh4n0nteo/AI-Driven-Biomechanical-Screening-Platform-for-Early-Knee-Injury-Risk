@@ -1,0 +1,188 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/routes.dart';
+import '../../data/mock/fixtures.dart';
+import '../../design_system/design_system.dart';
+import '../../domain/domain.dart';
+import '../../l10n/strings.dart';
+import '../run/run_controller.dart';
+import '../shared/playback_controller.dart';
+import '../shared/presentation.dart';
+
+/// Why a trial could not be assessed, when it failed, and how to film it
+/// again. Replaces the verdict card for unable-to-assess results.
+class FailureCard extends ConsumerWidget {
+  const FailureCard({super.key, required this.result, required this.controller});
+
+  static const testKey = ValueKey('failure-card');
+
+  final ScreeningResult result;
+  final PlaybackController controller;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final q = result.quality;
+    final noLanding = q.reasons.contains(QualityReasonCode.landingNotDetected);
+
+    Widget numbered(List<String> lines) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, line) in lines.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : Space.x2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: Space.x6,
+                  child: Text(
+                    (i + 1).toString().padLeft(2, '0'),
+                    style: TypeScale.monoLabel.copyWith(color: p.textTertiary, height: 20 / 11),
+                  ),
+                ),
+                Expanded(
+                  child: Text(line, style: TypeScale.body.copyWith(color: p.textPrimary)),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+
+    void useDemo() {
+      const trial = DemoTrial.a;
+      ref.read(runControllerProvider.notifier).start(VideoInput.demo(trial.id), trial.config);
+      context.go(Routes.processing);
+    }
+
+    return AppCard(
+      key: testKey,
+      title: S.resultsVerdict,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          VerdictBadge(tone: toneOf(result.verdict), size: VerdictBadgeSize.large),
+          const SizedBox(height: Space.x4),
+          Semantics(
+            header: true,
+            child: Text(
+              noLanding ? S.failLandingTitle : S.failQualityTitle,
+              style: TypeScale.title.copyWith(color: p.textPrimary),
+            ),
+          ),
+          const SizedBox(height: Space.x2),
+          Text(
+            noLanding ? S.failLandingBody : S.failQualityBody,
+            style: TypeScale.body.copyWith(color: p.textSecondary),
+          ),
+          const SizedBox(height: Space.x5),
+          Divider(color: p.border),
+          const SizedBox(height: Space.x4),
+          SectionLabel(noLanding ? S.failWhatChecked : S.failWhatFailed),
+          const SizedBox(height: Space.x3),
+          if (noLanding)
+            numbered(S.failLandingChecks)
+          else
+            for (final span in q.spans) _SpanRow(span: span, fps: q.fps, controller: controller),
+          const SizedBox(height: Space.x5),
+          const SectionLabel(S.failHowToRecord),
+          const SizedBox(height: Space.x3),
+          numbered(noLanding ? S.failLandingTips : S.failQualityTips),
+          const SizedBox(height: Space.x6),
+          Wrap(
+            spacing: Space.x3,
+            runSpacing: Space.x3,
+            children: [
+              AppButton.primary(
+                label: S.tryAgain,
+                leadingIcon: AppIcons.retry,
+                onPressed: () => context.go(Routes.newScreening),
+              ),
+              AppButton(label: S.useDemoTrial, leadingIcon: AppIcons.film, onPressed: useDemo),
+            ],
+          ),
+          const SizedBox(height: Space.x5),
+          const Disclaimer(),
+        ],
+      ),
+    );
+  }
+}
+
+/// One joint group that stayed below the confidence gate: which, on which
+/// camera, when, and how low. Selecting it shows the first failed frame.
+class _SpanRow extends StatelessWidget {
+  const _SpanRow({required this.span, required this.fps, required this.controller});
+
+  final LowConfidenceSpan span;
+  final double fps;
+  final PlaybackController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    String secs(int frame) => (frame / fps).toStringAsFixed(2);
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Space.x3),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: p.border)),
+      ),
+      child: Wrap(
+        spacing: Space.x4,
+        runSpacing: Space.x2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        alignment: WrapAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(AppIcons.lessNotMeasurable, size: 16, color: p.textPrimary),
+              ),
+              const SizedBox(width: Space.x2),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      S.failSpanTitle(S.jointGroup(span.group), S.cameraName(span.view)),
+                      style: TypeScale.bodyStrong.copyWith(color: p.textPrimary),
+                    ),
+                    Text(
+                      S.failSpanFrames(
+                        span.startFrame + 1,
+                        span.endFrame + 1,
+                        secs(span.startFrame),
+                        secs(span.endFrame),
+                      ),
+                      style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
+                    ),
+                    Text(
+                      S.failSpanConfidence(
+                        (span.minConfidence * 100).round(),
+                        (landmarkConfidenceGate * 100).round(),
+                      ),
+                      style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          AppButton.ghost(
+            label: S.failShowSpan(span.startFrame + 1),
+            size: AppButtonSize.small,
+            onPressed: () => controller
+              ..pause()
+              ..seek(span.startFrame),
+          ),
+        ],
+      ),
+    );
+  }
+}

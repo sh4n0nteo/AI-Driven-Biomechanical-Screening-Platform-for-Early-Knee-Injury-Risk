@@ -172,8 +172,6 @@ abstract final class S {
   static String trialContext(String id) => 'Trial $id';
   static String demoTrialName(String id) => 'Demo trial $id';
   static const uploadedTrial = 'Uploaded clip';
-  static const comingNextBuild = 'Arrives in the next build';
-  static const comingNextBuildBody = 'This screen is part of the next build phase.';
 
   // ---------------------------------------------------------------------------
   // Home
@@ -182,6 +180,80 @@ abstract final class S {
   static const homeSubtitle =
       'Film a drop vertical jump, and the landing is checked against the LESS checklist in this browser.';
   static const homeSessionTitle = 'This session';
+  static String viewAllTrials(int n) => 'View all $n trials';
+
+  // Report
+  static const reportTitle = 'Screening report';
+  static const reportOpen = 'Report';
+  static const reportBack = 'Back to result';
+  static const reportPrint = 'Print';
+  static const reportDownload = 'Download PDF';
+  static const reportPreparing = 'Preparing the PDF';
+  static const reportPreviewNote =
+      'A4 preview. The PDF is built in this browser and is not uploaded or saved anywhere.';
+  static const reportPrintBlocked =
+      'This browser would not print the PDF from the page. Download it and print it from your PDF viewer.';
+  static String reportGenerated(String when) =>
+      'Generated on this device, $when. Not saved anywhere: this file is the only copy.';
+  static String reportPage(int n, int of) => 'Page $n of $of';
+  static const reportDemoStamp = 'DEMO DATA · synthetic landmarks and a demo model';
+  static const reportResult = 'Result';
+  static const reportChecklist = 'LESS checklist';
+  static const reportQuality = 'Quality and provenance';
+  static const reportColItem = 'Item';
+  static const reportColResult = 'Result';
+  static const reportColPoints = 'Points';
+  static const reportColStatus = 'Rule status';
+  static const reportChecklistNote =
+      'Rule status: Published = the published LESS criterion. Provisional = uses an operational value. '
+      'Operationalised = built from the published definition. The Methodology page lists every rule.';
+  static const reportFileStem = 'landing-screen';
+  static const reportLowestGroup = 'mean over the clip, lowest joint group';
+
+  // Runtime details drawer
+  static const runtimeTitle = 'Runtime details';
+  static const runtimeShortcut = 'Ctrl or ⌘ + .';
+  static String runtimeTooltip(String shortcut) => '$runtimeTitle ($shortcut)';
+  static const runtimeSubtitle = 'How this build is running in this browser.';
+  static const runtimePipeline = 'Pipeline';
+  static const runtimeLastRun = 'Last run';
+  static const runtimeBrowser = 'This browser';
+  static const runtimeNoRun = 'No screening has run in this tab yet.';
+  static const runtimeData = 'Data';
+  static const runtimeDataDemo = 'Demo: synthetic landmarks';
+  static const runtimeDataReal = 'Video from this device';
+  static const runtimeTotal = 'Total';
+  static const runtimeSimulated = 'simulated';
+  static const runtimeThroughput = 'Pose throughput';
+  static String runtimeFramesPerSecond(String v) => '$v frames/s';
+  static const runtimeOtherOrigins = 'Requests to other origins';
+  static const runtimeSameOrigin = 'Requests to this origin';
+  static const runtimeSinceLoad = 'Since this tab loaded, from the browser\'s own request log.';
+  static const runtimeHeap = 'JavaScript heap in use';
+  static const runtimeHeapNote = 'With the mock pipeline; the real pose model will add its weights.';
+  static const runtimeModelMemory = 'Model weights in memory';
+  static const runtimeModelNone = 'None (mock pipeline)';
+  static const runtimeThreads = 'CPU threads';
+  static const runtimeNotReported = 'Not reported by this browser';
+  static const runtimeUnavailable = 'Browser details are only available in the web build.';
+  static const runtimeRefresh = 'Refresh';
+  static const close = 'Close';
+
+  // Session page
+  static const sessionTitle = 'This session';
+  static const sessionSubtitle =
+      'Every trial screened in this tab, newest first. They live only in this tab\'s memory.';
+  static const sessionDisagrees = 'Disagrees';
+  static const sessionStatTrials = 'Trials';
+  static const sessionStatFlagged = 'Elevated-risk pattern';
+  static const sessionStatNotFlagged = 'Not flagged';
+  static const sessionStatUnable = 'Unable to assess';
+  static const sessionStatDisagree = 'Model and checklist disagree';
+  static const clearSession = 'Clear session';
+  static const clearSessionTitle = 'Clear this session?';
+  static String clearSessionBody(int n) =>
+      'All $n ${n == 1 ? 'trial' : 'trials'} in this tab will be removed. Nothing was saved, so they cannot be '
+      'recovered.';
   static const homeColTrial = 'Trial';
   static const homeColTime = 'Time';
   static const homeColCapture = 'Capture';
@@ -329,6 +401,44 @@ abstract final class S {
       'Results live only in this tab. Reloading or closing the tab clears them. Run the screening again to see it.';
   static const backHome = 'Back to home';
   static const unableBody = 'The quality checks did not pass, so no result was produced for this landing.';
+
+  // ---------------------------------------------------------------------------
+  // Failure screens (unable to assess)
+  // ---------------------------------------------------------------------------
+  static const failQualityTitle = 'Body landmarks were too uncertain to score this landing';
+  static const failQualityBody =
+      'Some joints could not be tracked reliably during the landing, so no result was produced. This is a '
+      'video problem, not a finding about the athlete.';
+  static const failLandingTitle = 'No landing was found in this clip';
+  static const failLandingBody =
+      'The screen looks for a drop from a raised box onto the floor. The feet never dropped from a raised '
+      'surface, so initial contact and peak knee flexion could not be found.';
+  static const failWhatFailed = 'What failed';
+  static const failWhatChecked = 'What was checked';
+  static const failHowToRecord = 'How to re-record';
+  static String failSpanTitle(String group, String view) => '$group, $view camera';
+  static String failSpanFrames(int start, int end, String fromS, String toS) =>
+      'Frames $start to $end ($fromS to $toS s)';
+  static String failSpanConfidence(int lowestPct, int gatePct) =>
+      'Lowest confidence $lowestPct% (gate $gatePct%)';
+  static String failShowSpan(int frame) => 'Show frame $frame';
+  static String cameraName(CameraView v) => v == CameraView.frontal ? 'front' : 'side';
+  static const failLandingChecks = <String>[
+    'Both feet start on a surface above the landing floor.',
+    'The feet drop onto the floor and stay there for the landing.',
+    'Peak knee flexion follows within 0.4 s of contact.',
+  ];
+  static const failQualityTips = <String>[
+    'Keep the whole body in frame, feet included, from the box to the rebound.',
+    'Film in even light and avoid a bright window or lamp behind the athlete.',
+    'Make the feet and ankles easy to see: contrasting shoes and floor, no long trousers over the ankles.',
+  ];
+  static const failLandingTips = <String>[
+    'Start recording with the athlete standing on the box, and keep the box in frame.',
+    'Record one drop vertical jump per clip: step off the box, land, jump straight up.',
+    'Keep the camera still and level, at about hip height.',
+  ];
+  static const timelineLowConfidence = 'Low confidence';
 
   static String jointGroup(JointGroup g) => switch (g) {
     JointGroup.head => 'Head',
