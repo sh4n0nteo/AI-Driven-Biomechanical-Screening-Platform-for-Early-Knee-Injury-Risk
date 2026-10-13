@@ -8,11 +8,21 @@ import 'package:flutter/painting.dart' show TextStyle, FontWeight;
 /// the static spacing/type/motion classes below. No component uses a raw hex.
 
 /// Accent candidates under review in the /design-system gallery. Once one
-/// is chosen, the others are deleted and [appAccent] becomes fixed.
-enum AccentScheme { graphite, forest, bronze }
+/// is chosen, the other is deleted and [appAccent] becomes fixed.
+///
+/// - graphite: actions are ink (light) / near-white (dark); no hue at all.
+/// - volt: graphite chrome with one electric yellow-green signature on primary
+///   actions, focus and selection. Volt cannot carry text on white, so in the
+///   light theme its text and focus roles fall back to dark olive and ink.
+enum AccentScheme { graphite, volt }
 
 /// The accent the app ships with (provisional until chosen).
-const AccentScheme appAccent = AccentScheme.forest;
+const AccentScheme appAccent = AccentScheme.graphite;
+
+/// Whether the "instrument" detail layer is on: monospace indexed section
+/// labels, corner registration marks on cards and a faint measurement grid on
+/// the page. Under review in the gallery alongside the accent.
+const bool appInstrumentDetails = false;
 
 /// Colour roles. One instance per theme; dark is derived from the same roles.
 ///
@@ -156,7 +166,7 @@ class AppPalette {
       overlayScrim: Color(0x99000000),
       shadow: Color(0x66000000),
     ),
-    (AccentScheme.forest, false) => const AppPalette(
+    (AccentScheme.volt, false) => const AppPalette(
       bg: Color(0xFFF7F7F5),
       surface: Color(0xFFFFFFFF),
       subtle: Color(0xFFF1F1EF),
@@ -166,10 +176,10 @@ class AppPalette {
       textSecondary: Color(0xFF525252),
       textTertiary: Color(0xFFA3A3A3),
       ink: Color(0xFF171717),
-      accent: Color(0xFF2D5A47),
-      accentText: Color(0xFF2D5A47),
-      onAccent: Color(0xFFFFFFFF),
-      focusRing: Color(0xFF2D5A47),
+      accent: Color(0xFFC5F23A),
+      accentText: Color(0xFF4A6400),
+      onAccent: Color(0xFF171717),
+      focusRing: Color(0xFF171717),
       inverseBg: Color(0xFF171717),
       inverseText: Color(0xFFFAFAF9),
       elevated: Color(0xFFC2410C),
@@ -183,7 +193,7 @@ class AppPalette {
       overlayScrim: Color(0x66171717),
       shadow: Color(0x1A000000),
     ),
-    (AccentScheme.forest, true) => const AppPalette(
+    (AccentScheme.volt, true) => const AppPalette(
       bg: Color(0xFF121212),
       surface: Color(0xFF1A1A1A),
       subtle: Color(0xFF222222),
@@ -193,64 +203,10 @@ class AppPalette {
       textSecondary: Color(0xFFA3A3A3),
       textTertiary: Color(0xFF6E6E6E),
       ink: Color(0xFFEDEDED),
-      accent: Color(0xFF2D5A47),
-      accentText: Color(0xFF93C5AE),
-      onAccent: Color(0xFFFFFFFF),
-      focusRing: Color(0xFF7FB59C),
-      inverseBg: Color(0xFFEDEDED),
-      inverseText: Color(0xFF171717),
-      elevated: Color(0xFFFF8A4C),
-      elevatedSolid: Color(0xFFC2410C),
-      onElevatedSolid: Color(0xFFFFFFFF),
-      markNeutral: Color(0xFF8F8F8F),
-      errorFg: Color(0xFFF97066),
-      seriesLeft: Color(0xFFEDEDED),
-      seriesRight: Color(0xFF8F8F8F),
-      referenceBand: Color(0xFF232323),
-      overlayScrim: Color(0x99000000),
-      shadow: Color(0x66000000),
-    ),
-    (AccentScheme.bronze, false) => const AppPalette(
-      bg: Color(0xFFF7F7F5),
-      surface: Color(0xFFFFFFFF),
-      subtle: Color(0xFFF1F1EF),
-      border: Color(0xFFE4E4E1),
-      borderStrong: Color(0xFFD2D2CE),
-      textPrimary: Color(0xFF171717),
-      textSecondary: Color(0xFF525252),
-      textTertiary: Color(0xFFA3A3A3),
-      ink: Color(0xFF171717),
-      accent: Color(0xFF7A5A2B),
-      accentText: Color(0xFF7A5A2B),
-      onAccent: Color(0xFFFFFFFF),
-      focusRing: Color(0xFF7A5A2B),
-      inverseBg: Color(0xFF171717),
-      inverseText: Color(0xFFFAFAF9),
-      elevated: Color(0xFFC2410C),
-      elevatedSolid: Color(0xFFC2410C),
-      onElevatedSolid: Color(0xFFFFFFFF),
-      markNeutral: Color(0xFF737373),
-      errorFg: Color(0xFFB42318),
-      seriesLeft: Color(0xFF171717),
-      seriesRight: Color(0xFF737373),
-      referenceBand: Color(0xFFEFEFEC),
-      overlayScrim: Color(0x66171717),
-      shadow: Color(0x1A000000),
-    ),
-    (AccentScheme.bronze, true) => const AppPalette(
-      bg: Color(0xFF121212),
-      surface: Color(0xFF1A1A1A),
-      subtle: Color(0xFF222222),
-      border: Color(0xFF2C2C2C),
-      borderStrong: Color(0xFF3D3D3D),
-      textPrimary: Color(0xFFEDEDED),
-      textSecondary: Color(0xFFA3A3A3),
-      textTertiary: Color(0xFF6E6E6E),
-      ink: Color(0xFFEDEDED),
-      accent: Color(0xFF7A5A2B),
-      accentText: Color(0xFFD2B482),
-      onAccent: Color(0xFFFFFFFF),
-      focusRing: Color(0xFFC4A36E),
+      accent: Color(0xFFC5F23A),
+      accentText: Color(0xFFC5F23A),
+      onAccent: Color(0xFF121212),
+      focusRing: Color(0xFFC5F23A),
       inverseBg: Color(0xFFEDEDED),
       inverseText: Color(0xFF171717),
       elevated: Color(0xFFFF8A4C),
@@ -364,6 +320,10 @@ abstract final class TypeScale {
   /// Section labels: 12px uppercase, +0.04em tracking. Apply `.toUpperCase()`
   /// to the string (Flutter has no text-transform).
   static final TextStyle label = _s(12, 16, medium, tracking: 0.48);
+
+  /// Section labels in the instrument detail layer: 11px mono, uppercase,
+  /// +0.06em tracking.
+  static final TextStyle monoLabel = _s(11, 16, medium, tracking: 0.66, family: monoFamily);
 
   /// Runtime details panel only.
   static final TextStyle mono = _s(13, 18, regular, family: monoFamily);

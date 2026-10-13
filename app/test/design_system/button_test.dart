@@ -12,7 +12,7 @@ void main() {
         (tester) async {
           final controller = WidgetStatesController();
           addTearDown(controller.dispose);
-          final theme = dark ? AppTheme.dark(accent) : AppTheme.light(accent);
+          final theme = dark ? AppTheme.dark(accent: accent) : AppTheme.light(accent: accent);
           await tester.pumpWidget(
             MaterialApp(
               theme: theme,

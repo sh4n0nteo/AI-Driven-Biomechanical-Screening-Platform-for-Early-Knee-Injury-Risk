@@ -47,6 +47,7 @@ constant (`lib/domain/screening_config.dart`).
 
 ## Screenshots
 
-`docs/screenshots/accent-*.png` compare the accent candidates (graphite,
-forest, bronze), light and dark side by side, from the release build. Open any
-candidate directly with `/#/design-system?accent=graphite|forest|bronze`.
+`docs/screenshots/{graphite,volt}-{clean,instrument}.png` compare the accent
+candidates and the optional "instrument" detail layer, light and dark side by
+side, from the release build. Open any combination directly with
+`/#/design-system?accent=graphite|volt&details=clean|instrument`.

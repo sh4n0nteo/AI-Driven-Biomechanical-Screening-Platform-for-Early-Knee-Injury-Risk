@@ -6,12 +6,16 @@ import 'tokens.dart';
 /// from one place, and light/dark switch by swapping a single object.
 @immutable
 class AppTokens extends ThemeExtension<AppTokens> {
-  const AppTokens(this.palette);
+  const AppTokens(this.palette, {this.instrument = appInstrumentDetails});
 
   final AppPalette palette;
 
+  /// The instrument detail layer (see [appInstrumentDetails]).
+  final bool instrument;
+
   @override
-  AppTokens copyWith({AppPalette? palette}) => AppTokens(palette ?? this.palette);
+  AppTokens copyWith({AppPalette? palette, bool? instrument}) =>
+      AppTokens(palette ?? this.palette, instrument: instrument ?? this.instrument);
 
   // Theme changes are instant; colour interpolation between palettes would
   // briefly produce off-token colours.
@@ -22,6 +26,8 @@ class AppTokens extends ThemeExtension<AppTokens> {
 extension AppThemeContext on BuildContext {
   AppPalette get palette => Theme.of(this).extension<AppTokens>()!.palette;
 
+  bool get instrument => Theme.of(this).extension<AppTokens>()!.instrument;
+
   bool get reduceMotion => MediaQuery.maybeDisableAnimationsOf(this) ?? false;
 
   /// Motion duration, zeroed when the user asks for reduced motion.
@@ -29,12 +35,12 @@ extension AppThemeContext on BuildContext {
 }
 
 abstract final class AppTheme {
-  static ThemeData light([AccentScheme accent = appAccent]) =>
-      _build(AppPalette.light(accent), Brightness.light);
-  static ThemeData dark([AccentScheme accent = appAccent]) =>
-      _build(AppPalette.dark(accent), Brightness.dark);
+  static ThemeData light({AccentScheme accent = appAccent, bool instrument = appInstrumentDetails}) =>
+      _build(AppPalette.light(accent), Brightness.light, instrument);
+  static ThemeData dark({AccentScheme accent = appAccent, bool instrument = appInstrumentDetails}) =>
+      _build(AppPalette.dark(accent), Brightness.dark, instrument);
 
-  static ThemeData _build(AppPalette p, Brightness brightness) {
+  static ThemeData _build(AppPalette p, Brightness brightness, bool instrument) {
     final scheme = ColorScheme(
       brightness: brightness,
       primary: p.accent,
@@ -102,7 +108,7 @@ abstract final class AppTheme {
       focusColor: p.subtle,
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
-      extensions: [AppTokens(p)],
+      extensions: [AppTokens(p, instrument: instrument)],
       dividerTheme: DividerThemeData(color: p.border, thickness: 1, space: 1),
       iconTheme: IconThemeData(color: p.textSecondary, size: 18),
       tooltipTheme: TooltipThemeData(
