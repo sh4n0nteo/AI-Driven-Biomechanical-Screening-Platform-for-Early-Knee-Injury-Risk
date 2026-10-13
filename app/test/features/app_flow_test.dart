@@ -1,5 +1,6 @@
 import 'package:acl_screening/app/app.dart';
 import 'package:acl_screening/app/providers.dart';
+import 'package:acl_screening/app/routes.dart';
 import 'package:acl_screening/app/session.dart';
 import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
@@ -338,4 +339,35 @@ void main() {
     expect(find.text(S.webcamUnavailableTitle), findsNothing);
     expect(find.text(S.chooseFile), findsWidgets);
   });
+
+  // Every screen, with real content, at phone, tablet and desktop widths.
+  for (final size in const [Size(390, 4000), Size(768, 4000), Size(1280, 4000)]) {
+    testWidgets('every screen lays out without overflow at ${size.width.toInt()} px', (tester) async {
+      await _pumpApp(tester, size: size);
+      await _runDemo(tester, S.demoTrialA);
+      final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
+      router.go(Routes.newScreening);
+      await tester.pump();
+      await tester.tap(find.text(S.demoTrialC));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pump(const Duration(milliseconds: 1200));
+      for (final route in [
+        Routes.home,
+        Routes.newScreening,
+        Routes.session,
+        Routes.methodology,
+        Routes.resultsFor('S001'),
+        Routes.resultsFor('S002'),
+        Routes.reportFor('S001'),
+        Routes.reportFor('S002'),
+      ]) {
+        router.go(route);
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull, reason: route);
+      }
+    });
+  }
 }
