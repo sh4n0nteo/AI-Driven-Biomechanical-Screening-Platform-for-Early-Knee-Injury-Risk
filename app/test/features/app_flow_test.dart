@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 class _RealPipeline implements ScreeningPipeline {
   @override
@@ -211,7 +212,7 @@ void main() {
   testWidgets('session page: every trial with its verdict, the not-saved banner, and clear', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialA);
-    final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as dynamic;
+    final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
     router.go('/new');
     await tester.pump();
     await tester.tap(find.text(S.demoTrialD));
@@ -322,5 +323,19 @@ void main() {
 
     await chord(LogicalKeyboardKey.metaLeft);
     expect(find.byKey(RuntimeDrawer.testKey), findsOneWidget);
+  });
+
+  testWidgets('webcam tab without a camera explains why and offers upload instead', (tester) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text(S.startScreening).first);
+    await tester.pump();
+    await tester.tap(find.text(S.tabWebcam));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.webcamUnavailableTitle), findsOneWidget);
+    await tester.tap(find.text(S.webcamUploadInstead));
+    await tester.pump();
+    expect(find.text(S.webcamUnavailableTitle), findsNothing);
+    expect(find.text(S.chooseFile), findsWidgets);
   });
 }

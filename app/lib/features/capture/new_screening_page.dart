@@ -15,6 +15,7 @@ import '../run/run_controller.dart';
 import 'capture_setup.dart';
 import 'clip_source.dart';
 import 'placement_diagram.dart';
+import 'webcam_panel.dart';
 
 class NewScreeningPage extends ConsumerStatefulWidget {
   const NewScreeningPage({super.key});
@@ -112,7 +113,14 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
         ),
         const SizedBox(height: Space.x3),
         if (_webcamTab)
-          const EmptyState(icon: AppIcons.cameraOff, title: S.webcamStubTitle, body: S.webcamStubBody)
+          WebcamPanel(
+            twoView: setup.config == CaptureConfig.twoView,
+            onUse: (clip) {
+              ref.read(captureSetupProvider.notifier).setClip(CameraView.frontal, clip);
+              setState(() => _webcamTab = false);
+            },
+            onUploadInstead: () => setState(() => _webcamTab = false),
+          )
         else ...[
           for (final view in setup.requiredViews) ...[
             _ClipSlot(

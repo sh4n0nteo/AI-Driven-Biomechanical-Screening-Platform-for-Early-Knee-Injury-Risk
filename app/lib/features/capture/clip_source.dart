@@ -15,6 +15,8 @@ class PickedClip {
     this.durationSeconds,
     this.width,
     this.height,
+    this.fps,
+    this.source,
   });
 
   final String name;
@@ -23,6 +25,15 @@ class PickedClip {
   final double? durationSeconds;
   final int? width;
   final int? height;
+
+  /// Known for webcam recordings (from the camera track); a file's frame rate
+  /// cannot be read from a <video> element.
+  final double? fps;
+
+  /// The browser's handle to the bytes (a File for uploads, a Blob for
+  /// webcam recordings), held in memory only. The mock pipeline never reads
+  /// it; the real pose model will decode frames from it.
+  final Object? source;
 }
 
 abstract interface class ClipSource {

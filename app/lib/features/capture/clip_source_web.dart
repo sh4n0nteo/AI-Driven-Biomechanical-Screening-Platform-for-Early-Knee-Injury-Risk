@@ -95,6 +95,7 @@ class _WebClipSource implements ClipSource {
       durationSeconds: ok && duration.isFinite ? duration : null,
       width: ok ? video.videoWidth : null,
       height: ok ? video.videoHeight : null,
+      source: file,
     );
   }
 

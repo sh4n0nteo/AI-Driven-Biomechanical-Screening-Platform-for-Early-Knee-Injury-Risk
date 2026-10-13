@@ -293,9 +293,37 @@ abstract final class S {
   static String clipSummary(String duration, String size) => '$duration · $size';
   static String megabytes(String mb) => '$mb MB';
   static String secondsShort(String s) => '$s s';
-  static const webcamStubTitle = 'Webcam recording';
-  static const webcamStubBody =
-      'Recording in the browser arrives in a later build. Upload a clip or use a demo trial for now.';
+  static const webcamIdleTitle = 'Record the front view with this camera';
+  static const webcamIdleBody =
+      'Place the device about 3 m in front of the box, at hip height, so the whole body stays in frame from '
+      'the box to the rebound.';
+  static const webcamTurnOn = 'Turn on camera';
+  static const webcamTurnOff = 'Turn off camera';
+  static const webcamRequesting = 'Waiting for camera permission';
+  static const webcamRecord = 'Record (3 s countdown)';
+  static const webcamStop = 'Stop';
+  static const webcamCancelCountdown = 'Cancel';
+  static String webcamRecording(String seconds) => 'Recording · $seconds s';
+  static String webcamMaxNote(int max) => 'Stops automatically at $max s.';
+  static const webcamUseClip = 'Use this clip';
+  static const webcamRecordAgain = 'Record again';
+  static String webcamClipReady(String seconds, String detail) => 'Clip ready · $seconds s$detail';
+  static const webcamDeniedTitle = 'Camera access was blocked';
+  static const webcamDeniedBody =
+      "Allow camera access for this page in the browser's site settings, then try again. Or upload a clip "
+      'instead.';
+  static const webcamUnavailableTitle = 'No camera available';
+  static const webcamUnavailableBody =
+      'This browser or device has no camera this page can use. Cameras need a secure page (https or '
+      'localhost). Upload a clip instead.';
+  static const webcamUploadInstead = 'Upload instead';
+  static const webcamPrivacy =
+      'The camera feed stays in this tab. The recording is kept in memory only and cleared when the tab closes.';
+  static const webcamTwoViewNote =
+      'One camera records one view. The recording fills the front view; upload the side view, or switch to '
+      'single-view frontal.';
+  static const webcamFraming = 'Whole body in frame, box included';
+  static const webcamRecDot = 'REC';
   static const preflightFullBody = 'Whole body in frame, from head to feet, for the whole jump';
   static const preflightCameraHeight = 'Camera at hip height, on a tripod, not moving';
   static const preflightFrameRate = '60 frames per second recommended (30 minimum)';
