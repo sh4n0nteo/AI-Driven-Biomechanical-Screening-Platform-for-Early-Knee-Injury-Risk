@@ -1,0 +1,56 @@
+# Data
+
+**Nothing in this folder is data.** Raw and derived data live outside the repo,
+in the folder named by `ACLSCREEN_DATA_ROOT`. Only this README and the small CSV
+manifests in `manifests/` are committed. The manifests are thesis evidence:
+counts, exclusions and attrition are reported results.
+
+## Where the data lives
+
+```
+$ACLSCREEN_DATA_ROOT/
+  raw/
+    opencap/LabValidation_withVideos/   OpenCap lab-validation dataset
+    limroongreungrat/                   see below
+  interim/                              intermediate outputs (pose, filtered kinematics)
+  processed/                            features, labels, model inputs
+```
+
+On the owner's machine the root is
+`/Users/teoshae-nern/Downloads/Year 3 - Sem 3/Capstone 2/data`. The path contains
+spaces. Code only ever handles it as a `pathlib.Path` from `aclscreen.paths`. In a
+shell, quote it.
+
+### Setting the environment variable
+
+```bash
+cd ml
+cp .env.example .env
+# edit .env:
+# ACLSCREEN_DATA_ROOT=/Users/teoshae-nern/Downloads/Year 3 - Sem 3/Capstone 2/data
+```
+
+`ml/.env` is gitignored. An exported `ACLSCREEN_DATA_ROOT` takes precedence over the file.
+
+Why outside the repo: about 42 GB would be indexed by every search tool and
+editor, and one careless `git add` would commit participant video. Nothing is
+symlinked into the repo either.
+
+## Sources
+
+| Dataset | Citation | Access / licence |
+|---|---|---|
+| OpenCap LabValidation (`LabValidation_withVideos`) | Uhlrich SD, Falisse A, Kidziński Ł, et al. (2023). OpenCap: Human movement dynamics from smartphone videos. *PLoS Comput Biol* 19(10): e1011462 | SimTK (OpenCap project). **TODO (owner):** copy the exact licence and download date from the SimTK page |
+| Limroongreungrat | **TODO (owner):** full citation | **TODO (owner):** source, licence, download date |
+
+Public data only (CLAUDE.md non-negotiable 3). One OpenCap participant (subject 6)
+chose not to share video; that is logged in `manifests/exclusions.csv`, not worked around.
+
+## Manifests
+
+| File | Grain | Written by |
+|---|---|---|
+| `manifests/exclusions.csv` | one excluded subject / trial / camera / frame range | every pipeline stage (`subject,trial,camera,stage,reason_code,detail`) |
+| `manifests/opencap_trials.csv` | subject × drop-jump trial | P1 inventory (to come) |
+| `manifests/opencap_videos.csv` | subject × trial × camera | P1 inventory (to come) |
+| `manifests/opencap_cameras.csv` | subject × camera viewing angle | P1 inventory (to come) |

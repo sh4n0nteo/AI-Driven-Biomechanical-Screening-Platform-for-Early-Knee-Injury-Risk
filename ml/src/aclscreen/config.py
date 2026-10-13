@@ -1,0 +1,219 @@
+"""Pipeline and LESS constants, loaded from shared/*.json. Nothing else defines them.
+
+shared/pipeline_config.json and shared/less_rules.json are the only home for
+thresholds and constants; the Flutter app reads the same files. This module
+parses them into frozen dataclasses so a typo fails at import, not mid-run:
+
+    from aclscreen.config import PIPELINE, LESS
+    PIPELINE.visibility_gate        # 0.5
+    LESS.cutoff                     # 5
+
+Derived values (Butterworth design order and cutoff) are computed here once so
+no module re-derives them differently.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from types import MappingProxyType
+from typing import Any
+
+from aclscreen.paths import REPO_ROOT
+
+SHARED_DIR = REPO_ROOT / "shared"
+PIPELINE_CONFIG_PATH = SHARED_DIR / "pipeline_config.json"
+LESS_RULES_PATH = SHARED_DIR / "less_rules.json"
+
+SOURCES = frozenset({"published", "cp1-proposal", "operational"})
+
+# A zero-lag filter (scipy.signal.filtfilt) runs the same filter forward and
+# backward: two passes by definition, not a tunable.
+FILTFILT_PASSES = 2
+
+# JSON constant name -> (dataclass field, expected Python type).
+_PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
+    "GLOBAL_SEED": ("global_seed", int),
+    "TARGET_SHORT_EDGE_PX": ("target_short_edge_px", int),
+    "VISIBILITY_GATE": ("visibility_gate", float),
+    "MAX_GAP_FRAMES": ("max_gap_frames", int),
+    "BUTTERWORTH_EFFECTIVE_ORDER": ("butterworth_effective_order", int),
+    "BUTTERWORTH_CUTOFF_HZ": ("butterworth_cutoff_hz", float),
+    "KFMAX_WINDOW_MS": ("kfmax_window_ms", int),
+    "RESAMPLE_POINTS": ("resample_points", int),
+    "REQUIRED_LOWER_LIMB_LANDMARKS": ("required_lower_limb_landmarks", tuple),
+    "VIEW_FRONTAL_MAX_DEG": ("view_frontal_max_deg", float),
+    "VIEW_SAGITTAL_MIN_DEG": ("view_sagittal_min_deg", float),
+    "FORCE_CONTACT_THRESHOLD_N": ("force_contact_threshold_n", float),
+}
+
+
+class ConfigError(ValueError):
+    """A shared/*.json file is malformed or inconsistent."""
+
+
+@dataclass(frozen=True)
+class PipelineConfig:
+    version: str
+    global_seed: int
+    target_short_edge_px: int
+    visibility_gate: float
+    max_gap_frames: int
+    butterworth_effective_order: int
+    butterworth_cutoff_hz: float
+    kfmax_window_ms: int
+    resample_points: int
+    required_lower_limb_landmarks: tuple[int, ...]
+    view_frontal_max_deg: float
+    view_sagittal_min_deg: float
+    force_contact_threshold_n: float
+    # JSON name -> source tag ("published" | "cp1-proposal" | "operational").
+    sources: Mapping[str, str] = field(compare=False, hash=False, repr=False)
+
+    @property
+    def butterworth_design_order(self) -> int:
+        """Order of each pass: the effective order is split across the filtfilt passes."""
+        return self.butterworth_effective_order // FILTFILT_PASSES
+
+    @property
+    def butterworth_correction_factor(self) -> float:
+        """Winter (2009) correction factor, ~0.802 for two passes of a 2nd-order filter.
+
+        C = (2^(1/passes) - 1)^(1 / (2 * per-pass order)).
+
+        Each pass has |H|^2 = 1 / (1 + (f/fd)^(2N)). After `passes` passes the
+        power gain is 1/2 where (f/fd)^(2N) = 2^(1/passes) - 1, so the effective
+        cutoff is C * fd.
+        """
+        n = self.butterworth_design_order
+        return (2 ** (1 / FILTFILT_PASSES) - 1) ** (1 / (2 * n))
+
+    @property
+    def butterworth_design_cutoff_hz(self) -> float:
+        """Per-pass design cutoff = effective cutoff / C (~14.96 Hz for 12 Hz).
+
+        Winter's analogue form. It is exact only when the cutoff is far below
+        Nyquist; for a digital filter designed with scipy.signal.butter use
+        butterworth_design_cutoff_hz_at(fs), which accounts for the bilinear
+        transform's frequency warping.
+        """
+        return self.butterworth_cutoff_hz / self.butterworth_correction_factor
+
+    def butterworth_design_cutoff_hz_at(self, fs_hz: float) -> float:
+        """Per-pass design cutoff that puts the dual-pass -3 dB point exactly at the
+        effective cutoff for a digital filter sampled at fs_hz.
+
+        scipy.signal.butter pre-warps, so its response is
+        |H|^2 = 1 / (1 + (tan(pi f / fs) / tan(pi fd / fs))^(2N)). Solving the
+        dual-pass -3 dB condition at f = cutoff gives
+        fd = fs / pi * atan(tan(pi * cutoff / fs) / C).
+        At 60 fps this is ~14.05 Hz, not 14.96 Hz.
+        """
+        if fs_hz <= 2 * self.butterworth_cutoff_hz:
+            raise ValueError(
+                f"fs = {fs_hz} Hz cannot carry a {self.butterworth_cutoff_hz} Hz cutoff "
+                "(must be below Nyquist)."
+            )
+        warped = math.tan(math.pi * self.butterworth_cutoff_hz / fs_hz)
+        return fs_hz / math.pi * math.atan(warped / self.butterworth_correction_factor)
+
+    def source(self, name: str) -> str:
+        """Source tag of a constant, by its JSON name (e.g. "VISIBILITY_GATE")."""
+        return self.sources[name]
+
+
+@dataclass(frozen=True)
+class LessConfig:
+    version: str
+    cutoff: int
+    sensitivity_cutoffs: tuple[int, ...]
+    item_count: int
+    max_score: int
+
+    def is_flagged(self, score: int) -> bool:
+        """The one comparison for the LESS flag: score >= cutoff (Padua et al., 2015)."""
+        return score >= self.cutoff
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    try:
+        with path.open(encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError as e:
+        raise ConfigError(f"Missing shared config file: {path}") from e
+
+
+def _coerce(name: str, value: Any, expected: type) -> Any:
+    if expected is tuple:
+        if not isinstance(value, list) or not all(isinstance(v, int) for v in value):
+            raise ConfigError(f"{name}: expected a list of integers, got {value!r}")
+        return tuple(value)
+    if expected is int:
+        # bool is an int subclass; reject it explicitly.
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ConfigError(f"{name}: expected an integer, got {value!r}")
+        return value
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        raise ConfigError(f"{name}: expected a number, got {value!r}")
+    return float(value)
+
+
+def load_pipeline_config(path: Path = PIPELINE_CONFIG_PATH) -> PipelineConfig:
+    data = _read_json(path)
+    constants = data.get("constants")
+    if not isinstance(constants, dict):
+        raise ConfigError(f"{path}: missing 'constants' object")
+
+    unknown = constants.keys() - _PIPELINE_FIELDS.keys()
+    missing = _PIPELINE_FIELDS.keys() - constants.keys()
+    if unknown:
+        raise ConfigError(f"{path}: unknown constants {sorted(unknown)} (add them to config.py)")
+    if missing:
+        raise ConfigError(f"{path}: missing constants {sorted(missing)}")
+
+    values: dict[str, Any] = {}
+    sources: dict[str, str] = {}
+    for name, (attr, expected) in _PIPELINE_FIELDS.items():
+        entry = constants[name]
+        if "value" not in entry:
+            raise ConfigError(f"{name}: no 'value'")
+        src = entry.get("source")
+        if src not in SOURCES:
+            raise ConfigError(f"{name}: 'source' must be one of {sorted(SOURCES)}, got {src!r}")
+        if src == "published" and not entry.get("citation"):
+            raise ConfigError(f"{name}: a published value needs a 'citation'")
+        values[attr] = _coerce(name, entry["value"], expected)
+        sources[name] = src
+
+    cfg = PipelineConfig(
+        version=str(data.get("version", "")),
+        sources=MappingProxyType(sources),
+        **values,
+    )
+    if cfg.butterworth_effective_order % FILTFILT_PASSES:
+        raise ConfigError("BUTTERWORTH_EFFECTIVE_ORDER must be even (split across filtfilt passes)")
+    if not cfg.view_frontal_max_deg < cfg.view_sagittal_min_deg:
+        raise ConfigError("VIEW_FRONTAL_MAX_DEG must be below VIEW_SAGITTAL_MIN_DEG")
+    return cfg
+
+
+def load_less_config(path: Path = LESS_RULES_PATH) -> LessConfig:
+    data = _read_json(path)
+    cutoff = data["cutoff"]
+    if cutoff.get("comparison") != ">=":
+        raise ConfigError("LESS cut-off comparison must be '>=' (Padua et al., 2015)")
+    items = data["items"]
+    return LessConfig(
+        version=str(data["version"]),
+        cutoff=_coerce("cutoff", cutoff["value"], int),
+        sensitivity_cutoffs=tuple(_coerce("sensitivityCutoffs", data["sensitivityCutoffs"], tuple)),
+        item_count=len(items),
+        max_score=sum(int(i["maxPoints"]) for i in items),
+    )
+
+
+PIPELINE: PipelineConfig = load_pipeline_config()
+LESS: LessConfig = load_less_config()

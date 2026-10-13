@@ -1,0 +1,36 @@
+# Decisions
+
+The spec of record is the CP1 proposal (Aug 2026) plus this folder. Any deviation
+from CP1 gets a file here **before** the code changes. A decision is PROPOSED until
+the supervisor signs it off, then ACCEPTED (or REJECTED). Rejected files stay, so
+the history is complete.
+
+File name: `D-NNN-short-slug.md`. IDs are never reused.
+
+## Template
+
+```markdown
+# D-NNN Title
+
+- **ID:** D-NNN
+- **Date:** YYYY-MM-DD
+- **Status:** PROPOSED | ACCEPTED | REJECTED
+
+## What changed
+## Why
+## What it invalidates
+## Thesis sections to update
+## SV sign-off date
+(blank until signed off)
+```
+
+## Index
+
+| ID | Title | Status |
+|---|---|---|
+| [D-001](D-001-label-source.md) | Label source | PROPOSED |
+| [D-002](D-002-small-n-validation.md) | Validation at small n | PROPOSED |
+| [D-003](D-003-stack-updates.md) | Stack updates | PROPOSED |
+| [D-004](D-004-event-detection-algorithm.md) | Initial-contact detection algorithm | PROPOSED |
+| [D-005](D-005-opencap-camera-configuration.md) | OpenCap camera configuration | PROPOSED |
+| [D-006](D-006-shared-pipeline-config.md) | Shared pipeline config (Python + Dart) | PROPOSED |

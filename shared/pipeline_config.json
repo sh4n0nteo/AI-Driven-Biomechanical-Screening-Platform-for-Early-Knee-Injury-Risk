@@ -1,0 +1,78 @@
+{
+  "$comment": "Single source of truth for pipeline constants that are not LESS rules (those live in less_rules.json). Read by the Python pipeline through ml/src/aclscreen/config.py; the Flutter app still has its own copies in app/lib/domain/screening_config.dart until decisions/D-006 is accepted and migrated. 'source' is one of: published (needs 'citation'), cp1-proposal (value fixed in the CP1 proposal, Aug 2026), operational (an engineering choice, not a claim from the literature).",
+  "version": "pipeline-config 0.1",
+  "constants": {
+    "GLOBAL_SEED": {
+      "value": 20260928,
+      "unit": null,
+      "source": "cp1-proposal",
+      "$comment": "Seeds every random process (splits, resampling, model training)."
+    },
+    "TARGET_SHORT_EDGE_PX": {
+      "value": 720,
+      "unit": "px",
+      "source": "cp1-proposal",
+      "$comment": "Frames are resized so the short edge is this long before pose estimation. Not the same as the app's acceptance floor minShortSidePx = 480 (see D-006)."
+    },
+    "VISIBILITY_GATE": {
+      "value": 0.5,
+      "unit": null,
+      "source": "cp1-proposal",
+      "$comment": "A landmark with MediaPipe visibility below this value is treated as missing."
+    },
+    "MAX_GAP_FRAMES": {
+      "value": 3,
+      "unit": "frames",
+      "source": "cp1-proposal",
+      "$comment": "Runs of missing frames up to this length are interpolated; a longer run rejects the trial. Conflicts with the app's gateMinConsecutiveFrames = 6 (see D-006)."
+    },
+    "BUTTERWORTH_EFFECTIVE_ORDER": {
+      "value": 4,
+      "unit": null,
+      "source": "cp1-proposal",
+      "$comment": "Order of the whole zero-lag (filtfilt) filter: a 2nd-order low-pass run forward and backward. config.py derives the per-pass design order (effective / 2)."
+    },
+    "BUTTERWORTH_CUTOFF_HZ": {
+      "value": 12.0,
+      "unit": "Hz",
+      "source": "cp1-proposal",
+      "$comment": "EFFECTIVE -3 dB cutoff of the dual-pass filter (Winter 2009 convention). Running a filter twice lowers its cutoff, so each pass is designed higher: per-pass design cutoff = 12 / C, C = (2^(1/n_passes) - 1)^(1/(2 * per-pass order)) = (2^(1/2) - 1)^(1/4) ~ 0.802, giving ~14.96 Hz. config.py derives both values. Exact only for analogue filters or cutoffs far below Nyquist; the sample-rate-aware form is in config.py (butterworth_design_cutoff_hz_at)."
+    },
+    "KFMAX_WINDOW_MS": {
+      "value": 400,
+      "unit": "ms",
+      "source": "cp1-proposal",
+      "$comment": "Peak knee flexion is searched for within this window after initial contact. Same value as the app's kfmaxSearchSeconds = 0.4."
+    },
+    "RESAMPLE_POINTS": {
+      "value": 101,
+      "unit": "points",
+      "source": "operational",
+      "$comment": "Time-normalised curves are resampled to 0..100 % of the landing phase."
+    },
+    "REQUIRED_LOWER_LIMB_LANDMARKS": {
+      "value": [23, 24, 25, 26, 27, 28, 29, 30, 31, 32],
+      "unit": "BlazePose landmark index",
+      "source": "cp1-proposal",
+      "$comment": "Hips (23, 24), knees (25, 26), ankles (27, 28), heels (29, 30), foot index (31, 32). Shoulders (11, 12) are not listed although trunk-flexion LESS items need them, and the app's gate does include them (see D-006). Changing the list needs a decisions/ file."
+    },
+    "VIEW_FRONTAL_MAX_DEG": {
+      "value": 20,
+      "unit": "deg",
+      "source": "operational",
+      "$comment": "A camera whose viewing angle (participant-to-camera direction vs facing direction, 0 = frontal, 90 = sagittal) is below this value is classed as frontal."
+    },
+    "VIEW_SAGITTAL_MIN_DEG": {
+      "value": 70,
+      "unit": "deg",
+      "source": "operational",
+      "$comment": "A camera whose viewing angle is above this value is classed as sagittal. Between VIEW_FRONTAL_MAX_DEG and this value it is oblique."
+    },
+    "FORCE_CONTACT_THRESHOLD_N": {
+      "value": 20,
+      "unit": "N",
+      "source": "operational",
+      "$comment": "Vertical ground reaction force above which a foot counts as in contact with a force plate (reference initial contact)."
+    }
+  }
+}

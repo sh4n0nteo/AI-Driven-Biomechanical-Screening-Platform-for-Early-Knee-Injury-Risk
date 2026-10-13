@@ -1,0 +1,52 @@
+[project]
+name = "aclscreen"
+version = "0.1.0"
+description = "Offline pipeline for the ACL-Screen capstone: pose, features, LESS-derived labels, classifier, SHAP. Never a runtime service."
+readme = "README.md"
+requires-python = "==3.11.*"
+dependencies = [
+    "mediapipe",
+    # Not opencv-python: mediapipe depends on opencv-contrib-python, and both wheels
+    # install the same cv2/ package, so having both breaks cv2 depending on install order.
+    "opencv-contrib-python",
+    "numpy",
+    "scipy",
+    "pandas",
+    "pyarrow",
+    "matplotlib",
+    "scikit-learn",
+    "xgboost",
+    "python-dotenv",
+    "pyyaml",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aclscreen"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "NPY"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "data: needs the real dataset at $ACLSCREEN_DATA_ROOT (skipped when it is unavailable, always skipped in CI)",
+]
+
+[tool.coverage.run]
+branch = true
