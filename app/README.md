@@ -47,7 +47,7 @@ constant (`lib/domain/screening_config.dart`).
 
 ## Screenshots
 
-`docs/screenshots/accent-*.png` compare the three accent candidates
-(monochrome, steel, orange), light and dark side by side, captured from the
-release build. Open any variant directly with
-`/#/design-system?accent=monochrome|steel|orange`.
+`docs/screenshots/` holds the gallery from the release build, light and dark
+side by side: `design-system-colour.png` (tokens) and
+`design-system-components.png` (buttons, chips, verdict badges, attribution
+rows, LESS rows).
