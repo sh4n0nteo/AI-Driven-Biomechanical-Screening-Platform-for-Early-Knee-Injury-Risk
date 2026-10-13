@@ -799,16 +799,14 @@ class _CardSection extends StatelessWidget {
             ],
           );
         }
-        return IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < cards.length; i++) ...[
-                if (i > 0) const SizedBox(width: Space.x3),
-                Expanded(child: cards[i]),
-              ],
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < cards.length; i++) ...[
+              if (i > 0) const SizedBox(width: Space.x3),
+              Expanded(child: cards[i]),
             ],
-          ),
+          ],
         );
       },
     );

@@ -12,6 +12,9 @@ enum LessRowState { flagged, notFlagged, notMeasurable }
 /// One LESS item: number, name, state (icon + label + colour), points, and an
 /// optional "Estimated" tag for single-view sagittal items. Tapping jumps the
 /// player to the item's frame.
+///
+/// Uses a LayoutBuilder for its narrow layout, so do not place it inside
+/// IntrinsicHeight/IntrinsicWidth (LayoutBuilder cannot report intrinsic sizes).
 class LessItemRow extends StatefulWidget {
   const LessItemRow({
     super.key,

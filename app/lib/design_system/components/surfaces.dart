@@ -121,6 +121,7 @@ class AppCard extends StatelessWidget {
 
 /// Title on the left, trailing widget on the right; the trailing widget
 /// drops below the title when the card is too narrow for both.
+/// Must stay intrinsic-safe (no LayoutBuilder): see the comment in build.
 class _CardHeader extends StatelessWidget {
   const _CardHeader({this.title, this.subtitle, this.trailing});
 
@@ -143,25 +144,18 @@ class _CardHeader extends StatelessWidget {
               ],
             ],
           );
-    return LayoutBuilder(
-      builder: (context, c) {
-        if (c.maxWidth < 480 && heading != null && trailing != null) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              heading,
-              const SizedBox(height: Space.x2),
-              trailing!,
-            ],
-          );
-        }
-        return Row(
-          children: [
-            if (heading != null) Expanded(child: heading) else const Spacer(),
-            ?trailing,
-          ],
-        );
-      },
+    if (heading == null) return Align(alignment: Alignment.centerRight, child: trailing);
+    if (trailing == null) return heading;
+    // A Wrap rather than a LayoutBuilder: it right-aligns the trailing widget
+    // on one line and drops it below the title when space runs out, and,
+    // unlike LayoutBuilder, it can report intrinsic sizes, so cards stay safe
+    // inside IntrinsicHeight/IntrinsicWidth.
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Space.x4,
+      runSpacing: Space.x2,
+      children: [heading, trailing!],
     );
   }
 }
