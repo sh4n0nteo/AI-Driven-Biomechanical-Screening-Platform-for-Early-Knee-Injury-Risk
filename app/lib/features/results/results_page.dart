@@ -11,6 +11,7 @@ import '../../l10n/strings.dart';
 import '../shared/playback_controller.dart';
 import 'curves_card.dart';
 import 'drivers_card.dart';
+import 'failure_card.dart';
 import 'less_card.dart';
 import 'player.dart';
 import 'quality_card.dart';
@@ -53,7 +54,8 @@ class _ResultsViewState extends State<_ResultsView> {
   late final PlaybackController _playback = PlaybackController(
     length: widget.result.pose.frameCount,
     fps: widget.result.pose.fps,
-    initialFrame: widget.result.events?.icFrame ?? 0,
+    // Open on contact, or for a failed trial on the first failed frame.
+    initialFrame: widget.result.events?.icFrame ?? widget.result.quality.spans.firstOrNull?.startFrame ?? 0,
   );
 
   @override
@@ -70,7 +72,9 @@ class _ResultsViewState extends State<_ResultsView> {
     final events = r.events;
     final series = r.kinematics;
 
-    final verdict = VerdictCard(result: r);
+    final verdict = r.verdict == Verdict.unableToAssess
+        ? FailureCard(result: r, controller: _playback)
+        : VerdictCard(result: r);
     final player = ResultPlayer(result: r, controller: _playback);
     final quality = QualityCard(result: r);
 
@@ -99,6 +103,15 @@ class _ResultsViewState extends State<_ResultsView> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: AppButton(
+              label: S.reportOpen,
+              leadingIcon: AppIcons.report,
+              onPressed: () => context.go(Routes.reportFor(r.id)),
+            ),
+          ),
+          const SizedBox(height: Space.x3),
           pair(verdict, player, flexB: wide ? 2 : 1),
           if (explanation != null && events != null) ...[
             const SizedBox(height: Space.x4),

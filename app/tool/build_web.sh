@@ -5,7 +5,9 @@
 #                           this origin instead of www.gstatic.com (hard rule 1).
 #
 # Then injects a strict Content-Security-Policy into index.html, so the browser
-# itself refuses any request to another origin. The CSP is release-only: the
+# itself refuses any request to another origin. object-src allows blob: only:
+# printing the report loads the PDF the app just built (an in-memory blob)
+# into the browser's PDF viewer, which counts as an embedded object. The CSP is release-only: the
 # debug server (flutter run) needs eval and a websocket that a strict policy
 # would block.
 set -euo pipefail
@@ -22,7 +24,7 @@ media-src 'self' blob:; \
 connect-src 'self' data: blob:; \
 worker-src 'self' blob:; \
 frame-src 'self' blob:; \
-object-src 'none'; \
+object-src blob:; \
 base-uri 'self'; \
 form-action 'none'"
 

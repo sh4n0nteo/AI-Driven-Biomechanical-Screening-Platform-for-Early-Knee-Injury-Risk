@@ -42,6 +42,11 @@ String degrees(double v) => '${v.toStringAsFixed(1)}${S.unitDegrees}';
 
 String seconds(int ms) => (ms / 1000).toStringAsFixed(1);
 
+String _two(int v) => v.toString().padLeft(2, '0');
+
+/// 2026-10-13 14:05, in the browser's local time.
+String dateTime(DateTime t) => '${t.year}-${_two(t.month)}-${_two(t.day)} ${_two(t.hour)}:${_two(t.minute)}';
+
 String clockTime(DateTime t) =>
     '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}:${t.second.toString().padLeft(2, '0')}';
 

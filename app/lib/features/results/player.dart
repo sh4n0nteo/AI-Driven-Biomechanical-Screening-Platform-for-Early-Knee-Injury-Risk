@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -192,7 +194,11 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
                   ),
                 ),
                 const SizedBox(height: Space.x3),
-                EventTimeline(controller: _c, events: events),
+                EventTimeline(
+                  controller: _c,
+                  events: events,
+                  lowConfidence: [for (final s in r.quality.spans) (s.startFrame, s.endFrame)],
+                ),
                 const SizedBox(height: Space.x2),
                 Wrap(
                   spacing: Space.x1,
@@ -299,10 +305,15 @@ class _Readout extends StatelessWidget {
 /// Scrubber with labelled IC and KFmax markers. Tap or drag to seek; it is
 /// exposed to assistive technology as a slider.
 class EventTimeline extends StatelessWidget {
-  const EventTimeline({super.key, required this.controller, this.events});
+  const EventTimeline({super.key, required this.controller, this.events, this.lowConfidence = const []});
 
   final PlaybackController controller;
   final LandingEvents? events;
+
+  /// Frame ranges (inclusive) where landmarks fell below the confidence gate.
+  /// Drawn as labelled bands, so the failure is shown by position and text,
+  /// not colour alone.
+  final List<(int, int)> lowConfidence;
 
   @override
   Widget build(BuildContext context) {
@@ -370,6 +381,24 @@ class EventTimeline extends StatelessWidget {
                         ),
                       ),
                     ),
+                    for (final (i, (start, end)) in lowConfidence.indexed) ...[
+                      Positioned(
+                        left: x(start),
+                        width: math.max(2, x(end) - x(start)),
+                        top: 20,
+                        height: 12,
+                        child: CustomPaint(painter: _HatchPainter(color: p.textPrimary)),
+                      ),
+                      if (i == 0)
+                        Positioned(
+                          left: x(start),
+                          top: 0,
+                          child: Text(
+                            S.timelineLowConfidence.toUpperCase(),
+                            style: TypeScale.monoLabel.copyWith(color: p.textPrimary),
+                          ),
+                        ),
+                    ],
                     if (e != null)
                       for (final (frame, label) in [
                         (e.icFrame, S.markerIc),
@@ -410,4 +439,34 @@ class EventTimeline extends StatelessWidget {
       },
     );
   }
+}
+
+/// Diagonal hatching with a solid outline: reads as "missing data" without
+/// relying on colour.
+class _HatchPainter extends CustomPainter {
+  const _HatchPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final line = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+    for (var x = -size.height; x < size.width; x += 4) {
+      canvas.drawLine(Offset(x, size.height), Offset(x + size.height, 0), line);
+    }
+    canvas.restore();
+    canvas.drawRect(
+      (Offset.zero & size).deflate(0.5),
+      Paint()
+        ..color = color
+        ..style = PaintingStyle.stroke,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HatchPainter old) => old.color != color;
 }

@@ -56,6 +56,7 @@ abstract final class AppIcons {
   static const IconData check = LucideIcons.check300;
   static const IconData close = LucideIcons.x300;
   static const IconData chevronRight = LucideIcons.chevronRight300;
+  static const IconData chevronLeft = LucideIcons.chevronLeft300;
   static const IconData chevronDown = LucideIcons.chevronDown300;
   static const IconData chevronUp = LucideIcons.chevronUp300;
   static const IconData info = LucideIcons.info300;

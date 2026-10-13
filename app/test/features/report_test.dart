@@ -1,0 +1,91 @@
+import 'dart:io';
+
+import 'package:acl_screening/data/mock/fixtures.dart';
+import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
+import 'package:acl_screening/domain/domain.dart';
+import 'package:acl_screening/features/report/report_model.dart';
+import 'package:acl_screening/features/report/report_pdf.dart';
+import 'package:acl_screening/l10n/strings.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+Future<ScreeningResult> _result(DemoTrial t) async {
+  final last = (await MockScreeningPipeline(
+    speed: 0,
+    delay: (_) async {},
+  ).run(VideoInput.demo(t.id), t.config).toList()).last;
+  return switch (last) {
+    PipelineCompleted(:final result) => result,
+    PipelineFailed(:final result?) => result,
+    _ => throw StateError('no result'),
+  };
+}
+
+ReportFonts _fonts() {
+  pw.Font font(String p) => pw.Font.ttf(File(p).readAsBytesSync().buffer.asByteData());
+  return ReportFonts(
+    regular: font('assets/fonts/inter/Inter-Regular.ttf'),
+    medium: font('assets/fonts/inter/Inter-Medium.ttf'),
+    semibold: font('assets/fonts/inter/Inter-SemiBold.ttf'),
+    mono: font('assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf'),
+  );
+}
+
+/// Pages in a PDF: count the page objects.
+int _pages(List<int> pdf) => RegExp(r'/Type\s*/Page\b').allMatches(String.fromCharCodes(pdf)).length;
+
+void main() {
+  final at = DateTime(2026, 10, 13, 14, 5);
+
+  test('scored trial: two A4 pages (result, then the 17-item checklist)', () async {
+    final m = ReportModel.from(await _result(DemoTrial.a), generatedAt: at);
+    expect(m.lessRows, hasLength(lessItemCount));
+    expect(m.drivers, hasLength(5));
+    expect(m.isDemo, isTrue);
+    expect(m.facts.map((f) => f.$2), contains(S.lessScoreLine(8)));
+    expect(m.notes, contains(S.lessCutoffCitation));
+    final pdf = await buildReportPdf(m, _fonts());
+    expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
+    expect(_pages(pdf), 2);
+    expect(m.fileName, 'landing-screen-S001.pdf');
+  });
+
+  test('disagreement is stated in the report', () async {
+    final m = ReportModel.from(await _result(DemoTrial.d), generatedAt: at);
+    expect(m.notes, contains(S.checklistDisagrees));
+  });
+
+  test('failed trial: one page with what failed and how to re-record', () async {
+    final c = ReportModel.from(await _result(DemoTrial.c), generatedAt: at);
+    expect(c.failure!.title, S.failQualityTitle);
+    // The feet drop out on both cameras.
+    expect(c.failure!.details, hasLength(2));
+    expect(c.failure!.details, everyElement(startsWith('Feet')));
+    expect(c.failure!.tips, S.failQualityTips);
+    expect(c.lessRows, isEmpty);
+    expect(_pages(await buildReportPdf(c, _fonts())), 1);
+
+    final e = ReportModel.from(await _result(DemoTrial.e), generatedAt: at);
+    expect(e.failure!.title, S.failLandingTitle);
+    expect(e.failure!.tips, S.failLandingTips);
+  });
+
+  test('report wording passes the vocabulary rule', () async {
+    final banned = RegExp(r'predict|diagnos|will get injured|injury probability', caseSensitive: false);
+    for (final t in DemoTrial.values) {
+      final m = ReportModel.from(await _result(t), generatedAt: at);
+      final words = [
+        m.verdictLabel,
+        m.verdictBody,
+        ...m.notes,
+        for (final f in m.facts) ...[f.$1, f.$2],
+        for (final d in m.drivers) d.sentence,
+        ...?m.failure?.details,
+        ...?m.failure?.tips,
+      ];
+      for (final w in words) {
+        expect(banned.hasMatch(w), isFalse, reason: w);
+      }
+    }
+  });
+}

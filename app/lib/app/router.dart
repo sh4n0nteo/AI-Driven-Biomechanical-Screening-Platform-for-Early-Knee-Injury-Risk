@@ -5,9 +5,10 @@ import '../features/capture/new_screening_page.dart';
 import '../features/design_system_gallery/gallery_page.dart';
 import '../features/home/home_page.dart';
 import '../features/methodology/methodology_page.dart';
-import '../features/placeholder_page.dart';
 import '../features/processing/processing_page.dart';
+import '../features/report/report_page.dart';
 import '../features/results/results_page.dart';
+import '../features/session/session_page.dart';
 import 'routes.dart';
 import 'shell.dart';
 
@@ -30,7 +31,11 @@ GoRouter buildRouter() => GoRouter(
           path: '${Routes.results}/:id',
           pageBuilder: (_, s) => _page(s, ResultsPage(id: s.pathParameters['id']!)),
         ),
-        GoRoute(path: Routes.session, pageBuilder: (_, s) => _page(s, const PlaceholderPage())),
+        GoRoute(
+          path: '${Routes.results}/:id/report',
+          pageBuilder: (_, s) => _page(s, ReportPage(id: s.pathParameters['id']!)),
+        ),
+        GoRoute(path: Routes.session, pageBuilder: (_, s) => _page(s, const SessionPage())),
         GoRoute(path: Routes.methodology, pageBuilder: (_, s) => _page(s, const MethodologyPage())),
       ],
     ),

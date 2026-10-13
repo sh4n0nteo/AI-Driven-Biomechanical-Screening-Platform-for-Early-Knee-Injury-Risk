@@ -10,4 +10,5 @@ abstract final class Routes {
   static const designSystem = '/design-system';
 
   static String resultsFor(String id) => '$results/$id';
+  static String reportFor(String id) => '$results/$id/report';
 }
