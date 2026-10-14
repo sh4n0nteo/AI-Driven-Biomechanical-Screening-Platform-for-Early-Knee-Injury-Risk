@@ -18,7 +18,7 @@ Frames and conventions
 - World landmarks: metres, hip-centred, model's own axes (y down).
 - Laterality: MediaPipe's left/right indices (11 left shoulder, 12 right, 23/24 hips,
   25/26 knees, 27/28 ankles, 29/30 heels, 31/32 foot index; odd = left) are the
-  participant's ANATOMICAL sides as predicted by the model. The model can swap them;
+  participant's ANATOMICAL sides as labelled by the model. The model can swap them;
   the pose spike reports the swap rate on the frontal camera.
 - Raw output only: no gating, filling or filtering here (aclscreen.pose.preprocess).
 """

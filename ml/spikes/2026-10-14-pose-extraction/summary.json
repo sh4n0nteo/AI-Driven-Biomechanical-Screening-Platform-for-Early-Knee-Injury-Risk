@@ -1,0 +1,200 @@
+{
+  "machine": "Apple M4, macOS-26.6.2-arm64-arm-64bit, Python 3.11.17",
+  "mediapipe_version": "1.1.0",
+  "model_sha256": "64437af838a65d18e5ba7a0d39b465540069bc8aae8308de3e318aad31fcbc7b",
+  "cpu_ms_per_frame": {
+    "median": 16.225395491346717,
+    "p25": 16.05765578278806,
+    "p75": 16.440094230347313,
+    "n_frames": 16784,
+    "total_s": 292.96584660344524
+  },
+  "plot_trials": [
+    [
+      "subject9",
+      "DJ3"
+    ],
+    [
+      "subject4",
+      "DJAsym2"
+    ],
+    [
+      "subject11",
+      "DJAsym4"
+    ]
+  ],
+  "overlay_trials": [
+    [
+      "subject9",
+      "DJ3"
+    ],
+    [
+      "subject4",
+      "DJAsym2"
+    ]
+  ],
+  "survival_spec": {
+    "frontal": {
+      "trials": 27,
+      "of": 54,
+      "per_subject": {
+        "subject10": 1,
+        "subject11": 4,
+        "subject2": 0,
+        "subject3": 4,
+        "subject4": 4,
+        "subject5": 5,
+        "subject7": 4,
+        "subject8": 0,
+        "subject9": 5
+      },
+      "subjects_with_ge2": 6,
+      "g0_row1_met": false
+    },
+    "lateral": {
+      "trials": 14,
+      "of": 54,
+      "per_subject": {
+        "subject10": 2,
+        "subject11": 2,
+        "subject2": 0,
+        "subject3": 3,
+        "subject4": 2,
+        "subject5": 0,
+        "subject7": 3,
+        "subject8": 2,
+        "subject9": 0
+      },
+      "subjects_with_ge2": 6,
+      "g0_row1_met": false
+    },
+    "both": {
+      "trials": 7,
+      "of": 54,
+      "per_subject": {
+        "subject10": 0,
+        "subject11": 1,
+        "subject2": 0,
+        "subject3": 2,
+        "subject4": 1,
+        "subject5": 0,
+        "subject7": 3,
+        "subject8": 0,
+        "subject9": 0
+      },
+      "subjects_with_ge2": 2,
+      "g0_row1_met": false
+    }
+  },
+  "survival_diag": {
+    "frontal": {
+      "trials": 49,
+      "of": 54,
+      "per_subject": {
+        "subject10": 6,
+        "subject11": 6,
+        "subject2": 1,
+        "subject3": 6,
+        "subject4": 6,
+        "subject5": 6,
+        "subject7": 6,
+        "subject8": 6,
+        "subject9": 6
+      },
+      "subjects_with_ge2": 8,
+      "g0_row1_met": true
+    },
+    "lateral": {
+      "trials": 51,
+      "of": 54,
+      "per_subject": {
+        "subject10": 6,
+        "subject11": 6,
+        "subject2": 6,
+        "subject3": 6,
+        "subject4": 5,
+        "subject5": 6,
+        "subject7": 6,
+        "subject8": 6,
+        "subject9": 4
+      },
+      "subjects_with_ge2": 9,
+      "g0_row1_met": true
+    },
+    "both": {
+      "trials": 46,
+      "of": 54,
+      "per_subject": {
+        "subject10": 6,
+        "subject11": 6,
+        "subject2": 1,
+        "subject3": 6,
+        "subject4": 5,
+        "subject5": 6,
+        "subject7": 6,
+        "subject8": 6,
+        "subject9": 4
+      },
+      "subjects_with_ge2": 8,
+      "g0_row1_met": true
+    }
+  },
+  "survival_window_all_valid": {
+    "frontal": {
+      "trials": 27,
+      "of": 54,
+      "per_subject": {
+        "subject10": 1,
+        "subject11": 4,
+        "subject2": 0,
+        "subject3": 4,
+        "subject4": 4,
+        "subject5": 5,
+        "subject7": 4,
+        "subject8": 0,
+        "subject9": 5
+      },
+      "subjects_with_ge2": 6,
+      "g0_row1_met": false
+    },
+    "lateral": {
+      "trials": 14,
+      "of": 54,
+      "per_subject": {
+        "subject10": 2,
+        "subject11": 2,
+        "subject2": 0,
+        "subject3": 3,
+        "subject4": 2,
+        "subject5": 0,
+        "subject7": 3,
+        "subject8": 2,
+        "subject9": 0
+      },
+      "subjects_with_ge2": 6,
+      "g0_row1_met": false
+    },
+    "both": {
+      "trials": 7,
+      "of": 54,
+      "per_subject": {
+        "subject10": 0,
+        "subject11": 1,
+        "subject2": 0,
+        "subject3": 2,
+        "subject4": 1,
+        "subject5": 0,
+        "subject7": 3,
+        "subject8": 0,
+        "subject9": 0
+      },
+      "subjects_with_ge2": 2,
+      "g0_row1_met": false
+    }
+  },
+  "determinism": {
+    "video": "subject11 DJAsym4 Cam0",
+    "identical": true,
+    "max_abs_diff": 0.0
+  }
+}
