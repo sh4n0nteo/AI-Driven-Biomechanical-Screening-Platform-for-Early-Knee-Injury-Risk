@@ -35,6 +35,21 @@ edge handling dominates: that is where a port that pads differently, or starts f
 zero initial conditions, diverges, and initial contact can sit near the start of a
 trimmed clip.
 
+**Where the parity guarantee starts (added 2026-10-14, T13a pose spike).** Both sides
+run the same `pose_landmarker_heavy.task` (D-003, hash in `models/MODELS.md`), but not
+the same inference backend: Python uses the CPU (XNNPACK) delegate, the browser
+`@mediapipe/tasks-vision` uses GPU (WebGL) or WASM-CPU. These are not bit-identical
+(different kernels and float precision), so the raw landmarks from the same video can
+differ slightly between training and deployment. NFR10's "identical input → identical
+result" is therefore guaranteed **from landmarks onward** (gate → fill → filter →
+features → classifier → SHAP), not for raw pose output. Consequences:
+- The parity tests take **stored landmark sequences** as input, never live inference.
+- The Python reference pins the CPU delegate explicitly, and the spike checks that two
+  runs on the same video give identical output.
+- The size of the backend difference on real clips is a measurement for P5 (same videos
+  through the browser and Python, landmark and feature deltas reported), not something
+  the parity tests can assert.
+
 ## Why
 The classifier is trained on gated, filled and filtered landmarks. If the browser
 serves raw ones, the features at inference come from a different distribution than
