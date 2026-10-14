@@ -19,14 +19,21 @@ pipeline, in the same order:
    `BUTTERWORTH_CUTOFF_HZ`, per-pass design cutoff from
    `PIPELINE.butterworth_design_cutoff_hz_at(fs)` (the formula is in
    `shared/pipeline_config.json`; Dart computes it from the clip's real fps).
+   Edge handling follows the explicit spec in `BUTTERWORTH_PADTYPE`'s `$comment`:
+   odd extension, padlen = 3 × (per-pass order + 1) = 9 samples per end, each pass
+   started from steady-state initial conditions (`lfilter_zi` × first sample), and
+   the padding removed afterwards. Python passes all of it explicitly
+   (`ml/src/aclscreen/kinematics/filtering.py`), never relying on scipy defaults.
 
 All constants come from `shared/pipeline_config.json`, never retyped in Dart.
 
 Parity is verified in P5 against Python on **shared golden vectors**: committed
 input landmark sequences (synthetic, with known gaps and noise) and the Python
 outputs after each of the three steps, both suites asserting the same outputs within a
-stated tolerance. That includes filtfilt's edge handling (padding length and type),
-which has to match exactly.
+stated tolerance. Some golden sequences must be short (a few times padlen) so the
+edge handling dominates: that is where a port that pads differently, or starts from
+zero initial conditions, diverges, and initial contact can sit near the start of a
+trimmed clip.
 
 ## Why
 The classifier is trained on gated, filled and filtered landmarks. If the browser

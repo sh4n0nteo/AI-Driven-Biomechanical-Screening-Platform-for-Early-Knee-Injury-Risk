@@ -57,7 +57,8 @@ The LESS cut-off (5, `>=`) and sensitivity cut-offs (4, 6) are already shared th
 ### Python only (pipeline_config.json)
 `GLOBAL_SEED`, `BUTTERWORTH_EFFECTIVE_ORDER`, `BUTTERWORTH_CUTOFF_HZ` (12 Hz
 effective; the per-pass design cutoff depends on the sample rate and comes only from
-`PIPELINE.butterworth_design_cutoff_hz_at(fs)`), `RESAMPLE_POINTS`,
+`PIPELINE.butterworth_design_cutoff_hz_at(fs)`), `BUTTERWORTH_PADTYPE` (with the
+full edge-handling spec), `RESAMPLE_POINTS`,
 `VIEW_FRONTAL_MAX_DEG`, `VIEW_SAGITTAL_MIN_DEG`, `FORCE_CONTACT_THRESHOLD_N`.
 The app's domain has no gap fill or filter yet: see D-007.
 
