@@ -523,3 +523,40 @@ subject9,DJ3,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase fram
 subject9,DJAsym1,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase frames 80-104
 subject9,DJAsym2,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase frames 83-98
 subject9,DJAsym3,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase frames 51-75
+subject2,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.23 frames
+subject2,DJ3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.47 frames
+subject2,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.79 frames
+subject2,DJAsym4,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.98 frames
+subject3,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 5.78 frames
+subject3,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 6.73 frames
+subject4,DJ2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 8.84 frames
+subject4,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 3.84 frames
+subject4,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 10.20 frames
+subject5,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 3.22 frames
+subject5,DJ2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.42 frames
+subject5,DJ3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 7.28 frames
+subject5,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 7.60 frames
+subject5,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 7.25 frames
+subject5,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 4.90 frames
+subject7,DJ2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.42 frames
+subject7,DJ3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 3.20 frames
+subject7,DJ4,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 4.39 frames
+subject7,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.24 frames
+subject7,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 3.50 frames
+subject7,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 4.25 frames
+subject8,DJ3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 5.06 frames
+subject8,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 5.88 frames
+subject8,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 6.93 frames
+subject9,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 8.44 frames
+subject9,DJ2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.43 frames
+subject9,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.26 frames
+subject9,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.48 frames
+subject9,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 6.08 frames
+subject10,DJ2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 3.86 frames
+subject10,DJ3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 3.88 frames
+subject10,DJAsym2,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 6.14 frames
+subject10,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 4.11 frames
+subject11,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 10.80 frames
+subject11,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.79 frames
+subject11,DJAsym4,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.58 frames
+subject11,DJAsym5,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.67 frames

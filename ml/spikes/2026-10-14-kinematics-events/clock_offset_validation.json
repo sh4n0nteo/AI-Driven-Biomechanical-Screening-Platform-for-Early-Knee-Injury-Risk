@@ -1,0 +1,20 @@
+{
+ "status_counts": {
+  "OFFSET_UNRESOLVED": 37,
+  "RESOLVED": 11,
+  "OFFSET_IMPRECISE": 6
+ },
+ "n_usable": 17,
+ "r_vs_ik": 0.9935034138186484,
+ "median_diff_frames": -0.27311190816677033,
+ "median_abs_diff_frames": 0.3039855212556901,
+ "diff_q10_q90": [
+  -0.7251460288944048,
+  0.7387761606434029
+ ],
+ "gate": {
+  "r_min": 0.9,
+  "abs_median_diff_max": 1.0
+ },
+ "gate_pass": true
+}

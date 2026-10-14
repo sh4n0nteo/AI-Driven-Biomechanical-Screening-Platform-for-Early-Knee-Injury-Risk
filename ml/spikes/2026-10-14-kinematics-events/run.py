@@ -11,6 +11,7 @@ stage's rows in data/manifests/exclusions.csv.
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -34,7 +35,7 @@ from aclscreen.pose import extraction as ex
 from aclscreen.pose import preprocess as pp
 
 HERE = Path(__file__).resolve().parent
-PLOTS = HERE / "plots"
+OUT = HERE  # output folder; HERE / "synced" with --synced (D-011)
 SIDES = ("L", "R")
 FLAG = "subject2"  # frontal-camera tracking issue (T13a)
 SIDED = ["knee_flexion", "hip_flexion", "fppa", "knee_medial_offset", "foot_rotation"]
@@ -87,7 +88,9 @@ def per_view(subject, trial, cam, role, near_side, fps):
 # ---------------------------------------------------------------- per trial
 
 
-def process_trial(t) -> dict:
+def process_trial(t, clock_offset: float = 0.0) -> dict:
+    """clock_offset (D-011, frames): video frame i shows mocap time (i - offset) / fps.
+    0 = the pre-registered, uncorrected analysis."""
     fps, w, h = t.fps, t.width, t.height
     near = src.SIDE_WORD[t.near_side]
     f_pv, f_gaps, f_gaps_spec = per_view(
@@ -128,6 +131,8 @@ def process_trial(t) -> dict:
             "frame": e.frame,
             "reason": e.reason,
             "ic_time_s": ic_t[foot],
+            # mocap events are on the plate clock already; video events need the offset
+            "clock_offset": 0.0 if s == "mocap" else clock_offset,
         }
         for s, c, foot, e in rows
     ]
@@ -136,7 +141,10 @@ def process_trial(t) -> dict:
     for name, build in (
         ("two_view", lambda: src.two_view(f_pv, l_pv, t.near_side, w, h, fps)),
         ("single_view", lambda: src.single_view(f_pv, w, h, fps)),
-        ("reference", lambda: src.reference(trc, ik, facing, frames, fps)),
+        (
+            "reference",
+            lambda: src.reference(trc, ik, facing, frames, fps, (frames - clock_offset) / fps),
+        ),
     ):
         try:
             angles[name] = build()
@@ -190,7 +198,9 @@ def obliquity(t, trc, ik, facing, near, fps) -> dict:
         "ik_knee_ic": ik_knee,
         "markers_3d_knee_ic": float(g.knee_flexion(*pts)),
         "oblique_2d_knee_ic": float(g.knee_flexion(*proj(u))),
-        "sagittal_2d_knee_ic": float(g.knee_flexion(*proj(np.cross(src.TRC_UP, facing) * -1))),
+        # A true sagittal camera looks along the participant's right/left axis, so its
+        # horizontal image axis is the facing direction.
+        "sagittal_2d_knee_ic": float(g.knee_flexion(*proj(np.asarray(facing, float)))),
     }
 
 
@@ -198,7 +208,8 @@ def obliquity(t, trc, ik, facing, near, fps) -> dict:
 
 
 def event_tables(events: pd.DataFrame, fps: float):
-    events["error_ms"] = acc.error_ms(events.frame.astype(float), events.ic_time_s, fps)
+    on_clock = events.frame.astype(float) - events.clock_offset  # D-011; 0 when uncorrected
+    events["error_ms"] = acc.error_ms(on_clock, events.ic_time_s, fps)
     events["offset_frames"] = np.nan
     for _, grp in events.groupby(["source", "candidate"]):
         events.loc[grp.index, "offset_frames"] = acc.loso_offset_frames(
@@ -207,7 +218,9 @@ def event_tables(events: pd.DataFrame, fps: float):
     events["frame_corrected"] = acc.corrected_frames(
         events.frame.astype(float), events.offset_frames
     )
-    events["error_corrected_ms"] = acc.error_ms(events.frame_corrected, events.ic_time_s, fps)
+    events["error_corrected_ms"] = acc.error_ms(
+        events.frame_corrected - events.clock_offset, events.ic_time_s, fps
+    )
     rows = []
     for (s, c), grp in events.groupby(["source", "candidate"]):
         for kind, col in (("raw", "error_ms"), ("loso_corrected", "error_corrected_ms")):
@@ -255,14 +268,46 @@ def at(series, f):
     return float(series[f]) if f is not None and 0 <= f < len(series) else np.nan
 
 
-def angle_rows(t, res, dep_ic: dict, fps: float) -> tuple[list, list, list]:
+def change_rows(
+    base, config, s, series_bp, series_ref, measure, point, ic_bp, kf_bp, ic_ref, kf_ref
+):
+    """Valgus as CHANGE (README addendum 4): value at KFmax - value at IC, and the peak over
+    [IC, KFmax] - value at IC. A constant reference bias (lateral knee marker) cancels."""
+    out = []
+
+    def change(x, ic, kf):
+        if ic is None or kf is None or kf <= ic:
+            return np.nan, np.nan
+        seg = np.asarray(x, float)[ic : kf + 1]
+        if not np.isfinite(seg[[0, -1]]).all():
+            return np.nan, np.nan
+        return float(seg[-1] - seg[0]), float(np.nanmax(seg) - seg[0])
+
+    b, r = change(series_bp, ic_bp, kf_bp), change(series_ref, ic_ref, kf_ref)
+    for i, kind in enumerate(("change_ic_kfmax", "peak_minus_ic")):
+        out.append(
+            {
+                **base,
+                "config": config,
+                "foot": s,
+                "measure": f"{measure}_{kind}",
+                "point": point,
+                "bp": b[i],
+                "ref": r[i],
+            }
+        )
+    return out
+
+
+def angle_rows(t, res, dep_ic: dict, fps: float, clock_offset: float = 0.0):
     """Long table of BlazePose vs reference values at A / B points, window metrics and
-    inclusion, for both configurations."""
+    inclusion, for both configurations. Force-plate IC t sits on video frame
+    t * fps + clock_offset (D-011; 0 = uncorrected)."""
     ref = res["angles"].get("reference")
     rows, windows, incl = [], [], []
     if ref is None:
         return rows, windows, incl
-    fa = {s: ex.frame_of_time(getattr(t, f"ic_time_{s}"), fps) for s in SIDES}
+    fa = {s: ex.frame_of_time(getattr(t, f"ic_time_{s}") + clock_offset / fps, fps) for s in SIDES}
     ref_kf = {s: ev.kfmax(ref[f"knee_flexion_{s}"], fa[s], fps) for s in SIDES}
     near = src.SIDE_WORD[t.near_side]
     base = {"subject": t.subject_id, "trial": t.trial_id, "variant": t.variant}
@@ -307,6 +352,38 @@ def angle_rows(t, res, dep_ic: dict, fps: float) -> tuple[list, list, list]:
                                 "ref": at(ref_s, ref_kf[s].frame),
                             }
                         )
+            # Valgus change (FPPA, medial knee offset), both feet from Cam2. A: plate IC ->
+            # reference KFmax on both sides. B: detected IC -> this config's own KFmax.
+            kf_b = ev.kfmax(a[f"knee_flexion_{s}"], fb[s], fps).frame if fb[s] is not None else None
+            if kf_b is None and fb[s] is not None:  # far side in two_view: no own knee series
+                kf_b = ev.kfmax(ref[f"knee_flexion_{s}"], fa[s], fps).frame
+            for m in ("fppa", "knee_medial_offset"):
+                rows += change_rows(
+                    base,
+                    config,
+                    s,
+                    a[f"{m}_{s}"],
+                    ref[f"{m}_{s}"],
+                    m,
+                    "A",
+                    fa[s],
+                    ref_kf[s].frame,
+                    fa[s],
+                    ref_kf[s].frame,
+                )
+                rows += change_rows(
+                    base,
+                    config,
+                    s,
+                    a[f"{m}_{s}"],
+                    ref[f"{m}_{s}"],
+                    m,
+                    "B",
+                    fb[s],
+                    kf_b,
+                    fa[s],
+                    ref_kf[s].frame,
+                )
         fa_t = min(fa.values())
         fb_t = min([f for f in fb.values() if f is not None], default=None)
         for m in TRIAL_LEVEL:
@@ -392,14 +469,42 @@ def summarise_angles(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
 
 
 def main() -> None:
-    PLOTS.mkdir(exist_ok=True)
+    global OUT
+    synced = "--synced" in sys.argv
     trials = trials_table()
     assert len(trials) == 54, len(trials)
     fps = float(trials.fps.iloc[0])
     assert (trials.fps == fps).all()
     results, all_events, obl, excl = {}, [], [], []
+    offsets, status = {}, {}
+    if synced:
+        # D-011: apply only if the pre-registered validation gate passed.
+        gate = json.loads((HERE / "clock_offset_validation.json").read_text())
+        if not gate["gate_pass"]:
+            raise SystemExit("D-011 validation gate failed: offsets are not applied (option 3).")
+        OUT = HERE / "synced"
+        co = pd.read_csv(HERE / "clock_offsets.csv")
+        for r in co.itertuples():
+            status[(r.subject, r.trial)] = r.status
+            if r.status == "OFFSET_UNRESOLVED":
+                excl.append(
+                    (
+                        r.subject,
+                        r.trial,
+                        "",
+                        "clock_offset",
+                        r.status,
+                        f"IQR of track lags {r.iqr_frames:.2f} frames",
+                    )
+                )
+            else:
+                offsets[(r.subject, r.trial)] = float(r.offset_frames)
+        trials = trials[
+            [(s, t) in offsets for s, t in zip(trials.subject_id, trials.trial_id, strict=True)]
+        ]
+    (OUT / "plots").mkdir(parents=True, exist_ok=True)
     for t in trials.itertuples():
-        res = process_trial(t)
+        res = process_trial(t, offsets.get((t.subject_id, t.trial_id), 0.0))
         results[(t.subject_id, t.trial_id)] = res
         all_events += res["events"]
         obl.append(res["obliquity"])
@@ -410,10 +515,10 @@ def main() -> None:
         print(f"{t.subject_id} {t.trial_id}: forward_ok={res['forward_ok']} errors={res['errors']}")
 
     events, ev_summary, winner = event_tables(pd.DataFrame(all_events), fps)
-    events.to_csv(HERE / "events.csv", index=False)
-    ev_summary.round(2).to_csv(HERE / "event_summary.csv", index=False)
+    events.to_csv(OUT / "events.csv", index=False)
+    ev_summary.round(2).to_csv(OUT / "event_summary.csv", index=False)
     lr = lr_offsets(events, fps)
-    lr.round(2).to_csv(HERE / "lr_offset.csv", index=False)
+    lr.round(2).to_csv(OUT / "lr_offset.csv", index=False)
 
     win = events[(events.source == "bp_frontal") & (events.candidate == winner)]
     dep_ic = {
@@ -427,13 +532,19 @@ def main() -> None:
 
     rows, windows, incl = [], [], []
     for t in trials.itertuples():
-        a, b, c = angle_rows(t, results[(t.subject_id, t.trial_id)], dep_ic, fps)
+        a, b, c = angle_rows(
+            t,
+            results[(t.subject_id, t.trial_id)],
+            dep_ic,
+            fps,
+            offsets.get((t.subject_id, t.trial_id), 0.0),
+        )
         rows += a
         windows += b
         incl += c
     angles = pd.DataFrame(rows)
     incl_df = pd.DataFrame(incl)
-    incl_df.to_csv(HERE / "inclusion.csv", index=False)
+    incl_df.to_csv(OUT / "inclusion.csv", index=False)
     inc = (
         incl_df[(incl_df.gate == "per_view") & (incl_df.phase == "deployment")]
         .set_index(["subject", "trial", "config"])
@@ -443,7 +554,10 @@ def main() -> None:
         bool(inc.get((r.subject, r.trial, r.config), False)) for r in angles.itertuples()
     ]
     angles["subject_flag"] = np.where(angles.subject == FLAG, "flag: frontal tracking (T13a)", "")
-    angles.round(3).to_csv(HERE / "angles_at_events.csv", index=False)
+    angles["offset_status"] = [
+        status.get((s, t), "") for s, t in zip(angles.subject, angles.trial, strict=True)
+    ]
+    angles.round(3).to_csv(OUT / "angles_at_events.csv", index=False)
     for r in incl_df[(incl_df.phase == "deployment") & ~incl_df.included].itertuples():
         excl.append(
             (
@@ -466,22 +580,35 @@ def main() -> None:
                 subset="all"
             ),
         ]
+        + (
+            [
+                summarise_angles(
+                    angles[angles.offset_status == "RESOLVED"], ["config", "measure", "point"]
+                ).assign(subset="resolved_only")
+            ]
+            if synced
+            else []
+        )
     )
-    summ.round(3).to_csv(HERE / "angle_summary.csv", index=False)
+    summ.round(3).to_csv(OUT / "angle_summary.csv", index=False)
     by_subj = summarise_angles(
         angles[angles.point.isin(["A_IC", "A_KFMAX", "B_IC"])],
         ["config", "measure", "point", "subject"],
     )
     by_subj["flag"] = np.where(by_subj.subject == FLAG, "flag: frontal tracking (T13a)", "")
-    by_subj.round(3).to_csv(HERE / "angle_by_subject.csv", index=False)
+    by_subj.round(3).to_csv(OUT / "angle_by_subject.csv", index=False)
     wdf = pd.DataFrame(windows)
-    wdf.round(3).to_csv(HERE / "window_metrics.csv", index=False)
+    wdf.round(3).to_csv(OUT / "window_metrics.csv", index=False)
     obl_df = pd.DataFrame(obl)
-    obl_df.round(2).to_csv(HERE / "obliquity.csv", index=False)
+    obl_df.round(2).to_csv(OUT / "obliquity.csv", index=False)
 
     path = paths.MANIFESTS / "exclusions.csv"
     old = pd.read_csv(path, dtype=str).fillna("")
-    old = old[~old.stage.isin(STAGES)]
+    if synced:  # the uncorrected run owns the other stages; this run only adds clock_offset
+        excl = [e for e in excl if e[3] == "clock_offset"]
+        old = old[old.stage != "clock_offset"]
+    else:
+        old = old[~old.stage.isin(STAGES)]
     pd.concat([old, pd.DataFrame(excl, columns=old.columns)]).to_csv(path, index=False)
 
     # G0 rows
@@ -529,6 +656,36 @@ def main() -> None:
             "delta_icc": sv["icc_2_1"] - tv["icc_2_1"],
         }
     g0["row4_single_view_penalty_near_feet"] = penalty
+    if synced:
+        res_ev = events[events.subject.astype(str).str.len() > 0].copy()
+        keep = [
+            status.get((s, t)) == "RESOLVED"
+            for s, t in zip(res_ev.subject, res_ev.trial, strict=True)
+        ]
+        _, ev_res, winner_res = event_tables(
+            res_ev[keep]
+            .drop(columns=["error_ms", "offset_frames", "frame_corrected", "error_corrected_ms"])
+            .reset_index(drop=True),
+            fps,
+        )
+        ev_res.round(2).to_csv(OUT / "event_summary_resolved_only.csv", index=False)
+        g0["resolved_only"] = {
+            "winner": winner_res,
+            "row2_pct_within_2": float(
+                ev_res[
+                    (ev_res.source == "bp_frontal")
+                    & (ev_res.candidate == winner)
+                    & (ev_res.correction == "loso_corrected")
+                    & (ev_res.variant == "all")
+                ].pct_within_2.iloc[0]
+            ),
+            "row3": {
+                c: pick(c, "knee_flexion", "A_IC", "resolved_only")
+                for c in ("two_view", "single_view")
+            },
+        }
+        g0["n_trials_synced"] = len(trials)
+        g0["status_counts"] = pd.Series(status).value_counts().to_dict()
     summary = {
         "g0": g0,
         "forward_axis_ok": int(sum(r["forward_ok"] for r in results.values())),
@@ -540,7 +697,7 @@ def main() -> None:
         .reset_index()
         .to_dict(orient="records"),
     }
-    (HERE / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str))
     plots(events, angles, winner, fps)
     print(json.dumps(g0, indent=1, default=str))
 
@@ -565,7 +722,7 @@ def plots(events, angles, winner, fps):
         ax.tick_params(axis="x", labelsize=6, rotation=90)
     axes[0].set_ylabel("detected - plate IC [ms]")
     fig.tight_layout()
-    fig.savefig(PLOTS / "ic_error.png", dpi=110)
+    fig.savefig(OUT / "plots" / "ic_error.png", dpi=110)
     plt.close(fig)
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.5), sharex=True, sharey=True)
     for ax, (config, m) in zip(
@@ -588,7 +745,7 @@ def plots(events, angles, winner, fps):
         ax.set_xlabel("IK knee flexion [deg]")
     axes[0].set_ylabel("BlazePose [deg] (red = subject 2)")
     fig.tight_layout()
-    fig.savefig(PLOTS / "knee_flexion_at_ic.png", dpi=110)
+    fig.savefig(OUT / "plots" / "knee_flexion_at_ic.png", dpi=110)
     plt.close(fig)
 
 
