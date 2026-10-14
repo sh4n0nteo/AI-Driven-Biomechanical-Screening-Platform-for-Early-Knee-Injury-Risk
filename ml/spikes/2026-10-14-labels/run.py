@@ -1,8 +1,10 @@
-"""T13b labels: LESS rules on mocap (labels) vs BlazePose (rule-based baseline). See README.md.
+"""T13b labels: LESS rules on mocap ("mocap-rule LESS" labels, D-015) vs BlazePose (rule-based
+baseline). See README.md.
 
     cd ml && .venv/bin/python spikes/2026-10-14-labels/run.py
 
-Rules and adapters are frozen at 5aac48c; labels at f0f7321 (data/manifests/labels_mocap.csv).
+Rules and adapters are frozen at 5aac48c; labels at f0f7321, renamed by D-015
+(data/manifests/mocap_rule_less.csv; same values, asserted below).
 Writes here: baseline_scores.csv, item_agreement.csv, total_agreement.csv, binary_agreement.csv,
 class_balance.csv, item_prevalence.csv, total_distribution.csv, cop_check.csv,
 volleyball_check.csv, summary.json. Exclusions (stage labels_baseline) to
@@ -35,6 +37,7 @@ ITEMS = list(range(1, 18))
 CUTOFFS = sorted({LESS.cutoff, *LESS.sensitivity_cutoffs})
 EXCL = mk.SENSITIVITY_EXCLUDE
 STAGE = "labels_baseline"
+MRL = mk.PREFIX  # mocap-rule LESS columns (D-015)
 # Baseline configurations (D-014 §4, §3). "ref" = which mocap scores they are compared with.
 CONFIGS = {
     "two_view": {"view": "two_view", "ref": "mocap"},
@@ -109,7 +112,7 @@ def baseline_scores(trials: pd.DataFrame, mocap_kin: dict) -> tuple[pd.DataFrame
                     "inclusion_reason": reason,
                     "near_side": near,
                     **score_row(lr.score(k)),
-                    **{f"ref_{k_}": v for k_, v in score_row(refs[c["ref"]]).items()},
+                    **{f"{MRL}{k_}": v for k_, v in score_row(refs[c["ref"]]).items()},
                 }
             )
     return pd.DataFrame(rows), excluded
@@ -126,7 +129,7 @@ def item_agreement(df: pd.DataFrame) -> pd.DataFrame:
     out = []
     for keys, g in _groups(df):
         for n in ITEMS:
-            b, r = _num(g[f"item{n}"]), _num(g[f"ref_item{n}"])
+            b, r = _num(g[f"item{n}"]), _num(g[f"{MRL}item{n}"])
             kappa, pct, npair = ag.cohen_kappa(b, r)
             out.append(
                 {
@@ -137,7 +140,7 @@ def item_agreement(df: pd.DataFrame) -> pd.DataFrame:
                     "n_missing_label": int(np.isnan(r).sum()),
                     "kappa": kappa,
                     "pct_agree": pct,
-                    "label_mean": np.nanmean(r) if np.isfinite(r).any() else np.nan,
+                    f"{MRL}mean": np.nanmean(r) if np.isfinite(r).any() else np.nan,
                     "baseline_mean": np.nanmean(b) if np.isfinite(b).any() else np.nan,
                 }
             )
@@ -148,7 +151,7 @@ def total_agreement(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     tot, binary = [], []
     for keys, g in _groups(df, per_subject=True):
         for kind in ("total", "total_prorated", "total_excl_5_15"):
-            b, r = _num(g[kind]), _num(g[f"ref_{kind}"])
+            b, r = _num(g[kind]), _num(g[f"{MRL}{kind}"])
             bias, lo, hi = ag.bland_altman(b, r)
             tot.append(
                 {
@@ -159,7 +162,7 @@ def total_agreement(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
                     "ba_bias": bias,
                     "ba_lo": lo,
                     "ba_hi": hi,
-                    "label_mean": np.nanmean(r),
+                    f"{MRL}mean": np.nanmean(r),
                     "baseline_mean": np.nanmean(b),
                 }
             )
@@ -217,7 +220,7 @@ def _groups(df: pd.DataFrame, per_subject: bool = True):
 
 def class_balance(labels: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     rows = []
-    for kind in ("total", "total_excl_5_15"):
+    for kind in (f"{MRL}total", f"{MRL}total_excl_5_15"):
         for c in CUTOFFS:
             for variant, g in (
                 ("all", labels),
@@ -251,7 +254,7 @@ def class_balance(labels: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.
             for n in ITEMS
         ]
     )
-    dist = labels.groupby(["variant", "total"]).size().unstack(0, fill_value=0)
+    dist = labels.groupby(["variant", f"{MRL}total"]).size().unstack(0, fill_value=0)
     return pd.DataFrame(rows), prev, dist
 
 
@@ -302,15 +305,15 @@ def volleyball_check(labels: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
                 "ours_near_0_or_max": mine <= 0.05 or mine >= 0.95 * LESS.items[n].max_points,
             }
         )
-    subj_mean_total = labels.groupby("subject")["total"].mean()
+    subj_mean_total = labels.groupby("subject")[f"{MRL}total"].mean()
     summary = {
         **log,
         "their_players": len(items),
         "their_ge5_pct": float((items["total"] >= LESS.cutoff).mean() * 100),
         "their_mean_total": float(items["total"].mean()),
         "ours_subject_mean_ge5_pct": float((subj_mean_total >= LESS.cutoff).mean() * 100),
-        "ours_trial_ge5_pct": float((labels.total >= LESS.cutoff).mean() * 100),
-        "ours_mean_total": float(labels.total.mean()),
+        "ours_trial_ge5_pct": float((labels[f"{MRL}total"] >= LESS.cutoff).mean() * 100),
+        "ours_mean_total": float(labels[f"{MRL}total"].mean()),
     }
     return pd.DataFrame(rows), summary
 

@@ -1,4 +1,8 @@
-"""LESS labels from mocap kinematics: data/manifests/labels_mocap.csv.
+"""Mocap-rule LESS labels from mocap kinematics: data/manifests/mocap_rule_less.csv.
+
+Naming (D-015): these labels are the LESS rules applied to mocap kinematics, called
+"mocap-rule LESS" everywhere. They are not rater-scored LESS; results are worded as agreement
+with mocap-rule LESS.
 
     cd ml && .venv/bin/python -m aclscreen.labels.make_labels
 
@@ -10,7 +14,7 @@ and got kappa = 1 by construction), so this module accepts source == "mocap" onl
 Covers all 60 mocap trials (10 subjects, subject 6 included: it has mocap and force plates,
 no public video). Events: force-plate IC per foot (opencap_contacts.csv) and peak IK knee
 flexion per leg (opencap_trials.csv), both on the mocap clock; no video involved. Excluded
-trials are logged to data/manifests/exclusions.csv (stage "labels_mocap").
+trials are logged to data/manifests/exclusions.csv (stage "mocap_rule_less").
 
 The CSV's first line is a version tag: the rules version from less_rules.json and the git
 hash of the code that wrote it.
@@ -29,25 +33,26 @@ from aclscreen.errors import DegenerateGeometryError
 from aclscreen.labels import less_rules as lr
 from aclscreen.labels.kinematics import SIDES, LandingKinematics, from_mocap
 
-OUT = paths.MANIFESTS / "labels_mocap.csv"
-STAGE = "labels_mocap"
+OUT = paths.MANIFESTS / "mocap_rule_less.csv"
+STAGE = "mocap_rule_less"
+PREFIX = "mocap_rule_less_"  # D-015: every label column says what it is
 SENSITIVITY_EXCLUDE = frozenset({5, 15})  # D-014 §5: lateral knee marker bias
 
 
 def label_row(k: LandingKinematics) -> dict:
-    """Item scores, totals and binary labels for one trial. Mocap only (D-001)."""
+    """Item scores, mocap-rule LESS totals and binary labels for one trial. Mocap only (D-001)."""
     assert k.source == "mocap", f"labels come from mocap only (D-001), got {k.source!r}"
     scores = lr.score(k)
     tot = lr.total(scores)
     row = {f"item{n}": scores[n] for n in sorted(scores)}
     row |= {
         "n_measured": lr.n_measured(scores),
-        "total": tot,
-        "total_prorated": lr.prorated_total(scores),
-        "total_excl_5_15": lr.total(scores, SENSITIVITY_EXCLUDE),
+        f"{PREFIX}total": tot,
+        f"{PREFIX}total_prorated": lr.prorated_total(scores),
+        f"{PREFIX}total_excl_5_15": lr.total(scores, SENSITIVITY_EXCLUDE),
     }
     for c in sorted({LESS.cutoff, *LESS.sensitivity_cutoffs}):
-        row[f"label_ge{c}"] = int(tot >= c)
+        row[f"{PREFIX}ge{c}"] = int(tot >= c)
     for s in SIDES:
         row[f"strike_index_{s}"] = k.strike_index.get(s)
         row[f"foot_angle_ic_{s}"] = k.foot_angle_ic.get(s)
@@ -122,7 +127,8 @@ def _log_exclusions(excluded: list[tuple[str, str, str, str]]) -> None:
 def main() -> None:
     df = make_labels(load_mocap_trials())
     with OUT.open("w") as f:
-        f.write(f"# rules={LESS.version}; git={_git_hash()}; source=mocap (D-001, D-014)\n")
+        tag = "labels=mocap-rule LESS (D-001, D-014, D-015)"
+        f.write(f"# rules={LESS.version}; git={_git_hash()}; {tag}\n")
         df.to_csv(f, index=False)
     print(f"{len(df)} trials -> {OUT}")
 

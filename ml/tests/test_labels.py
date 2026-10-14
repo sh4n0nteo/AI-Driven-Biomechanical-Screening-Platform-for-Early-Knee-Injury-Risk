@@ -234,8 +234,8 @@ def test_make_labels_rejects_blazepose():
 def test_make_labels_row():
     df = mk.make_labels([("s", "t", "bilateral", kin())])
     r = df.iloc[0]
-    assert r.total == 0 and r.n_measured == 17 and r.label_ge5 == 0
-    assert {f"label_ge{c}" for c in (4, 5, 6)} <= set(df.columns)
+    assert r.mocap_rule_less_total == 0 and r.n_measured == 17 and r.mocap_rule_less_ge5 == 0
+    assert {f"mocap_rule_less_ge{c}" for c in (4, 5, 6)} <= set(df.columns)
 
 
 def test_view_must_match_source():
