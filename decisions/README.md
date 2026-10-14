@@ -34,3 +34,4 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-004](D-004-event-detection-algorithm.md) | Initial-contact detection algorithm | PROPOSED |
 | [D-005](D-005-opencap-camera-configuration.md) | OpenCap camera configuration | PROPOSED |
 | [D-006](D-006-shared-pipeline-config.md) | Shared pipeline config (Python + Dart) | PROPOSED |
+| [D-007](D-007-dart-preprocessing-parity.md) | Dart preprocessing parity | PROPOSED |

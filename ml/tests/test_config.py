@@ -86,6 +86,12 @@ def test_wrong_type_raises(tmp_path, pipeline_json):
         load_pipeline_config(write(tmp_path, bad))
 
 
+def test_required_landmarks_include_shoulders_and_lower_limb():
+    # BlazePose indices: shoulders 11-12 (trunk items 3, 6, 14), lower limb 23-32.
+    assert PIPELINE.required_landmarks == (11, 12, *range(23, 33))
+    assert PIPELINE.source("REQUIRED_LANDMARKS") == "operational"
+
+
 def test_view_bounds_must_be_ordered(tmp_path, pipeline_json):
     bad = copy.deepcopy(pipeline_json)
     bad["constants"]["VIEW_FRONTAL_MAX_DEG"]["value"] = 80
@@ -102,16 +108,16 @@ def test_design_order_splits_effective_order_across_passes():
     )
 
 
-def test_winter_correction_factor_and_design_cutoff():
+def test_winter_correction_factor():
     # Analytic: C = (sqrt(2) - 1)^(1/4) for two passes of a 2nd-order filter.
     c = (2**0.5 - 1) ** 0.25
     assert PIPELINE.butterworth_correction_factor == pytest.approx(c, rel=1e-12)
     assert c == pytest.approx(0.802, abs=5e-4)
-    assert PIPELINE.butterworth_design_cutoff_hz == pytest.approx(
-        PIPELINE.butterworth_cutoff_hz / c, rel=1e-12
-    )
-    # ~14.96 Hz for the 12 Hz effective cutoff.
-    assert PIPELINE.butterworth_design_cutoff_hz == pytest.approx(14.96, abs=0.01)
+
+
+def test_only_the_sample_rate_aware_design_cutoff_is_exposed():
+    # The analogue 12 / C property was removed on purpose (wrong at video rates).
+    assert not hasattr(PIPELINE, "butterworth_design_cutoff_hz")
 
 
 def _dual_pass_gain_at_cutoff(design_cutoff_hz: float, fs: float) -> float:
@@ -127,16 +133,16 @@ def test_sample_rate_aware_design_cutoff_hits_minus_3db_exactly(fs):
     assert _dual_pass_gain_at_cutoff(fd, fs) == pytest.approx(1 / np.sqrt(2), abs=1e-9)
 
 
-def test_analogue_design_cutoff_drifts_at_video_frame_rates():
-    # Documents why butterworth_design_cutoff_hz_at exists: at 60 fps the
-    # analogue 12 / C design overshoots, so the effective cutoff is above 12 Hz.
-    gain = _dual_pass_gain_at_cutoff(PIPELINE.butterworth_design_cutoff_hz, 60.0)
-    assert gain > 1 / np.sqrt(2) + 0.02
+def test_analogue_design_cutoff_would_drift_at_video_frame_rates():
+    # Documents why only _at(fs) exists: Winter's analogue 12 / C (~14.96 Hz)
+    # overshoots at 60 fps, putting the effective cutoff above 12 Hz.
+    analogue = PIPELINE.butterworth_cutoff_hz / PIPELINE.butterworth_correction_factor
+    assert analogue == pytest.approx(14.96, abs=0.01)
+    assert _dual_pass_gain_at_cutoff(analogue, 60.0) > 1 / np.sqrt(2) + 0.02
     assert PIPELINE.butterworth_design_cutoff_hz_at(60.0) == pytest.approx(14.05, abs=0.01)
+    assert PIPELINE.butterworth_design_cutoff_hz_at(100.0) == pytest.approx(14.60, abs=0.01)
     # Far below Nyquist the two agree.
-    assert PIPELINE.butterworth_design_cutoff_hz_at(10_000.0) == pytest.approx(
-        PIPELINE.butterworth_design_cutoff_hz, rel=1e-3
-    )
+    assert PIPELINE.butterworth_design_cutoff_hz_at(10_000.0) == pytest.approx(analogue, rel=1e-3)
 
 
 def test_cutoff_above_nyquist_is_rejected():

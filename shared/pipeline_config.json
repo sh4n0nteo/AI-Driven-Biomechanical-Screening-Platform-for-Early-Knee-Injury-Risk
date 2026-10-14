@@ -36,7 +36,7 @@
       "value": 12.0,
       "unit": "Hz",
       "source": "cp1-proposal",
-      "$comment": "EFFECTIVE -3 dB cutoff of the dual-pass filter (Winter 2009 convention). Running a filter twice lowers its cutoff, so each pass is designed higher: per-pass design cutoff = 12 / C, C = (2^(1/n_passes) - 1)^(1/(2 * per-pass order)) = (2^(1/2) - 1)^(1/4) ~ 0.802, giving ~14.96 Hz. config.py derives both values. Exact only for analogue filters or cutoffs far below Nyquist; the sample-rate-aware form is in config.py (butterworth_design_cutoff_hz_at)."
+      "$comment": "EFFECTIVE -3 dB cutoff of the dual-pass filter (Winter 2009 convention). Running a filter twice lowers its cutoff, so each pass is designed higher. Correction factor C = (2^(1/n_passes) - 1)^(1/(2 * per-pass order)) = (2^(1/2) - 1)^(1/4) ~ 0.802. Winter's analogue form 12 / C (~14.96 Hz) is NOT used: a digital filter warps frequencies, so the per-pass design cutoff depends on the sample rate, fd = fs / pi * atan(tan(pi * 12 / fs) / C) (~14.05 Hz at 60 fps, ~14.60 Hz at 100 Hz). Always obtain it from config.py: PIPELINE.butterworth_design_cutoff_hz_at(fs)."
     },
     "KFMAX_WINDOW_MS": {
       "value": 400,
@@ -50,11 +50,11 @@
       "source": "operational",
       "$comment": "Time-normalised curves are resampled to 0..100 % of the landing phase."
     },
-    "REQUIRED_LOWER_LIMB_LANDMARKS": {
-      "value": [23, 24, 25, 26, 27, 28, 29, 30, 31, 32],
+    "REQUIRED_LANDMARKS": {
+      "value": [11, 12, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32],
       "unit": "BlazePose landmark index",
-      "source": "cp1-proposal",
-      "$comment": "Hips (23, 24), knees (25, 26), ankles (27, 28), heels (29, 30), foot index (31, 32). Shoulders (11, 12) are not listed although trunk-flexion LESS items need them, and the app's gate does include them (see D-006). Changing the list needs a decisions/ file."
+      "source": "operational",
+      "$comment": "Landmarks the visibility gate checks. Shoulders (11, 12), hips (23, 24), knees (25, 26), ankles (27, 28), heels (29, 30), foot index (31, 32). CP1 listed 23-32 only (REQUIRED_LOWER_LIMB_LANDMARKS); the shoulders are added because the trunk LESS items 3, 6 and 14 need them (as do hip flexion, items 2 and 13, through the trunk segment, and stance width, items 7 and 8, which is normalised by shoulder width), and the app's gate already checks them (decisions/D-006)."
     },
     "VIEW_FRONTAL_MAX_DEG": {
       "value": 20,
