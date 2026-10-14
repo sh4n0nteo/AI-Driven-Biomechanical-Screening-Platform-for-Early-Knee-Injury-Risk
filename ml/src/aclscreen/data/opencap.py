@@ -30,7 +30,10 @@ Frames and conventions
 - Camera: x_cam = R @ X_board + t (OpenCV world->camera), pixels via cv2.projectPoints.
   Image y increases DOWNWARD. Frames are portrait 720 x 1280 with no rotation metadata;
   the pickle's imageSize is [h, w] = [1280, 720].
-- Video time: frame i <-> t = i / fps, same t = 0 as the .trc (synced videos only).
+- Video time: frame i <-> t = i / fps, same t = 0 as the .trc (synced videos only), where i is
+  the frame's container pts in frames, NEVER the sequential decode counter. Most synced videos
+  have no packets at pts 1..k (`missing_leading_frames` in opencap_videos.csv), so the n-th
+  decoded frame is pts n + k from the second frame on.
 """
 
 from __future__ import annotations
@@ -187,6 +190,52 @@ def ffprobe_video(path: Path) -> dict:
         "duration_s": float(s["duration"]),
         "rotation": int(rotation),
     }
+
+
+def packet_frame_indices(path: Path, fps: float) -> NDArray[np.int64]:
+    """Frame index (pts converted to frames at `fps`) of every video packet, sorted.
+
+    Frame-to-time mapping must use these, not a decode counter: the synced .avi files
+    skip pts 1..k at the start (module docstring).
+    """
+    out = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "v:0",
+            "-show_entries",
+            "stream=time_base:packet=pts",
+            "-of",
+            "json",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    d = json.loads(out.stdout)
+    num, den = (int(x) for x in d["streams"][0]["time_base"].split("/"))
+    pts = np.array([int(p["pts"]) for p in d["packets"]], dtype=np.int64)
+    return np.sort(np.rint(pts * num / den * fps).astype(np.int64))
+
+
+def missing_leading_frames(frames: NDArray[np.int64], n_frames: int) -> int:
+    """k such that exactly frames 1..k are absent from 0..n_frames - 1.
+
+    Raises ValueError for any other pattern (frame 0 missing, gaps later in the clip,
+    duplicates, out-of-range indices): only the leading gap has been seen and checked.
+    """
+    frames = np.asarray(frames)
+    if len(np.unique(frames)) != len(frames):
+        raise ValueError("duplicate frame indices")
+    if frames.min() < 0 or frames.max() >= n_frames:
+        raise ValueError(f"frame indices outside 0..{n_frames - 1}")
+    missing = sorted(set(range(n_frames)) - {int(f) for f in frames})
+    if missing != list(range(1, len(missing) + 1)):
+        raise ValueError(f"unexpected missing-frame pattern: {missing[:20]}")
+    return len(missing)
 
 
 # ---------------------------------------------------------------- cameras
@@ -615,7 +664,10 @@ def build_inventory(root: Path | None = None) -> dict[str, pd.DataFrame]:
                         "trial_id": tid,
                         "camera": c,
                         "video_path": _rel(vpath),
-                        **ffprobe_video(vpath),
+                        **(probe := ffprobe_video(vpath)),
+                        "missing_leading_frames": missing_leading_frames(
+                            packet_frame_indices(vpath, probe["fps"]), probe["n_frames"]
+                        ),
                         "angle_deg": round(angle, 2),
                         "side": side,
                         "rear": angle > 90,
