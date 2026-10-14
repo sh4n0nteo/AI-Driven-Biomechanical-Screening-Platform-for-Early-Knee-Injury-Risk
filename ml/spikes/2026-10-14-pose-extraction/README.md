@@ -152,8 +152,38 @@ deep squat (+30 frames); the lateral curves rise through the landing.
   subject 9 DJ1/DJ3, near heel (R heel) in every one.
 - Subject 2 frontal is not a framing problem (feet at y ≈ 0.80 of the frame, like the others);
   the participant stands left of centre (hip x ≈ 0.39 vs 0.43–0.52). A frame at IC + 10 has
-  every lower-limb landmark visually on the body (visibility 0.62–0.93). Unexplained; not
-  investigated further here.
+  every lower-limb landmark visually on the body (visibility 0.62–0.93). See the follow-up
+  check below.
+
+### Follow-up: subject 2, frontal camera (one check, nothing fixed)
+`check_subject2.py` → `plots/subject2_frontal_check.png`, `subject2_frontal_check.csv`. Medians
+over each subject's 6 trials; frame-position values are taken inside the survival window.
+
+| Subject | Height m | Cam2 angle | Feet, lowest y (frame fraction) | Hip x | Shoulder→heel per m height | Knee/ankle vis in window |
+|---|---|---|---|---|---|---|
+| **subject2** | **1.96** | **7.0°** | 0.798 | **0.389** | **0.128** | **0.851** |
+| others (8) | 1.60–1.85 | 0.7–3.1° | 0.758–0.851 | 0.434–0.522 | 0.128–0.148 | 0.874–0.970 |
+
+- **Time course:** before IC, subject 2's knees and ankles sit at ≈ 0.9, slightly below the
+  others (0.95–0.99). From about IC + 15 they fall, the **left side most**: L ankle to ≈ 0.38
+  around IC + 35–40, L knee to 0.48 at IC + 50. The right side bottoms out at ≈ 0.64. No other
+  subject's median knee or ankle drops below ≈ 0.5, and most stay above 0.65.
+- **Not cropping:** subject 2's feet sit at the same height in the frame as everyone else's.
+  **Not small in the frame either:** apparent size per metre of height ties with subject 7, who
+  passes.
+- **What sets subject 2 apart:** the tallest participant (1.96 m), the most oblique "frontal"
+  camera (7.0° against 0.7–3.1° for the rest), and standing left of the image centre (hip x 0.39).
+- **Hypothesis (untested):** the loss comes from where subject 2 stands relative to the camera,
+  not from tracking quality. With Cam2 7° off and subject 2 off-centre, the left shank
+  probably overlaps the right leg in the deep squat, and the model marks the overlapped
+  joints as low visibility.
+- **Alternative hypothesis, which matters more:** the loss is caused by the landing movement
+  itself (for example the knees moving medially until they overlap in the frontal view). If
+  so, the gate preferentially drops the landings LESS would score worst: selection bias in
+  attrition, not just a camera artefact.
+- **How to tell them apart in P3:** compare subject 2's mocap knee separation (and the D-008
+  reference FPPA) after IC with the other subjects'. Nothing is changed or excluded because of
+  this check.
 
 ### Plots (`plots/`, seeded from GLOBAL_SEED)
 `trace_subject9_DJ3.png`, `trace_subject4_DJAsym2.png`, `trace_subject11_DJAsym4.png`: raw (dots)
