@@ -36,3 +36,14 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-006](D-006-shared-pipeline-config.md) | Shared pipeline config (Python + Dart) | PROPOSED |
 | [D-007](D-007-dart-preprocessing-parity.md) | Dart preprocessing parity | PROPOSED |
 | [D-008](D-008-reference-fppa-3d.md) | Reference FPPA/KASR in 3D on the anatomical frontal plane | PROPOSED |
+| [D-009](D-009-per-view-gate.md) | Per-view quality gate | ACCEPTED (2026-10-14, informal; confirm at next logged SV meeting) |
+
+## T14 thesis-revision list
+
+Thesis edits owed to decisions, worked through in T14. One row per decision once it is
+ACCEPTED. D-001 to D-008 list their sections in their own "Thesis sections to update" and
+are added here when accepted.
+
+| Decision | Thesis sections | Note | Done |
+|---|---|---|---|
+| [D-009](D-009-per-view-gate.md) | Ch3 preprocessing step 6; Ch3 inclusion criteria | Report survival/attrition under both the original and the per-view gate | |
