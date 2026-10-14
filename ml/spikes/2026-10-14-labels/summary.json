@@ -1,0 +1,358 @@
+{
+ "labels_header": "# rules=less-rules 0.4; git=5aac48c; source=mocap (D-001, D-014)",
+ "baseline_rows": 216,
+ "included": {
+  "single_view_primary": 54,
+  "single_view_secondary": 54,
+  "two_view": 50,
+  "two_view_vs_near_leg_mocap": 50
+ },
+ "cop_vs_angle": {
+  "feet": 120,
+  "both_toe_first": 107,
+  "both_heel_or_flat": 6,
+  "angle_only_toe_first": 0,
+  "cop_only_toe_first": 7,
+  "spearman": 0.04792693937078963
+ },
+ "volleyball": {
+  "rows": 233,
+  "dropped": [
+   {
+    "row": 40,
+    "subject": "41",
+    "values": {
+     "L16": "#DIV/0!"
+    }
+   }
+  ],
+  "score_mismatch": 74,
+  "score_mismatch_max_abs": 4.01,
+  "their_players": 232,
+  "their_ge5_pct": 63.793103448275865,
+  "their_mean_total": 5.925474137931035,
+  "ours_subject_mean_ge5_pct": 10.0,
+  "ours_trial_ge5_pct": 8.333333333333332,
+  "ours_mean_total": 3.033333333333333
+ },
+ "video_trials_class_balance": [
+  {
+   "total": "total",
+   "cutoff": 4,
+   "variant": "all",
+   "trials": 54,
+   "positive_trials": 21,
+   "subjects": 9,
+   "subjects_any_positive": 7,
+   "subjects_majority_positive": 3
+  },
+  {
+   "total": "total",
+   "cutoff": 4,
+   "variant": "bilateral",
+   "trials": 27,
+   "positive_trials": 7,
+   "subjects": 9,
+   "subjects_any_positive": 3,
+   "subjects_majority_positive": 3
+  },
+  {
+   "total": "total",
+   "cutoff": 4,
+   "variant": "asymmetric",
+   "trials": 27,
+   "positive_trials": 14,
+   "subjects": 9,
+   "subjects_any_positive": 7,
+   "subjects_majority_positive": 4
+  },
+  {
+   "total": "total",
+   "cutoff": 5,
+   "variant": "all",
+   "trials": 54,
+   "positive_trials": 5,
+   "subjects": 9,
+   "subjects_any_positive": 3,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total",
+   "cutoff": 5,
+   "variant": "bilateral",
+   "trials": 27,
+   "positive_trials": 3,
+   "subjects": 9,
+   "subjects_any_positive": 1,
+   "subjects_majority_positive": 1
+  },
+  {
+   "total": "total",
+   "cutoff": 5,
+   "variant": "asymmetric",
+   "trials": 27,
+   "positive_trials": 2,
+   "subjects": 9,
+   "subjects_any_positive": 2,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total",
+   "cutoff": 6,
+   "variant": "all",
+   "trials": 54,
+   "positive_trials": 3,
+   "subjects": 9,
+   "subjects_any_positive": 1,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total",
+   "cutoff": 6,
+   "variant": "bilateral",
+   "trials": 27,
+   "positive_trials": 3,
+   "subjects": 9,
+   "subjects_any_positive": 1,
+   "subjects_majority_positive": 1
+  },
+  {
+   "total": "total",
+   "cutoff": 6,
+   "variant": "asymmetric",
+   "trials": 27,
+   "positive_trials": 0,
+   "subjects": 9,
+   "subjects_any_positive": 0,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 4,
+   "variant": "all",
+   "trials": 54,
+   "positive_trials": 21,
+   "subjects": 9,
+   "subjects_any_positive": 7,
+   "subjects_majority_positive": 3
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 4,
+   "variant": "bilateral",
+   "trials": 27,
+   "positive_trials": 7,
+   "subjects": 9,
+   "subjects_any_positive": 3,
+   "subjects_majority_positive": 3
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 4,
+   "variant": "asymmetric",
+   "trials": 27,
+   "positive_trials": 14,
+   "subjects": 9,
+   "subjects_any_positive": 7,
+   "subjects_majority_positive": 4
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 5,
+   "variant": "all",
+   "trials": 54,
+   "positive_trials": 5,
+   "subjects": 9,
+   "subjects_any_positive": 3,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 5,
+   "variant": "bilateral",
+   "trials": 27,
+   "positive_trials": 3,
+   "subjects": 9,
+   "subjects_any_positive": 1,
+   "subjects_majority_positive": 1
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 5,
+   "variant": "asymmetric",
+   "trials": 27,
+   "positive_trials": 2,
+   "subjects": 9,
+   "subjects_any_positive": 2,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 6,
+   "variant": "all",
+   "trials": 54,
+   "positive_trials": 3,
+   "subjects": 9,
+   "subjects_any_positive": 1,
+   "subjects_majority_positive": 0
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 6,
+   "variant": "bilateral",
+   "trials": 27,
+   "positive_trials": 3,
+   "subjects": 9,
+   "subjects_any_positive": 1,
+   "subjects_majority_positive": 1
+  },
+  {
+   "total": "total_excl_5_15",
+   "cutoff": 6,
+   "variant": "asymmetric",
+   "trials": 27,
+   "positive_trials": 0,
+   "subjects": 9,
+   "subjects_any_positive": 0,
+   "subjects_majority_positive": 0
+  }
+ ],
+ "video_trials_item_prevalence": [
+  {
+   "item": 1,
+   "mean_score": 0.9629629629629629,
+   "prevalence_any": 0.9629629629629629,
+   "bilateral": 0.9259259259259259,
+   "asymmetric": 1.0,
+   "n_missing": 0
+  },
+  {
+   "item": 2,
+   "mean_score": 0.2037037037037037,
+   "prevalence_any": 0.2037037037037037,
+   "bilateral": 0.18518518518518517,
+   "asymmetric": 0.2222222222222222,
+   "n_missing": 0
+  },
+  {
+   "item": 3,
+   "mean_score": 0.2222222222222222,
+   "prevalence_any": 0.2222222222222222,
+   "bilateral": 0.2962962962962963,
+   "asymmetric": 0.14814814814814814,
+   "n_missing": 0
+  },
+  {
+   "item": 4,
+   "mean_score": 0.1111111111111111,
+   "prevalence_any": 0.1111111111111111,
+   "bilateral": 0.07407407407407407,
+   "asymmetric": 0.14814814814814814,
+   "n_missing": 0
+  },
+  {
+   "item": 5,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 6,
+   "mean_score": 0.018518518518518517,
+   "prevalence_any": 0.018518518518518517,
+   "bilateral": 0.0,
+   "asymmetric": 0.037037037037037035,
+   "n_missing": 0
+  },
+  {
+   "item": 7,
+   "mean_score": 0.9444444444444444,
+   "prevalence_any": 0.9444444444444444,
+   "bilateral": 0.9259259259259259,
+   "asymmetric": 0.9629629629629629,
+   "n_missing": 0
+  },
+  {
+   "item": 8,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 9,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 10,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 11,
+   "mean_score": 0.2222222222222222,
+   "prevalence_any": 0.2222222222222222,
+   "bilateral": 0.0,
+   "asymmetric": 0.4444444444444444,
+   "n_missing": 0
+  },
+  {
+   "item": 12,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 13,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 14,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 15,
+   "mean_score": 0.0,
+   "prevalence_any": 0.0,
+   "bilateral": 0.0,
+   "asymmetric": 0.0,
+   "n_missing": 0
+  },
+  {
+   "item": 16,
+   "mean_score": 0.14814814814814814,
+   "prevalence_any": 0.14814814814814814,
+   "bilateral": 0.18518518518518517,
+   "asymmetric": 0.1111111111111111,
+   "n_missing": 0
+  },
+  {
+   "item": 17,
+   "mean_score": 0.16666666666666666,
+   "prevalence_any": 0.16666666666666666,
+   "bilateral": 0.18518518518518517,
+   "asymmetric": 0.14814814814814814,
+   "n_missing": 0
+  }
+ ]
+}
