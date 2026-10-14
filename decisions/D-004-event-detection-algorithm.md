@@ -12,10 +12,22 @@ in P3, run both against force-plate initial contact on OpenCap; the one with mor
 trials within ±2 frames becomes the spec, and the other implementation is changed
 to match. Until then neither is "correct".
 
+Scoring (P1 inventory, 2026-10-14): each candidate's error is measured against
+**force-plate IC (true contact)**, because the deployed app has no force plate; never against
+a kinematic control. Report bias (median, mean) and spread (IQR, % of trials within ±1 and
+±2 frames). The same detector run on mocap markers is reported alongside as its floor, not as
+the target. For scale: a velocity-zero-crossing detector on OpenCap's 3D keypoints is +38 ms
+(median) late against the plates, and +30 ms even on mocap markers (0 % within ±1 frame, 76 %
+within ±2 frames; `ml/spikes/2026-10-14-opencap-inventory/README.md`).
+
 ## Why
 The spec and the implementation already disagree, and the app's value was tuned only
 on synthetic data. Force-plate contact on OpenCap is an independent reference that
 can settle it.
+
+IC timing error matters directly for labels and features: at ~500–800°/s knee flexion
+velocity during landing, 30 ms of IC lag is about 15–25° of knee-flexion error at IC, enough to
+flip LESS item 1 (knee flexion < 30° at IC). Labels (D-001) therefore use force-plate IC.
 
 ## What it invalidates
 Ch3 §3.4.2 (if the position method wins).
