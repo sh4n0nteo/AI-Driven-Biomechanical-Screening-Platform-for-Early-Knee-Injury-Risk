@@ -1,0 +1,309 @@
+{
+ "g0": {
+  "winner": "impact",
+  "row2_pct_within_2": 100.0,
+  "row2_pass": true,
+  "row3": {
+   "two_view": {
+    "config": "two_view",
+    "measure": "knee_flexion",
+    "point": "A_IC",
+    "n": 17,
+    "mae": 6.49691721768499,
+    "rmse": 7.7454660262788835,
+    "r": 0.7012932209403977,
+    "icc_2_1": 0.4916673872440334,
+    "ba_bias": 6.055396015542466,
+    "ba_lo": -3.701821702675539,
+    "ba_hi": 15.812613733760472,
+    "subset": "all",
+    "variant": NaN
+   },
+   "single_view": {
+    "config": "single_view",
+    "measure": "knee_flexion",
+    "point": "A_IC",
+    "n": 34,
+    "mae": 9.595439846330526,
+    "rmse": 10.991816010550728,
+    "r": 0.22536473781265637,
+    "icc_2_1": 0.1595124423501038,
+    "ba_bias": 6.161662915836644,
+    "ba_lo": -11.947364019483889,
+    "ba_hi": 24.270689851157176,
+    "subset": "all",
+    "variant": NaN
+   }
+  },
+  "row3_foreshortening": {
+   "config": "single_view",
+   "measure": "knee_flexion_foreshortening",
+   "point": "A_IC",
+   "n": 34,
+   "mae": 23.807474160122066,
+   "rmse": 25.24577393083909,
+   "r": NaN,
+   "icc_2_1": -3.3445221821262853e-16,
+   "ba_bias": -23.807474160122066,
+   "ba_lo": -40.51827065668636,
+   "ba_hi": -7.09667766355777,
+   "subset": "all",
+   "variant": NaN
+  },
+  "row4_single_view_penalty_near_feet": {
+   "A_IC": {
+    "two_view": {
+     "n": 17,
+     "mae": 6.49691721768499,
+     "rmse": 7.7454660262788835,
+     "r": 0.7012932209403977,
+     "icc_2_1": 0.4916673872440334,
+     "ba_bias": 6.055396015542466,
+     "ba_lo": -3.701821702675539,
+     "ba_hi": 15.812613733760472
+    },
+    "single_view": {
+     "n": 17,
+     "mae": 8.633626699562312,
+     "rmse": 9.969646176348895,
+     "r": 0.00516409612676417,
+     "icc_2_1": 0.0027528631114783573,
+     "ba_bias": 6.748083050871292,
+     "ba_lo": -8.07854889829949,
+     "ba_hi": 21.574715000042076
+    },
+    "delta_mae": 2.136709481877322,
+    "delta_r": -0.6961291248136335,
+    "delta_icc": -0.48891452413255504
+   },
+   "A_KFMAX": {
+    "two_view": {
+     "n": 17,
+     "mae": 8.387846542057959,
+     "rmse": 9.812489785726587,
+     "r": 0.8206724272352667,
+     "icc_2_1": 0.5652654528799598,
+     "ba_bias": -8.368339142681013,
+     "ba_lo": -18.72056240969619,
+     "ba_hi": 1.983884124334164
+    },
+    "single_view": {
+     "n": 17,
+     "mae": 7.951577556992658,
+     "rmse": 10.267810681520348,
+     "r": 0.22493707930941614,
+     "icc_2_1": 0.21761441228277612,
+     "ba_bias": -3.162742075983669,
+     "ba_lo": -22.89840060078213,
+     "ba_hi": 16.57291644881479
+    },
+    "delta_mae": -0.43626898506530143,
+    "delta_r": -0.5957353479258505,
+    "delta_icc": -0.34765104059718366
+   }
+  },
+  "resolved_only": {
+   "winner": "impact",
+   "row2_pct_within_2": 100.0,
+   "row3": {
+    "two_view": {
+     "config": "two_view",
+     "measure": "knee_flexion",
+     "point": "A_IC",
+     "n": 11,
+     "mae": 5.434009745063687,
+     "rmse": 6.5425335534436755,
+     "r": 0.7588601780256984,
+     "icc_2_1": 0.4833623475012166,
+     "ba_bias": 5.2265559130048524,
+     "ba_lo": -2.8634362562803064,
+     "ba_hi": 13.316548082290012,
+     "subset": "resolved_only",
+     "variant": NaN
+    },
+    "single_view": {
+     "config": "single_view",
+     "measure": "knee_flexion",
+     "point": "A_IC",
+     "n": 22,
+     "mae": 10.588478388633904,
+     "rmse": 12.179979309616696,
+     "r": 0.13817606357107123,
+     "icc_2_1": 0.053826196451232065,
+     "ba_bias": 9.90427422182349,
+     "ba_lo": -4.317609278860864,
+     "ba_hi": 24.126157722507845,
+     "subset": "resolved_only",
+     "variant": NaN
+    }
+   }
+  },
+  "n_trials_synced": 17,
+  "status_counts": {
+   "OFFSET_UNRESOLVED": 37,
+   "RESOLVED": 11,
+   "OFFSET_IMPRECISE": 6
+  }
+ },
+ "forward_axis_ok": 17,
+ "n_trials": 17,
+ "degenerate": [],
+ "window_median": [
+  {
+   "config": "single_view",
+   "measure": "foot_rotation_L",
+   "r": -0.751,
+   "rmse": 56.621
+  },
+  {
+   "config": "single_view",
+   "measure": "foot_rotation_R",
+   "r": 0.827,
+   "rmse": 13.36
+  },
+  {
+   "config": "single_view",
+   "measure": "fppa_L",
+   "r": 0.868,
+   "rmse": 24.313
+  },
+  {
+   "config": "single_view",
+   "measure": "fppa_R",
+   "r": 0.718,
+   "rmse": 23.181
+  },
+  {
+   "config": "single_view",
+   "measure": "hip_flexion_L",
+   "r": 0.988,
+   "rmse": 19.951
+  },
+  {
+   "config": "single_view",
+   "measure": "hip_flexion_R",
+   "r": 0.983,
+   "rmse": 22.696
+  },
+  {
+   "config": "single_view",
+   "measure": "kasr",
+   "r": 0.952,
+   "rmse": 0.127
+  },
+  {
+   "config": "single_view",
+   "measure": "knee_flexion_L",
+   "r": 0.964,
+   "rmse": 12.836
+  },
+  {
+   "config": "single_view",
+   "measure": "knee_flexion_R",
+   "r": 0.947,
+   "rmse": 14.296
+  },
+  {
+   "config": "single_view",
+   "measure": "knee_medial_offset_L",
+   "r": 0.898,
+   "rmse": 0.439
+  },
+  {
+   "config": "single_view",
+   "measure": "knee_medial_offset_R",
+   "r": 0.807,
+   "rmse": 0.388
+  },
+  {
+   "config": "single_view",
+   "measure": "stance_width",
+   "r": 0.875,
+   "rmse": 0.338
+  },
+  {
+   "config": "single_view",
+   "measure": "trunk_flexion",
+   "r": 0.965,
+   "rmse": 6.028
+  },
+  {
+   "config": "single_view",
+   "measure": "trunk_lean",
+   "r": 0.509,
+   "rmse": 1.381
+  },
+  {
+   "config": "two_view",
+   "measure": "foot_rotation_L",
+   "r": -0.751,
+   "rmse": 56.621
+  },
+  {
+   "config": "two_view",
+   "measure": "foot_rotation_R",
+   "r": 0.827,
+   "rmse": 13.36
+  },
+  {
+   "config": "two_view",
+   "measure": "fppa_L",
+   "r": 0.868,
+   "rmse": 24.313
+  },
+  {
+   "config": "two_view",
+   "measure": "fppa_R",
+   "r": 0.718,
+   "rmse": 23.181
+  },
+  {
+   "config": "two_view",
+   "measure": "hip_flexion_R",
+   "r": 0.994,
+   "rmse": 4.587
+  },
+  {
+   "config": "two_view",
+   "measure": "kasr",
+   "r": 0.952,
+   "rmse": 0.127
+  },
+  {
+   "config": "two_view",
+   "measure": "knee_flexion_R",
+   "r": 0.995,
+   "rmse": 7.3
+  },
+  {
+   "config": "two_view",
+   "measure": "knee_medial_offset_L",
+   "r": 0.898,
+   "rmse": 0.439
+  },
+  {
+   "config": "two_view",
+   "measure": "knee_medial_offset_R",
+   "r": 0.807,
+   "rmse": 0.388
+  },
+  {
+   "config": "two_view",
+   "measure": "stance_width",
+   "r": 0.875,
+   "rmse": 0.338
+  },
+  {
+   "config": "two_view",
+   "measure": "trunk_flexion",
+   "r": 0.994,
+   "rmse": 3.03
+  },
+  {
+   "config": "two_view",
+   "measure": "trunk_lean",
+   "r": 0.509,
+   "rmse": 1.381
+  }
+ ]
+}

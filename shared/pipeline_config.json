@@ -127,6 +127,30 @@
       "unit": "fraction of image height",
       "source": "operational",
       "$comment": "IC candidate (ii): the lowest foot point must first be at least this fraction of image height above the ground (off the box). Same value as the app's minDropHeightFraction (D-004, D-006)."
+    },
+    "CLOCK_OFFSET_MAX_LAG_FRAMES": {
+      "value": 30,
+      "unit": "frames",
+      "source": "operational",
+      "$comment": "OpenCap dataset only (D-011): lag search range +-this many frames for the per-trial video <-> mocap clock offset. Covers the -25 .. +11 frames seen in T13b with margin. Never used by the pipeline itself."
+    },
+    "CLOCK_OFFSET_MIN_OVERLAP_FRAMES": {
+      "value": 60,
+      "unit": "frames",
+      "source": "operational",
+      "$comment": "D-011: a track's correlation at a given lag needs at least this many frames where both the BlazePose and the projected keypoint values are finite (1 s at 60 fps)."
+    },
+    "CLOCK_OFFSET_RESOLVED_IQR_FRAMES": {
+      "value": 1.0,
+      "unit": "frames",
+      "source": "operational",
+      "$comment": "D-011 precision criterion (owner): IQR of the per-track lags <= this -> offset resolved."
+    },
+    "CLOCK_OFFSET_UNRESOLVED_IQR_FRAMES": {
+      "value": 2.0,
+      "unit": "frames",
+      "source": "operational",
+      "$comment": "D-011: IQR above this -> OFFSET_UNRESOLVED, trial excluded from video-vs-mocap comparisons. Between the two values: OFFSET_IMPRECISE (kept, flagged, reported with and without)."
     }
   }
 }

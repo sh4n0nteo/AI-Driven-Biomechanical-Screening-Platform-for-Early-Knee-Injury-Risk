@@ -255,10 +255,17 @@ def _interp_ik(ik: pd.DataFrame, col: str, t: NDArray) -> NDArray[np.float64]:
     return np.interp(t, ik.time.to_numpy(), ik[col].to_numpy(), left=np.nan, right=np.nan)
 
 
-def reference(trc, ik: pd.DataFrame, facing: NDArray, frames: NDArray, fps: float) -> LandingAngles:
+def reference(
+    trc, ik: pd.DataFrame, facing: NDArray, frames: NDArray, fps: float, times_s=None
+) -> LandingAngles:
     """Mocap reference on the video frame axis. `facing` = horizontal unit vector (.trc
-    frame) from opencap.facing_direction; right = facing x up (inventory convention)."""
-    t = frames / fps
+    frame) from opencap.facing_direction; right = facing x up (inventory convention).
+
+    times_s: the mocap time each video frame shows (default frames / fps). The caller
+    passes it explicitly when the video is off the mocap clock (OpenCap, D-011); this
+    module never decides the clock itself.
+    """
+    t = frames / fps if times_s is None else np.asarray(times_s, float)
     names = sorted({m for d in MARKER.values() for m in d.values()})
     m = resample_markers(trc, names, t)
     fwd = np.asarray(facing, float)

@@ -159,7 +159,7 @@ force-plate-based phase gives 53 / 54 for both configurations (per-view).
 | Reference-side geometry | Mean error vs IK [range] |
 |---|---|
 | Markers projected onto the lateral camera's image plane (a *perfect* 2D tracker there) | −7.7° [−29.4, +2.0] (median −6.7°) |
-| Markers projected onto the true sagittal plane (a perfect sagittal camera) | −4.7° [−19.3, +6.0] |
+| Markers projected onto the true sagittal plane (a perfect sagittal camera) | −0.1° [−12.2, +8.0] (median +1.1°). **Corrected:** the first run reported −4.7°, from a bug that projected onto the frontal plane (horizontal axis = participant's right instead of facing); fixed in `run.py`, nothing else used that number |
 | 3-marker 3D knee (lateral knee marker) vs IK | +4.3° [−6.8, +10.8] |
 
 ## Found after the run: the synced videos are not on the mocap clock (`sync_check.py`, `sync_lag.csv`)
@@ -210,8 +210,9 @@ a different −300 … +183 ms in each trial. Before blaming BlazePose:
   - So G0 rows 2 and 3 **cannot be judged on this dataset until the per-trial video ↔ mocap
     offset is known**.
 - **Camera obliquity:** a *perfect* 2D tracker on the 60–67° lateral camera would read knee
-  flexion at IC about 7° low (median −6.7°); a perfect sagittal camera about 5° low. That much of
-  any 2D underestimate is geometry, not BlazePose.
+  flexion at IC about 7° low (median −6.7°); a perfect sagittal camera would be unbiased (mean
+  −0.1°; corrected from "about 5° low", see the table). So about 7° of any 2D underestimate on
+  the lateral camera is the camera's obliquity, not BlazePose.
 - **Lateral knee marker:** the 3-marker knee with the lateral marker reads +4.3° above IK at IC.
   In the frontal plane the marker explains the sign and size of the FPPA (+13.9°) and medial-offset
   (+0.39 hip widths) biases: the reference knee sits lateral, i.e. varus. Stance width (−0.62
@@ -257,3 +258,98 @@ corrected number is computed:
    values. No G0 row is attached to the change measures; they are reported.
 5. **Single-view knee (D-012):** world landmarks vs the app's foreshortening estimator are
    re-reported at IC after correction.
+
+## Corrected results (D-011 applied)
+```
+.venv/bin/python spikes/2026-10-14-kinematics-events/clock_offsets.py    # estimate + gate
+.venv/bin/python spikes/2026-10-14-kinematics-events/run.py --synced     # outputs in synced/
+```
+
+### Clock offsets (`clock_offsets.csv`, `clock_offset_tracks.csv`, `clock_offset_validation.json`)
+| Status | Trials |
+|---|---|
+| RESOLVED (IQR ≤ 1 frame) | 11 |
+| OFFSET_IMPRECISE (1 < IQR ≤ 2) | 6 |
+| **OFFSET_UNRESOLVED (IQR > 2), excluded and logged** | **37** |
+
+- **Validation gate PASSED** on the 17 usable trials: offsets vs IK-based lags r = 0.994,
+  median difference −0.27 frames (10th–90th percentile −0.73 … +0.74). The offsets are applied
+  to those 17 trials only.
+- The 17 usable trials cover **7 subjects**: s3 4, s4 3, s8 3, s2 2, s10 2, s11 2, s9 1.
+  **Subjects 5 and 7 have none.**
+- **Why so many are unresolved:** every track correlates well (median r ≈ 1.00; 0.1 % of peaks
+  on the search edge), but the frontal camera's tracks scatter more around the trial offset
+  (median |deviation| 2.1–3.1 frames by joint) than the lateral camera's (1.3–1.4). Seen from the
+  front, the landing is mostly vertical and toward the camera, so the in-plane tracks carry less
+  timing information. The rule stays as pre-registered; restricting to the lateral camera would
+  be a new decision.
+
+### Events, corrected (`synced/event_summary.csv`; 34 feet, 17 trials)
+| Source | Candidate | Corrected median [IQR] (ms) | ±1 fr | **±2 fr** |
+|---|---|---|---|---|
+| BlazePose frontal | (iii) impact | +1.1 [−4.5, +7.4] | 73.5 % | **100 %** |
+| BlazePose frontal | (i) CP1 velocity | +0.6 [−32.9, +49.4] | 11.8 % | 38.2 % |
+| BlazePose frontal | (ii) app port (4 failed) | +11.0 [−40.5, +990.9] | 10.0 % | 20.0 % |
+| BlazePose lateral (near) | (iii) impact | +6.7 [−13.6, +14.3] | 58.8 % | 76.5 % |
+| Mocap marker (floor) | (iii) impact | +4.9 [−6.0, +8.7] | 79.4 % | 97.1 % |
+| Mocap marker (floor) | (i) CP1 velocity | −7.2 [−13.5, +9.0] | 73.5 % | 79.4 % |
+
+- **Winner by the pre-registered rule: (iii) impact.** 100 % of feet within ±2 frames on the
+  frontal camera, and also on the 11 resolved-only trials.
+- Its LOSO offset is 0 frames: raw video impact is already unbiased (+1.1 ms). The same detector
+  on mocap ankle markers is +38 ms raw. That ~2-frame difference is not explained here. Possible
+  causes: BlazePose's ankle decelerates earlier than the lateral-malleolus marker, or the offsets
+  carry a small bias. The offsets agree with the IK lags to −0.27 frames, which argues against
+  the second.
+
+### Angles, corrected (`synced/angle_summary.csv`)
+Knee flexion vs IK:
+| Config | Point | n | MAE | r | ICC(2,1) | BA bias [95 % LoA] |
+|---|---|---|---|---|---|---|
+| two_view (near) | **A: plate IC** | 17 | 6.5° | **0.70** | 0.49 | +6.1° [−3.7, +15.8] |
+| two_view, resolved only | A: plate IC | 11 | 5.4° | 0.76 | 0.48 | +5.2° [−2.9, +13.3] |
+| two_view | B: detected IC | 17 | 8.0° | 0.58 | 0.36 | +7.6° [−5.0, +20.2] |
+| two_view | A: KFmax | 17 | 8.4° | 0.82 | 0.56 | −8.4° [−18.7, +2.0] |
+| single_view (world) | **A: plate IC** | 34 | 9.6° | **0.22** | 0.16 | +6.2° [−12.0, +24.3] |
+| single_view, resolved only | A: plate IC | 22 | 10.6° | 0.14 | 0.05 | +9.9° [−4.3, +24.1] |
+| single_view (world) | A: KFmax | 34 | 7.9° | 0.38 | 0.34 | −4.7° [−25.4, +15.9] |
+| single_view, app foreshortening | A: plate IC / KFmax | 34 | 23.8° / 39.7° | – / 0.86 | 0.00 / 0.12 | −23.8° / −39.7° |
+
+Per-trial waveform r (plate IC → reference KFmax), median: knee flexion two_view **1.00**,
+single_view 0.96; hip 0.99 / 0.98; trunk 0.99 / 0.96; KASR 0.95; FPPA 0.78; medial knee offset
+0.87. Other measures at plate IC: two_view hip flexion r 0.89 (MAE 7.1°), trunk flexion r 0.96
+(MAE 3.3°), lateral trunk lean r 0.94 / ICC 0.90 (MAE 1.1°), KASR r 0.92 (bias −0.12), foot
+rotation r 0.29 (unusable).
+
+### Valgus as change (addendum 4; both runs)
+| Measure (Cam2, both feet) | Run | Point | n | MAE | r | ICC | BA bias [LoA] |
+|---|---|---|---|---|---|---|---|
+| **Medial knee offset, IC → KFmax** (item 15 quantity, hip widths) | corrected | A | 30 | 0.064 | **0.86** | **0.82** | +0.04 [−0.10, +0.18] |
+| same | corrected | B | 34 | 0.089 | 0.81 | 0.79 | +0.04 [−0.17, +0.24] |
+| same | uncorrected | A | 106 | 0.138 | 0.56 | 0.49 | +0.05 [−0.29, +0.39] |
+| Medial knee offset, peak − IC | corrected | A | 30 | 0.027 | 0.77 | 0.77 | −0.00 [−0.09, +0.08] |
+| FPPA, IC → KFmax | corrected | A | 30 | 15.0° | 0.80 | 0.42 | **+14.6°** [+0.8, +28.4] |
+| FPPA, peak − IC | corrected | A | 30 | 2.7° | −0.02 | 0.00 | +2.7° [−6.8, +12.2] |
+| Medial knee offset, absolute at IC (item 5) | corrected | A_IC | 34 | 0.38 | 0.58 | 0.05 | **+0.38** [+0.23, +0.54] |
+
+- **The change of the medial knee offset agrees with the reference** (corrected: r 0.86,
+  ICC 0.82, bias +0.04 hip widths): the lateral-marker bias cancels, as expected.
+- **The FPPA change does not.** Its bias (+14.6°) means the lateral marker's effect on the
+  *angle* is not constant; it grows as the knee flexes. Only the distance-based measure cancels.
+- Absolute valgus at IC (item 5) still can't be validated against this reference.
+
+### G0 verdict, corrected (n = 17 trials, 7 subjects; the uncorrected verdict above stays as the pre-registered record)
+| G0 row | Criterion | Corrected result | Pass |
+|---|---|---|---|
+| 2 | IC vs force plate, ≥ 90 % within ±2 frames | Winner (iii) impact: **100 %** (34 / 34 feet; 22 / 22 on resolved-only trials) | **PASS on the 17 synced trials.** Not testable on the other 37: their clock offset is unresolved |
+| 3 | Sagittal knee flexion at plate IC, r ≥ 0.80 | two_view r 0.70 (n 17; resolved-only 0.76, n 11); single_view r 0.22 (n 34) | **FAIL** (both). two_view MAE 6.5°, bias +6.1° |
+| 4 | Single-view penalty | Same near feet (n 17): at IC MAE 8.6° vs 6.5° (+2.1°), r 0.005 vs 0.70 (−0.70); at KFmax MAE 7.95° vs 8.39° (−0.4°), r 0.23 vs 0.82 (−0.60) | **Quantified**: single view loses most of the between-trial agreement |
+
+**Read with these caveats:**
+- n is small, and two subjects drop out entirely.
+- r at IC is range-limited: reference knee flexion at IC spans only about 9–37° across trials.
+- **Obliquity does not explain BlazePose's +6° bias at IC.** A perfect tracker on the 60–67°
+  camera would read about 7° *low*; BlazePose reads 6° high. That bias is BlazePose's or the
+  reference definition's: IK knee vs the 3-marker knee is +4.3°.
+- Event timing after correction is excellent with the impact detector. D-004's choice can be
+  made on these 17 trials, but it is a small sample.

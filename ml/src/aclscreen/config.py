@@ -60,6 +60,10 @@ _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
     "IC_DESCENT_MIDPOINT_FRACTION": ("ic_descent_midpoint_fraction", float),
     "APP_GROUND_TOLERANCE_FRACTION": ("app_ground_tolerance_fraction", float),
     "APP_MIN_DROP_HEIGHT_FRACTION": ("app_min_drop_height_fraction", float),
+    "CLOCK_OFFSET_MAX_LAG_FRAMES": ("clock_offset_max_lag_frames", int),
+    "CLOCK_OFFSET_MIN_OVERLAP_FRAMES": ("clock_offset_min_overlap_frames", int),
+    "CLOCK_OFFSET_RESOLVED_IQR_FRAMES": ("clock_offset_resolved_iqr_frames", float),
+    "CLOCK_OFFSET_UNRESOLVED_IQR_FRAMES": ("clock_offset_unresolved_iqr_frames", float),
 }
 
 
@@ -91,6 +95,10 @@ class PipelineConfig:
     ic_descent_midpoint_fraction: float
     app_ground_tolerance_fraction: float
     app_min_drop_height_fraction: float
+    clock_offset_max_lag_frames: int
+    clock_offset_min_overlap_frames: int
+    clock_offset_resolved_iqr_frames: float
+    clock_offset_unresolved_iqr_frames: float
     # JSON name -> source tag ("published" | "cp1-proposal" | "operational").
     sources: Mapping[str, str] = field(compare=False, hash=False, repr=False)
 
@@ -252,6 +260,10 @@ def load_pipeline_config(path: Path = PIPELINE_CONFIG_PATH) -> PipelineConfig:
     for name in ("IC_VELOCITY_HOLD_FRAMES", "IC_REFINE_HALF_WINDOW_FRAMES"):
         if values[_PIPELINE_FIELDS[name][0]] < 1:
             raise ConfigError(f"{name} must be >= 1 frame")
+    if not 0 < cfg.clock_offset_resolved_iqr_frames <= cfg.clock_offset_unresolved_iqr_frames:
+        raise ConfigError(
+            "CLOCK_OFFSET_RESOLVED_IQR_FRAMES must be > 0 and <= CLOCK_OFFSET_UNRESOLVED_IQR_FRAMES"
+        )
     return cfg
 
 

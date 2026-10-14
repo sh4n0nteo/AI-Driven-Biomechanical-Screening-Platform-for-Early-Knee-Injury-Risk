@@ -1,0 +1,1667 @@
+subject,trial,variant,config,foot,measure,point,bp,ref,included,subject_flag,offset_status
+subject10,DJ1,bilateral,two_view,L,fppa,A_IC,-10.526,-21.23,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,fppa,B_IC,-10.526,-21.23,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,knee_medial_offset,A_IC,-0.18,-0.485,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,knee_medial_offset,B_IC,-0.18,-0.485,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,foot_rotation,A_IC,-15.952,2.829,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,foot_rotation,B_IC,-15.952,2.829,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,A,-22.688,-43.013,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,B,-22.688,-43.013,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.17,-0.271,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.17,-0.271,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_flexion,A_IC,27.21,25.056,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_flexion,B_IC,27.21,25.056,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_flexion,A_KFMAX,99.161,110.583,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_flexion,B_KFMAX,99.161,110.583,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,hip_flexion,A_IC,45.779,40.077,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,hip_flexion,B_IC,45.779,40.077,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,fppa,A_IC,-1.143,-16.018,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,fppa,B_IC,-1.143,-16.018,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_medial_offset,A_IC,-0.031,-0.349,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_medial_offset,B_IC,-0.031,-0.349,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,foot_rotation,A_IC,2.863,8.049,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,foot_rotation,B_IC,2.863,8.049,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,A,-21.484,-35.556,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,B,-21.484,-35.556,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.211,-0.112,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.001,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,-0.211,-0.112,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.001,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,trunk_flexion,A_IC,11.678,14.534,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,trunk_flexion,B_IC,11.678,14.534,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,kasr,A_IC,0.966,1.022,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,kasr,B_IC,0.966,1.022,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,stance_width,A_IC,0.919,1.434,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,stance_width,B_IC,0.919,1.434,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,trunk_lean,A_IC,-0.546,0.4,True,,RESOLVED
+subject10,DJ1,bilateral,two_view,trial,trunk_lean,B_IC,-0.546,0.4,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion,A_IC,25.907,32.104,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion,B_IC,25.907,32.104,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion,A_KFMAX,115.216,110.03,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion,B_KFMAX,115.216,110.03,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,hip_flexion,A_IC,25.803,42.715,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,hip_flexion,B_IC,25.803,42.715,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,fppa,A_IC,-10.526,-21.23,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,fppa,B_IC,-10.526,-21.23,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_medial_offset,A_IC,-0.18,-0.485,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_medial_offset,B_IC,-0.18,-0.485,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,foot_rotation,A_IC,-15.952,2.829,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,foot_rotation,B_IC,-15.952,2.829,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,32.104,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,32.104,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,88.146,110.03,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,88.146,110.03,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,A,-22.688,-43.013,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,B,-22.033,-43.013,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.17,-0.271,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.157,-0.271,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion,A_IC,27.606,25.056,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion,B_IC,27.606,25.056,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion,A_KFMAX,109.676,110.583,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion,B_KFMAX,109.676,110.583,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,hip_flexion,A_IC,24.411,40.077,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,hip_flexion,B_IC,24.411,40.077,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,fppa,A_IC,-1.143,-16.018,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,fppa,B_IC,-1.143,-16.018,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_medial_offset,A_IC,-0.031,-0.349,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_medial_offset,B_IC,-0.031,-0.349,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,foot_rotation,A_IC,2.863,8.049,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,foot_rotation,B_IC,2.863,8.049,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,25.056,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,25.056,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,85.37,110.583,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,85.37,110.583,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,A,-21.484,-35.556,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,B,-21.909,-35.556,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.211,-0.112,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.001,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.206,-0.112,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.001,0.0,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,trunk_flexion,A_IC,5.457,14.534,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,trunk_flexion,B_IC,5.457,14.534,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,kasr,A_IC,0.966,1.022,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,kasr,B_IC,0.966,1.022,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,stance_width,A_IC,0.919,1.434,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,stance_width,B_IC,0.919,1.434,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,trunk_lean,A_IC,-0.546,0.4,True,,RESOLVED
+subject10,DJ1,bilateral,single_view,trial,trunk_lean,B_IC,-0.546,0.4,True,,RESOLVED
+subject10,DJAsym1,asymmetric,two_view,L,fppa,A_IC,-11.289,-28.47,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,fppa,B_IC,-11.272,-28.47,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,knee_medial_offset,A_IC,-0.206,-0.584,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,knee_medial_offset,B_IC,-0.193,-0.584,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,foot_rotation,A_IC,-30.497,1.683,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,foot_rotation,B_IC,-24.822,1.683,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,fppa_change_ic_kfmax,A,-0.461,-14.69,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,fppa_peak_minus_ic,A,1.239,0.0,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,fppa_change_ic_kfmax,B,-0.477,-14.69,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,fppa_peak_minus_ic,B,1.222,0.0,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.04,0.06,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,A,0.046,0.136,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.027,0.06,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,B,0.033,0.136,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_flexion,A_IC,29.322,20.15,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_flexion,B_IC,41.594,20.15,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_flexion,A_KFMAX,91.66,99.388,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_flexion,B_KFMAX,91.66,99.388,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,hip_flexion,A_IC,53.874,42.186,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,hip_flexion,B_IC,62.31,42.186,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,fppa,A_IC,2.193,-9.675,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,fppa,B_IC,2.071,-9.675,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_medial_offset,A_IC,0.033,-0.236,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_medial_offset,B_IC,0.03,-0.236,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,foot_rotation,A_IC,0.458,3.955,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,foot_rotation,B_IC,0.241,3.955,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,fppa_change_ic_kfmax,A,-0.735,-12.598,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,fppa_peak_minus_ic,A,2.209,2.246,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,fppa_change_ic_kfmax,B,-0.613,-12.598,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,fppa_peak_minus_ic,B,2.33,2.246,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.025,-0.014,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,A,0.024,0.087,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,B,-0.023,-0.014,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,B,0.027,0.087,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,trunk_flexion,A_IC,13.048,17.061,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,trunk_flexion,B_IC,14.932,17.061,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,kasr,A_IC,1.024,1.091,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,kasr,B_IC,1.015,1.091,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,stance_width,A_IC,0.746,1.317,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,stance_width,B_IC,0.764,1.317,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,trunk_lean,A_IC,3.713,3.273,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,two_view,trial,trunk_lean,B_IC,3.815,3.273,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion,A_IC,39.199,54.062,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion,B_IC,46.559,54.062,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion,A_KFMAX,102.298,100.812,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion,B_KFMAX,102.298,100.812,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,hip_flexion,A_IC,41.337,64.511,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,hip_flexion,B_IC,48.326,64.511,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,fppa,A_IC,-11.289,-28.47,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,fppa,B_IC,-11.272,-28.47,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_medial_offset,A_IC,-0.206,-0.584,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_medial_offset,B_IC,-0.193,-0.584,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,foot_rotation,A_IC,-30.497,1.683,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,foot_rotation,B_IC,-24.822,1.683,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,A_IC,0.0,54.062,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,B_IC,0.0,54.062,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,A_KFMAX,62.944,100.812,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,B_KFMAX,62.944,100.812,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,fppa_change_ic_kfmax,A,-0.461,-14.69,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,fppa_peak_minus_ic,A,1.239,0.0,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,fppa_change_ic_kfmax,B,-0.552,-14.69,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,fppa_peak_minus_ic,B,1.222,0.0,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.04,0.06,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,A,0.046,0.136,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.024,0.06,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,B,0.033,0.136,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion,A_IC,30.675,20.15,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion,B_IC,31.285,20.15,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion,A_KFMAX,105.631,99.388,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion,B_KFMAX,105.631,99.388,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,hip_flexion,A_IC,39.285,42.186,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,hip_flexion,B_IC,40.833,42.186,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,fppa,A_IC,2.193,-9.675,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,fppa,B_IC,2.071,-9.675,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_medial_offset,A_IC,0.033,-0.236,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_medial_offset,B_IC,0.03,-0.236,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,foot_rotation,A_IC,0.458,3.955,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,foot_rotation,B_IC,0.241,3.955,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,A_IC,0.0,20.15,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,B_IC,0.0,20.15,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,A_KFMAX,52.678,99.388,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,B_KFMAX,52.678,99.388,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,fppa_change_ic_kfmax,A,-0.735,-12.598,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,fppa_peak_minus_ic,A,2.209,2.246,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,fppa_change_ic_kfmax,B,-0.613,-12.598,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,fppa_peak_minus_ic,B,2.33,2.246,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.025,-0.014,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,A,0.024,0.087,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.023,-0.014,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,B,0.027,0.087,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,trunk_flexion,A_IC,16.464,17.061,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,trunk_flexion,B_IC,18.735,17.061,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,kasr,A_IC,1.024,1.091,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,kasr,B_IC,1.015,1.091,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,stance_width,A_IC,0.746,1.317,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,stance_width,B_IC,0.764,1.317,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,trunk_lean,A_IC,3.713,3.273,True,,OFFSET_IMPRECISE
+subject10,DJAsym1,asymmetric,single_view,trial,trunk_lean,B_IC,3.815,3.273,True,,OFFSET_IMPRECISE
+subject11,DJ4,bilateral,two_view,L,fppa,A_IC,-4.879,-22.617,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,fppa,B_IC,-2.994,-22.617,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,knee_medial_offset,A_IC,-0.099,-0.554,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,knee_medial_offset,B_IC,-0.069,-0.554,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,foot_rotation,A_IC,-28.939,5.438,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,foot_rotation,B_IC,-28.196,5.438,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,fppa_change_ic_kfmax,A,-33.466,-27.613,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,fppa_change_ic_kfmax,B,-35.351,-27.613,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.312,-0.248,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.343,-0.248,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_flexion,A_IC,26.814,21.509,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_flexion,B_IC,26.814,21.509,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_flexion,A_KFMAX,97.82,97.654,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_flexion,B_KFMAX,97.82,97.654,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,hip_flexion,A_IC,62.715,63.81,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,hip_flexion,B_IC,62.715,63.81,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,fppa,A_IC,-0.375,-14.331,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,fppa,B_IC,-0.375,-14.331,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_medial_offset,A_IC,-0.012,-0.34,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_medial_offset,B_IC,-0.012,-0.34,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,foot_rotation,A_IC,1.056,9.012,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,foot_rotation,B_IC,1.056,9.012,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,fppa_change_ic_kfmax,A,-3.086,-15.334,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,fppa_change_ic_kfmax,B,-1.897,-15.334,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.006,-0.08,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.009,-0.08,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.009,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,trunk_flexion,A_IC,28.018,34.741,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,trunk_flexion,B_IC,26.809,34.741,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,kasr,A_IC,0.919,1.057,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,kasr,B_IC,0.895,1.057,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,stance_width,A_IC,0.84,1.124,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,stance_width,B_IC,0.826,1.124,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,trunk_lean,A_IC,-5.408,-3.38,True,,RESOLVED
+subject11,DJ4,bilateral,two_view,trial,trunk_lean,B_IC,-5.256,-3.38,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion,A_IC,23.625,24.5,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion,B_IC,22.479,24.5,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion,A_KFMAX,100.246,98.92,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion,B_KFMAX,100.246,98.92,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,hip_flexion,A_IC,39.395,59.874,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,hip_flexion,B_IC,39.403,59.874,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,fppa,A_IC,-4.879,-22.617,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,fppa,B_IC,-2.994,-22.617,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_medial_offset,A_IC,-0.099,-0.554,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_medial_offset,B_IC,-0.069,-0.554,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,foot_rotation,A_IC,-28.939,5.438,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,foot_rotation,B_IC,-28.196,5.438,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,24.5,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,24.5,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,52.237,98.92,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,52.237,98.92,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,fppa_change_ic_kfmax,A,-33.466,-27.613,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,fppa_change_ic_kfmax,B,-35.884,-27.613,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.312,-0.248,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.348,-0.248,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion,A_IC,31.283,21.509,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion,B_IC,31.283,21.509,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion,A_KFMAX,107.69,97.654,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion,B_KFMAX,107.69,97.654,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,hip_flexion,A_IC,39.239,63.81,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,hip_flexion,B_IC,39.239,63.81,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,fppa,A_IC,-0.375,-14.331,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,fppa,B_IC,-0.375,-14.331,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_medial_offset,A_IC,-0.012,-0.34,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_medial_offset,B_IC,-0.012,-0.34,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,foot_rotation,A_IC,1.056,9.012,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,foot_rotation,B_IC,1.056,9.012,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,21.509,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,21.509,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,50.217,97.654,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,50.217,97.654,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,fppa_change_ic_kfmax,A,-3.086,-15.334,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,fppa_change_ic_kfmax,B,-3.001,-15.334,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.006,-0.08,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.005,-0.08,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,trunk_flexion,A_IC,19.661,34.741,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,trunk_flexion,B_IC,21.264,34.741,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,kasr,A_IC,0.919,1.057,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,kasr,B_IC,0.895,1.057,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,stance_width,A_IC,0.84,1.124,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,stance_width,B_IC,0.826,1.124,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,trunk_lean,A_IC,-5.408,-3.38,True,,RESOLVED
+subject11,DJ4,bilateral,single_view,trial,trunk_lean,B_IC,-5.256,-3.38,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,fppa,A_IC,-7.034,-21.088,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,fppa,B_IC,-7.034,-21.088,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,knee_medial_offset,A_IC,-0.133,-0.531,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,knee_medial_offset,B_IC,-0.133,-0.531,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,foot_rotation,A_IC,-20.815,7.584,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,foot_rotation,B_IC,-20.815,7.584,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,fppa_change_ic_kfmax,A,-24.913,-26.488,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,fppa_change_ic_kfmax,B,-24.913,-26.488,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.204,-0.226,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.204,-0.226,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_flexion,A_IC,24.873,13.824,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_flexion,B_IC,24.873,13.824,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_flexion,A_KFMAX,92.983,94.054,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_flexion,B_KFMAX,92.983,94.054,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,hip_flexion,A_IC,52.867,53.301,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,hip_flexion,B_IC,52.867,53.301,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,fppa,A_IC,0.877,-12.421,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,fppa,B_IC,0.877,-12.421,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_medial_offset,A_IC,-0.002,-0.322,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_medial_offset,B_IC,-0.002,-0.322,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,foot_rotation,A_IC,-1.674,7.568,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,foot_rotation,B_IC,-1.674,7.568,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,fppa_change_ic_kfmax,A,-9.034,-27.82,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,fppa_change_ic_kfmax,B,-0.498,-27.82,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.082,-0.266,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.017,-0.266,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.017,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,trunk_flexion,A_IC,20.65,27.686,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,trunk_flexion,B_IC,20.65,27.686,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,kasr,A_IC,0.88,0.986,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,kasr,B_IC,0.88,0.986,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,stance_width,A_IC,0.918,1.269,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,stance_width,B_IC,0.918,1.269,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,trunk_lean,A_IC,-3.679,0.332,True,,RESOLVED
+subject11,DJ5,bilateral,two_view,trial,trunk_lean,B_IC,-3.679,0.332,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion,A_IC,25.492,17.692,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion,B_IC,25.492,17.692,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion,A_KFMAX,99.213,98.333,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion,B_KFMAX,99.213,98.333,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,hip_flexion,A_IC,37.663,49.11,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,hip_flexion,B_IC,37.663,49.11,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,fppa,A_IC,-7.034,-21.088,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,fppa,B_IC,-7.034,-21.088,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_medial_offset,A_IC,-0.133,-0.531,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_medial_offset,B_IC,-0.133,-0.531,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,foot_rotation,A_IC,-20.815,7.584,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,foot_rotation,B_IC,-20.815,7.584,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,17.692,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,17.692,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,43.191,98.333,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,43.191,98.333,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,fppa_change_ic_kfmax,A,-24.913,-26.488,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,fppa_change_ic_kfmax,B,-24.281,-26.488,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.204,-0.226,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.201,-0.226,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion,A_IC,31.287,13.824,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion,B_IC,31.287,13.824,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion,A_KFMAX,109.094,94.054,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion,B_KFMAX,109.094,94.054,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,hip_flexion,A_IC,35.855,53.301,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,hip_flexion,B_IC,35.855,53.301,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,fppa,A_IC,0.877,-12.421,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,fppa,B_IC,0.877,-12.421,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_medial_offset,A_IC,-0.002,-0.322,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_medial_offset,B_IC,-0.002,-0.322,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,foot_rotation,A_IC,-1.674,7.568,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,foot_rotation,B_IC,-1.674,7.568,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,13.824,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,13.824,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,50.402,94.054,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,50.402,94.054,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,fppa_change_ic_kfmax,A,-9.034,-27.82,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,fppa_change_ic_kfmax,B,-5.649,-27.82,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.082,-0.266,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.047,-0.266,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,trunk_flexion,A_IC,15.863,27.686,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,trunk_flexion,B_IC,15.863,27.686,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,kasr,A_IC,0.88,0.986,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,kasr,B_IC,0.88,0.986,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,stance_width,A_IC,0.918,1.269,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,stance_width,B_IC,0.918,1.269,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,trunk_lean,A_IC,-3.679,0.332,True,,RESOLVED
+subject11,DJ5,bilateral,single_view,trial,trunk_lean,B_IC,-3.679,0.332,True,,RESOLVED
+subject2,DJ2,bilateral,two_view,L,fppa,A_IC,-7.036,-16.953,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,fppa,B_IC,-7.036,-16.953,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,knee_medial_offset,A_IC,-0.11,-0.411,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,knee_medial_offset,B_IC,-0.11,-0.411,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,foot_rotation,A_IC,-9.45,25.166,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,foot_rotation,B_IC,-9.45,25.166,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,fppa_change_ic_kfmax,A,,-30.986,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,fppa_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,fppa_change_ic_kfmax,B,,-30.986,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,fppa_peak_minus_ic,B,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,,-0.126,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,,-0.126,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_flexion,A_IC,35.991,33.041,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_flexion,B_IC,41.524,33.041,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_flexion,A_KFMAX,98.33,109.946,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_flexion,B_KFMAX,98.33,109.946,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,hip_flexion,A_IC,52.914,59.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,hip_flexion,B_IC,55.942,59.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,fppa,A_IC,-0.897,-14.752,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,fppa,B_IC,-0.58,-14.752,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_medial_offset,A_IC,-0.014,-0.372,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_medial_offset,B_IC,-0.011,-0.372,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,foot_rotation,A_IC,5.38,18.47,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,foot_rotation,B_IC,5.726,18.47,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,fppa_change_ic_kfmax,A,,-58.552,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,fppa_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,fppa_change_ic_kfmax,B,-28.09,-58.552,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,fppa_peak_minus_ic,B,1.503,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,,-0.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,-0.321,-0.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.018,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,trunk_flexion,A_IC,18.903,26.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,trunk_flexion,B_IC,18.903,26.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,kasr,A_IC,0.758,0.843,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,kasr,B_IC,0.758,0.843,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,stance_width,A_IC,1.355,1.759,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,stance_width,B_IC,1.355,1.759,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,trunk_lean,A_IC,-4.696,-2.431,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,two_view,trial,trunk_lean,B_IC,-4.696,-2.431,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion,A_IC,24.355,28.601,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion,B_IC,24.355,28.601,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion,A_KFMAX,110.068,118.332,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion,B_KFMAX,110.068,118.332,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,hip_flexion,A_IC,41.315,53.432,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,hip_flexion,B_IC,41.315,53.432,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,fppa,A_IC,-7.036,-16.953,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,fppa,B_IC,-7.036,-16.953,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_medial_offset,A_IC,-0.11,-0.411,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_medial_offset,B_IC,-0.11,-0.411,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,foot_rotation,A_IC,-9.45,25.166,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,foot_rotation,B_IC,-9.45,25.166,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,28.601,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,28.601,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,96.972,118.332,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,96.972,118.332,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,fppa_change_ic_kfmax,A,,-30.986,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,fppa_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,fppa_change_ic_kfmax,B,-36.904,-30.986,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,fppa_peak_minus_ic,B,0.023,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,,-0.126,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.367,-0.126,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion,A_IC,26.039,33.041,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion,B_IC,28.894,33.041,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion,A_KFMAX,104.956,109.946,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion,B_KFMAX,104.956,109.946,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,hip_flexion,A_IC,36.902,59.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,hip_flexion,B_IC,38.763,59.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,fppa,A_IC,-0.897,-14.752,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,fppa,B_IC,-0.58,-14.752,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_medial_offset,A_IC,-0.014,-0.372,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_medial_offset,B_IC,-0.011,-0.372,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,foot_rotation,A_IC,5.38,18.47,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,foot_rotation,B_IC,5.726,18.47,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,33.041,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,33.041,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,80.701,109.946,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,80.701,109.946,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,fppa_change_ic_kfmax,A,,-58.552,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,fppa_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,fppa_change_ic_kfmax,B,-37.508,-58.552,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,fppa_peak_minus_ic,B,1.503,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,,-0.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.427,-0.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.018,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,trunk_flexion,A_IC,19.099,26.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,trunk_flexion,B_IC,19.099,26.595,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,kasr,A_IC,0.758,0.843,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,kasr,B_IC,0.758,0.843,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,stance_width,A_IC,1.355,1.759,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,stance_width,B_IC,1.355,1.759,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,trunk_lean,A_IC,-4.696,-2.431,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJ2,bilateral,single_view,trial,trunk_lean,B_IC,-4.696,-2.431,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,fppa,A_IC,-5.617,-15.682,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,fppa,B_IC,-7.148,-15.682,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,knee_medial_offset,A_IC,-0.1,-0.413,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,knee_medial_offset,B_IC,-0.123,-0.413,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,foot_rotation,A_IC,-14.828,16.123,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,foot_rotation,B_IC,-13.388,16.123,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,fppa_change_ic_kfmax,A,,-2.332,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,fppa_peak_minus_ic,A,,0.327,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,fppa_change_ic_kfmax,B,,-2.332,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,fppa_peak_minus_ic,B,,0.327,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,A,,0.192,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,A,,0.192,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,B,,0.192,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,B,,0.192,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_flexion,A_IC,43.833,28.422,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_flexion,B_IC,43.833,28.422,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_flexion,A_KFMAX,100.824,107.167,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_flexion,B_KFMAX,100.824,107.167,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,hip_flexion,A_IC,58.953,52.23,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,hip_flexion,B_IC,58.953,52.23,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,fppa,A_IC,0.59,-12.899,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,fppa,B_IC,0.59,-12.899,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_medial_offset,A_IC,0.021,-0.318,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_medial_offset,B_IC,0.021,-0.318,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,foot_rotation,A_IC,1.203,21.191,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,foot_rotation,B_IC,1.203,21.191,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,fppa_change_ic_kfmax,A,,-49.649,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,fppa_peak_minus_ic,A,,0.0,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,fppa_change_ic_kfmax,B,,-49.649,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,fppa_peak_minus_ic,B,,0.0,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,A,,-0.47,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,A,,0.0,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,B,,-0.47,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,B,,0.0,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,trunk_flexion,A_IC,20.737,23.751,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,trunk_flexion,B_IC,20.737,23.751,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,kasr,A_IC,0.742,0.84,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,kasr,B_IC,0.742,0.84,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,stance_width,A_IC,1.296,1.643,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,stance_width,B_IC,1.296,1.643,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,trunk_lean,A_IC,-6.192,-4.494,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,two_view,trial,trunk_lean,B_IC,-6.192,-4.494,False,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion,A_IC,26.325,36.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion,B_IC,27.547,36.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion,A_KFMAX,76.169,111.255,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion,B_KFMAX,76.169,111.255,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,hip_flexion,A_IC,38.217,57.054,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,hip_flexion,B_IC,38.384,57.054,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,fppa,A_IC,-5.617,-15.682,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,fppa,B_IC,-7.148,-15.682,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_medial_offset,A_IC,-0.1,-0.413,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_medial_offset,B_IC,-0.123,-0.413,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,foot_rotation,A_IC,-14.828,16.123,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,foot_rotation,B_IC,-13.388,16.123,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion_foreshortening,A_IC,0.0,36.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion_foreshortening,B_IC,0.0,36.161,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion_foreshortening,A_KFMAX,77.719,111.255,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_flexion_foreshortening,B_KFMAX,77.719,111.255,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,fppa_change_ic_kfmax,A,,-2.332,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,fppa_peak_minus_ic,A,,0.327,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,fppa_change_ic_kfmax,B,4.209,-2.332,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,fppa_peak_minus_ic,B,4.209,0.327,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,A,,0.192,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,A,,0.192,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.086,0.192,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,B,0.086,0.192,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion,A_IC,25.338,28.422,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion,B_IC,25.338,28.422,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion,A_KFMAX,82.885,107.167,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion,B_KFMAX,82.885,107.167,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,hip_flexion,A_IC,34.146,52.23,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,hip_flexion,B_IC,34.146,52.23,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,fppa,A_IC,0.59,-12.899,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,fppa,B_IC,0.59,-12.899,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_medial_offset,A_IC,0.021,-0.318,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_medial_offset,B_IC,0.021,-0.318,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,foot_rotation,A_IC,1.203,21.191,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,foot_rotation,B_IC,1.203,21.191,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion_foreshortening,A_IC,0.0,28.422,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion_foreshortening,B_IC,0.0,28.422,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion_foreshortening,A_KFMAX,66.008,107.167,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_flexion_foreshortening,B_KFMAX,66.008,107.167,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,fppa_change_ic_kfmax,A,,-49.649,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,fppa_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,fppa_change_ic_kfmax,B,-19.775,-49.649,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,fppa_peak_minus_ic,B,0.221,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,A,,-0.47,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,A,,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.243,-0.47,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,trunk_flexion,A_IC,15.982,23.751,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,trunk_flexion,B_IC,15.982,23.751,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,kasr,A_IC,0.742,0.84,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,kasr,B_IC,0.742,0.84,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,stance_width,A_IC,1.296,1.643,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,stance_width,B_IC,1.296,1.643,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,trunk_lean,A_IC,-6.192,-4.494,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject2,DJAsym5,asymmetric,single_view,trial,trunk_lean,B_IC,-6.192,-4.494,True,flag: frontal tracking (T13a),OFFSET_IMPRECISE
+subject3,DJ1,bilateral,two_view,L,fppa,A_IC,0.709,-19.873,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,fppa,B_IC,0.709,-19.873,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,knee_medial_offset,A_IC,-0.01,-0.463,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,knee_medial_offset,B_IC,-0.01,-0.463,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,foot_rotation,A_IC,-26.391,12.415,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,foot_rotation,B_IC,-26.391,12.415,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,A,-8.582,-20.457,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,B,-8.582,-20.457,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.082,-0.133,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.082,-0.133,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_flexion,A_IC,31.222,29.397,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_flexion,B_IC,31.222,29.397,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_flexion,A_KFMAX,86.675,100.644,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_flexion,B_KFMAX,86.675,100.644,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,hip_flexion,A_IC,57.417,54.326,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,hip_flexion,B_IC,57.417,54.326,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,fppa,A_IC,-6.658,-23.756,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,fppa,B_IC,-6.658,-23.756,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_medial_offset,A_IC,-0.093,-0.511,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_medial_offset,B_IC,-0.093,-0.511,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,foot_rotation,A_IC,17.851,13.905,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,foot_rotation,B_IC,17.851,13.905,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,A,16.878,-0.134,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,A,16.878,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,B,18.138,-0.134,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,B,18.138,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.239,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.239,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.256,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.256,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,trunk_flexion,A_IC,21.817,25.221,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,trunk_flexion,B_IC,21.817,25.221,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,kasr,A_IC,0.797,0.964,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,kasr,B_IC,0.797,0.964,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,stance_width,A_IC,1.168,1.471,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,stance_width,B_IC,1.168,1.471,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,trunk_lean,A_IC,-0.544,0.529,True,,RESOLVED
+subject3,DJ1,bilateral,two_view,trial,trunk_lean,B_IC,-0.544,0.529,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion,A_IC,35.883,21.818,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion,B_IC,35.883,21.818,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion,A_KFMAX,96.734,100.495,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion,B_KFMAX,96.734,100.495,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,hip_flexion,A_IC,38.337,51.45,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,hip_flexion,B_IC,38.337,51.45,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,fppa,A_IC,0.709,-19.873,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,fppa,B_IC,0.709,-19.873,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_medial_offset,A_IC,-0.01,-0.463,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_medial_offset,B_IC,-0.01,-0.463,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,foot_rotation,A_IC,-26.391,12.415,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,foot_rotation,B_IC,-26.391,12.415,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,21.818,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,21.818,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,58.015,100.495,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,58.015,100.495,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,A,-8.582,-20.457,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,B,-8.941,-20.457,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.082,-0.133,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.087,-0.133,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion,A_IC,28.942,29.397,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion,B_IC,28.942,29.397,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion,A_KFMAX,97.34,100.644,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion,B_KFMAX,97.34,100.644,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,hip_flexion,A_IC,24.133,54.326,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,hip_flexion,B_IC,24.133,54.326,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,fppa,A_IC,-6.658,-23.756,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,fppa,B_IC,-6.658,-23.756,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_medial_offset,A_IC,-0.093,-0.511,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_medial_offset,B_IC,-0.093,-0.511,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,foot_rotation,A_IC,17.851,13.905,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,foot_rotation,B_IC,17.851,13.905,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,29.397,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,29.397,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,61.566,100.644,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,61.566,100.644,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,A,16.878,-0.134,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,A,16.878,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,B,17.502,-0.134,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,B,17.502,0.0,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.239,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.239,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.247,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.247,0.209,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,trunk_flexion,A_IC,17.071,25.221,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,trunk_flexion,B_IC,17.071,25.221,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,kasr,A_IC,0.797,0.964,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,kasr,B_IC,0.797,0.964,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,stance_width,A_IC,1.168,1.471,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,stance_width,B_IC,1.168,1.471,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,trunk_lean,A_IC,-0.544,0.529,True,,RESOLVED
+subject3,DJ1,bilateral,single_view,trial,trunk_lean,B_IC,-0.544,0.529,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,fppa,A_IC,-0.932,-21.544,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,fppa,B_IC,-0.932,-21.544,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,knee_medial_offset,A_IC,-0.041,-0.505,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,knee_medial_offset,B_IC,-0.041,-0.505,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,foot_rotation,A_IC,-31.285,12.601,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,foot_rotation,B_IC,-31.285,12.601,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,fppa_change_ic_kfmax,A,-8.863,-22.326,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,fppa_change_ic_kfmax,B,-8.863,-22.326,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.081,-0.158,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.081,-0.158,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_flexion,A_IC,21.861,20.917,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_flexion,B_IC,27.98,20.917,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_flexion,A_KFMAX,79.756,95.979,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_flexion,B_KFMAX,79.756,95.979,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,hip_flexion,A_IC,53.504,49.199,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,hip_flexion,B_IC,55.618,49.199,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,fppa,A_IC,-5.293,-20.112,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,fppa,B_IC,-6.352,-20.112,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_medial_offset,A_IC,-0.076,-0.448,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_medial_offset,B_IC,-0.09,-0.448,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,foot_rotation,A_IC,21.657,16.255,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,foot_rotation,B_IC,23.721,16.255,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,fppa_change_ic_kfmax,A,-4.711,-16.021,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,fppa_change_ic_kfmax,B,-2.576,-16.021,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.018,-0.045,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.021,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.011,-0.045,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.012,0.021,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,trunk_flexion,A_IC,21.792,24.018,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,trunk_flexion,B_IC,21.792,24.018,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,kasr,A_IC,0.798,0.953,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,kasr,B_IC,0.798,0.953,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,stance_width,A_IC,1.223,1.521,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,stance_width,B_IC,1.223,1.521,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,trunk_lean,A_IC,-1.891,-1.923,True,,RESOLVED
+subject3,DJ2,bilateral,two_view,trial,trunk_lean,B_IC,-1.891,-1.923,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion,A_IC,38.209,21.652,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion,B_IC,38.209,21.652,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion,A_KFMAX,97.468,97.459,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion,B_KFMAX,97.468,97.459,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,hip_flexion,A_IC,34.561,51.018,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,hip_flexion,B_IC,34.561,51.018,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,fppa,A_IC,-0.932,-21.544,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,fppa,B_IC,-0.932,-21.544,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_medial_offset,A_IC,-0.041,-0.505,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_medial_offset,B_IC,-0.041,-0.505,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,foot_rotation,A_IC,-31.285,12.601,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,foot_rotation,B_IC,-31.285,12.601,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,21.652,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,21.652,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,53.898,97.459,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,53.898,97.459,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,fppa_change_ic_kfmax,A,-8.863,-22.326,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,fppa_change_ic_kfmax,B,-8.863,-22.326,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.081,-0.158,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.081,-0.158,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion,A_IC,30.619,20.917,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion,B_IC,30.103,20.917,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion,A_KFMAX,94.656,95.979,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion,B_KFMAX,94.656,95.979,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,hip_flexion,A_IC,21.482,49.199,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,hip_flexion,B_IC,21.967,49.199,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,fppa,A_IC,-5.293,-20.112,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,fppa,B_IC,-6.352,-20.112,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_medial_offset,A_IC,-0.076,-0.448,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_medial_offset,B_IC,-0.09,-0.448,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,foot_rotation,A_IC,21.657,16.255,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,foot_rotation,B_IC,23.721,16.255,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,20.917,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,20.917,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,55.978,95.979,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,55.978,95.979,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,fppa_change_ic_kfmax,A,-4.711,-16.021,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,fppa_change_ic_kfmax,B,-3.653,-16.021,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.018,-0.045,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.021,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.004,-0.045,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.012,0.021,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,trunk_flexion,A_IC,16.105,24.018,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,trunk_flexion,B_IC,16.105,24.018,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,kasr,A_IC,0.798,0.953,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,kasr,B_IC,0.798,0.953,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,stance_width,A_IC,1.223,1.521,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,stance_width,B_IC,1.223,1.521,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,trunk_lean,A_IC,-1.891,-1.923,True,,RESOLVED
+subject3,DJ2,bilateral,single_view,trial,trunk_lean,B_IC,-1.891,-1.923,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,fppa,A_IC,-1.999,-20.96,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,fppa,B_IC,-1.999,-20.96,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,knee_medial_offset,A_IC,-0.06,-0.495,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,knee_medial_offset,B_IC,-0.06,-0.495,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,foot_rotation,A_IC,-33.596,13.406,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,foot_rotation,B_IC,-33.596,13.406,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,fppa_change_ic_kfmax,A,-12.905,-26.139,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,fppa_change_ic_kfmax,B,-12.905,-26.139,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.103,-0.179,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.103,-0.179,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_flexion,A_IC,20.394,13.941,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_flexion,B_IC,20.394,13.941,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_flexion,A_KFMAX,85.551,102.644,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_flexion,B_KFMAX,85.551,102.644,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,hip_flexion,A_IC,46.237,38.515,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,hip_flexion,B_IC,46.237,38.515,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,fppa,A_IC,-4.597,-18.79,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,fppa,B_IC,-4.597,-18.79,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_medial_offset,A_IC,-0.062,-0.424,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_medial_offset,B_IC,-0.062,-0.424,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,foot_rotation,A_IC,25.041,17.534,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,foot_rotation,B_IC,25.041,17.534,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,fppa_change_ic_kfmax,A,-6.122,-24.227,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,fppa_change_ic_kfmax,B,2.876,-24.227,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,fppa_peak_minus_ic,B,2.876,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.039,-0.126,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.063,-0.126,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.063,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,trunk_flexion,A_IC,16.183,19.12,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,trunk_flexion,B_IC,16.183,19.12,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,kasr,A_IC,0.797,0.937,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,kasr,B_IC,0.797,0.937,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,stance_width,A_IC,1.286,1.582,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,stance_width,B_IC,1.286,1.582,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,trunk_lean,A_IC,-1.163,-0.214,True,,RESOLVED
+subject3,DJ4,bilateral,two_view,trial,trunk_lean,B_IC,-1.163,-0.214,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion,A_IC,40.305,19.431,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion,B_IC,40.305,19.431,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion,A_KFMAX,107.033,102.571,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion,B_KFMAX,107.033,102.571,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,hip_flexion,A_IC,35.459,43.871,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,hip_flexion,B_IC,35.459,43.871,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,fppa,A_IC,-1.999,-20.96,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,fppa,B_IC,-1.999,-20.96,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_medial_offset,A_IC,-0.06,-0.495,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_medial_offset,B_IC,-0.06,-0.495,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,foot_rotation,A_IC,-33.596,13.406,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,foot_rotation,B_IC,-33.596,13.406,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,19.431,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,19.431,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,62.829,102.571,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,62.829,102.571,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,fppa_change_ic_kfmax,A,-12.905,-26.139,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,fppa_change_ic_kfmax,B,-13.095,-26.139,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.103,-0.179,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.107,-0.179,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion,A_IC,31.018,13.941,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion,B_IC,31.018,13.941,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion,A_KFMAX,101.975,102.644,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion,B_KFMAX,101.975,102.644,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,hip_flexion,A_IC,20.585,38.515,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,hip_flexion,B_IC,20.585,38.515,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,fppa,A_IC,-4.597,-18.79,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,fppa,B_IC,-4.597,-18.79,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_medial_offset,A_IC,-0.062,-0.424,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_medial_offset,B_IC,-0.062,-0.424,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,foot_rotation,A_IC,25.041,17.534,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,foot_rotation,B_IC,25.041,17.534,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,13.941,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,13.941,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,61.917,102.644,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,61.917,102.644,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,fppa_change_ic_kfmax,A,-6.122,-24.227,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,fppa_change_ic_kfmax,B,-2.444,-24.227,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.039,-0.126,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.002,-0.126,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.002,0.0,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,trunk_flexion,A_IC,15.888,19.12,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,trunk_flexion,B_IC,15.888,19.12,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,kasr,A_IC,0.797,0.937,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,kasr,B_IC,0.797,0.937,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,stance_width,A_IC,1.286,1.582,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,stance_width,B_IC,1.286,1.582,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,trunk_lean,A_IC,-1.163,-0.214,True,,RESOLVED
+subject3,DJ4,bilateral,single_view,trial,trunk_lean,B_IC,-1.163,-0.214,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,fppa,A_IC,-0.709,-20.391,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,fppa,B_IC,-0.709,-20.391,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,knee_medial_offset,A_IC,-0.035,-0.476,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,knee_medial_offset,B_IC,-0.035,-0.476,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,foot_rotation,A_IC,-22.624,15.503,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,foot_rotation,B_IC,-22.624,15.503,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,fppa_change_ic_kfmax,A,-13.351,-29.381,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,fppa_change_ic_kfmax,B,-13.351,-29.381,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.121,-0.27,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.121,-0.27,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_flexion,A_IC,20.824,15.171,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_flexion,B_IC,29.714,15.171,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_flexion,A_KFMAX,84.884,100.062,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_flexion,B_KFMAX,84.884,100.062,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,hip_flexion,A_IC,41.155,32.187,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,hip_flexion,B_IC,46.709,32.187,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,fppa,A_IC,-1.401,-16.332,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,fppa,B_IC,-1.441,-16.332,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_medial_offset,A_IC,0.002,-0.364,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_medial_offset,B_IC,-0.001,-0.364,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,foot_rotation,A_IC,19.707,13.027,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,foot_rotation,B_IC,18.342,13.027,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,fppa_change_ic_kfmax,A,-3.191,-12.177,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,fppa_change_ic_kfmax,B,-4.68,-12.177,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.027,0.006,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.018,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,B,-0.042,0.006,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,B,0.001,0.018,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,trunk_flexion,A_IC,13.939,16.107,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,trunk_flexion,B_IC,13.939,16.107,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,kasr,A_IC,0.793,0.964,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,kasr,B_IC,0.793,0.964,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,stance_width,A_IC,1.144,1.451,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,stance_width,B_IC,1.144,1.451,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,trunk_lean,A_IC,-0.956,-0.864,True,,RESOLVED
+subject3,DJAsym4,asymmetric,two_view,trial,trunk_lean,B_IC,-0.956,-0.864,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion,A_IC,33.993,18.061,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion,B_IC,33.993,18.061,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion,A_KFMAX,98.784,98.645,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion,B_KFMAX,98.784,98.645,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,hip_flexion,A_IC,27.61,37.808,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,hip_flexion,B_IC,27.61,37.808,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,fppa,A_IC,-0.709,-20.391,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,fppa,B_IC,-0.709,-20.391,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_medial_offset,A_IC,-0.035,-0.476,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_medial_offset,B_IC,-0.035,-0.476,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,foot_rotation,A_IC,-22.624,15.503,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,foot_rotation,B_IC,-22.624,15.503,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion_foreshortening,A_IC,0.0,18.061,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion_foreshortening,B_IC,0.0,18.061,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion_foreshortening,A_KFMAX,54.486,98.645,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_flexion_foreshortening,B_KFMAX,54.486,98.645,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,fppa_change_ic_kfmax,A,-13.351,-29.381,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,fppa_change_ic_kfmax,B,-13.881,-29.381,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.121,-0.27,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.128,-0.27,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion,A_IC,26.98,15.171,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion,B_IC,26.506,15.171,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion,A_KFMAX,96.751,100.062,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion,B_KFMAX,96.751,100.062,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,hip_flexion,A_IC,15.877,32.187,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,hip_flexion,B_IC,15.927,32.187,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,fppa,A_IC,-1.401,-16.332,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,fppa,B_IC,-1.441,-16.332,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_medial_offset,A_IC,0.002,-0.364,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_medial_offset,B_IC,-0.001,-0.364,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,foot_rotation,A_IC,19.707,13.027,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,foot_rotation,B_IC,18.342,13.027,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion_foreshortening,A_IC,0.0,15.171,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion_foreshortening,B_IC,0.0,15.171,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion_foreshortening,A_KFMAX,52.773,100.062,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_flexion_foreshortening,B_KFMAX,52.773,100.062,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,fppa_change_ic_kfmax,A,-3.191,-12.177,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,fppa_change_ic_kfmax,B,-4.072,-12.177,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.027,0.006,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.018,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.035,0.006,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,B,0.001,0.018,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,trunk_flexion,A_IC,10.081,16.107,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,trunk_flexion,B_IC,10.081,16.107,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,kasr,A_IC,0.793,0.964,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,kasr,B_IC,0.793,0.964,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,stance_width,A_IC,1.144,1.451,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,stance_width,B_IC,1.144,1.451,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,trunk_lean,A_IC,-0.956,-0.864,True,,RESOLVED
+subject3,DJAsym4,asymmetric,single_view,trial,trunk_lean,B_IC,-0.956,-0.864,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,fppa,A_IC,0.504,-14.791,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,fppa,B_IC,0.504,-14.791,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,knee_medial_offset,A_IC,-0.0,-0.365,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,knee_medial_offset,B_IC,-0.0,-0.365,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,foot_rotation,A_IC,-31.435,9.971,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,foot_rotation,B_IC,-31.435,9.971,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,A,16.783,-13.143,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,A,17.667,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,B,16.783,-13.143,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,B,17.667,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.189,0.105,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.206,0.125,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.189,0.105,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.206,0.125,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_flexion,A_IC,29.25,17.122,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_flexion,B_IC,23.842,17.122,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_flexion,A_KFMAX,103.595,112.899,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_flexion,B_KFMAX,103.595,112.899,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,hip_flexion,A_IC,47.81,38.421,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,hip_flexion,B_IC,46.05,38.421,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,fppa,A_IC,-3.876,-14.053,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,fppa,B_IC,-3.101,-14.053,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_medial_offset,A_IC,-0.074,-0.341,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_medial_offset,B_IC,-0.061,-0.341,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,foot_rotation,A_IC,16.487,11.428,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,foot_rotation,B_IC,16.021,11.428,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,A,1.045,-20.019,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,A,1.045,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,B,-0.917,-20.019,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.056,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.056,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.031,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.035,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,trunk_flexion,A_IC,8.903,10.306,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,trunk_flexion,B_IC,9.231,10.306,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,kasr,A_IC,0.805,0.908,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,kasr,B_IC,0.79,0.908,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,stance_width,A_IC,1.103,1.699,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,stance_width,B_IC,1.116,1.699,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,trunk_lean,A_IC,3.708,3.075,True,,RESOLVED
+subject4,DJ1,bilateral,two_view,trial,trunk_lean,B_IC,3.868,3.075,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion,A_IC,31.333,16.686,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion,B_IC,31.333,16.686,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion,A_KFMAX,107.925,111.022,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion,B_KFMAX,107.925,111.022,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,hip_flexion,A_IC,28.411,36.97,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,hip_flexion,B_IC,28.411,36.97,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,fppa,A_IC,0.504,-14.791,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,fppa,B_IC,0.504,-14.791,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_medial_offset,A_IC,-0.0,-0.365,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_medial_offset,B_IC,-0.0,-0.365,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,foot_rotation,A_IC,-31.435,9.971,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,foot_rotation,B_IC,-31.435,9.971,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,16.686,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,16.686,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,75.322,111.022,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,75.322,111.022,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,A,16.783,-13.143,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,A,17.667,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,B,16.783,-13.143,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,B,17.667,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.189,0.105,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.206,0.125,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.189,0.105,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.206,0.125,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion,A_IC,29.371,17.122,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion,B_IC,30.659,17.122,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion,A_KFMAX,102.549,112.899,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion,B_KFMAX,102.549,112.899,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,hip_flexion,A_IC,19.808,38.421,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,hip_flexion,B_IC,21.966,38.421,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,fppa,A_IC,-3.876,-14.053,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,fppa,B_IC,-3.101,-14.053,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_medial_offset,A_IC,-0.074,-0.341,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_medial_offset,B_IC,-0.061,-0.341,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,foot_rotation,A_IC,16.487,11.428,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,foot_rotation,B_IC,16.021,11.428,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,17.122,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,17.122,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,79.684,112.899,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,79.684,112.899,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,A,1.045,-20.019,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,A,1.045,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,B,3.513,-20.019,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,B,3.513,0.0,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.056,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.056,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.075,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.075,0.016,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,trunk_flexion,A_IC,8.598,10.306,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,trunk_flexion,B_IC,9.838,10.306,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,kasr,A_IC,0.805,0.908,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,kasr,B_IC,0.79,0.908,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,stance_width,A_IC,1.103,1.699,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,stance_width,B_IC,1.116,1.699,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,trunk_lean,A_IC,3.708,3.075,True,,RESOLVED
+subject4,DJ1,bilateral,single_view,trial,trunk_lean,B_IC,3.868,3.075,True,,RESOLVED
+subject4,DJ3,bilateral,two_view,L,fppa,A_IC,0.751,-15.622,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,fppa,B_IC,0.038,-15.622,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,knee_medial_offset,A_IC,-0.001,-0.379,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,knee_medial_offset,B_IC,-0.013,-0.379,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,foot_rotation,A_IC,-25.915,10.94,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,foot_rotation,B_IC,-27.717,10.94,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,fppa_change_ic_kfmax,A,0.377,-27.197,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,fppa_peak_minus_ic,A,0.377,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,fppa_change_ic_kfmax,B,1.09,-27.197,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,fppa_peak_minus_ic,B,1.09,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.016,-0.068,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.016,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.028,-0.068,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.028,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_flexion,A_IC,24.235,14.734,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_flexion,B_IC,30.855,14.734,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_flexion,A_KFMAX,108.729,115.253,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_flexion,B_KFMAX,108.729,115.253,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,hip_flexion,A_IC,45.733,36.28,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,hip_flexion,B_IC,48.022,36.28,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,fppa,A_IC,-2.562,-13.183,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,fppa,B_IC,-3.27,-13.183,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_medial_offset,A_IC,-0.048,-0.332,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_medial_offset,B_IC,-0.069,-0.332,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,foot_rotation,A_IC,17.585,10.125,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,foot_rotation,B_IC,17.515,10.125,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,fppa_change_ic_kfmax,A,4.383,-10.301,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,fppa_peak_minus_ic,A,4.383,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,fppa_change_ic_kfmax,B,2.671,-10.301,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,fppa_peak_minus_ic,B,2.671,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.08,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.08,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.078,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.078,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,trunk_flexion,A_IC,8.947,9.996,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,trunk_flexion,B_IC,8.929,9.996,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,kasr,A_IC,0.775,0.897,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,kasr,B_IC,0.782,0.897,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,stance_width,A_IC,1.098,1.716,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,stance_width,B_IC,1.1,1.716,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,trunk_lean,A_IC,3.688,3.086,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,two_view,trial,trunk_lean,B_IC,3.615,3.086,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion,A_IC,24.68,17.652,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion,B_IC,25.979,17.652,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion,A_KFMAX,104.382,111.347,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion,B_KFMAX,104.382,111.347,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,hip_flexion,A_IC,23.577,36.288,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,hip_flexion,B_IC,23.661,36.288,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,fppa,A_IC,0.751,-15.622,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,fppa,B_IC,0.038,-15.622,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_medial_offset,A_IC,-0.001,-0.379,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_medial_offset,B_IC,-0.013,-0.379,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,foot_rotation,A_IC,-25.915,10.94,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,foot_rotation,B_IC,-27.717,10.94,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,17.652,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,17.652,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,72.928,111.347,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,72.928,111.347,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,fppa_change_ic_kfmax,A,0.377,-27.197,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,fppa_peak_minus_ic,A,0.377,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,fppa_change_ic_kfmax,B,2.773,-27.197,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,fppa_peak_minus_ic,B,2.773,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.016,-0.068,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.016,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.045,-0.068,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.045,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion,A_IC,25.895,14.734,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion,B_IC,26.912,14.734,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion,A_KFMAX,106.529,115.253,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion,B_KFMAX,106.529,115.253,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,hip_flexion,A_IC,16.994,36.28,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,hip_flexion,B_IC,17.492,36.28,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,fppa,A_IC,-2.562,-13.183,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,fppa,B_IC,-3.27,-13.183,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_medial_offset,A_IC,-0.048,-0.332,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_medial_offset,B_IC,-0.069,-0.332,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,foot_rotation,A_IC,17.585,10.125,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,foot_rotation,B_IC,17.515,10.125,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,14.734,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,14.734,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,83.987,115.253,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,83.987,115.253,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,fppa_change_ic_kfmax,A,4.383,-10.301,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,fppa_peak_minus_ic,A,4.383,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,fppa_change_ic_kfmax,B,8.586,-10.301,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,fppa_peak_minus_ic,B,8.586,0.0,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.08,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.08,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.132,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.132,0.09,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,trunk_flexion,A_IC,6.802,9.996,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,trunk_flexion,B_IC,6.303,9.996,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,kasr,A_IC,0.775,0.897,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,kasr,B_IC,0.782,0.897,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,stance_width,A_IC,1.098,1.716,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,stance_width,B_IC,1.1,1.716,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,trunk_lean,A_IC,3.688,3.086,True,,OFFSET_IMPRECISE
+subject4,DJ3,bilateral,single_view,trial,trunk_lean,B_IC,3.615,3.086,True,,OFFSET_IMPRECISE
+subject4,DJAsym1,asymmetric,two_view,L,fppa,A_IC,-0.534,-14.032,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,fppa,B_IC,-0.534,-14.032,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,knee_medial_offset,A_IC,-0.031,-0.36,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,knee_medial_offset,B_IC,-0.031,-0.36,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,foot_rotation,A_IC,-29.876,5.577,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,foot_rotation,B_IC,-29.876,5.577,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,fppa_change_ic_kfmax,A,-8.724,-22.101,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,fppa_peak_minus_ic,A,1.132,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,fppa_change_ic_kfmax,B,-8.724,-22.101,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,fppa_peak_minus_ic,B,1.132,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,A,-0.054,-0.114,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,A,0.04,0.033,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,B,-0.054,-0.114,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,B,0.04,0.033,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_flexion,A_IC,21.391,13.472,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_flexion,B_IC,21.391,13.472,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_flexion,A_KFMAX,92.8,101.135,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_flexion,B_KFMAX,92.8,101.135,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,hip_flexion,A_IC,47.887,40.924,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,hip_flexion,B_IC,47.887,40.924,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,fppa,A_IC,-2.22,-13.285,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,fppa,B_IC,-2.22,-13.285,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_medial_offset,A_IC,-0.043,-0.333,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_medial_offset,B_IC,-0.043,-0.333,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,foot_rotation,A_IC,19.418,12.006,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,foot_rotation,B_IC,19.418,12.006,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,fppa_change_ic_kfmax,A,-1.714,-12.044,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,fppa_change_ic_kfmax,B,-2.207,-12.044,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.012,-0.019,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,A,0.024,0.055,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.009,-0.019,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,B,0.024,0.055,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,trunk_flexion,A_IC,13.872,17.064,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,trunk_flexion,B_IC,13.872,17.064,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,kasr,A_IC,0.839,0.926,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,kasr,B_IC,0.839,0.926,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,stance_width,A_IC,1.013,1.884,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,stance_width,B_IC,1.013,1.884,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,trunk_lean,A_IC,4.379,2.404,True,,RESOLVED
+subject4,DJAsym1,asymmetric,two_view,trial,trunk_lean,B_IC,4.379,2.404,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion,A_IC,28.813,24.141,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion,B_IC,28.813,24.141,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion,A_KFMAX,99.247,101.842,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion,B_KFMAX,99.247,101.842,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,hip_flexion,A_IC,23.073,48.798,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,hip_flexion,B_IC,23.073,48.798,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,fppa,A_IC,-0.534,-14.032,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,fppa,B_IC,-0.534,-14.032,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_medial_offset,A_IC,-0.031,-0.36,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_medial_offset,B_IC,-0.031,-0.36,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,foot_rotation,A_IC,-29.876,5.577,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,foot_rotation,B_IC,-29.876,5.577,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,A_IC,0.0,24.141,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,B_IC,0.0,24.141,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,A_KFMAX,36.914,101.842,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_flexion_foreshortening,B_KFMAX,36.914,101.842,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,fppa_change_ic_kfmax,A,-8.724,-22.101,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,fppa_peak_minus_ic,A,1.132,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,fppa_change_ic_kfmax,B,-5.747,-22.101,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,fppa_peak_minus_ic,B,1.132,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,A,-0.054,-0.114,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,A,0.04,0.033,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.013,-0.114,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,B,0.04,0.033,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion,A_IC,27.803,13.472,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion,B_IC,27.803,13.472,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion,A_KFMAX,100.556,101.135,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion,B_KFMAX,100.556,101.135,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,hip_flexion,A_IC,13.981,40.924,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,hip_flexion,B_IC,13.981,40.924,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,fppa,A_IC,-2.22,-13.285,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,fppa,B_IC,-2.22,-13.285,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_medial_offset,A_IC,-0.043,-0.333,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_medial_offset,B_IC,-0.043,-0.333,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,foot_rotation,A_IC,19.418,12.006,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,foot_rotation,B_IC,19.418,12.006,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,A_IC,0.0,13.472,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,B_IC,0.0,13.472,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,A_KFMAX,58.284,101.135,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_flexion_foreshortening,B_KFMAX,58.284,101.135,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,fppa_change_ic_kfmax,A,-1.714,-12.044,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,fppa_change_ic_kfmax,B,-1.83,-12.044,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.012,-0.019,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,A,0.024,0.055,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.011,-0.019,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,B,0.024,0.055,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,trunk_flexion,A_IC,3.906,17.064,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,trunk_flexion,B_IC,3.906,17.064,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,kasr,A_IC,0.839,0.926,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,kasr,B_IC,0.839,0.926,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,stance_width,A_IC,1.013,1.884,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,stance_width,B_IC,1.013,1.884,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,trunk_lean,A_IC,4.379,2.404,True,,RESOLVED
+subject4,DJAsym1,asymmetric,single_view,trial,trunk_lean,B_IC,4.379,2.404,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,fppa,A_IC,4.972,-15.228,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,fppa,B_IC,4.972,-15.228,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,knee_medial_offset,A_IC,0.032,-0.463,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,knee_medial_offset,B_IC,0.032,-0.463,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,foot_rotation,A_IC,-38.759,3.131,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,foot_rotation,B_IC,-38.759,3.131,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,A,5.661,-15.304,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,A,6.889,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,fppa_change_ic_kfmax,B,5.661,-15.304,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,fppa_peak_minus_ic,B,6.889,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.058,-0.035,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.063,0.008,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.058,-0.035,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.063,0.008,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_flexion,A_IC,28.225,29.366,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_flexion,B_IC,28.225,29.366,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_flexion,A_KFMAX,93.811,100.994,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_flexion,B_KFMAX,93.811,100.994,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,hip_flexion,A_IC,59.117,51.595,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,hip_flexion,B_IC,59.117,51.595,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,fppa,A_IC,2.998,-16.437,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,fppa,B_IC,2.998,-16.437,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_medial_offset,A_IC,0.028,-0.471,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_medial_offset,B_IC,0.028,-0.471,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,foot_rotation,A_IC,10.878,4.271,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,foot_rotation,B_IC,10.878,4.271,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,A,6.225,-10.411,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,A,6.605,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,fppa_change_ic_kfmax,B,5.407,-10.411,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,fppa_peak_minus_ic,B,6.605,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.081,0.105,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.09,0.133,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.07,0.105,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.09,0.133,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,trunk_flexion,A_IC,23.181,26.421,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,trunk_flexion,B_IC,23.181,26.421,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,kasr,A_IC,0.705,0.884,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,kasr,B_IC,0.705,0.884,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,stance_width,A_IC,1.145,1.638,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,stance_width,B_IC,1.145,1.638,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,trunk_lean,A_IC,-3.754,-3.397,True,,RESOLVED
+subject8,DJ1,bilateral,two_view,trial,trunk_lean,B_IC,-3.754,-3.397,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion,A_IC,47.806,29.467,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion,B_IC,47.806,29.467,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion,A_KFMAX,95.912,99.049,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion,B_KFMAX,95.912,99.049,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,hip_flexion,A_IC,49.44,55.592,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,hip_flexion,B_IC,49.44,55.592,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,fppa,A_IC,4.972,-15.228,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,fppa,B_IC,4.972,-15.228,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_medial_offset,A_IC,0.032,-0.463,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_medial_offset,B_IC,0.032,-0.463,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,foot_rotation,A_IC,-38.759,3.131,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,foot_rotation,B_IC,-38.759,3.131,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,29.467,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,29.467,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,62.797,99.049,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,62.797,99.049,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,A,5.661,-15.304,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,A,6.889,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,fppa_change_ic_kfmax,B,10.155,-15.304,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,fppa_peak_minus_ic,B,10.155,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.058,-0.035,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.063,0.008,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.131,-0.035,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.131,0.008,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion,A_IC,33.106,29.366,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion,B_IC,33.106,29.366,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion,A_KFMAX,95.607,100.994,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion,B_KFMAX,95.607,100.994,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,hip_flexion,A_IC,36.443,51.595,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,hip_flexion,B_IC,36.443,51.595,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,fppa,A_IC,2.998,-16.437,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,fppa,B_IC,2.998,-16.437,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_medial_offset,A_IC,0.028,-0.471,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_medial_offset,B_IC,0.028,-0.471,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,foot_rotation,A_IC,10.878,4.271,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,foot_rotation,B_IC,10.878,4.271,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,29.366,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,29.366,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,64.685,100.994,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,64.685,100.994,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,A,6.225,-10.411,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,A,6.605,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,fppa_change_ic_kfmax,B,-2.394,-10.411,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,fppa_peak_minus_ic,B,6.605,0.0,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.081,0.105,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.09,0.133,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.026,0.105,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.09,0.133,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,trunk_flexion,A_IC,29.112,26.421,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,trunk_flexion,B_IC,29.112,26.421,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,kasr,A_IC,0.705,0.884,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,kasr,B_IC,0.705,0.884,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,stance_width,A_IC,1.145,1.638,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,stance_width,B_IC,1.145,1.638,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,trunk_lean,A_IC,-3.754,-3.397,True,,RESOLVED
+subject8,DJ1,bilateral,single_view,trial,trunk_lean,B_IC,-3.754,-3.397,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,fppa,A_IC,4.898,-14.846,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,fppa,B_IC,4.898,-14.846,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,knee_medial_offset,A_IC,0.051,-0.454,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,knee_medial_offset,B_IC,0.051,-0.454,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,foot_rotation,A_IC,-37.059,6.411,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,foot_rotation,B_IC,-37.059,6.411,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,fppa_change_ic_kfmax,A,10.499,-12.048,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,fppa_peak_minus_ic,A,10.499,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,fppa_change_ic_kfmax,B,10.499,-12.048,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,fppa_peak_minus_ic,B,10.499,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.1,-0.002,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.1,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.1,-0.002,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.1,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_flexion,A_IC,31.852,26.649,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_flexion,B_IC,31.852,26.649,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_flexion,A_KFMAX,92.963,96.615,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_flexion,B_KFMAX,92.963,96.615,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,hip_flexion,A_IC,51.22,39.079,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,hip_flexion,B_IC,51.22,39.079,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,fppa,A_IC,3.773,-13.311,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,fppa,B_IC,3.773,-13.311,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_medial_offset,A_IC,0.042,-0.418,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_medial_offset,B_IC,0.042,-0.418,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,foot_rotation,A_IC,5.676,1.147,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,foot_rotation,B_IC,5.676,1.147,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,fppa_change_ic_kfmax,A,8.046,-7.173,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,fppa_peak_minus_ic,A,8.046,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,fppa_change_ic_kfmax,B,7.836,-7.173,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,fppa_peak_minus_ic,B,9.96,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.067,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.067,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.073,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.095,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,trunk_flexion,A_IC,15.975,15.55,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,trunk_flexion,B_IC,15.975,15.55,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,kasr,A_IC,0.697,0.863,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,kasr,B_IC,0.697,0.863,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,stance_width,A_IC,1.146,1.793,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,stance_width,B_IC,1.146,1.793,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,trunk_lean,A_IC,-1.44,-1.031,True,,RESOLVED
+subject8,DJ2,bilateral,two_view,trial,trunk_lean,B_IC,-1.44,-1.031,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion,A_IC,34.73,23.811,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion,B_IC,34.73,23.811,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion,A_KFMAX,72.498,96.815,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion,B_KFMAX,72.498,96.815,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,hip_flexion,A_IC,34.384,39.708,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,hip_flexion,B_IC,34.384,39.708,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,fppa,A_IC,4.898,-14.846,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,fppa,B_IC,4.898,-14.846,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_medial_offset,A_IC,0.051,-0.454,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_medial_offset,B_IC,0.051,-0.454,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,foot_rotation,A_IC,-37.059,6.411,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,foot_rotation,B_IC,-37.059,6.411,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,23.811,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,23.811,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,67.6,96.815,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,67.6,96.815,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,fppa_change_ic_kfmax,A,10.499,-12.048,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,fppa_peak_minus_ic,A,10.499,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,fppa_change_ic_kfmax,B,-1.352,-12.048,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.1,-0.002,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.1,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,-0.029,-0.002,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion,A_IC,29.572,26.649,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion,B_IC,29.572,26.649,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion,A_KFMAX,84.181,96.615,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion,B_KFMAX,84.181,96.615,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,hip_flexion,A_IC,25.811,39.079,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,hip_flexion,B_IC,25.811,39.079,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,fppa,A_IC,3.773,-13.311,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,fppa,B_IC,3.773,-13.311,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_medial_offset,A_IC,0.042,-0.418,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_medial_offset,B_IC,0.042,-0.418,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,foot_rotation,A_IC,5.676,1.147,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,foot_rotation,B_IC,5.676,1.147,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,26.649,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,26.649,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,68.404,96.615,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,68.404,96.615,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,fppa_change_ic_kfmax,A,8.046,-7.173,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,fppa_peak_minus_ic,A,8.046,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,fppa_change_ic_kfmax,B,5.702,-7.173,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,fppa_peak_minus_ic,B,5.702,0.0,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.067,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.067,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.041,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.041,0.047,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,trunk_flexion,A_IC,22.911,15.55,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,trunk_flexion,B_IC,22.911,15.55,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,kasr,A_IC,0.697,0.863,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,kasr,B_IC,0.697,0.863,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,stance_width,A_IC,1.146,1.793,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,stance_width,B_IC,1.146,1.793,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,trunk_lean,A_IC,-1.44,-1.031,True,,RESOLVED
+subject8,DJ2,bilateral,single_view,trial,trunk_lean,B_IC,-1.44,-1.031,True,,RESOLVED
+subject8,DJAsym3,asymmetric,two_view,L,fppa,A_IC,-0.686,-21.529,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,fppa,B_IC,-0.686,-21.529,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,knee_medial_offset,A_IC,-0.07,-0.669,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,knee_medial_offset,B_IC,-0.07,-0.669,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,foot_rotation,A_IC,-29.339,-2.133,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,foot_rotation,B_IC,-29.339,-2.133,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,fppa_change_ic_kfmax,A,3.275,-5.635,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,fppa_peak_minus_ic,A,3.275,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,fppa_change_ic_kfmax,B,3.275,-5.635,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,fppa_peak_minus_ic,B,3.275,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.077,0.096,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,A,0.077,0.175,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.077,0.096,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,L,knee_medial_offset_peak_minus_ic,B,0.077,0.175,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_flexion,A_IC,17.028,19.64,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_flexion,B_IC,17.028,19.64,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_flexion,A_KFMAX,84.413,86.597,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_flexion,B_KFMAX,84.413,86.597,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,hip_flexion,A_IC,41.223,30.33,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,hip_flexion,B_IC,41.223,30.33,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,fppa,A_IC,4.629,-11.318,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,fppa,B_IC,4.629,-11.318,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_medial_offset,A_IC,0.066,-0.37,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_medial_offset,B_IC,0.066,-0.37,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,foot_rotation,A_IC,12.714,3.4,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,foot_rotation,B_IC,12.714,3.4,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,fppa_change_ic_kfmax,A,2.819,-3.592,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,fppa_peak_minus_ic,A,2.819,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,fppa_change_ic_kfmax,B,2.2,-3.592,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,fppa_peak_minus_ic,B,2.2,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,A,0.016,0.058,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,A,0.016,0.059,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_medial_offset_change_ic_kfmax,B,0.007,0.058,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,R,knee_medial_offset_peak_minus_ic,B,0.007,0.059,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,trunk_flexion,A_IC,12.885,14.229,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,trunk_flexion,B_IC,12.885,14.229,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,kasr,A_IC,0.746,0.897,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,kasr,B_IC,0.746,0.897,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,stance_width,A_IC,1.039,1.804,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,stance_width,B_IC,1.039,1.804,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,trunk_lean,A_IC,5.621,5.427,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,two_view,trial,trunk_lean,B_IC,5.621,5.427,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion,A_IC,33.888,40.219,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion,B_IC,33.888,40.219,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion,A_KFMAX,72.414,83.798,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion,B_KFMAX,72.414,83.798,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,hip_flexion,A_IC,32.233,48.739,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,hip_flexion,B_IC,32.233,48.739,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,fppa,A_IC,-0.686,-21.529,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,fppa,B_IC,-0.686,-21.529,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_medial_offset,A_IC,-0.07,-0.669,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_medial_offset,B_IC,-0.07,-0.669,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,foot_rotation,A_IC,-29.339,-2.133,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,foot_rotation,B_IC,-29.339,-2.133,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion_foreshortening,A_IC,0.0,40.219,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion_foreshortening,B_IC,0.0,40.219,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion_foreshortening,A_KFMAX,24.224,83.798,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_flexion_foreshortening,B_KFMAX,24.224,83.798,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,fppa_change_ic_kfmax,A,3.275,-5.635,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,fppa_peak_minus_ic,A,3.275,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,fppa_change_ic_kfmax,B,2.865,-5.635,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,fppa_peak_minus_ic,B,2.865,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.077,0.096,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,A,0.077,0.175,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.071,0.096,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,L,knee_medial_offset_peak_minus_ic,B,0.071,0.175,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion,A_IC,14.154,19.64,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion,B_IC,14.154,19.64,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion,A_KFMAX,95.984,86.597,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion,B_KFMAX,95.984,86.597,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,hip_flexion,A_IC,19.375,30.33,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,hip_flexion,B_IC,19.375,30.33,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,fppa,A_IC,4.629,-11.318,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,fppa,B_IC,4.629,-11.318,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_medial_offset,A_IC,0.066,-0.37,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_medial_offset,B_IC,0.066,-0.37,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,foot_rotation,A_IC,12.714,3.4,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,foot_rotation,B_IC,12.714,3.4,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion_foreshortening,A_IC,0.0,19.64,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion_foreshortening,B_IC,0.0,19.64,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion_foreshortening,A_KFMAX,41.391,86.597,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_flexion_foreshortening,B_KFMAX,41.391,86.597,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,fppa_change_ic_kfmax,A,2.819,-3.592,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,fppa_peak_minus_ic,A,2.819,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,fppa_change_ic_kfmax,B,4.218,-3.592,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,fppa_peak_minus_ic,B,4.218,0.0,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,A,0.016,0.058,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,A,0.016,0.059,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_medial_offset_change_ic_kfmax,B,0.03,0.058,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,R,knee_medial_offset_peak_minus_ic,B,0.03,0.059,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,trunk_flexion,A_IC,17.962,14.229,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,trunk_flexion,B_IC,17.962,14.229,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,kasr,A_IC,0.746,0.897,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,kasr,B_IC,0.746,0.897,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,stance_width,A_IC,1.039,1.804,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,stance_width,B_IC,1.039,1.804,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,trunk_lean,A_IC,5.621,5.427,True,,OFFSET_IMPRECISE
+subject8,DJAsym3,asymmetric,single_view,trial,trunk_lean,B_IC,5.621,5.427,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,fppa,A_IC,-9.647,-23.023,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,fppa,B_IC,-6.83,-23.023,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,knee_medial_offset,A_IC,-0.207,-0.633,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,knee_medial_offset,B_IC,-0.159,-0.633,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,foot_rotation,A_IC,-40.031,7.021,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,foot_rotation,B_IC,-34.642,7.021,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,fppa_change_ic_kfmax,A,-0.176,-12.783,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,fppa_change_ic_kfmax,B,-2.994,-12.783,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,A,0.113,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,A,0.113,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,knee_medial_offset_change_ic_kfmax,B,0.064,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,L,knee_medial_offset_peak_minus_ic,B,0.064,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_flexion,A_IC,31.826,20.799,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_flexion,B_IC,23.991,20.799,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_flexion,A_KFMAX,114.148,118.753,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_flexion,B_KFMAX,114.148,118.753,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,hip_flexion,A_IC,45.668,37.198,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,hip_flexion,B_IC,40.202,37.198,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,fppa,A_IC,-6.334,-15.955,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,fppa,B_IC,-4.773,-15.955,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_medial_offset,A_IC,-0.138,-0.436,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_medial_offset,B_IC,-0.115,-0.436,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,foot_rotation,A_IC,-1.096,6.367,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,foot_rotation,B_IC,-3.243,6.367,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,fppa_change_ic_kfmax,A,-11.031,-31.433,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,fppa_change_ic_kfmax,B,-12.697,-31.433,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,A,-0.005,-0.177,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_medial_offset_change_ic_kfmax,B,-0.029,-0.177,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,R,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,trunk_flexion,A_IC,11.407,14.563,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,trunk_flexion,B_IC,10.301,14.563,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,kasr,A_IC,1.041,1.07,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,kasr,B_IC,0.976,1.07,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,stance_width,A_IC,0.932,1.217,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,stance_width,B_IC,0.948,1.217,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,trunk_lean,A_IC,-3.185,-3.602,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,two_view,trial,trunk_lean,B_IC,-3.096,-3.602,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion,A_IC,26.479,20.185,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion,B_IC,22.95,20.185,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion,A_KFMAX,96.484,118.187,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion,B_KFMAX,96.484,118.187,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,hip_flexion,A_IC,21.034,37.247,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,hip_flexion,B_IC,17.847,37.247,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,fppa,A_IC,-9.647,-23.023,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,fppa,B_IC,-6.83,-23.023,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_medial_offset,A_IC,-0.207,-0.633,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_medial_offset,B_IC,-0.159,-0.633,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,foot_rotation,A_IC,-40.031,7.021,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,foot_rotation,B_IC,-34.642,7.021,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,A_IC,0.0,20.185,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,B_IC,0.0,20.185,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,A_KFMAX,74.543,118.187,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_flexion_foreshortening,B_KFMAX,74.543,118.187,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,fppa_change_ic_kfmax,A,-0.176,-12.783,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,fppa_peak_minus_ic,A,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,fppa_change_ic_kfmax,B,-2.994,-12.783,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,fppa_peak_minus_ic,B,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,A,0.113,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,A,0.113,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_medial_offset_change_ic_kfmax,B,0.064,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,L,knee_medial_offset_peak_minus_ic,B,0.064,0.153,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion,A_IC,28.241,20.799,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion,B_IC,27.461,20.799,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion,A_KFMAX,100.54,118.753,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion,B_KFMAX,100.54,118.753,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,hip_flexion,A_IC,20.919,37.198,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,hip_flexion,B_IC,20.038,37.198,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,fppa,A_IC,-6.334,-15.955,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,fppa,B_IC,-4.773,-15.955,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_medial_offset,A_IC,-0.138,-0.436,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_medial_offset,B_IC,-0.115,-0.436,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,foot_rotation,A_IC,-1.096,6.367,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,foot_rotation,B_IC,-3.243,6.367,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,A_IC,0.0,20.799,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,B_IC,0.0,20.799,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,A_KFMAX,79.885,118.753,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_flexion_foreshortening,B_KFMAX,79.885,118.753,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,fppa_change_ic_kfmax,A,-11.031,-31.433,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,fppa_peak_minus_ic,A,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,fppa_change_ic_kfmax,B,-12.188,-31.433,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,fppa_peak_minus_ic,B,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,A,-0.005,-0.177,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,A,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_medial_offset_change_ic_kfmax,B,-0.032,-0.177,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,R,knee_medial_offset_peak_minus_ic,B,0.0,0.0,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,trunk_flexion,A_IC,5.206,14.563,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,trunk_flexion,B_IC,2.742,14.563,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,kasr,A_IC,1.041,1.07,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,kasr,B_IC,0.976,1.07,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,stance_width,A_IC,0.932,1.217,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,stance_width,B_IC,0.948,1.217,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,trunk_lean,A_IC,-3.185,-3.602,True,,OFFSET_IMPRECISE
+subject9,DJ3,bilateral,single_view,trial,trunk_lean,B_IC,-3.096,-3.602,True,,OFFSET_IMPRECISE
