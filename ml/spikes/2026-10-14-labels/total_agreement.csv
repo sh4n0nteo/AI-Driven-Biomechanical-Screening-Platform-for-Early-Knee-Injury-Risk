@@ -1,4 +1,4 @@
-config,set,variant,subject,total,n,icc_2_1,ba_bias,ba_lo,ba_hi,label_mean,baseline_mean
+config,set,variant,subject,total,n,icc_2_1,ba_bias,ba_lo,ba_hi,mocap_rule_less_mean,baseline_mean
 single_view_primary,included,all,all,total,54,0.12575198913254437,-0.3333333333333333,-3.7811174179795315,3.1144507513128645,3.0,2.6666666666666665
 single_view_primary,included,all,all,total_prorated,54,0.05148813197189347,2.404320987654321,-2.8991508585000525,7.7077928338086945,3.0,5.40432098765432
 single_view_primary,included,all,all,total_excl_5_15,54,0.0616790405482579,-0.5740740740740741,-3.727633752327314,2.5794856041791663,3.0,2.425925925925926

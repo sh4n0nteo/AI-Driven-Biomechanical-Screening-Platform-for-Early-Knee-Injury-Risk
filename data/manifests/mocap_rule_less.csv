@@ -1,5 +1,5 @@
-# rules=less-rules 0.4; git=5aac48c; source=mocap (D-001, D-014)
-subject,trial,variant,item1,item2,item3,item4,item5,item6,item7,item8,item9,item10,item11,item12,item13,item14,item15,item16,item17,n_measured,total,total_prorated,total_excl_5_15,label_ge4,label_ge5,label_ge6,strike_index_L,foot_angle_ic_L,strike_index_R,foot_angle_ic_R
+# rules=less-rules 0.4; git=8390317; labels=mocap-rule LESS (D-001, D-014, D-015)
+subject,trial,variant,item1,item2,item3,item4,item5,item6,item7,item8,item9,item10,item11,item12,item13,item14,item15,item16,item17,n_measured,mocap_rule_less_total,mocap_rule_less_total_prorated,mocap_rule_less_total_excl_5_15,mocap_rule_less_ge4,mocap_rule_less_ge5,mocap_rule_less_ge6,strike_index_L,foot_angle_ic_L,strike_index_R,foot_angle_ic_R
 subject2,DJ1,bilateral,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,17,2,2.0,2,0,0,0,1.3074391769630955,23.54321959496754,1.4324820507669813,10.864595558372454
 subject2,DJ2,bilateral,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,17,2,2.0,2,0,0,0,1.1704443097312887,25.150295773883204,0.9128937649606957,15.617033158360021
 subject2,DJ3,bilateral,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,17,1,1.0,1,0,0,0,1.2582826438565673,27.15644823557938,0.9953993700082756,22.830656409462403

@@ -1,5 +1,5 @@
 {
- "labels_header": "# rules=less-rules 0.4; git=5aac48c; source=mocap (D-001, D-014)",
+ "labels_header": "# rules=less-rules 0.4; git=8390317; labels=mocap-rule LESS (D-001, D-014, D-015)",
  "baseline_rows": 216,
  "included": {
   "single_view_primary": 54,
@@ -37,7 +37,7 @@
  },
  "video_trials_class_balance": [
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 4,
    "variant": "all",
    "trials": 54,
@@ -47,7 +47,7 @@
    "subjects_majority_positive": 3
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 4,
    "variant": "bilateral",
    "trials": 27,
@@ -57,7 +57,7 @@
    "subjects_majority_positive": 3
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 4,
    "variant": "asymmetric",
    "trials": 27,
@@ -67,7 +67,7 @@
    "subjects_majority_positive": 4
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 5,
    "variant": "all",
    "trials": 54,
@@ -77,7 +77,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 5,
    "variant": "bilateral",
    "trials": 27,
@@ -87,7 +87,7 @@
    "subjects_majority_positive": 1
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 5,
    "variant": "asymmetric",
    "trials": 27,
@@ -97,7 +97,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 6,
    "variant": "all",
    "trials": 54,
@@ -107,7 +107,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 6,
    "variant": "bilateral",
    "trials": 27,
@@ -117,7 +117,7 @@
    "subjects_majority_positive": 1
   },
   {
-   "total": "total",
+   "total": "mocap_rule_less_total",
    "cutoff": 6,
    "variant": "asymmetric",
    "trials": 27,
@@ -127,7 +127,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 4,
    "variant": "all",
    "trials": 54,
@@ -137,7 +137,7 @@
    "subjects_majority_positive": 3
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 4,
    "variant": "bilateral",
    "trials": 27,
@@ -147,7 +147,7 @@
    "subjects_majority_positive": 3
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 4,
    "variant": "asymmetric",
    "trials": 27,
@@ -157,7 +157,7 @@
    "subjects_majority_positive": 4
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 5,
    "variant": "all",
    "trials": 54,
@@ -167,7 +167,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 5,
    "variant": "bilateral",
    "trials": 27,
@@ -177,7 +177,7 @@
    "subjects_majority_positive": 1
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 5,
    "variant": "asymmetric",
    "trials": 27,
@@ -187,7 +187,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 6,
    "variant": "all",
    "trials": 54,
@@ -197,7 +197,7 @@
    "subjects_majority_positive": 0
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 6,
    "variant": "bilateral",
    "trials": 27,
@@ -207,7 +207,7 @@
    "subjects_majority_positive": 1
   },
   {
-   "total": "total_excl_5_15",
+   "total": "mocap_rule_less_total_excl_5_15",
    "cutoff": 6,
    "variant": "asymmetric",
    "trials": 27,

@@ -1,4 +1,4 @@
-config,set,variant,subject,item,n_pairs,n_missing_baseline,n_missing_label,kappa,pct_agree,label_mean,baseline_mean
+config,set,variant,subject,item,n_pairs,n_missing_baseline,n_missing_label,kappa,pct_agree,mocap_rule_less_mean,baseline_mean
 single_view_primary,included,all,all,1,0,54,0,,,0.9629629629629629,
 single_view_primary,included,all,all,2,0,54,0,,,0.2037037037037037,
 single_view_primary,included,all,all,3,0,54,0,,,0.2222222222222222,
