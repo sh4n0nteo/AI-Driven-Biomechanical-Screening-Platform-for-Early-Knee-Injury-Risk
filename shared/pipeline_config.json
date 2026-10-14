@@ -79,6 +79,54 @@
       "unit": "N",
       "source": "operational",
       "$comment": "Vertical ground reaction force above which a foot counts as in contact with a force plate (reference initial contact)."
+    },
+    "GATE_LANDMARKS_FRONTAL": {
+      "value": [11, 12, 23, 24, 25, 26, 27, 28, 31, 32],
+      "unit": "BlazePose landmark index",
+      "source": "operational",
+      "$comment": "Per-view quality gate, frontal camera (decisions/D-009): REQUIRED_LANDMARKS without the heels (29, 30), which are behind the foot from the front. Primary gate from P3; REQUIRED_LANDMARKS stays as the original (spec) gate, reported alongside."
+    },
+    "GATE_LANDMARKS_LATERAL_LEFT_NEAR": {
+      "value": [11, 12, 23, 25, 27, 29, 31],
+      "unit": "BlazePose landmark index",
+      "source": "operational",
+      "$comment": "Per-view quality gate, lateral camera on the participant's LEFT (D-009): shoulders + left hip, knee, ankle, heel, foot index. The side comes from data/manifests/opencap_cameras.csv, never from the camera number."
+    },
+    "GATE_LANDMARKS_LATERAL_RIGHT_NEAR": {
+      "value": [11, 12, 24, 26, 28, 30, 32],
+      "unit": "BlazePose landmark index",
+      "source": "operational",
+      "$comment": "Per-view quality gate, lateral camera on the participant's RIGHT (D-009): shoulders + right hip, knee, ankle, heel, foot index."
+    },
+    "IC_VELOCITY_HOLD_FRAMES": {
+      "value": 2,
+      "unit": "frames",
+      "source": "cp1-proposal",
+      "$comment": "CP1 3.4.2 IC candidate: ankle vertical velocity must stay non-negative for k consecutive frames after the zero crossing. k = 2 is the smallest k that rejects a single-frame crossing (decisions/D-010)."
+    },
+    "IC_REFINE_HALF_WINDOW_FRAMES": {
+      "value": 2,
+      "unit": "frames",
+      "source": "cp1-proposal",
+      "$comment": "CP1 3.4.2: the candidate IC frame is refined to the local minimum of ankle vertical position within +-this many frames (D-010)."
+    },
+    "IC_DESCENT_MIDPOINT_FRACTION": {
+      "value": 0.5,
+      "unit": null,
+      "source": "operational",
+      "$comment": "Interprets CP1's 'following the descent' (D-010): the descent is the first fall from the starting ankle height (first valid frame) through starting - fraction * (starting - lowest); its window ends at the next upward velocity crossing, which excludes the rebound landing. Used by IC candidates (i) and (iii)."
+    },
+    "APP_GROUND_TOLERANCE_FRACTION": {
+      "value": 0.006,
+      "unit": "fraction of image height",
+      "source": "operational",
+      "$comment": "IC candidate (ii), the app's detector (app/lib/domain/landing_events.dart): the lowest foot point within this fraction of image height of its lowest image position counts as on the ground. Same value as the app's groundToleranceFraction (D-004, D-006)."
+    },
+    "APP_MIN_DROP_HEIGHT_FRACTION": {
+      "value": 0.04,
+      "unit": "fraction of image height",
+      "source": "operational",
+      "$comment": "IC candidate (ii): the lowest foot point must first be at least this fraction of image height above the ground (off the box). Same value as the app's minDropHeightFraction (D-004, D-006)."
     }
   }
 }

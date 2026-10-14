@@ -37,6 +37,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-007](D-007-dart-preprocessing-parity.md) | Dart preprocessing parity | PROPOSED |
 | [D-008](D-008-reference-fppa-3d.md) | Reference FPPA/KASR in 3D on the anatomical frontal plane | PROPOSED |
 | [D-009](D-009-per-view-gate.md) | Per-view quality gate | ACCEPTED (owner decision 2026-10-14; no SV sign-off) |
+| [D-010](D-010-cp1-ic-operationalisation.md) | Operationalising CP1's initial-contact method | ACCEPTED (owner decision 2026-10-14; SV sign-off pending) |
 
 ## T14 thesis-revision list
 
@@ -46,3 +47,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 | Decision | Thesis sections | Note | Done |
 |---|---|---|---|
 | [D-009](D-009-per-view-gate.md) | Ch3 preprocessing step 6; Ch3 inclusion criteria | Report survival/attrition under both the original and the per-view gate | |
+| [D-010](D-010-cp1-ic-operationalisation.md) | Ch3 §3.4.2 | State k = 2, ±2-frame refinement, descent definition | |

@@ -155,3 +155,31 @@ def test_unknown_padtype_raises(tmp_path, pipeline_json):
     bad["constants"]["BUTTERWORTH_PADTYPE"]["value"] = "gust"
     with pytest.raises(ConfigError, match="PADTYPE"):
         load_pipeline_config(write(tmp_path, bad))
+
+
+# --- Per-view gate (D-009) and IC parameters (D-010) -------------------------------
+
+
+def test_per_view_gate_sets_follow_d009():
+    spec = set(PIPELINE.required_landmarks)
+    assert set(PIPELINE.gate_landmarks("frontal")) == spec - {29, 30}  # no heels
+    left_leg, right_leg = {23, 25, 27, 29, 31}, {24, 26, 28, 30, 32}  # odd = left
+    assert set(PIPELINE.gate_landmarks("lateral", "left")) == {11, 12} | left_leg
+    assert set(PIPELINE.gate_landmarks("lateral", "right")) == {11, 12} | right_leg
+    assert PIPELINE.gate_landmarks("spec") == PIPELINE.required_landmarks
+    with pytest.raises(ValueError):
+        PIPELINE.gate_landmarks("lateral")  # side must be given, never guessed
+
+
+def test_ic_parameters_have_their_sources():
+    assert PIPELINE.source("IC_VELOCITY_HOLD_FRAMES") == "cp1-proposal"
+    assert PIPELINE.source("IC_REFINE_HALF_WINDOW_FRAMES") == "cp1-proposal"
+    assert PIPELINE.source("IC_DESCENT_MIDPOINT_FRACTION") == "operational"
+
+
+@pytest.mark.parametrize("name", ["IC_DESCENT_MIDPOINT_FRACTION", "APP_GROUND_TOLERANCE_FRACTION"])
+def test_fractions_must_be_in_unit_interval(tmp_path, pipeline_json, name):
+    bad = copy.deepcopy(pipeline_json)
+    bad["constants"][name]["value"] = 1.5
+    with pytest.raises(ConfigError, match=name):
+        load_pipeline_config(write(tmp_path, bad))
