@@ -2,7 +2,7 @@
 
 - **ID:** D-009
 - **Date:** 2026-10-14
-- **Status:** ACCEPTED
+- **Status:** PROPOSED (decided by the project owner on 2026-10-14; awaiting SV sign-off)
 
 ## What changed
 The visibility gate's landmark set depends on the camera view. Each view's set is derived
@@ -98,4 +98,3 @@ Ch3 preprocessing step 6; Ch3 inclusion criteria. On the T14 thesis-revision lis
 (`decisions/README.md`).
 
 ## SV sign-off date
-2026-10-14: Dr Faris, informal message. To be confirmed in the next logged SV meeting.
