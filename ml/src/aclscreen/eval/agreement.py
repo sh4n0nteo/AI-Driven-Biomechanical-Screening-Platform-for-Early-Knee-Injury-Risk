@@ -77,3 +77,19 @@ def summary(measured, reference) -> dict:
         "ba_lo": lo,
         "ba_hi": hi,
     }
+
+
+def cohen_kappa(x, y) -> tuple[float, float, int]:
+    """(Cohen's kappa, % agreement, n) for two categorical ratings of the same targets
+    (unweighted; Cohen 1960). Pairs with a NaN / None on either side are dropped (MISSING
+    items are counted by the caller, never scored). kappa is NaN when chance agreement is 1
+    (both raters constant on the same category); it is still defined (and 0 or negative)
+    when only one rater is constant."""
+    x, y = _pairs(x, y)
+    if not x.size:
+        return np.nan, np.nan, 0
+    po = float(np.mean(x == y))
+    cats = np.union1d(x, y)
+    pe = float(sum(np.mean(x == c) * np.mean(y == c) for c in cats))
+    kappa = np.nan if pe == 1 else (po - pe) / (1 - pe)
+    return kappa, 100 * po, int(x.size)

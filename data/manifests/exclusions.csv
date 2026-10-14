@@ -560,3 +560,11 @@ subject11,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 10.80 frames
 subject11,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.79 frames
 subject11,DJAsym4,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.58 frames
 subject11,DJAsym5,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.67 frames
+subject2,DJ3,two_view,labels_baseline,LANDING_GAP_GT_3,"window (85, 110)"
+subject2,DJ3,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (85, 110)"
+subject2,DJAsym1,two_view,labels_baseline,LANDING_GAP_GT_3,"window (91, 114)"
+subject2,DJAsym1,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (91, 114)"
+subject2,DJAsym4,two_view,labels_baseline,LANDING_GAP_GT_3,"window (72, 90)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (72, 90)"
+subject2,DJAsym5,two_view,labels_baseline,LANDING_GAP_GT_3,"window (69, 89)"
+subject2,DJAsym5,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (69, 89)"

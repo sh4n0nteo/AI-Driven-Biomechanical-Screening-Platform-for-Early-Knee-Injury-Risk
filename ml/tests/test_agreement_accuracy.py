@@ -55,3 +55,14 @@ def test_loso_never_uses_the_held_out_subject():
 
 def test_corrected_frames_shift_late_detections_earlier():
     np.testing.assert_array_equal(acc.corrected_frames([100, 50], [2, -1]), [98, 51])
+
+
+def test_cohen_kappa_analytic():
+    # 2x2 table [[20, 5], [10, 15]]: po = 0.7, pe = 0.5*0.6 + 0.5*0.4 = 0.5 -> kappa 0.4.
+    x = [1] * 25 + [0] * 25
+    y = [1] * 20 + [0] * 5 + [1] * 10 + [0] * 15
+    k, pct, n = ag.cohen_kappa(x, y)
+    assert k == pytest.approx(0.4) and pct == pytest.approx(70.0) and n == 50
+    assert ag.cohen_kappa([0, 1, 2], [0, 1, 2])[0] == pytest.approx(1.0)
+    assert np.isnan(ag.cohen_kappa([0, 0], [0, 0])[0])  # chance agreement = 1
+    assert ag.cohen_kappa([np.nan, 1, 0], [1, 1, 0])[2] == 2  # missing pairs dropped
