@@ -20,6 +20,20 @@ the target. For scale: a velocity-zero-crossing detector on OpenCap's 3D keypoin
 (median) late against the plates, and +30 ms even on mocap markers (0 % within ±1 frame, 76 %
 within ±2 frames; `ml/spikes/2026-10-14-opencap-inventory/README.md`).
 
+**Pre-registered 2026-10-14, before any BlazePose result exists:**
+- **Third candidate:** peak vertical deceleration of the ankle/heel (the impact spike), searched
+  within the descent (after peak downward velocity, before the first upward movement).
+- **Bias correction:** each candidate may carry one constant bias correction (ms), estimated on
+  the training folds only and applied unchanged to the evaluation fold. Never estimated on, or
+  tuned with, evaluation folds (CLAUDE.md rule 8).
+- **G0 is unreachable for velocity zero-crossing:** even on mocap markers it is +30 ms late
+  (median) and only 76 % of feet are within ±2 frames (P1 inventory). CP1's G0 criterion
+  (≥ 90 % within ±2 frames) cannot be met by that family without the bias correction, and the
+  marker floor shows the limit even with perfect positions.
+- **P3 reports all three candidates** (CP1 velocity zero-crossing, the app's ground-position
+  tolerance, peak deceleration), each raw and bias-corrected, against force-plate IC: median and
+  mean bias, IQR, and % within ±1 and ±2 frames, plus the marker-control floor for each.
+
 ## Why
 The spec and the implementation already disagree, and the app's value was tuned only
 on synthetic data. Force-plate contact on OpenCap is an independent reference that
