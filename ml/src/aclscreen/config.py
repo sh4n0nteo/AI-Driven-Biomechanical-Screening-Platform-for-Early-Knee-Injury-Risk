@@ -64,6 +64,7 @@ _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
     "CLOCK_OFFSET_MIN_OVERLAP_FRAMES": ("clock_offset_min_overlap_frames", int),
     "CLOCK_OFFSET_RESOLVED_IQR_FRAMES": ("clock_offset_resolved_iqr_frames", float),
     "CLOCK_OFFSET_UNRESOLVED_IQR_FRAMES": ("clock_offset_unresolved_iqr_frames", float),
+    "STRIKE_INDEX_REARFOOT_MAX": ("strike_index_rearfoot_max", float),
 }
 
 
@@ -99,6 +100,7 @@ class PipelineConfig:
     clock_offset_min_overlap_frames: int
     clock_offset_resolved_iqr_frames: float
     clock_offset_unresolved_iqr_frames: float
+    strike_index_rearfoot_max: float
     # JSON name -> source tag ("published" | "cp1-proposal" | "operational").
     sources: Mapping[str, str] = field(compare=False, hash=False, repr=False)
 
@@ -176,16 +178,39 @@ class PipelineConfig:
 
 
 @dataclass(frozen=True)
+class LessThreshold:
+    value: float
+    source: str  # "published" | "provisional", as less_rules.json states it
+    citation: str | None
+
+
+@dataclass(frozen=True)
+class LessItemSpec:
+    number: int
+    key: str
+    tag: str  # "published" | "provisional" | "operationalised"
+    basis: str
+    max_points: int
+    thresholds: Mapping[str, LessThreshold]
+    rule: Mapping[str, Any] | None  # item 17 only
+
+
+@dataclass(frozen=True)
 class LessConfig:
     version: str
     cutoff: int
     sensitivity_cutoffs: tuple[int, ...]
     item_count: int
     max_score: int
+    items: Mapping[int, LessItemSpec] = field(default_factory=dict, compare=False, repr=False)
 
     def is_flagged(self, score: int) -> bool:
         """The one comparison for the LESS flag: score >= cutoff (Padua et al., 2015)."""
         return score >= self.cutoff
+
+    def threshold(self, item: int, key: str) -> float:
+        """Threshold `key` of LESS item `item` (numbering = less_rules.json)."""
+        return self.items[item].thresholds[key].value
 
 
 def _read_json(path: Path) -> dict[str, Any]:
@@ -273,12 +298,34 @@ def load_less_config(path: Path = LESS_RULES_PATH) -> LessConfig:
     if cutoff.get("comparison") != ">=":
         raise ConfigError("LESS cut-off comparison must be '>=' (Padua et al., 2015)")
     items = data["items"]
+    specs = {}
+    for i in items:
+        n = _coerce("items.number", i["number"], int)
+        specs[n] = LessItemSpec(
+            number=n,
+            key=_coerce(f"item {n} key", i["key"], str),
+            tag=_coerce(f"item {n} tag", i["tag"], str),
+            basis=_coerce(f"item {n} basis", i["basis"], str),
+            max_points=_coerce(f"item {n} maxPoints", i["maxPoints"], int),
+            thresholds=MappingProxyType(
+                {
+                    k: LessThreshold(
+                        _coerce(f"item {n} {k}", t["value"], float), t["source"], t.get("citation")
+                    )
+                    for k, t in i["thresholds"].items()
+                }
+            ),
+            rule=MappingProxyType(i["rule"]) if "rule" in i else None,
+        )
+    if sorted(specs) != list(range(1, len(items) + 1)):
+        raise ConfigError("less_rules.json items must be numbered 1..n")
     return LessConfig(
         version=str(data["version"]),
         cutoff=_coerce("cutoff", cutoff["value"], int),
         sensitivity_cutoffs=tuple(_coerce("sensitivityCutoffs", data["sensitivityCutoffs"], tuple)),
         item_count=len(items),
         max_score=sum(int(i["maxPoints"]) for i in items),
+        items=MappingProxyType(specs),
     )
 
 

@@ -146,6 +146,13 @@
       "source": "operational",
       "$comment": "D-011 precision criterion (owner): IQR of the per-track lags <= this -> offset resolved."
     },
+    "STRIKE_INDEX_REARFOOT_MAX": {
+      "value": 0.3333333333333333,
+      "unit": "fraction of calcaneus-to-toe marker distance",
+      "source": "published",
+      "citation": "cavanagh1980",
+      "$comment": "Check of LESS item 4's 5 deg foot-angle rule only, never a label input (decisions/D-014). Strike index = force-plate centre of pressure at the plate's IC sample, projected on the horizontal calcaneus -> toe marker axis, as a fraction of that distance. <= this value = rearfoot (heel-first) contact; above = toe-first (midfoot or forefoot). Rearfoot band 0-1/3 of Cavanagh & Lafortune (1980), J Biomech 13(5):397-406."
+    },
     "CLOCK_OFFSET_UNRESOLVED_IQR_FRAMES": {
       "value": 2.0,
       "unit": "frames",
