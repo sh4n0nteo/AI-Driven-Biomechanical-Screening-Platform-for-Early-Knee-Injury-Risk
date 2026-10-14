@@ -65,7 +65,9 @@ The app's domain has no gap fill or filter yet: see D-007.
 ### Dart only (screening_config.dart)
 `acceptedVideoMimeTypes`, `minClipSeconds` 1.5, `maxClipSeconds` 12,
 `recommendedFps` 60, `minFps` 30, `groundToleranceFraction` 0.006,
-`minDropHeightFraction` 0.04 (both D-004), `decisionThreshold` 0.5 (placeholder until
+`minDropHeightFraction` 0.04 (both D-004; since 2026-10-14 also in `pipeline_config.json` as
+`APP_GROUND_TOLERANCE_FRACTION` / `APP_MIN_DROP_HEIGHT_FRACTION` for the Python port, D-010;
+same values), `decisionThreshold` 0.5 (placeholder until
 the trained model ships its own), `highConfidenceMargin` 0.3,
 `moderateConfidenceMargin` 0.15, `fullConfidenceQuality` 0.85.
 

@@ -52,6 +52,14 @@ _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
     "VIEW_FRONTAL_MAX_DEG": ("view_frontal_max_deg", float),
     "VIEW_SAGITTAL_MIN_DEG": ("view_sagittal_min_deg", float),
     "FORCE_CONTACT_THRESHOLD_N": ("force_contact_threshold_n", float),
+    "GATE_LANDMARKS_FRONTAL": ("gate_landmarks_frontal", tuple),
+    "GATE_LANDMARKS_LATERAL_LEFT_NEAR": ("gate_landmarks_lateral_left_near", tuple),
+    "GATE_LANDMARKS_LATERAL_RIGHT_NEAR": ("gate_landmarks_lateral_right_near", tuple),
+    "IC_VELOCITY_HOLD_FRAMES": ("ic_velocity_hold_frames", int),
+    "IC_REFINE_HALF_WINDOW_FRAMES": ("ic_refine_half_window_frames", int),
+    "IC_DESCENT_MIDPOINT_FRACTION": ("ic_descent_midpoint_fraction", float),
+    "APP_GROUND_TOLERANCE_FRACTION": ("app_ground_tolerance_fraction", float),
+    "APP_MIN_DROP_HEIGHT_FRACTION": ("app_min_drop_height_fraction", float),
 }
 
 
@@ -75,6 +83,14 @@ class PipelineConfig:
     view_frontal_max_deg: float
     view_sagittal_min_deg: float
     force_contact_threshold_n: float
+    gate_landmarks_frontal: tuple[int, ...]
+    gate_landmarks_lateral_left_near: tuple[int, ...]
+    gate_landmarks_lateral_right_near: tuple[int, ...]
+    ic_velocity_hold_frames: int
+    ic_refine_half_window_frames: int
+    ic_descent_midpoint_fraction: float
+    app_ground_tolerance_fraction: float
+    app_min_drop_height_fraction: float
     # JSON name -> source tag ("published" | "cp1-proposal" | "operational").
     sources: Mapping[str, str] = field(compare=False, hash=False, repr=False)
 
@@ -132,6 +148,23 @@ class PipelineConfig:
     def source(self, name: str) -> str:
         """Source tag of a constant, by its JSON name (e.g. "VISIBILITY_GATE")."""
         return self.sources[name]
+
+    def gate_landmarks(self, role: str, near_side: str | None = None) -> tuple[int, ...]:
+        """Per-view gate landmark set (decisions/D-009), the primary gate from P3.
+
+        role "frontal" or "lateral"; near_side "left" | "right" is the participant's side
+        facing the lateral camera (opencap_cameras.csv `side`). role "spec" returns the
+        original single set (REQUIRED_LANDMARKS), reported alongside.
+        """
+        if role == "spec":
+            return self.required_landmarks
+        if role == "frontal":
+            return self.gate_landmarks_frontal
+        if role == "lateral" and near_side == "left":
+            return self.gate_landmarks_lateral_left_near
+        if role == "lateral" and near_side == "right":
+            return self.gate_landmarks_lateral_right_near
+        raise ValueError(f"No gate landmark set for role={role!r}, near_side={near_side!r}")
 
 
 @dataclass(frozen=True)
@@ -212,6 +245,13 @@ def load_pipeline_config(path: Path = PIPELINE_CONFIG_PATH) -> PipelineConfig:
         raise ConfigError(f"BUTTERWORTH_PADTYPE must be one of {sorted(FILTFILT_PADTYPES)}")
     if not cfg.view_frontal_max_deg < cfg.view_sagittal_min_deg:
         raise ConfigError("VIEW_FRONTAL_MAX_DEG must be below VIEW_SAGITTAL_MIN_DEG")
+    for name in ("IC_DESCENT_MIDPOINT_FRACTION", "APP_GROUND_TOLERANCE_FRACTION",
+                 "APP_MIN_DROP_HEIGHT_FRACTION"):  # fmt: skip
+        if not 0 < values[_PIPELINE_FIELDS[name][0]] < 1:
+            raise ConfigError(f"{name} must be a fraction in (0, 1)")
+    for name in ("IC_VELOCITY_HOLD_FRAMES", "IC_REFINE_HALF_WINDOW_FRAMES"):
+        if values[_PIPELINE_FIELDS[name][0]] < 1:
+            raise ConfigError(f"{name} must be >= 1 frame")
     return cfg
 
 
