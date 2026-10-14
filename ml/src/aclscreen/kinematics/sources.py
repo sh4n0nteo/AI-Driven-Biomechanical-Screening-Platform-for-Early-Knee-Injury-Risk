@@ -128,9 +128,12 @@ def frontal_from_image(df: pd.DataFrame, width: float, height: float) -> dict:
             p["hip"][s], p["knee"][s], foot, p["hip"]["L"], p["hip"]["R"], s
         )
         out[f"foot_rotation_{s}"] = g.foot_rotation(
-            world(df, BP["ankle"][s]), world(df, BP["foot_index"][s]), WORLD_FORWARD,
-            WORLD_RIGHT, s,
-        )  # fmt: skip
+            world(df, BP["ankle"][s]),
+            world(df, BP["foot_index"][s]),
+            WORLD_FORWARD,
+            WORLD_RIGHT,
+            s,
+        )
     out["kasr"] = g.kasr(p["knee"]["L"], p["knee"]["R"], p["ankle"]["L"], p["ankle"]["R"])
     out["stance_width"] = g.stance_width(
         p["ankle"]["L"], p["ankle"]["R"], p["shoulder"]["L"], p["shoulder"]["R"]
@@ -159,9 +162,13 @@ def lateral_forward(near_side: str) -> NDArray[np.float64]:
 
 
 def two_view(
-    frontal: pd.DataFrame, lateral: pd.DataFrame, near_side: str, width: float, height: float,
+    frontal: pd.DataFrame,
+    lateral: pd.DataFrame,
+    near_side: str,
+    width: float,
+    height: float,
     fps: float,
-) -> LandingAngles:  # fmt: skip
+) -> LandingAngles:
     """frontal / lateral: filtered landmark tables of the same trial (same pts axis)."""
     if not np.array_equal(frontal.frame.to_numpy(), lateral.frame.to_numpy()):
         raise ValueError("Frontal and lateral cameras are not on the same frame axis")
@@ -311,7 +318,8 @@ def app_foot_y_px(df: pd.DataFrame, side: str, height: float) -> tuple[NDArray, 
 def ankle_height_mocap(trc, side: str, frames: NDArray, fps: float) -> NDArray[np.float64]:
     """Ankle marker height (mm, UP) resampled to the video frame times, then low-passed at
     the video rate, exactly like the BlazePose path. The mocap floor for (i) and (iii)."""
-    y = np.interp(frames / fps, trc.time, trc.marker(MARKER["ankle"][side])[:, 1],
-                  left=np.nan, right=np.nan)  # fmt: skip
+    y = np.interp(
+        frames / fps, trc.time, trc.marker(MARKER["ankle"][side])[:, 1], left=np.nan, right=np.nan
+    )
     out, _ = filter_runs(y[:, None], fps)
     return out[:, 0]

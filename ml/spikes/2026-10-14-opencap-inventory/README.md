@@ -235,6 +235,11 @@ Nothing was adjusted. Reading it:
 - The keypoints are in OpenCap's time base. That this alignment equals the `_syncdWithMocap.avi`
   frame timing (frame i ↔ i / 60 s) is assumed, supported by matching durations (0–13 ms).
   Here **i is the frame's pts**, not its position in decode order (see "Video frame timing").
+  **Corrected 2026-10-14 (T13b): this assumption is false.** Per trial, the avi's pts axis is
+  offset from the mocap clock by −18 … +11 frames (−300 … +183 ms), measured independently
+  against IK and against these keypoints (`ml/spikes/2026-10-14-kinematics-events/`,
+  `sync_check.py`, `sync_lag.csv`). Equal durations do not imply equal start times. The sync
+  numbers above concern the keypoint time base only and still stand.
 
 ### Sync offset or keypoint noise?
 A real sync offset belongs to a session (one per subject), so it would show up as the same
