@@ -43,7 +43,7 @@ that are available; it is identical to the app when both sides are present.
   documented output separately.
 
 ### 3. Labels are bilateral; near-leg diagnostic
-- Labels (`data/manifests/labels_mocap.csv`) use both legs (the LESS construct). This settles
+- Labels (`data/manifests/labels_mocap.csv`, renamed `mocap_rule_less.csv` by D-015) use both legs (the LESS construct). This settles
   D-009's open issue "the label side must score the same limb" in favour of the construct.
 - Diagnostic row (agreement only, never written as labels): mocap rules with the sagittal per-leg
   inputs (knee and hip flexion, foot angle) restricted to the lateral camera's near leg, against

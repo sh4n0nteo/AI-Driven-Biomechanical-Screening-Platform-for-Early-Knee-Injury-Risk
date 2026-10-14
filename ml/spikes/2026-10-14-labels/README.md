@@ -1,4 +1,6 @@
-# 2026-10-14 LESS labels from mocap and the rule-based BlazePose baseline (T13b labels)
+# 2026-10-14 Mocap-rule LESS labels and the rule-based BlazePose baseline (T13b labels)
+
+> **Naming (D-015, after this run):** the labels are **"mocap-rule LESS"**: the LESS rules applied to mocap kinematics, not rater-scored LESS. Every result below is agreement with mocap-rule LESS. The file is `data/manifests/mocap_rule_less.csv`, with columns `mocap_rule_less_*`. Its values are identical to the frozen `f0f7321` labels; only the name and column names changed (regenerated at `8390317`; `run.py` asserts the values).
 
 ## Question
 Can the 17 LESS items be computed as rules from reference (mocap) kinematics? How do the same
@@ -19,7 +21,7 @@ cd ml && .venv/bin/python -m aclscreen.labels.make_labels          # labels (fro
 |---|---|
 | `b30300c` | D-014: the owner's answers (item 4 source, one-leg aggregation, label limb, single-view primary/secondary, items 5/15 sensitivity, items 9/10 window) |
 | **`5aac48c`** | **Frozen rules and adapters:** `aclscreen.labels.{less_rules,kinematics,make_labels,volleyball}`, Dart golden vectors (17 cases from the real `scoreLess`), tests |
-| `f0f7321` | `data/manifests/labels_mocap.csv`, generated from clean `5aac48c` (header `rules=less-rules 0.4; git=5aac48c`). The CSV went in its own commit right after the rules, so the hash in its header is exact; nothing was computed in between. `run.py` re-scores every trial with the frozen rules and asserts the stored labels are unchanged |
+| `f0f7321` | `data/manifests/labels_mocap.csv` (renamed to `mocap_rule_less.csv` by D-015), generated from clean `5aac48c` (header `rules=less-rules 0.4; git=5aac48c`). The CSV went in its own commit right after the rules, so the hash in its header is exact; nothing was computed in between. `run.py` re-scores every trial with the frozen rules and asserts the stored labels are unchanged |
 
 **Code:**
 - `aclscreen.labels.less_rules` is a port of `app/lib/domain/less.dart` `scoreLess`: one function per item, every value read from `shared/less_rules.json`.
@@ -38,7 +40,7 @@ cd ml && .venv/bin/python -m aclscreen.labels.make_labels          # labels (fro
 
 All 54 are in the CSVs as well; they change no conclusion.
 
-**Configurations compared with the bilateral mocap labels:**
+**Configurations compared with the bilateral mocap-rule LESS labels:**
 - two_view;
 - two_view against a near-leg-only mocap (diagnostic, D-014 §3);
 - single_view primary (items 1–4, 12–14 and 16 MISSING);
@@ -50,7 +52,7 @@ All 54 are in the CSVs as well; they change no conclusion.
 
 ## Numbers
 
-### Labels (mocap, 60 trials, 10 subjects; `data/manifests/labels_mocap.csv`)
+### Mocap-rule LESS labels (60 trials, 10 subjects; `data/manifests/mocap_rule_less.csv`)
 No trial was excluded: every trial has force-plate IC on both feet and IK covers KFmax. No item is MISSING.
 
 **Item prevalence** (mean item score; `item_prevalence.csv`):
@@ -87,9 +89,9 @@ No trial was excluded: every trial has force-plate IC on both feet and IK covers
 - The sensitivity totals without items 5 and 15 (D-014 §5) are identical, because mocap items 5 and 15 are 0 in every trial.
 
 ### Agreement per item (`item_agreement.csv`; included set, all variants)
-κ (and % agreement) of the BlazePose baseline vs the mocap labels. "—" = item MISSING in that configuration.
+κ (and % agreement) of the BlazePose baseline vs mocap-rule LESS. "—" = item MISSING in that configuration.
 
-| Item | two_view (n 50) | two_view vs near-leg mocap | single_view primary (n 54) | single_view secondary | Label / two_view prevalence |
+| Item | two_view (n 50) | two_view vs near-leg mocap | single_view primary (n 54) | single_view secondary | Mocap-rule LESS / two_view prevalence |
 |---|---|---|---|---|---|
 | 1 knee flexion IC | 0.03 (46 %) | 0.06 (48 %) | — | — | 0.98 / 0.44 |
 | 2 hip flexion IC | **0.47** (86 %) | 0.43 (84 %) | — | — | 0.22 / 0.08 |
@@ -115,7 +117,7 @@ No trial was excluded: every trial has force-plate IC on both feet and IK covers
   - single_view primary: 8 items MISSING by design.
 
 ### Agreement on the total (`total_agreement.csv`, `binary_agreement.csv`; included set)
-| Configuration | Total | n | ICC(2,1) | Bland–Altman bias [95 % LoA] | Label / baseline mean |
+| Configuration | Total | n | ICC(2,1) | Bland–Altman bias [95 % LoA] | Mocap-rule LESS / baseline mean |
 |---|---|---|---|---|---|
 | two_view | measurable-only | 50 | **0.12** | **+2.56** [−1.20, +6.32] | 3.06 / 5.62 |
 | two_view | without items 5, 15 | 50 | 0.11 | +2.32 [−1.34, +5.98] | |
@@ -214,13 +216,13 @@ So the 5° rule agrees with the CoP classification on 113 / 120 feet (94 %). All
 | 16 | 0.83 | 0.13 | > 2× off |
 | 17 | 1.04 | 0.15 | > 2× off |
 
-**Prevalence of LESS ≥ 5:**
+**Prevalence of a total ≥ 5** (theirs: rater-scored LESS; ours: mocap-rule LESS):
 - Theirs is **58.8 %** on their Score column (the "about 59 %") and **63.8 %** on the item sum.
 - Ours is **10 %** of subjects (subject-mean total ≥ 5, comparable with their per-player means) and 8.3 % of trials.
 - Mean total: theirs 5.93, ours 3.03.
 
 ## Verdict
-**Labels can be computed:** all 17 items, all 60 trials, no MISSING, no exclusion. **But the label set is not a credible LESS reference as it stands:**
+**Labels can be computed:** all 17 items, all 60 trials, no MISSING, no exclusion. **But mocap-rule LESS is not a stand-in for rater-scored LESS as it stands:**
 - **Dominated by two near-constant items:** items 1 and 7 (≈ 96 %) supply most of every total.
 - **Eight items never fire:** items 5, 8, 9, 10, 12, 13, 14 and 15 are 0 in all 60 trials.
 - **Why:** the causes are reference definitions, not landing quality:
@@ -240,7 +242,7 @@ So the 5° rule agrees with the CoP classification on 113 / 120 feet (94 %). All
 
 | G0 row | Criterion | Result | Verdict |
 |---|---|---|---|
-| 5 | Positives at LESS ≥ 5 (mocap labels), ≥ 3 positive subjects | 5 / 60 trials; 3 subjects with any positive trial (3 of 5 positives from subject 5); 0 subjects with a majority of positive trials | **PASS only by "any trial positive" (exactly 3). FAIL by majority (0)** |
+| 5 | Positives at mocap-rule LESS ≥ 5, ≥ 3 positive subjects | 5 / 60 trials; 3 subjects with any positive trial (3 of 5 positives from subject 5); 0 subjects with a majority of positive trials | **PASS only by "any trial positive" (exactly 3). FAIL by majority (0)** |
 | 6 | Item-level κ, mocap vs BlazePose, reported for every computable item | Reported for all 17 items (two_view) and the 9 measurable ones (single_view primary); κ undefined for items 5, 13, 14 (both raters constant) | **PASS (reported)**. Agreement beyond chance in 4 items only |
 
 **Asymmetric-trial share of positives:**
@@ -258,3 +260,24 @@ So the 5° rule agrees with the CoP classification on 113 / 120 feet (94 %). All
   - whether to stop calling the mocap rules a LESS reference and report RQ3 as agreement with "mocap-rule LESS".
 
   As it stands, RQ3 cannot be answered at the ≥ 5 cut-off on this dataset.
+
+## Response (D-015, owner decision, before any modelling)
+G0 row 5 **fails on the majority reading** (0 subjects positive by majority; 5 / 60 trials). It
+is a **borderline pass** only on "any trial positive", with exactly 3 subjects. The recovery
+plan's pre-written response is applied in [D-015](../../../decisions/D-015-target-and-label-name.md):
+- **Primary target:** the continuous mocap-rule LESS total (0–19, measurable-only), modelled as
+  regression. Primary metrics: ICC(2,1), MAE and Bland–Altman. The predicted total's flag at ≥ 5
+  is reported descriptively.
+- **Secondary:** binary at ≥ 4, descriptive only.
+- **Sensitivity:** the items 5 and 15 exclusion also applies to the continuous target.
+- **Naming:** the labels are "mocap-rule LESS" everywhere. Results are "agreement with mocap-rule
+  LESS", never "LESS".
+- **No item definition is revised.** The mismatch of items 1, 5, 7 and 12–15 with rater scoring
+  is a **finding**: exact-timing kinematic operationalisations of visual LESS items
+  systematically differ from rater scoring (CP1 limitation 2, now measured). The evidence:
+  - force-plate IC vs visual IC (item 1);
+  - shoulder vs ankle marker spacing, 292 vs 409 mm (items 7/8);
+  - the lateral knee marker (items 5/15);
+  - displacement thresholds that measured kinematics always clear (items 12–14).
+
+The questions raised above under "What this means for RQ3" are settled by D-015.
