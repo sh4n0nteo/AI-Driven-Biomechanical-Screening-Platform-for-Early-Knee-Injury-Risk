@@ -36,7 +36,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-006](D-006-shared-pipeline-config.md) | Shared pipeline config (Python + Dart) | PROPOSED |
 | [D-007](D-007-dart-preprocessing-parity.md) | Dart preprocessing parity | PROPOSED |
 | [D-008](D-008-reference-fppa-3d.md) | Reference FPPA/KASR in 3D on the anatomical frontal plane | PROPOSED |
-| [D-009](D-009-per-view-gate.md) | Per-view quality gate | PROPOSED (owner decision 2026-10-14; awaiting SV sign-off) |
+| [D-009](D-009-per-view-gate.md) | Per-view quality gate | ACCEPTED (owner decision 2026-10-14; no SV sign-off) |
 
 ## T14 thesis-revision list
 
