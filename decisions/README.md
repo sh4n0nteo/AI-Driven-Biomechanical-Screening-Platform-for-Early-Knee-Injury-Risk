@@ -38,6 +38,8 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-008](D-008-reference-fppa-3d.md) | Reference FPPA/KASR in 3D on the anatomical frontal plane | PROPOSED |
 | [D-009](D-009-per-view-gate.md) | Per-view quality gate | ACCEPTED (owner decision 2026-10-14; no SV sign-off) |
 | [D-010](D-010-cp1-ic-operationalisation.md) | Operationalising CP1's initial-contact method | ACCEPTED (owner decision 2026-10-14; SV sign-off pending) |
+| [D-011](D-011-video-clock-offset.md) | Per-trial video ↔ mocap clock offset (OpenCap dataset artefact) | ACCEPTED (owner decision 2026-10-14; SV sign-off pending) |
+| [D-012](D-012-single-view-knee-world-landmarks.md) | Single-view knee flexion from BlazePose world landmarks | PROPOSED |
 
 ## T14 thesis-revision list
 
@@ -48,3 +50,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 |---|---|---|---|
 | [D-009](D-009-per-view-gate.md) | Ch3 preprocessing step 6; Ch3 inclusion criteria | Report survival/attrition under both the original and the per-view gate | |
 | [D-010](D-010-cp1-ic-operationalisation.md) | Ch3 §3.4.2 | State k = 2, ±2-frame refinement, descent definition | |
+| [D-011](D-011-video-clock-offset.md) | Ch3 dataset (synchronisation), Ch3 evaluation, Ch4 | Per-trial offset; OFFSET_UNRESOLVED count; uncorrected numbers kept | |
