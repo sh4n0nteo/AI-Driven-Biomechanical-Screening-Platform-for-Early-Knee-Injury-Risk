@@ -135,9 +135,18 @@ class Preprocessed:
     gaps: list[Gap]  # unfilled gaps and unfilterable runs, in frame order
 
 
-def preprocess(coords: NDArray, visibility: NDArray, fs_hz: float) -> Preprocessed:
-    """Gate -> fill -> filter on one trial x camera. coords: (n_frames, n_coords)."""
-    ok = gate(visibility)
+def preprocess(
+    coords: NDArray,
+    visibility: NDArray,
+    fs_hz: float,
+    landmarks: tuple[int, ...] = PIPELINE.required_landmarks,
+) -> Preprocessed:
+    """Gate -> fill -> filter on one trial x camera. coords: (n_frames, n_coords).
+
+    `landmarks` is the gate's landmark set: PIPELINE.gate_landmarks(role, near_side) for
+    the per-view gate (D-009, primary from P3), the default for the original spec gate.
+    """
+    ok = gate(visibility, landmarks)
     filled_x, filled, gaps = fill_gaps(coords, ok)
     out, short = filter_runs(filled_x, fs_hz)
     return Preprocessed(ok, filled, out, sorted(gaps + short, key=lambda g: g.start))
@@ -147,10 +156,15 @@ def filtered_columns() -> list[str]:
     return ["frame", "timestamp_ms", "gate_pass", "filled", "valid", *coordinate_columns()]
 
 
-def preprocess_raw(raw: pd.DataFrame, fs_hz: float) -> tuple[pd.DataFrame, list[Gap]]:
+def preprocess_raw(
+    raw: pd.DataFrame, fs_hz: float, landmarks: tuple[int, ...] = PIPELINE.required_landmarks
+) -> tuple[pd.DataFrame, list[Gap]]:
     """Raw landmark table (extraction.raw_columns()) -> filtered table (filtered_columns())."""
     p = preprocess(
-        raw[coordinate_columns()].to_numpy(), raw[visibility_columns()].to_numpy(), fs_hz
+        raw[coordinate_columns()].to_numpy(),
+        raw[visibility_columns()].to_numpy(),
+        fs_hz,
+        landmarks,
     )
     df = pd.DataFrame(p.coords, columns=coordinate_columns())
     df.insert(0, "valid", np.isfinite(p.coords).all(axis=1))

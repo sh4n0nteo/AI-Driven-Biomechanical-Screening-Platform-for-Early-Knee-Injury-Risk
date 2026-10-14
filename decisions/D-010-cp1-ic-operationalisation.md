@@ -62,14 +62,19 @@ often not the drop:
 The midpoint rule uses relative heights, so it works the same on pixels and millimetres and
 the mocap floor can run the identical detector.
 
-**What this means for the deployed app.** The app's detector (candidate ii) takes the first
-frame at which the foot reaches ground after being elevated. The first landing always comes
-before the rebound landing, so its IC can't land on the rebound. Its **ground level**,
-though, is the lowest foot position over the whole clip. The rebound landing, a deep squat
-or one bad frame can set it, and that moves the tolerance band. On real clips, which include
-the rebound, the app needs an explicit descent window too (this rule, or an equivalent) if
-the D-004 comparison keeps any part of its method. Any change to the app goes through D-004's
-outcome and an app session.
+**What this means for the deployed app.** The app's detector (candidate ii) faces the same
+two-landing problem on real clips. It takes the first frame at which the foot reaches
+"ground" after being elevated, but its ground level is the lowest foot position over the
+**whole clip**. If any later frame sits lower than the first landing by more than the
+tolerance (0.006 × image height = 7.7 px at 1280), the first landing never counts as on the
+ground. IC then lands on a later frame, typically the rebound landing. The cause can be the
+rebound landing itself, a deep squat or one bad frame.
+
+This is confirmed on the real Dart code: in the golden case `later_lower_ground`
+(`ml/tests/data/app_landing_events_golden.json`), `detectLandingEvents` returns IC = frame 54
+(the rebound landing) instead of 25 (the drop). So the app needs an explicit descent window
+too (this rule, or an equivalent). Any change to the app goes through D-004's outcome and an
+app session.
 
 ## What it invalidates
 Nothing in CP1. It fills in parameters CP1 leaves open. D-004's candidate list is unchanged.
