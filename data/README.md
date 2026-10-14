@@ -51,6 +51,7 @@ chose not to share video; that is logged in `manifests/exclusions.csv`, not work
 | File | Grain | Written by |
 |---|---|---|
 | `manifests/exclusions.csv` | one excluded subject / trial / camera / frame range | every pipeline stage (`subject,trial,camera,stage,reason_code,detail`) |
-| `manifests/opencap_trials.csv` | subject × drop-jump trial | P1 inventory (to come) |
-| `manifests/opencap_videos.csv` | subject × trial × camera | P1 inventory (to come) |
-| `manifests/opencap_cameras.csv` | subject × camera viewing angle | P1 inventory (to come) |
+| `manifests/opencap_trials.csv` | subject × drop-jump trial | P1 inventory (`ml/spikes/2026-10-14-opencap-inventory/run.py`) |
+| `manifests/opencap_videos.csv` | subject × trial × camera | P1 inventory (`ml/spikes/2026-10-14-opencap-inventory/run.py`) |
+| `manifests/opencap_cameras.csv` | subject × camera viewing angle | P1 inventory (`ml/spikes/2026-10-14-opencap-inventory/run.py`) |
+| `manifests/opencap_contacts.csv` | subject × trial: force-plate IC per foot, plate mapping, sync. Per foot (`_R`/`_L`, ms, + = later than the plate): `video_contact_lag` = video-keypoint contact − force-plate IC; `marker_control_lag` = same detector on mocap markers − force-plate IC (the detector's floor); `sync_residual` = video − control; `sync_ok` = \|`sync_residual`\| ≤ 16.7 ms (one 60 fps frame) for both feet | P1 inventory (`ml/spikes/2026-10-14-opencap-inventory/run.py`) |
