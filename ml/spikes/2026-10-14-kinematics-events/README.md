@@ -230,3 +230,30 @@ a different −300 … +183 ms in each trial. Before blaming BlazePose:
   answer, a D-file should switch the app to world landmarks.
 - **Inclusion:** the per-view gate keeps 51 / 54 (two-view) and 54 / 54 (single-view) trials,
   against 15 / 54 and 33 / 54 under the original gate.
+
+## Addendum, pre-registered before the corrected re-run (D-011, D-012)
+Everything above is the pre-registered, **uncorrected** result and stays as it is. Before any
+corrected number is computed:
+
+1. **Clock offset (D-011).** Per-trial offset from BlazePose vs OpenCap HRNet 5-camera keypoints
+   projected into the same camera (H2): ankles, knees, hips, wrists, x and y, both cameras,
+   whole clip. Median of the track lags; precision = IQR. IQR ≤ 1 resolved, 1–2
+   `OFFSET_IMPRECISE` (results with and without), > 2 `OFFSET_UNRESOLVED` (excluded, logged).
+   No plates, no IK. Output: `clock_offsets.csv`.
+2. **Validation gate:** offsets vs `sync_lag.csv` `lag_vs_ik`: Pearson r ≥ 0.90 and
+   |median difference| ≤ 1 frame. **If this fails, nothing is applied** and rows 2–3 fall back
+   to time-insensitive measures (option 3).
+3. **Corrected re-run** (only if the gate passes): the same pre-registered analysis (events with
+   LOSO correction and the same winner rule, angles at A and B, waveforms, G0 rows 2–4), with
+   video frame f placed at mocap time (f − offset) / fps. The mocap-marker floor is unchanged
+   (already on the mocap clock). Outputs go to `synced/`. The G0 verdicts use the corrected run;
+   the uncorrected verdict above stays visible, labelled.
+4. **Valgus as change (both runs).** The lateral knee marker shifts the reference FPPA and medial
+   knee offset by a roughly constant amount, which a change cancels. For FPPA and medial knee
+   offset (per foot, A and B points), also report: **IC → KFmax change** (value at KFmax − value
+   at IC) and **peak − IC** (maximum over [IC, KFmax] − value at IC). These are the quantities of
+   LESS item 15 (`medialKneeDisplacement`; item 16 in `less_rules.json` is the sagittal
+   `jointDisplacement`). Item 5 (valgus at contact) is absolute and stays judged on the absolute
+   values. No G0 row is attached to the change measures; they are reported.
+5. **Single-view knee (D-012):** world landmarks vs the app's foreshortening estimator are
+   re-reported at IC after correction.
