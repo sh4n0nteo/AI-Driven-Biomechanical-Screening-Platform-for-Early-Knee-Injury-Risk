@@ -99,6 +99,28 @@ def test_velocity_contact_on_synthetic_drop():
     assert got == pytest.approx(1.0, abs=0.03)
 
 
+# ---------------------------------------------------------------- video frame indices
+
+
+def test_missing_leading_frames_counts_the_leading_gap():
+    assert oc.missing_leading_frames(np.arange(10), 10) == 0
+    assert oc.missing_leading_frames(np.array([0, 5, 6, 7, 8, 9]), 10) == 4
+
+
+@pytest.mark.parametrize(
+    "frames",
+    [
+        np.arange(1, 10),  # frame 0 missing
+        np.array([0, 1, 2, 4, 5, 6, 7, 8, 9]),  # gap not at the start
+        np.arange(9),  # last frame missing
+        np.array([0, 3, 3, 4, 5, 6, 7, 8, 9]),  # duplicate
+    ],
+)
+def test_missing_leading_frames_rejects_other_patterns(frames):
+    with pytest.raises(ValueError):
+        oc.missing_leading_frames(frames, 10)
+
+
 # ---------------------------------------------------------------- pickle safety
 
 
@@ -151,6 +173,16 @@ def test_subject6_excluded_but_kept():
     assert len(s6) > 0 and not s6.has_video.any()
     videos = pd.read_csv(paths.MANIFESTS / "opencap_videos.csv")
     assert "subject6" not in set(videos.subject_id)
+
+
+@pytest.mark.data
+def test_missing_leading_frames_matches_the_files():
+    videos = pd.read_csv(paths.MANIFESTS / "opencap_videos.csv").sample(
+        10, random_state=PIPELINE.global_seed
+    )
+    for v in videos.itertuples():
+        frames = oc.packet_frame_indices(paths.data_root() / v.video_path, v.fps)
+        assert oc.missing_leading_frames(frames, v.n_frames) == v.missing_leading_frames
 
 
 @pytest.mark.data

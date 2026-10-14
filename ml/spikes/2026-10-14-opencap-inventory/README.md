@@ -28,7 +28,7 @@ it is ignored. Drop-jump trials are discovered by the `DJ` prefix on `MarkerData
 | subject2–11, no subject1 | Confirmed: 10 subjects |
 | subject6 has no public video | Confirmed (`VideoData/README.txt`) → `NO_VIDEO_PUBLIC`, kept in the manifests with `has_video = false` |
 | Cam0–4, use `<trial>_syncdWithMocap.avi` | Confirmed: 5 cameras × 54 trials = 270 synced videos, none missing |
-| 720×1280 portrait, 60 fps, mpeg4 | Confirmed for all 270; no rotation metadata. Last 1–3 frames don't decode with OpenCV |
+| 720×1280 portrait, 60 fps, mpeg4 | Confirmed for all 270; no rotation metadata. ~~Last 1–3 frames don't decode with OpenCV~~ **Corrected 2026-10-14 (T13a):** nothing fails to decode; the container has **no packets at pts 1…k** (k = 2–11) in 225 / 270 videos (see "Video frame timing" below) |
 | .trc 100 Hz, mm, one knee marker per side | Confirmed: `r_knee` / `L_knee` only, no medial knee or medial ankle markers |
 | Forces 2000 Hz, R_ / L_ / third plate | Confirmed. Vertical = `<plate>_ground_force_vy`; CoP in **metres**, same frame as the .trc |
 | IK .mot starts late (e.g. 1.25 s) | Confirmed, and it is a **cropped window** around the landing, not just a late start: 0.79–1.39 s long, start 0.54–1.92 s, always 0.29–0.30 s before the earliest force-plate IC (per trial in `opencap_trials.csv`). Every window covers IC + 400 ms |
@@ -60,6 +60,30 @@ Every subject has exactly 3 bilateral and 3 asymmetric trials; the numbers diffe
 
 Sex: with video 5 f / 4 m; all 10: 6 f / 4 m. All cameras are iPhone13,3 (iPhone 12 Pro).
 OpenSim model: `LaiArnoldModified2017_poly_withArms_weldMTP_weldHand` for all.
+
+### Video frame timing (correction added 2026-10-14, found in T13a)
+The original inventory said the last 1–3 frames of some videos don't decode. That was a
+misreading of "OpenCV returns fewer frames than the header's `nb_frames`". The packet list
+(`ffprobe -show_entries packet=pts`, time base 1/60) shows:
+- **225 / 270 videos (45 / 54 trials) have no packets at pts 1…k**, k = 2–11, always a single
+  run directly after frame 0. The end of every file is intact (last pts = `n_frames` − 1).
+  k is identical on all 5 cameras of a trial. Per video in `opencap_videos.csv`,
+  column `missing_leading_frames` (k counts: 0 × 45, 2 × 35, 3 × 25, 4 × 30, 5 × 5, 6 × 20,
+  7 × 20, 8 × 25, 9 × 15, 10 × 15, 11 × 35 videos).
+- Reading sequentially and counting frames therefore puts the n-th decoded frame at pts n + k
+  from the second frame on: a **2–11 frame (33–183 ms) timing error** against force-plate IC.
+- **Rule: frame-to-time mapping always uses the pts** (`opencap.packet_frame_indices`, or
+  OpenCV's `CAP_PROP_POS_MSEC` after each read), never a decode counter. Missing pts are rows
+  with no image, not frames to skip over. `opencap.missing_leading_frames` raises on any
+  other gap pattern.
+- **What this touched in the inventory:** only the sanity renders. `run.py`'s `read_frame`
+  counted decoded frames, so the at-IC overlays (not the frame-0 ones) showed the image k
+  frames after the intended one (subject 2 DJ1: pts 97 instead of 93). Fixed to select by pts.
+  No number in this README changes: the projection checks (`projection_checks.csv`) use no
+  image pixels, sync used OpenCap's keypoint `.trc` time base, and the B4 conclusion (the
+  ~80 px foot offset is not a timing error) was tested over video offsets of −12…+12 frames,
+  which covers k ≤ 11. The sync statement in "Sync offset or keypoint noise?" holds with
+  frame i meaning pts i.
 
 Video: 60 fps, 720×1280, mpeg4, rotation 0 for all 270. Frames per clip 129–222 (median 160),
 duration 2.15–3.70 s (median 2.67 s). Synced video duration minus .trc duration: 0 to +13 ms
@@ -210,6 +234,7 @@ Nothing was adjusted. Reading it:
   at landing, not a clock offset: an offset would shift every trial of a session alike.
 - The keypoints are in OpenCap's time base. That this alignment equals the `_syncdWithMocap.avi`
   frame timing (frame i ↔ i / 60 s) is assumed, supported by matching durations (0–13 ms).
+  Here **i is the frame's pts**, not its position in decode order (see "Video frame timing").
 
 ### Sync offset or keypoint noise?
 A real sync offset belongs to a session (one per subject), so it would show up as the same

@@ -31,14 +31,20 @@ COLOURS = {"calc": (0, 0, 255), "toe": (0, 255, 0), "5meta": (255, 0, 0)}
 
 
 def read_frame(path: Path, index: int) -> np.ndarray:
-    """Decode sequentially up to `index` (avoids imprecise seeking in mpeg4 .avi)."""
+    """Decode sequentially (avoids imprecise seeking in mpeg4 .avi) until the frame whose
+    pts is `index`. Not the index-th decoded frame: pts 1..k are absent in most videos."""
     cap = cv2.VideoCapture(str(path))
+    fps = cap.get(cv2.CAP_PROP_FPS)
     try:
-        for _ in range(index + 1):
+        while True:
             ok, img = cap.read()
             if not ok:
-                raise IndexError(f"{path}: frame {index} not decodable")
-        return img
+                raise IndexError(f"{path}: no frame with pts {index}")
+            pts = round(cap.get(cv2.CAP_PROP_POS_MSEC) * fps / 1000)
+            if pts == index:
+                return img
+            if pts > index:
+                raise IndexError(f"{path}: pts {index} is missing from the container")
     finally:
         cap.release()
 
