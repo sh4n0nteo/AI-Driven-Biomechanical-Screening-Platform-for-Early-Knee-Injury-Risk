@@ -234,9 +234,9 @@ Median `sync_residual` per subject (ms, both feet, 12 per cell):
   OpenPose_default −0.72, HRNet vs OpenPose_highAccuracy 0.32, OpenPose_default vs
   OpenPose_highAccuracy −0.08. A per-session offset would make these strongly positive.
 - **Large per-foot residuals (> 30 ms) are set-specific.** Per-foot ρ between sets is 0.02–0.37.
-  Of the 30 feet above 30 ms in any set, most exceed it in one set only (e.g. subject 9 DJAsym1 L:
-  +89 HRNet, −69 OpenPose_default, +14 OpenPose_highAccuracy). Subject 10's right foot in the
-  three DJAsym trials is the only case above 20 ms in all three sets.
+  Of the 30 feet above 30 ms in any set, 28 exceed it in one set only and none in all three
+  (e.g. subject 9 DJAsym1 L: +89 HRNet, −69 OpenPose_default, +14 OpenPose_highAccuracy).
+  Subject 10's right foot in DJAsym2 and DJAsym3 is the only case above 20 ms in all three sets.
 - **Verdict: keypoint noise, not a sync offset.** No subject shows a shift of one frame or more
   that is consistent across sets. Subject 10 is the only candidate for a small consistent shift
   (+6 to +12 ms in all three, under one frame), worth a look but not actionable. Each set's
