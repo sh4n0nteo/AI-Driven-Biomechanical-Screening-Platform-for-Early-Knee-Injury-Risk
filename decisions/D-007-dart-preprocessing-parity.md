@@ -1,0 +1,47 @@
+# D-007 Dart preprocessing parity
+
+- **ID:** D-007
+- **Date:** 2026-10-14
+- **Status:** PROPOSED
+
+## What changed
+The Dart domain (`app/lib/domain/`) has no gap fill and no Butterworth filter: the
+mock pipeline goes straight from the visibility gate to kinematics. For real-pipeline
+deployment the app must implement the same preprocessing chain as the Python
+pipeline, in the same order:
+
+1. **Gate:** visibility < `VISIBILITY_GATE` over `REQUIRED_LANDMARKS`, weakest
+   landmark decides (D-006).
+2. **Fill:** gaps of ≤ `MAX_GAP_FRAMES` frames filled by cubic spline; longer gaps
+   reject the trial.
+3. **Filter:** zero-lag Butterworth (forward–backward, as `scipy.signal.filtfilt`),
+   effective order `BUTTERWORTH_EFFECTIVE_ORDER`, effective cutoff
+   `BUTTERWORTH_CUTOFF_HZ`, per-pass design cutoff from
+   `PIPELINE.butterworth_design_cutoff_hz_at(fs)` (the formula is in
+   `shared/pipeline_config.json`; Dart computes it from the clip's real fps).
+
+All constants come from `shared/pipeline_config.json`, never retyped in Dart.
+
+Parity is verified in P5 against Python on **shared golden vectors**: committed
+input landmark sequences (synthetic, with known gaps and noise) and the Python
+outputs after each of the three steps, both suites asserting the same outputs within a
+stated tolerance. That includes filtfilt's edge handling (padding length and type),
+which has to match exactly.
+
+## Why
+The classifier is trained on gated, filled and filtered landmarks. If the browser
+serves raw ones, the features at inference come from a different distribution than
+the features at training: train/serve skew. The model's reported agreement with LESS
+would not hold in the deployed tool, and NFR10 fails. Golden vectors are the cheapest
+way to prove two implementations of the same numerics agree; comparing only the final
+risk flag would hide small, systematic differences in angles.
+
+## What it invalidates
+Nothing in the thesis. This is an implementation obligation for the real-pipeline
+integration (P5), not a change to the method.
+
+## Thesis sections to update
+None now. Ch4/Ch5 (implementation and verification) report the parity test results
+when P5 runs.
+
+## SV sign-off date

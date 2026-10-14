@@ -8,8 +8,9 @@ parses them into frozen dataclasses so a typo fails at import, not mid-run:
     PIPELINE.visibility_gate        # 0.5
     LESS.cutoff                     # 5
 
-Derived values (Butterworth design order and cutoff) are computed here once so
-no module re-derives them differently.
+Derived values (Butterworth design order, correction factor and the
+sample-rate-aware design cutoff) are computed here once so no module re-derives
+them differently.
 """
 
 from __future__ import annotations
@@ -44,7 +45,7 @@ _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
     "BUTTERWORTH_CUTOFF_HZ": ("butterworth_cutoff_hz", float),
     "KFMAX_WINDOW_MS": ("kfmax_window_ms", int),
     "RESAMPLE_POINTS": ("resample_points", int),
-    "REQUIRED_LOWER_LIMB_LANDMARKS": ("required_lower_limb_landmarks", tuple),
+    "REQUIRED_LANDMARKS": ("required_landmarks", tuple),
     "VIEW_FRONTAL_MAX_DEG": ("view_frontal_max_deg", float),
     "VIEW_SAGITTAL_MIN_DEG": ("view_sagittal_min_deg", float),
     "FORCE_CONTACT_THRESHOLD_N": ("force_contact_threshold_n", float),
@@ -66,7 +67,7 @@ class PipelineConfig:
     butterworth_cutoff_hz: float
     kfmax_window_ms: int
     resample_points: int
-    required_lower_limb_landmarks: tuple[int, ...]
+    required_landmarks: tuple[int, ...]
     view_frontal_max_deg: float
     view_sagittal_min_deg: float
     force_contact_threshold_n: float
@@ -91,17 +92,6 @@ class PipelineConfig:
         n = self.butterworth_design_order
         return (2 ** (1 / FILTFILT_PASSES) - 1) ** (1 / (2 * n))
 
-    @property
-    def butterworth_design_cutoff_hz(self) -> float:
-        """Per-pass design cutoff = effective cutoff / C (~14.96 Hz for 12 Hz).
-
-        Winter's analogue form. It is exact only when the cutoff is far below
-        Nyquist; for a digital filter designed with scipy.signal.butter use
-        butterworth_design_cutoff_hz_at(fs), which accounts for the bilinear
-        transform's frequency warping.
-        """
-        return self.butterworth_cutoff_hz / self.butterworth_correction_factor
-
     def butterworth_design_cutoff_hz_at(self, fs_hz: float) -> float:
         """Per-pass design cutoff that puts the dual-pass -3 dB point exactly at the
         effective cutoff for a digital filter sampled at fs_hz.
@@ -110,7 +100,11 @@ class PipelineConfig:
         |H|^2 = 1 / (1 + (tan(pi f / fs) / tan(pi fd / fs))^(2N)). Solving the
         dual-pass -3 dB condition at f = cutoff gives
         fd = fs / pi * atan(tan(pi * cutoff / fs) / C).
-        At 60 fps this is ~14.05 Hz, not 14.96 Hz.
+
+        This is the only design cutoff the pipeline exposes. Winter's analogue form
+        (cutoff / C, ~14.96 Hz) ignores the warping and puts the -3 dB point above
+        the effective cutoff at video frame rates: at 60 fps the right value is
+        ~14.05 Hz. The two agree only far below Nyquist.
         """
         if fs_hz <= 2 * self.butterworth_cutoff_hz:
             raise ValueError(
