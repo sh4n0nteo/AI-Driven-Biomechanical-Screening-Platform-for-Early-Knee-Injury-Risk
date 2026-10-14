@@ -264,9 +264,17 @@ def select_videos(videos: pd.DataFrame, cameras: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out).sort_values(["subject_id", "trial_id", "role"]).reset_index(drop=True)
 
 
-def landmark_path(root: Path, subject: str, trial: str, camera: str, filtered: bool) -> Path:
-    """INTERIM/landmarks/<subject>_<trial>_<cam>[_filtered].parquet"""
-    suffix = "_filtered" if filtered else ""
+def landmark_path(
+    root: Path, subject: str, trial: str, camera: str, filtered: bool, gate: str = "spec"
+) -> Path:
+    """INTERIM/landmarks/<subject>_<trial>_<cam>[_filtered|_filtered_perview].parquet
+
+    gate "spec": the original single landmark set (T13a files, kept as that record).
+    gate "per_view": D-009's per-view set, the primary gate from P3.
+    """
+    if gate not in ("spec", "per_view"):
+        raise ValueError(f"gate must be 'spec' or 'per_view', got {gate!r}")
+    suffix = ("_filtered_perview" if gate == "per_view" else "_filtered") if filtered else ""
     return root / "landmarks" / f"{subject}_{trial}_{camera}{suffix}.parquet"
 
 
