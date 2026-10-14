@@ -43,8 +43,44 @@ IC timing error matters directly for labels and features: at ~500–800°/s knee
 velocity during landing, 30 ms of IC lag is about 15–25° of knee-flexion error at IC, enough to
 flip LESS item 1 (knee flexion < 30° at IC). Labels (D-001) therefore use force-plate IC.
 
+## Verdict (2026-10-14, T13b, recorded by the project owner)
+**The impact detector (candidate iii: peak upward acceleration of the ankle within the D-010
+descent window) becomes the IC spec.** Evidence (`ml/spikes/2026-10-14-kinematics-events/`),
+against force-plate IC, % of feet within ±2 frames after LOSO bias correction:
+
+| Input | (i) CP1 velocity | (ii) app ground tolerance | **(iii) impact** |
+|---|---|---|---|
+| BlazePose frontal, D-011 clock-corrected (17 trials, 34 feet) | 38.2 % | 20.0 % (4 feet failed) | **100 %** (±1 frame: 73.5 %) |
+| Mocap ankle markers, the floor (54 trials, 108 feet) | 81.5 % | n/a | **99.1 %** |
+| BlazePose frontal, uncorrected (pre-registered; video off the mocap clock) | 33.3 % | 19.6 % | 25.9 % |
+
+- **Left/right contact offset** (clock-free, uncorrected, 54 trials): impact is within one frame
+  in 83 % of trials, the app rule in 63 %, CP1 velocity in 30 %.
+- The pre-registered rule ("highest corrected % within ±2 frames on BlazePose frontal") picked
+  CP1 velocity on the uncorrected data. That ranking rested on the dataset's clock error (D-011);
+  on clock-corrected data the same rule picks impact.
+- **G0 row 2 (≥ 90 % within ±2 frames): PASS** on the 17 clock-corrected trials. It can't be
+  tested on the other 37 (`OFFSET_UNRESOLVED`).
+- **Bias correction:** the impact detector's LOSO offset on clock-corrected video is 0 frames.
+  The correction covers a constant offset only. Per this decision it is estimated on training
+  folds, never on evaluation folds (RULES.md rule 8).
+
+**Open item (not explained):** raw, the impact detector is +1.1 ms against the plates on
+clock-corrected video but +38 ms on mocap ankle markers (about 2 frames apart).
+- Candidate causes: the BlazePose ankle decelerates earlier than the lateral-malleolus marker
+  (different points, both filtered alike), or the D-011 offsets carry about 2 frames of bias.
+- The offsets agree with the independent IK-based lags to −0.27 frames (median), which argues
+  against the second.
+- A constant difference of this kind is what the LOSO bias correction absorbs. It affects
+  deployment only if it is not constant across people or cameras.
+
+**Consequence for the app:** its ground-position detector (candidate ii) is not the spec and
+can land on the rebound (D-010). The app adopts the impact detector, with the D-010 descent
+window, in an app session.
+
 ## What it invalidates
-Ch3 §3.4.2 (if the position method wins).
+Ch3 §3.4.2: the CP1 velocity zero-crossing is replaced by the impact (peak deceleration)
+detector. The app's `detectLandingEvents` ground-tolerance rule is replaced too.
 
 ## Thesis sections to update
 Ch3 §3.4.2.

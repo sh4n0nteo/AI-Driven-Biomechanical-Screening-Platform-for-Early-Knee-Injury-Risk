@@ -353,3 +353,19 @@ rotation r 0.29 (unusable).
   reference definition's: IK knee vs the 3-marker knee is +4.3°.
 - Event timing after correction is excellent with the impact detector. D-004's choice can be
   made on these 17 trials, but it is a small sample.
+
+## What the unresolved offsets do and don't affect
+The offset estimator (D-011) is final as pre-registered and is not changed. The 37
+`OFFSET_UNRESOLVED` trials matter only where video is compared with mocap or force plates
+**at an instant**:
+
+| Use | Trials | Needs D-011? | Why |
+|---|---|---|---|
+| **RQ2, instant-level video vs mocap** (IC vs plates, angles at IC / KFmax, waveforms against the reference) | **17** (11 resolved + 6 imprecise, kept and flagged; 7 subjects) | Yes | Both sides must refer to the same instant, and the avi is off the mocap clock per trial |
+| **Labels** (LESS rules on mocap kinematics, IC from force plates; D-001) | **all 60** mocap trials (10 subjects, incl. subject 6) | No | Mocap and force plates share one clock; no video is involved |
+| **Classifier inputs** (BlazePose features at the video's own detected IC and KFmax) | **all 54** video trials (9 subjects), subject to the CP1 inclusion rule (per-view gate: 51 / 54 two-view, 54 / 54 single-view) | No | Everything is timed on the video's own clock, as in deployment |
+
+Pairing a trial's label with its features needs only the trial identity, never a shared time
+axis. One consequence to carry forward: any detector bias correction that is estimated against
+force plates (D-004) can only be estimated on the 17 synced trials. For the impact detector
+that LOSO offset was 0 frames.
