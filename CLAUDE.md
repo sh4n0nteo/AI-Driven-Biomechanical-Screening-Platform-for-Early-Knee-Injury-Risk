@@ -16,9 +16,10 @@ code changes. If a request would break a rule below, stop and say so.
 
 ## Non-negotiables
 1. Deployment is fully client-side: no backend, nothing leaves the browser.
-2. Output = agreement with LESS-derived labels. Never write "predict(s) injury",
-   "diagnose", or "will get injured" in code, comments, UI strings, plots or reports.
-   Use "flag", "risk-flagging", "agreement with LESS".
+2. Output = agreement with mocap-rule LESS (D-015). Never write "predict(s) injury",
+   "diagnose", "will get injured", or claim agreement with rater-scored LESS, in code,
+   comments, UI strings, plots or reports. Use "flag", "risk-flagging", "agreement with
+   mocap-rule LESS".
 3. Public data only. Never write code that records, uploads or persists participant
    video.
 4. The rule-based LESS baseline and its evaluation code are built and frozen before any
