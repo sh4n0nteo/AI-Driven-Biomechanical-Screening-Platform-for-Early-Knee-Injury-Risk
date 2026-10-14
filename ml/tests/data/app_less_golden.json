@@ -1,0 +1,1327 @@
+{
+ "$comment": "Golden vectors for aclscreen.labels.less_rules: inputs hand-made LandingKinematics fields, outputs from the REAL Dart scoreLess (scratch copy of app/, flutter test, harness ml/tests/dart/less_golden_test.dart). Regenerate with ml/tests/data/make_app_less_golden.py if any file in 'sha256' changes.",
+ "flutter": "Flutter 3.47.7 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git",
+ "sha256": {
+  "app/lib/domain/less.dart": "a1a90c75bf039a60c1ea86a292028222f493c482e3dcadf70571876cdbebf6ec",
+  "app/lib/domain/less_rules.dart": "36f52df455584bad78765f36be322cf3917972e21a0868f096f908259d8bc194",
+  "app/lib/domain/features.dart": "16dc4191b3c8b15e4668071b653d8e977befb1361589fa3fcc2dd362674e050a",
+  "shared/less_rules.json": "fa0c949ab4f8e22f0b4305622a63c8e9aff2ef2da393337a3ec8cabdd50c537a",
+  "ml/tests/dart/less_golden_test.dart": "290e26724586ecbdc891e2418b2d1d7c7a06dcf08a010cb3c45911e72e4647e7"
+ },
+ "cases": {
+  "clean": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "score": 0
+   }
+  },
+  "at_thresholds": {
+   "input": {
+    "ic_time_s": {
+     "L": 0.0,
+     "R": 0.02
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 30.0,
+     "R": 30.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 75.0,
+     "R": 75.0
+    },
+    "hip_flexion_ic": {
+     "L": 30.0,
+     "R": 30.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 30.0,
+     "R": 30.0
+    },
+    "trunk_flexion_ic": 10.0,
+    "trunk_flexion_kfmax": 10.0,
+    "foot_angle_ic": {
+     "L": 5.0,
+     "R": 5.0
+    },
+    "knee_medial_offset_ic": {
+     "L": 0.1,
+     "R": 0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.1,
+     "R": 0.1
+    },
+    "trunk_lateral_ic": 7.0,
+    "stance_width_ic": 1.2,
+    "foot_progression_ic": {
+     "L": 30.0,
+     "R": 30.0
+    },
+    "foot_progression_max": {
+     "L": 30.0,
+     "R": 30.0
+    },
+    "foot_progression_min": {
+     "L": 30.0,
+     "R": 30.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 1,
+    "3": 1,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 1,
+    "14": 1,
+    "15": 0,
+    "16": 2,
+    "17": 1,
+    "score": 7
+   }
+  },
+  "just_past_thresholds": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.021
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 29.9,
+     "R": 29.9
+    },
+    "knee_flexion_kfmax": {
+     "L": 74.8,
+     "R": 74.8
+    },
+    "hip_flexion_ic": {
+     "L": 30.1,
+     "R": 30.1
+    },
+    "hip_flexion_kfmax": {
+     "L": 30.2,
+     "R": 30.2
+    },
+    "trunk_flexion_ic": 10.1,
+    "trunk_flexion_kfmax": 10.2,
+    "foot_angle_ic": {
+     "L": 4.9,
+     "R": 4.9
+    },
+    "knee_medial_offset_ic": {
+     "L": 0.11,
+     "R": 0.11
+    },
+    "knee_medial_offset_max": {
+     "L": 0.11,
+     "R": 0.11
+    },
+    "trunk_lateral_ic": 7.1,
+    "stance_width_ic": 1.21,
+    "foot_progression_ic": {
+     "L": 30.1,
+     "R": 30.1
+    },
+    "foot_progression_max": {
+     "L": 30.1,
+     "R": 30.1
+    },
+    "foot_progression_min": {
+     "L": 30.1,
+     "R": 30.1
+    }
+   },
+   "dart_output": {
+    "1": 1,
+    "2": 0,
+    "3": 0,
+    "4": 1,
+    "5": 1,
+    "6": 1,
+    "7": 1,
+    "8": 0,
+    "9": 1,
+    "10": 0,
+    "11": 1,
+    "12": 1,
+    "13": 0,
+    "14": 0,
+    "15": 1,
+    "16": 2,
+    "17": 2,
+    "score": 13
+   }
+  },
+  "narrow_toe_in": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 0.79,
+    "foot_progression_ic": {
+     "L": -30.1,
+     "R": -30.1
+    },
+    "foot_progression_max": {
+     "L": -30.1,
+     "R": -30.1
+    },
+    "foot_progression_min": {
+     "L": -30.1,
+     "R": -30.1
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 1,
+    "9": 0,
+    "10": 1,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 1,
+    "score": 3
+   }
+  },
+  "narrow_at_threshold": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 0.8,
+    "foot_progression_ic": {
+     "L": -30.0,
+     "R": -30.0
+    },
+    "foot_progression_max": {
+     "L": -30.0,
+     "R": -30.0
+    },
+    "foot_progression_min": {
+     "L": -30.0,
+     "R": -30.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "score": 0
+   }
+  },
+  "joint_average": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 85.0,
+     "R": 85.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 1,
+    "17": 1,
+    "score": 2
+   }
+  },
+  "joint_stiff_no_frontal": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 74.0,
+     "R": 74.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 20.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "15": 0,
+    "16": 2,
+    "17": 1,
+    "score": 6
+   }
+  },
+  "joint_stiff_with_lean": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 74.0,
+     "R": 74.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 20.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 8.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 1,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "15": 0,
+    "16": 2,
+    "17": 2,
+    "score": 8
+   }
+  },
+  "soft_with_lean": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 8.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 1,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 1,
+    "score": 2
+   }
+  },
+  "contact_pattern_differs": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 10.0,
+     "R": 2.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 1,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 1,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "score": 2
+   }
+  },
+  "frontal_unknown_17_missing": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": null,
+     "R": null
+    },
+    "knee_medial_offset_max": {
+     "L": null,
+     "R": null
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": null,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": null,
+    "16": 0,
+    "17": null,
+    "score": 0
+   }
+  },
+  "joint_unknown_large_motion": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": null,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.3,
+     "R": 0.3
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": null,
+    "15": 1,
+    "16": null,
+    "17": 2,
+    "score": 3
+   }
+  },
+  "no_sagittal_at_ic": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": null,
+     "R": null
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": null,
+     "R": null
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": null,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": null,
+     "R": null
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": null,
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": null,
+    "13": null,
+    "14": null,
+    "15": 0,
+    "16": null,
+    "17": null,
+    "score": 0
+   }
+  },
+  "no_ic_times": {
+   "input": {
+    "ic_time_s": {
+     "L": null,
+     "R": null
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": null,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "score": 0
+   }
+  },
+  "left_knee_missing": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": null,
+     "R": 25.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": null,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": null,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": null,
+    "17": null,
+    "score": 0
+   }
+  },
+  "near_leg_right_only": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": null,
+     "R": 25.0
+    },
+    "knee_flexion_kfmax": {
+     "L": null,
+     "R": 60.0
+    },
+    "hip_flexion_ic": {
+     "L": null,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": null,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": null,
+     "R": 2.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_min": {
+     "L": 10.0,
+     "R": 10.0
+    }
+   },
+   "dart_output": {
+    "1": null,
+    "2": null,
+    "3": 0,
+    "4": null,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": null,
+    "13": null,
+    "14": 0,
+    "15": 0,
+    "16": null,
+    "17": null,
+    "score": 0
+   }
+  },
+  "toe_out_after_ic": {
+   "input": {
+    "ic_time_s": {
+     "L": 1.0,
+     "R": 1.005
+    },
+    "kfmax_time_s": {
+     "L": 1.2,
+     "R": 1.2
+    },
+    "knee_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "knee_flexion_kfmax": {
+     "L": 115.0,
+     "R": 115.0
+    },
+    "hip_flexion_ic": {
+     "L": 40.0,
+     "R": 40.0
+    },
+    "hip_flexion_kfmax": {
+     "L": 80.0,
+     "R": 80.0
+    },
+    "trunk_flexion_ic": 20.0,
+    "trunk_flexion_kfmax": 40.0,
+    "foot_angle_ic": {
+     "L": 15.0,
+     "R": 15.0
+    },
+    "knee_medial_offset_ic": {
+     "L": -0.1,
+     "R": -0.1
+    },
+    "knee_medial_offset_max": {
+     "L": 0.05,
+     "R": 0.05
+    },
+    "trunk_lateral_ic": 2.0,
+    "stance_width_ic": 1.0,
+    "foot_progression_ic": {
+     "L": 10.0,
+     "R": 10.0
+    },
+    "foot_progression_max": {
+     "L": 35.0,
+     "R": 35.0
+    },
+    "foot_progression_min": {
+     "L": -31.0,
+     "R": -31.0
+    }
+   },
+   "dart_output": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0,
+    "5": 0,
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0,
+    "10": 0,
+    "11": 0,
+    "12": 0,
+    "13": 0,
+    "14": 0,
+    "15": 0,
+    "16": 0,
+    "17": 0,
+    "score": 0
+   }
+  }
+ },
+ "port_differs": {
+  "left_knee_missing": {
+   "1": 1,
+   "12": 0,
+   "16": 0,
+   "17": 0
+  },
+  "near_leg_right_only": {
+   "1": 1,
+   "2": 0,
+   "4": 1,
+   "12": 1,
+   "13": 0,
+   "16": 1,
+   "17": 1
+  },
+  "toe_out_after_ic": {
+   "9": 1,
+   "10": 1,
+   "17": 1
+  }
+ }
+}

@@ -101,6 +101,22 @@ def trunk_flexion(
     return signed_angle_from(_arr(shoulder_mid) - _arr(hip_mid), up, forward)
 
 
+def foot_angle(rear: ArrayLike, toe: ArrayLike, up: ArrayLike, forward: ArrayLike):
+    """Foot angle below horizontal in the sagittal plane, degrees, + = toe LOWER than the rear
+    foot (plantar flexed: a toe-first landing; LESS items 4 and 11).
+
+    Port of the app's footAngle (kinematics.dart: atan2(v.y, |v.x|) on heel -> foot index in
+    the side image, image y DOWN). Here v = toe - rear; down = -(v . up); horizontal =
+    |v . forward|, so the direction of travel does not change the sign. Image: up = IMAGE_UP,
+    forward = (1, 0). Mocap: rear = calcaneus, toe = toe marker, up = .trc +Y, forward = the
+    pelvis facing direction (D-008).
+    """
+    v = _arr(toe) - _arr(rear)
+    down, horiz = -np.sum(v * _arr(up), axis=-1), np.abs(np.sum(v * _arr(forward), axis=-1))
+    _norm(np.stack([down, horiz], axis=-1), "foot segment in the sagittal plane")
+    return np.degrees(np.arctan2(down, horiz))
+
+
 # ---------------------------------------------------------------- frontal
 
 # Frontal measures take points already expressed in a 2D frontal frame: column 0 = position
