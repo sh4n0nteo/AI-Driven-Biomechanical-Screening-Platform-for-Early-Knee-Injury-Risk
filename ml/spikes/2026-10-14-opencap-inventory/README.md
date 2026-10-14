@@ -211,6 +211,38 @@ Nothing was adjusted. Reading it:
 - The keypoints are in OpenCap's time base. That this alignment equals the `_syncdWithMocap.avi`
   frame timing (frame i ↔ i / 60 s) is assumed, supported by matching durations (0–13 ms).
 
+### Sync offset or keypoint noise?
+A real sync offset belongs to a session (one per subject), so it would show up as the same
+per-subject shift in every keypoint set. Noise from the keypoints differs between sets.
+
+Median `sync_residual` per subject (ms, both feet, 12 per cell):
+
+| Subject | HRNet | OpenPose_default | OpenPose_highAccuracy |
+|---|---|---|---|
+| subject2 | 9.1 | −0.6 | 2.8 |
+| subject3 | 8.7 | 27.7 | 4.2 |
+| subject4 | 4.9 | 28.9 | −0.2 |
+| subject5 | 6.5 | 13.3 | −6.8 |
+| subject6 | 5.2 | 14.2 | 2.4 |
+| subject7 | 2.4 | 15.3 | −0.3 |
+| subject8 | 6.4 | 18.9 | 2.2 |
+| subject9 | 12.3 | 5.9 | 3.8 |
+| subject10 | 11.5 | 5.8 | 10.8 |
+| subject11 | 12.7 | 0.4 | −2.4 |
+
+- **Subject medians don't agree across keypoint sets.** Spearman ρ between sets: HRNet vs
+  OpenPose_default −0.72, HRNet vs OpenPose_highAccuracy 0.32, OpenPose_default vs
+  OpenPose_highAccuracy −0.08. A per-session offset would make these strongly positive.
+- **Large per-foot residuals (> 30 ms) are set-specific.** Per-foot ρ between sets is 0.02–0.37.
+  Of the 30 feet above 30 ms in any set, most exceed it in one set only (e.g. subject 9 DJAsym1 L:
+  +89 HRNet, −69 OpenPose_default, +14 OpenPose_highAccuracy). Subject 10's right foot in the
+  three DJAsym trials is the only case above 20 ms in all three sets.
+- **Verdict: keypoint noise, not a sync offset.** No subject shows a shift of one frame or more
+  that is consistent across sets. Subject 10 is the only candidate for a small consistent shift
+  (+6 to +12 ms in all three, under one frame), worth a look but not actionable. Each set's
+  overall bias (HRNet +7, OpenPose_default +12, OpenPose_highAccuracy +2 ms median) is a property
+  of that keypoint model's landing trajectory, not of the session clock.
+
 ### Contact-detector error vs force-plate IC (input for D-004)
 The deployed app has no force plate, so a detector's error is measured against **force-plate IC
 (true contact)**, not against the marker control. The control is shown alongside as the floor:
