@@ -148,3 +148,10 @@ def test_analogue_design_cutoff_would_drift_at_video_frame_rates():
 def test_cutoff_above_nyquist_is_rejected():
     with pytest.raises(ValueError, match="Nyquist"):
         PIPELINE.butterworth_design_cutoff_hz_at(2 * PIPELINE.butterworth_cutoff_hz)
+
+
+def test_unknown_padtype_raises(tmp_path, pipeline_json):
+    bad = copy.deepcopy(pipeline_json)
+    bad["constants"]["BUTTERWORTH_PADTYPE"]["value"] = "gust"
+    with pytest.raises(ConfigError, match="PADTYPE"):
+        load_pipeline_config(write(tmp_path, bad))

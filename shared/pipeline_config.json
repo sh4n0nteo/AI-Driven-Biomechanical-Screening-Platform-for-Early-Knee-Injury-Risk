@@ -38,6 +38,12 @@
       "source": "cp1-proposal",
       "$comment": "EFFECTIVE -3 dB cutoff of the dual-pass filter (Winter 2009 convention). Running a filter twice lowers its cutoff, so each pass is designed higher. Correction factor C = (2^(1/n_passes) - 1)^(1/(2 * per-pass order)) = (2^(1/2) - 1)^(1/4) ~ 0.802. Winter's analogue form 12 / C (~14.96 Hz) is NOT used: a digital filter warps frequencies, so the per-pass design cutoff depends on the sample rate, fd = fs / pi * atan(tan(pi * 12 / fs) / C) (~14.05 Hz at 60 fps, ~14.60 Hz at 100 Hz). Always obtain it from config.py: PIPELINE.butterworth_design_cutoff_hz_at(fs)."
     },
+    "BUTTERWORTH_PADTYPE": {
+      "value": "odd",
+      "unit": null,
+      "source": "operational",
+      "$comment": "Edge handling of the zero-lag filter, stated explicitly so the Python and Dart implementations match and no library default is relied on. (1) Pad each end with padlen = 3 * (per-pass order + 1) samples = 3 * max(len(a), len(b)) = 9 for 2nd-order passes (scipy's default rule, not MATLAB's 3 * (nfilt - 1)). The signal must be longer than padlen. (2) 'odd' extension: the padded sample at distance k beyond an end is 2 * x_end - x_(end -/+ k), a point reflection about the end sample. (3) Each pass (forward, then backward over the reversed output) starts from steady-state initial conditions, zi = lfilter_zi(b, a) * (first sample of that pass's input) (scipy method='pad'). (4) After both passes, padlen samples are removed from each end. Implemented in ml/src/aclscreen/kinematics/filtering.py."
+    },
     "KFMAX_WINDOW_MS": {
       "value": 400,
       "unit": "ms",

@@ -34,6 +34,8 @@ SOURCES = frozenset({"published", "cp1-proposal", "operational"})
 # A zero-lag filter (scipy.signal.filtfilt) runs the same filter forward and
 # backward: two passes by definition, not a tunable.
 FILTFILT_PASSES = 2
+# Edge extensions scipy.signal.filtfilt supports (None = no padding is not allowed).
+FILTFILT_PADTYPES = frozenset({"odd", "even", "constant"})
 
 # JSON constant name -> (dataclass field, expected Python type).
 _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
@@ -43,6 +45,7 @@ _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
     "MAX_GAP_FRAMES": ("max_gap_frames", int),
     "BUTTERWORTH_EFFECTIVE_ORDER": ("butterworth_effective_order", int),
     "BUTTERWORTH_CUTOFF_HZ": ("butterworth_cutoff_hz", float),
+    "BUTTERWORTH_PADTYPE": ("butterworth_padtype", str),
     "KFMAX_WINDOW_MS": ("kfmax_window_ms", int),
     "RESAMPLE_POINTS": ("resample_points", int),
     "REQUIRED_LANDMARKS": ("required_landmarks", tuple),
@@ -65,6 +68,7 @@ class PipelineConfig:
     max_gap_frames: int
     butterworth_effective_order: int
     butterworth_cutoff_hz: float
+    butterworth_padtype: str
     kfmax_window_ms: int
     resample_points: int
     required_landmarks: tuple[int, ...]
@@ -78,6 +82,17 @@ class PipelineConfig:
     def butterworth_design_order(self) -> int:
         """Order of each pass: the effective order is split across the filtfilt passes."""
         return self.butterworth_effective_order // FILTFILT_PASSES
+
+    @property
+    def butterworth_padlen(self) -> int:
+        """Samples of padding added at EACH end before filtfilt: 3 * (per-pass order + 1).
+
+        A Butterworth low-pass of order N has N + 1 coefficients in both b and a,
+        so this is 3 * max(len(a), len(b)), scipy's default (not MATLAB's
+        3 * (nfilt - 1)). Passed explicitly so a scipy default change cannot
+        silently change the output, and so the Dart port copies a stated rule.
+        """
+        return 3 * (self.butterworth_design_order + 1)
 
     @property
     def butterworth_correction_factor(self) -> float:
@@ -141,6 +156,10 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 
 def _coerce(name: str, value: Any, expected: type) -> Any:
+    if expected is str:
+        if not isinstance(value, str):
+            raise ConfigError(f"{name}: expected a string, got {value!r}")
+        return value
     if expected is tuple:
         if not isinstance(value, list) or not all(isinstance(v, int) for v in value):
             raise ConfigError(f"{name}: expected a list of integers, got {value!r}")
@@ -189,6 +208,8 @@ def load_pipeline_config(path: Path = PIPELINE_CONFIG_PATH) -> PipelineConfig:
     )
     if cfg.butterworth_effective_order % FILTFILT_PASSES:
         raise ConfigError("BUTTERWORTH_EFFECTIVE_ORDER must be even (split across filtfilt passes)")
+    if cfg.butterworth_padtype not in FILTFILT_PADTYPES:
+        raise ConfigError(f"BUTTERWORTH_PADTYPE must be one of {sorted(FILTFILT_PADTYPES)}")
     if not cfg.view_frontal_max_deg < cfg.view_sagittal_min_deg:
         raise ConfigError("VIEW_FRONTAL_MAX_DEG must be below VIEW_SAGITTAL_MIN_DEG")
     return cfg
