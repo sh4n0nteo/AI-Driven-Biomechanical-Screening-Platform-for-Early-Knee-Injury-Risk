@@ -8,14 +8,20 @@ import 'surfaces.dart';
 
 /// Visual tone of a screening outcome. Kept in the design system (not the
 /// domain) so components stay independent of domain types; features map
-/// domain verdicts onto these.
-enum RiskTone { elevated, typical, insufficient }
+/// domain score states onto these (D-018): above the cut-off = elevated,
+/// below = typical.
+enum RiskTone { elevated, typical, inconclusive, checklistOnly, insufficient }
 
 /// The colour + icon + label triple for a tone (WCAG 1.4.1: never colour alone).
 ///
-/// Only [RiskTone.elevated] carries a hue. "Not flagged" and "unable to
-/// assess" are neutral and differ by glyph shape (check vs dashed circle) and
-/// by the dashed outline, the way a lab report leaves normal values unmarked.
+/// Only [RiskTone.elevated] carries a hue. The four neutral tones differ by
+/// glyph shape and by how the large block is drawn, so each survives
+/// greyscale:
+///
+/// - typical: solid neutral fill, no outline, check glyph;
+/// - inconclusive: no fill, heavy 2 px solid outline, two-way arrow glyph;
+/// - checklist only: no fill, hairline outline, list glyph, secondary text;
+/// - insufficient: no fill, dashed outline, dashed-circle glyph.
 @immutable
 class RiskStyle {
   const RiskStyle({
@@ -23,6 +29,7 @@ class RiskStyle {
     required this.solidFill,
     required this.onSolid,
     required this.dashed,
+    required this.outlineWidth,
     required this.icon,
     required this.shortLabel,
     required this.longLabel,
@@ -36,24 +43,47 @@ class RiskStyle {
         solidFill: p.elevatedSolid,
         onSolid: p.onElevatedSolid,
         dashed: false,
+        outlineWidth: 0,
         icon: AppIcons.elevated,
-        shortLabel: S.toneElevatedShort,
-        longLabel: S.verdictElevated,
+        shortLabel: S.toneAboveShort,
+        longLabel: S.stateAbove,
       ),
       RiskTone.typical => RiskStyle(
         mark: p.textPrimary,
         solidFill: p.subtle,
         onSolid: p.textPrimary,
         dashed: false,
+        outlineWidth: 0,
         icon: AppIcons.typical,
-        shortLabel: S.toneTypicalShort,
-        longLabel: S.verdictTypical,
+        shortLabel: S.toneBelowShort,
+        longLabel: S.stateBelow,
+      ),
+      RiskTone.inconclusive => RiskStyle(
+        mark: p.textPrimary,
+        solidFill: p.bg,
+        onSolid: p.textPrimary,
+        dashed: false,
+        outlineWidth: 2,
+        icon: AppIcons.inconclusive,
+        shortLabel: S.toneInconclusiveShort,
+        longLabel: S.stateInconclusive,
+      ),
+      RiskTone.checklistOnly => RiskStyle(
+        mark: p.textSecondary,
+        solidFill: p.bg,
+        onSolid: p.textSecondary,
+        dashed: false,
+        outlineWidth: Borders.hairline,
+        icon: AppIcons.checklistOnly,
+        shortLabel: S.toneChecklistOnlyShort,
+        longLabel: S.stateChecklistOnly,
       ),
       RiskTone.insufficient => RiskStyle(
         mark: p.textSecondary,
         solidFill: p.bg,
         onSolid: p.textSecondary,
         dashed: true,
+        outlineWidth: 0,
         icon: AppIcons.insufficient,
         shortLabel: S.toneInsufficientShort,
         longLabel: S.verdictInsufficient,
@@ -70,6 +100,10 @@ class RiskStyle {
   /// Text and glyph colour on [solidFill].
   final Color onSolid;
   final bool dashed;
+
+  /// Solid outline of the large block (0 = none). Inconclusive is the only
+  /// tone with a heavy outline; its colour is [onSolid].
+  final double outlineWidth;
   final IconData icon;
   final String shortLabel;
   final String longLabel;
@@ -81,8 +115,7 @@ enum VerdictBadgeSize { small, medium, large }
 ///
 /// - small / medium: neutral outlined container, the state glyph in its
 ///   colour, the label in primary text (a status marker, as in table rows).
-/// - large: the verdict block. Elevated is a solid fill with white text;
-///   not flagged is a quiet neutral fill; unable to assess is a dashed outline.
+/// - large: the result block, drawn per [RiskStyle] (fill, outline, dash).
 class VerdictBadge extends StatelessWidget {
   const VerdictBadge({super.key, required this.tone, this.size = VerdictBadgeSize.medium, this.label});
 
@@ -124,9 +157,19 @@ class VerdictBadge extends StatelessWidget {
     };
 
     final glyph = large ? s.onSolid : s.mark;
-    final textColor = large ? s.onSolid : (tone == RiskTone.insufficient ? p.textSecondary : p.textPrimary);
+    final muted = tone == RiskTone.insufficient || tone == RiskTone.checklistOnly;
+    final textColor = large ? s.onSolid : (muted ? p.textSecondary : p.textPrimary);
     final fill = large ? s.solidFill : Colors.transparent;
-    final outline = s.dashed ? null : (large ? null : Border.all(color: p.border));
+    final outline = s.dashed
+        ? null
+        : large
+        ? (s.outlineWidth > 0
+              ? Border.all(
+                  color: tone == RiskTone.checklistOnly ? p.border : s.onSolid,
+                  width: s.outlineWidth,
+                )
+              : null)
+        : Border.all(color: p.border);
 
     final row = Row(
       mainAxisSize: MainAxisSize.min,
@@ -137,7 +180,8 @@ class VerdictBadge extends StatelessWidget {
           child: Text(
             text,
             style: style.copyWith(color: textColor),
-            overflow: TextOverflow.ellipsis,
+            // The large block is the result itself: wrap, never cut it short.
+            overflow: large ? null : TextOverflow.ellipsis,
           ),
         ),
       ],
@@ -160,68 +204,5 @@ class VerdictBadge extends StatelessWidget {
             )
           : box,
     );
-  }
-}
-
-enum ConfidenceLevel { low, moderate, high }
-
-/// Three-segment confidence meter. Always labelled "Confidence: X" so it is
-/// never read as a risk level; the exact calibrated score lives in the tooltip
-/// because two decimals of a mock score would be false precision.
-class ConfidenceMeter extends StatelessWidget {
-  const ConfidenceMeter({super.key, required this.level, this.scoreTooltip});
-
-  final ConfidenceLevel level;
-  final String? scoreTooltip;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final label = switch (level) {
-      ConfidenceLevel.low => S.confidenceLow,
-      ConfidenceLevel.moderate => S.confidenceModerate,
-      ConfidenceLevel.high => S.confidenceHigh,
-    };
-    final filled = level.index + 1;
-    final meter = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 3; i++) ...[
-          if (i > 0) const SizedBox(width: 3),
-          Container(
-            width: 14,
-            height: 6,
-            decoration: BoxDecoration(
-              color: i < filled ? p.textPrimary : p.border,
-              borderRadius: BorderRadius.circular(Radii.mark),
-            ),
-          ),
-        ],
-        const SizedBox(width: Space.x2),
-        Flexible(
-          child: Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${S.confidence}: ',
-                  style: TextStyle(color: p.textSecondary),
-                ),
-                TextSpan(
-                  text: label,
-                  style: TextStyle(color: p.textPrimary, fontWeight: TypeScale.medium),
-                ),
-              ],
-            ),
-            style: TypeScale.small,
-          ),
-        ),
-        if (scoreTooltip != null) ...[
-          const SizedBox(width: Space.x1),
-          Icon(AppIcons.info, size: 14, color: p.textSecondary),
-        ],
-      ],
-    );
-    final semantic = Semantics(label: S.confidenceLabel(label), excludeSemantics: true, child: meter);
-    return scoreTooltip == null ? semantic : Tooltip(message: scoreTooltip, child: semantic);
   }
 }

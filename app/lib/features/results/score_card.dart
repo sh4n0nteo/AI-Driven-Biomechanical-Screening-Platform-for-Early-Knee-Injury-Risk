@@ -5,8 +5,11 @@ import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 import '../shared/presentation.dart';
 
-class VerdictCard extends StatelessWidget {
-  const VerdictCard({super.key, required this.result});
+/// "Estimated mocap-rule LESS score" (D-018): the estimate on a 0..19 scale
+/// with its range and the cut-off, the state in words + icon + style, and how
+/// to read it. Single view shows the checklist-only state and no scale.
+class ScoreCard extends StatelessWidget {
+  const ScoreCard({super.key, required this.result});
 
   final ScreeningResult result;
 
@@ -14,62 +17,45 @@ class VerdictCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final r = result;
-    final less = r.explanation?.less;
-    final body = switch (r.verdict) {
-      Verdict.elevatedPattern => S.verdictElevatedBody,
-      Verdict.noElevatedPattern => S.verdictTypicalBody,
-      Verdict.unableToAssess => S.unableBody,
-    };
-    final score = r.risk.score;
-    final band = r.risk.band;
+    final s = r.score;
 
     return AppCard(
-      title: S.resultsVerdict,
+      title: S.scoreTitle,
+      subtitle: S.scoreSubtitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          VerdictBadge(tone: toneOf(r.verdict), size: VerdictBadgeSize.large),
+          if (s.hasEstimate) ...[
+            ScoreScale(
+              max: lessMaxScore,
+              estimate: s.estimate!,
+              lower: s.lower!,
+              upper: s.upper!,
+              cutoff: s.cutoff,
+              cutoffLabel: S.scaleCutoff(s.cutoff),
+              semanticLabel: S.scoreScaleLabel(
+                points(s.estimate!),
+                points(s.lower!),
+                points(s.upper!),
+                s.cutoff,
+              ),
+            ),
+            const SizedBox(height: Space.x3),
+            Text(scoreText(s), style: TypeScale.h2.tabular.copyWith(color: p.textPrimary)),
+            const SizedBox(height: Space.x3),
+          ],
+          VerdictBadge(tone: toneOf(r.state), size: VerdictBadgeSize.large),
           const SizedBox(height: Space.x4),
-          Text(body, style: TypeScale.body.copyWith(color: p.textPrimary)),
+          Text(stateBody(r.state), style: TypeScale.body.copyWith(color: p.textPrimary)),
           const SizedBox(height: Space.x4),
           Wrap(
             spacing: Space.x4,
             runSpacing: Space.x2,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              if (band != null && score != null)
-                ConfidenceMeter(
-                  level: levelOf(band),
-                  scoreTooltip: S.calibratedScoreTooltip(score.toStringAsFixed(2)),
-                ),
-              AppChip(label: S.captureName(r.config), icon: AppIcons.camera),
-            ],
+            children: [AppChip(label: S.captureName(r.config), icon: AppIcons.camera)],
           ),
-          if (r.checklistDisagrees) ...[
-            const SizedBox(height: Space.x3),
-            const Callout(icon: AppIcons.disagree, body: S.checklistDisagrees),
-          ],
           if (r.config == CaptureConfig.singleViewFrontal) ...[
             const SizedBox(height: Space.x3),
             const Callout(body: S.singleViewNote),
-          ],
-          if (less != null) ...[
-            const SizedBox(height: Space.x5),
-            Divider(color: p.border),
-            const SizedBox(height: Space.x4),
-            const SectionLabel(S.lessChecklist),
-            const SizedBox(height: Space.x1 + 2),
-            Text(
-              S.lessScoreLine(less.score),
-              style: TypeScale.bodyStrong.tabular.copyWith(color: p.textPrimary),
-            ),
-            if (less.isPartial)
-              Text(
-                S.lessMeasurableLine(less.measurableCount),
-                style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
-              ),
-            const SizedBox(height: 2),
-            Text(S.lessCutoffCitation, style: TypeScale.caption.copyWith(color: p.textSecondary)),
           ],
           const SizedBox(height: Space.x5),
           const _HowToRead(),
@@ -113,7 +99,16 @@ class _HowToReadState extends State<_HowToRead> {
           child: _open
               ? Padding(
                   padding: const EdgeInsets.fromLTRB(Space.x3, Space.x2, Space.x3, 0),
-                  child: Text(S.howToReadBody, style: TypeScale.small.copyWith(color: p.textSecondary)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final line in S.howToRead(ModelEval.current))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Space.x2),
+                          child: Text(line, style: TypeScale.small.copyWith(color: p.textSecondary)),
+                        ),
+                    ],
+                  ),
                 )
               : const SizedBox(width: double.infinity),
         ),

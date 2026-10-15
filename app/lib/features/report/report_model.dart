@@ -20,13 +20,13 @@ class ReportDriver {
   final String value;
   final String unit;
 
-  /// Signed contribution in logit units (positive = toward elevated).
+  /// Signed contribution in score points (positive = raises the estimate).
   final double attribution;
 
   /// |attribution| relative to the largest one (0..1), for the bar length.
   final double share;
 
-  bool get towardElevated => attribution > 0;
+  bool get raisesEstimate => attribution > 0;
 }
 
 class ReportLessRow {
@@ -69,9 +69,9 @@ class ReportModel {
     required this.trialName,
     required this.when,
     required this.isDemo,
-    required this.verdict,
-    required this.verdictLabel,
-    required this.verdictBody,
+    required this.state,
+    required this.resultLabel,
+    required this.resultBody,
     required this.facts,
     required this.notes,
     required this.drivers,
@@ -94,26 +94,20 @@ class ReportModel {
       trialName: trialLabel(r),
       when: dateTime(generatedAt),
       isDemo: r.provenance.isDemo,
-      verdict: r.verdict,
-      verdictLabel: switch (r.verdict) {
-        Verdict.elevatedPattern => S.verdictElevated,
-        Verdict.noElevatedPattern => S.verdictTypical,
-        Verdict.unableToAssess => S.verdictInsufficient,
-      },
-      verdictBody: switch (r.verdict) {
-        Verdict.elevatedPattern => S.verdictElevatedBody,
-        Verdict.noElevatedPattern => S.verdictTypicalBody,
-        Verdict.unableToAssess => noLanding ? S.failLandingBody : S.failQualityBody,
-      },
+      state: r.state,
+      resultLabel: stateLabel(r.state),
+      resultBody: r.state == ScoreState.unableToAssess
+          ? (noLanding ? S.failLandingBody : S.failQualityBody)
+          : stateBody(r.state),
       facts: [
-        if (r.risk.band case final band?) (S.confidence, bandLabel(band)),
+        if (r.score.hasEstimate) (S.reportEstimate, scoreText(r.score)),
         (S.captureLabel, S.captureName(r.config)),
-        if (less != null) (S.reportChecklist, S.lessScoreLine(less.score)),
+        if (less != null) (S.reportChecklist, S.checklistErrors(less.score)),
         if (less != null && less.isPartial) ('', S.lessMeasurableLine(less.measurableCount)),
       ],
       notes: [
+        if (less != null) S.checklistBias(checklistBiasFor(r.config)),
         if (less != null) S.lessCutoffCitation,
-        if (r.checklistDisagrees) S.checklistDisagrees,
         if (r.config == CaptureConfig.singleViewFrontal && less != null) S.singleViewNote,
       ],
       drivers: [
@@ -121,7 +115,7 @@ class ReportModel {
           () {
             final (value, unit) = formatFeature(a.observed.value, a.feature.unit);
             return ReportDriver(
-              sentence: S.driverSentence(a.feature, towardElevated: a.value > 0),
+              sentence: S.driverSentence(a.feature, raisesEstimate: a.value > 0),
               value: value,
               unit: unit,
               attribution: a.value,
@@ -141,7 +135,7 @@ class ReportModel {
               estimated: row.basis == MeasurementBasis.estimated && row.state != LessItemState.notMeasurable,
             ),
       ],
-      failure: r.verdict != Verdict.unableToAssess
+      failure: r.state != ScoreState.unableToAssess
           ? null
           : ReportFailure(
               title: noLanding ? S.failLandingTitle : S.failQualityTitle,
@@ -175,14 +169,15 @@ class ReportModel {
   final String trialName;
   final String when;
   final bool isDemo;
-  final Verdict verdict;
-  final String verdictLabel;
-  final String verdictBody;
+  final ScoreState state;
+  final String resultLabel;
+  final String resultBody;
 
-  /// Label-value pairs under the verdict (confidence, capture, LESS score).
+  /// Label-value pairs under the result (estimate and range, capture, video
+  /// checklist).
   final List<(String, String)> facts;
 
-  /// Sentences under the facts (cut-off citation, disagreement, single view).
+  /// Sentences under the facts (checklist bias, cut-off citation, single view).
   final List<String> notes;
   final List<ReportDriver> drivers;
   final List<ReportLessRow> lessRows;

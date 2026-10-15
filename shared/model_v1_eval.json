@@ -1,0 +1,39 @@
+{
+  "$comment": "Model v1 evaluation numbers the app displays (D-018). Copied from the README at source.path, results commit source.commit; app/test/policy/model_eval_parity_test.dart fails if they drift. Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
+  "version": "model-v1",
+  "source": {
+    "path": "ml/spikes/2026-10-15-model-v1/README.md",
+    "commit": "d3875c8"
+  },
+  "cutoff": 5,
+  "cohort": {
+    "subjects": 9,
+    "resamplings": 20,
+    "trialsLabelled": 60,
+    "trialsAtOrAboveCutoff": 5,
+    "modelTrialsAtOrAboveCutoff": 0
+  },
+  "models": {
+    "A0": { "maeMean": 1.14, "maeSd": 0.02, "iccMean": -0.05, "iccSd": 0.02 },
+    "A": { "maeMean": 2.64, "maeSd": 0, "iccMean": 0.12, "iccSd": 0 },
+    "Aprime": { "maeMean": 1.75, "maeSd": 0.08, "iccMean": 0.24, "iccSd": 0.02 },
+    "D": { "maeMean": 1.01, "maeSd": 0.05, "iccMean": 0.30, "iccSd": 0.08 }
+  },
+  "limitsOfAgreement": {
+    "model": "D",
+    "difference": "estimate - reference",
+    "bias": -0.05,
+    "lower": -2.47,
+    "upper": 2.38
+  },
+  "checklistBias": {
+    "$comment": "Model A (video checklist) Bland-Altman bias, checklist - reference. Positive = over-count.",
+    "twoView": 2.56,
+    "singleView": -0.33
+  },
+  "singleView": {
+    "estimateShown": false,
+    "maeD": 1.11,
+    "maeA0": 1.11
+  }
+}

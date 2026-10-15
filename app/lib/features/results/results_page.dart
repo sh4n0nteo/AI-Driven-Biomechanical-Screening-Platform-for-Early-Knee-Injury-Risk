@@ -9,13 +9,14 @@ import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 import '../shared/playback_controller.dart';
+import '../shared/presentation.dart';
 import 'curves_card.dart';
 import 'drivers_card.dart';
 import 'failure_card.dart';
 import 'less_card.dart';
 import 'player.dart';
 import 'quality_card.dart';
-import 'verdict_card.dart';
+import 'score_card.dart';
 
 class ResultsPage extends ConsumerWidget {
   const ResultsPage({super.key, required this.id});
@@ -72,9 +73,9 @@ class _ResultsViewState extends State<_ResultsView> {
     final events = r.events;
     final series = r.kinematics;
 
-    final verdict = r.verdict == Verdict.unableToAssess
+    final verdict = r.state == ScoreState.unableToAssess
         ? FailureCard(result: r, controller: _playback)
-        : VerdictCard(result: r);
+        : ScoreCard(result: r);
     final player = ResultPlayer(result: r, controller: _playback);
     final quality = QualityCard(result: r);
 
@@ -115,10 +116,14 @@ class _ResultsViewState extends State<_ResultsView> {
           pair(verdict, player, flexB: wide ? 2 : 1),
           if (explanation != null && events != null) ...[
             const SizedBox(height: Space.x4),
-            pair(
-              DriversCard(explanation: explanation, events: events, controller: _playback),
-              LessCard(less: explanation.less, controller: _playback),
-            ),
+            // Single view has no estimate, so nothing moved it: no drivers.
+            if (r.score.hasEstimate)
+              pair(
+                DriversCard(explanation: explanation, events: events, controller: _playback),
+                LessCard(less: explanation.less, bias: checklistBiasFor(r.config), controller: _playback),
+              )
+            else
+              LessCard(less: explanation.less, bias: checklistBiasFor(r.config), controller: _playback),
           ],
           if (series != null && events != null) ...[
             const SizedBox(height: Space.x4),

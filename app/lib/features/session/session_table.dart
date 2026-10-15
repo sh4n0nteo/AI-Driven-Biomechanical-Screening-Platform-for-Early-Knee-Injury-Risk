@@ -32,8 +32,7 @@ class SessionTable extends StatelessWidget {
                 if (wide) const Expanded(flex: 2, child: SectionLabel(S.homeColTime)),
                 if (wide) const Expanded(flex: 2, child: SectionLabel(S.homeColCapture)),
                 const Expanded(flex: 3, child: SectionLabel(S.homeColResult)),
-                if (wide) const Expanded(child: SectionLabel(S.homeColLess)),
-                if (wide) const Expanded(flex: 2, child: SectionLabel(S.homeColConfidence)),
+                if (wide) const Expanded(flex: 3, child: SectionLabel(S.homeColEstimate)),
               ],
             ),
           );
@@ -69,7 +68,6 @@ class _SessionRowState extends State<_SessionRow> {
     final r = widget.result;
     final cell = TypeScale.body.copyWith(color: p.textPrimary);
     final secondary = TypeScale.body.tabular.copyWith(color: p.textSecondary);
-    final less = r.explanation?.less;
     void open() => context.go(Routes.resultsFor(r.id));
 
     final row = AnimatedContainer(
@@ -107,24 +105,13 @@ class _SessionRowState extends State<_SessionRow> {
               spacing: Space.x2,
               runSpacing: Space.x1,
               crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                VerdictBadge(tone: toneOf(r.verdict), size: VerdictBadgeSize.small),
-                if (r.checklistDisagrees)
-                  const AppChip(
-                    label: S.sessionDisagrees,
-                    icon: AppIcons.disagree,
-                    dense: true,
-                    tooltip: S.checklistDisagrees,
-                  ),
-              ],
+              children: [VerdictBadge(tone: toneOf(r.state), size: VerdictBadgeSize.small)],
             ),
           ),
           if (widget.wide)
-            Expanded(child: Text(less == null ? S.notAvailable : '${less.score}', style: secondary)),
-          if (widget.wide)
             Expanded(
-              flex: 2,
-              child: Text(r.risk.band == null ? S.notAvailable : bandLabel(r.risk.band!), style: secondary),
+              flex: 3,
+              child: Text(r.score.hasEstimate ? scoreText(r.score) : S.notAvailable, style: secondary),
             ),
         ],
       ),

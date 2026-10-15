@@ -12,8 +12,12 @@ import 'domain/domain.dart';
 /// origin at start-up, never from the network.
 const lessRulesAsset = 'assets/shared/less_rules.json';
 
+/// Model v1 evaluation numbers (D-018), bundled the same way.
+const modelEvalAsset = 'assets/shared/model_v1_eval.json';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LessRules.install(LessRules.fromJson(jsonDecode(await rootBundle.loadString(lessRulesAsset))));
+  ModelEval.install(ModelEval.fromJson(jsonDecode(await rootBundle.loadString(modelEvalAsset))));
   runApp(const ProviderScope(child: ScreeningApp()));
 }

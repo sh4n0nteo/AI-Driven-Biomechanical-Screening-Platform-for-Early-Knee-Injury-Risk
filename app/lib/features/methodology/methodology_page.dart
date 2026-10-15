@@ -73,20 +73,21 @@ class MethodologyPage extends ConsumerWidget {
           section(2, S.methodPipelineTitle, const _Pipeline()),
           section(
             3,
-            S.methodDecisionTitle,
+            S.methodPerformanceTitle,
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const _Statement(label: S.methodClassifierLabel, lines: [S.methodClassifierCutoff]),
-                  if (pipeline.isDemo)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Space.x1),
-                      child: Text(
-                        S.methodDemoCutoff(decisionThreshold.toStringAsFixed(2)),
-                        style: TypeScale.small.copyWith(color: p.textSecondary),
-                      ),
-                    ),
+                  Text(
+                    S.methodPerformanceIntro(ModelEval.current),
+                    style: TypeScale.body.copyWith(color: p.textSecondary),
+                  ),
+                  const SizedBox(height: Space.x3),
+                  _PerformanceTable(eval: ModelEval.current, wide: wide),
+                  const _Divider(),
+                  _Statement(label: S.methodRangeLabel, lines: [S.methodRange(ModelEval.current.limits)]),
+                  const _Divider(),
+                  _Statement(label: S.methodModelLimitsLabel, lines: S.methodModelLimits(ModelEval.current)),
                   const _Divider(),
                   _Statement(
                     label: S.methodChecklistLabel,
@@ -97,8 +98,6 @@ class MethodologyPage extends ConsumerWidget {
                     label: S.methodSensitivityLabel,
                     lines: [S.methodSensitivity(lessSensitivityThresholds)],
                   ),
-                  const _Divider(),
-                  const _Statement(label: S.methodDisagreementLabel, lines: [S.methodDisagreement]),
                 ],
               ),
             ),
@@ -137,6 +136,64 @@ class MethodologyPage extends ConsumerWidget {
           const Disclaimer(),
         ],
       ),
+    );
+  }
+}
+
+/// Model v1 against the baselines (D-017 ladder rows), from model_v1_eval.json.
+class _PerformanceTable extends StatelessWidget {
+  const _PerformanceTable({required this.eval, required this.wide});
+
+  final ModelEval eval;
+  final bool wide;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    Widget row(Widget name, Widget error, Widget meaning) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.x2),
+      child: wide
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(flex: 3, child: name),
+                Expanded(flex: 2, child: error),
+                Expanded(flex: 6, child: meaning),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: name),
+                    error,
+                  ],
+                ),
+                const SizedBox(height: Space.x1),
+                meaning,
+              ],
+            ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (wide)
+          row(
+            const SectionLabel(S.methodColModel),
+            const SectionLabel(S.methodColError),
+            const SectionLabel(S.methodColMeaning),
+          ),
+        for (final m in LadderModel.values)
+          row(
+            Text(S.methodModelName(m), style: TypeScale.bodyStrong.copyWith(color: p.textPrimary)),
+            Text(
+              S.methodError(eval.models[m]!.maeMean, eval.models[m]!.maeSd),
+              style: TypeScale.mono.tabular.copyWith(color: p.textPrimary),
+            ),
+            Text(S.methodModelSentence(m, eval), style: TypeScale.small.copyWith(color: p.textSecondary)),
+          ),
+      ],
     );
   }
 }

@@ -2,18 +2,21 @@
 
 A browser-based screening tool for drop vertical jump (DVJ) landings. A clip is
 checked, body landmarks are tracked, landing events are found, joint angles
-are measured, a classifier flags or does not flag the landing, and the result
-is explained against the Landing Error Scoring System (LESS). Everything runs
-on the device; nothing is uploaded or saved.
+are measured, a model estimates the mocap-rule LESS total, and the estimate is
+explained next to the Landing Error Scoring System (LESS) checklist scored on
+the video. Everything runs on the device; nothing is uploaded or saved.
 
-**What the output means:** whether the landing shows an elevated-risk landing
-pattern, i.e. agreement with LESS (score ≥ 5, Padua et al., 2015). It is a
-screening aid, not a clinical assessment, and every result screen and report
-page says so.
+**What the output means (D-018):** an **estimated mocap-rule LESS score** (the
+total the LESS rules give on lab motion capture of the landing, D-015) with a
+range, and whether that range is below, across or above the cut-off (≥ 5,
+Padua et al., 2015). It is not a rater-scored LESS and it is not a statement
+about injury. It is a screening aid, not a clinical assessment, and every
+result screen and report page says so.
 
 **Status:** the interface is complete and runs on a **mock pipeline** behind the
 real interfaces. Landmarks are synthetic and the model is a hand-weighted
-linear stand-in, so every number is demo data; a persistent "Demo data" pill
+linear stand-in (in score space), so every estimate is demo data; the ranges
+and evaluation numbers are model v1's real ones (`shared/model_v1_eval.json`); a persistent "Demo data" pill
 says so in the top bar. Swapping in the real pipeline is one line (see
 [Swapping the mock for the real pipeline](#swapping-the-mock-for-the-real-pipeline)).
 
@@ -49,7 +52,8 @@ Open `/#/design-system` for the component gallery (every component in every
 state, light and dark).
 
 > **Windows:** `app/assets/shared` is a symlink to `../../shared` (the LESS
-> rule file shared with the Python pipeline). Clone with
+> rule file shared with the Python pipeline, and the model v1 evaluation
+> numbers). Clone with
 > `git clone -c core.symlinks=true …` or the asset will be missing and the app
 > will refuse to start.
 
@@ -69,11 +73,14 @@ Built-in synthetic trials on the New screening page:
 
 | Trial | Shows | Capture | Outcome |
 |---|---|---|---|
-| A · Elevated pattern | Knees in and straight at contact, upright trunk, narrow stance | Two-view | Flagged, LESS 8, confidence High |
-| B · Single view | Soft, aligned landing; side-view items skipped or estimated | Single-view | Not flagged, LESS 0 (10 of 17 measurable) |
-| C · Low confidence | Foot landmarks drop below the confidence gate during the landing | Two-view | Unable to assess (failure screen) |
-| D · Model and checklist disagree | Knees cave in; otherwise soft and well flexed | Two-view | Model flags, LESS 4: disagreement banner, confidence capped |
-| E · No landing | Squat on the floor, no drop from the box | Two-view | Unable to assess (failure screen) |
+| A · Range crosses the cut-off | Knees in and straight at contact, upright hips, slightly narrow stance | Two-view | Estimate 3.2, range 0.8 to 5.7: **inconclusive**; video checklist 6 errors |
+| B · Single view | Soft, aligned landing; side-view items skipped or estimated | Single-view | **Checklist only** (no estimate); video checklist 0 errors, 10 of 17 measurable |
+| C · Low landmark quality | Foot landmarks drop below the confidence gate during the landing | Two-view | **Unable to assess** (failure screen) |
+| D · Below the cut-off | Soft, well-flexed landing with slight knee valgus | Two-view | Estimate 1.8, range 0.0 to 4.3: **below the cut-off**; video checklist 3 errors |
+| E · No landing | Squat on the floor, no drop from the box | Two-view | **Unable to assess** (failure screen) |
+
+No demo trial is above the cut-off: with model v1's limits that needs an
+estimate of at least 7.4, and model v1 never estimated 5 or more.
 
 Uploads and webcam recordings are validated for real (type, length,
 resolution, frame rate), then a synthetic movement is analysed in their place
@@ -94,7 +101,7 @@ resolution, frame rate), then a synthetic movement is analysed in their place
 
 ```bash
 flutter analyze                # clean
-flutter test                   # 183 tests
+flutter test                   # 206 tests
 ./tool/build_web.sh
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tool/network_audit.mjs
 ```
@@ -119,11 +126,11 @@ browser's own Performance API.
 | **Home** | Start, privacy statement, this session's latest trials |
 | **New screening** | Capture setup (two-view or single-view, with placement diagrams), upload slots with validation, webcam recording, pre-flight checklist, demo trials |
 | **Processing** | Live stage stepper driven by the pipeline's event stream, cancel, skeleton preview |
-| **Results** | Verdict with confidence and the LESS line, synced skeleton player and event timeline, "What drove this result" (signed attributions), the 17-item LESS checklist (tap to jump to the scored frame), knee and FPPA curves, quality and provenance |
-| **Failure screens** | Replace the verdict when a trial cannot be assessed: which joints failed and when (also hatched on the timeline), or what was checked for a landing; three re-record tips; Try again / Use a demo trial |
+| **Results** | Estimated mocap-rule LESS score on a 0–19 scale with its range, the cut-off and the state; synced skeleton player and event timeline; "What moved the estimate" (signed attributions in score points); the 17-item video checklist with its measured bias (tap to jump to the scored frame); knee and FPPA curves; quality and provenance |
+| **Failure screens** | Replace the score card when a trial cannot be assessed: which joints failed and when (also hatched on the timeline), or what was checked for a landing; three re-record tips; Try again / Use a demo trial |
 | **Report** | A4 preview, Print, Download PDF; built in the browser |
-| **Session** | Every trial in this tab, verdict and disagreement chips, counts, Clear session |
-| **Methodology** | What the screen does and does not do, the pipeline, how the decision is made, every LESS rule with its status and source, limitations, data and versions |
+| **Session** | Every trial in this tab with its state and estimate (range), counts per state, Clear session |
+| **Methodology** | What the screen does and does not do, the pipeline, "How well this works (model v1)" (error of A0 / A / A′ / D, the range, what the numbers cannot show), every LESS rule with its status and source, limitations, data and versions |
 | **Runtime details** | Pipeline and versions, per-stage latency of the last run, requests to other origins, heap, CPU threads |
 
 ---
@@ -164,8 +171,8 @@ subscription.
 Everything between pose and score is **real domain code already**
 (`lib/domain/`, pure Dart, no Flutter imports, enforced by a test): the
 quality gate, landing-event detection, kinematics, features, the LESS rules,
-confidence and the model–checklist agreement. The real pipeline replaces the
-synthetic landmarks and the mock model, and should reuse the rest.
+and the score range and state (`scoreEstimateFor`). The real pipeline replaces
+the synthetic landmarks and the mock model, and should reuse the rest.
 
 ---
 
@@ -198,8 +205,9 @@ cannot drift apart.
 |---|---|---|
 | 1. Zero runtime network requests | `--no-web-resources-cdn`; bundled Inter, JetBrains Mono and Lucide; same-origin font fallback (`web/flutter_bootstrap.js`); CSP `default-src 'self'` | `tool/network_audit.mjs` (routes + full session); `source_policy_test` (no remote URLs, no `google_fonts`); live count in Runtime details |
 | 2. No over-claiming vocabulary | One copy file; wording reviewed | `source_policy_test` scans `lib/` and `web/`; `report_test` scans every report |
-| 3. Disclaimer on every result | `Disclaimer` in the verdict card, the failure card and on every report page | Widget tests for the three verdict states, both failure states and the report pages |
-| 4. Risk never by colour alone | `RiskStyle` = colour + icon + label; single risk colour; PDF glyphs drawn as vectors | `gallery_test`; `contrast_test` (WCAG AA for every token pair) |
+| 3. Disclaimer on every result | `Disclaimer` in the score card, the failure card and on every report page | Widget tests for each demo trial's state, both failure states and the report pages |
+| 4. State never by colour alone | `RiskStyle` = colour + icon + label + fill/outline; single risk colour; PDF glyphs drawn as vectors | `gallery_test` (one glyph per state; inconclusive drawn unlike the rest); `contrast_test` (WCAG AA for every token pair) |
+| 8. Evaluation numbers are data | `shared/model_v1_eval.json`, bundled like the rule file | `model_eval_parity_test` parses the model v1 README and D-015; `source_policy_test` (no probability or confidence band in `lib/`) |
 | 5. Nothing persisted | Session is an in-memory Riverpod notifier; webcam recordings and PDFs are in-memory blobs; banners on Home and Session say so | `source_policy_test` (no `localStorage`, `IndexedDB`, cookies, `shared_preferences`, service worker) |
 | 6. "Demo data" pill while mocked | Reads `pipeline.isDemo` | Widget test with a non-demo pipeline override |
 | 7. All copy in one file | `lib/l10n/strings.dart` | `source_policy_test` (no inline prose in `Text(...)`) |
@@ -215,8 +223,9 @@ app/
     app/                       router (hash URLs), shell (nav, top bar, Runtime drawer), providers (swap point), session
     design_system/             tokens, theme, icons, components (button, chip, verdict badge, cards, stepper, ...)
     domain/                    pure Dart: capture, pose, kinematics, quality gate, landing events,
-                               features, LESS rules and scoring, risk, explanation, pipeline interface
-    data/mock/                 seeded synthetic DVJ generator, demo fixtures A-E, linear model with exact SHAP,
+                               features, LESS rules and scoring, score range and state, model v1 evaluation,
+                               explanation, pipeline interface
+    data/mock/                 seeded synthetic DVJ generator, demo fixtures A-E, linear score model with exact SHAP,
                                MockScreeningPipeline
     features/                  capture, processing, results, report, session, methodology, runtime, home, gallery
     l10n/strings.dart          every user-visible string
@@ -225,6 +234,7 @@ app/
   tool/network_audit.mjs       automated privacy audit
   web/                         index.html (CSP placeholder), flutter_bootstrap.js (font fallback)
 shared/less_rules.json         LESS rules shared with the Python pipeline
+shared/model_v1_eval.json      model v1 evaluation numbers the app displays (D-018)
 ```
 
 ---
@@ -257,7 +267,7 @@ Each row is **choice → why → rejected alternative**.
 | No translucent tints; solid fills and 2 px rules | Tinted boxes looked generic and fail contrast in dark mode | Tinted callouts |
 | Sharp corners (4 px cards, 2 px controls) | Precise, technical tone | Rounded 12–16 px cards |
 | "Instrument" details: mono indexed headings, corner marks, dot grid | Gives the product a recognisable identity; the grid is cached behind the scroll view so it costs nothing per frame | Plain layout (lacked character); a grid inside the scroll view (it lagged) |
-| Confidence always written "Confidence: High" | "High" next to a risk verdict reads as high risk | A bare band label |
+| Inconclusive drawn with no fill, a heavy 2 px solid outline and a two-way arrow | It must be told apart from below the cut-off (neutral fill, check), above (vermilion fill, alert), checklist only (hairline outline, list) and unable to assess (dashed outline, dashed circle) in greyscale, without spending a second colour | An amber "maybe" colour (reads as a risk level; traffic-light palette rejected above) |
 | Synthetic skeleton on a neutral backdrop, even for uploads | Drawing a synthetic skeleton over the user's real video would look like real tracking | Overlaying mock landmarks on the uploaded clip |
 | Report always on the light palette | Paper is paper | Following the screen theme |
 
@@ -265,15 +275,19 @@ Each row is **choice → why → rejected alternative**.
 
 | Choice | Why | Rejected |
 |---|---|---|
-| The classifier decides the verdict; the LESS checklist is shown as rule-based evidence | The model is the project's contribution; the checklist is the baseline it is compared against | Verdict = checklist score (the model would only do pose); 17 per-item classifiers (overfit on a capstone dataset) |
-| Disagreement caps confidence at Moderate and shows a banner | Honest about uncertainty without inventing maths to blend a score with a count | Averaging the two |
-| Classifier cut-off selected on validation data (recall at a minimum precision) | Screening values sensitivity; the precision floor limits false flags | A fixed 0.5 (kept only as the mock's placeholder) |
-| LESS ≥ 5, compared with `>=`, one value | Published cut-off (Padua et al., 2015); one source of truth | Hard-coded in several places |
+| **The app shows an estimated score with a range, not a binary verdict (D-018)** | Model v1 can't support a verdict. Its MAE is 1.01 ± 0.05 points against 1.14 ± 0.02 for guessing the training mean, a gain of only 0.13. Its 95 % limits of agreement are [−2.47, +2.38] on labels that span 1–6, and its ICC is 0.30. It never estimated 5 or more (0 of the 5 trials at ≥ 5), and with one camera it equals the training mean (`ml/spikes/2026-10-15-model-v1/README.md`, `d3875c8`). A binary call at 5 would be "not flagged" for every trial, and a confidence band would describe a probability the model doesn't produce. | **Keeping the verdict and adding a disclaimer.** A disclaimer can't undo a label: "Not flagged" reads as "fine" even when the range runs past the cut-off. |
+| **Range = model v1's Bland–Altman limits, inverted** | The limits are signed values of (estimate − reference), so the lab value lies in [estimate − upper, estimate − lower] = [estimate − 2.38, estimate + 2.47]. Adding the limits instead would put the asymmetry on the wrong side. Both ends are clipped to 0–19 (clipping can't move a value across 5). The limits are read from `shared/model_v1_eval.json`, never typed into Dart. | A per-trial prediction interval (needs a model of its own error that 9 subjects can't support); a symmetric ±MAE band (understates the spread) |
+| **State from the whole range** | Below = upper < 5; above = lower ≥ 5; inconclusive otherwise. So two-view estimates from 2.53 to 7.38 are inconclusive, which is the honest outcome at this agreement. | The point estimate against 5 (claims a precision the model doesn't have) |
+| **Single view = checklist only** | Single-view model v1 equals the training mean (D vs A0 +0.00 ± 0.09), so an estimate would carry no information about the landing | Showing the mean with a range (looks like a measurement) |
+| **Qualifier in the card title, never in the state labels** | D-015 names the labels "mocap-rule LESS". The card says "Estimated mocap-rule LESS score (lab-referenced)"; the states say "Below the cut-off (5)" and never use plain "LESS". | "LESS score" (implies rater-scored LESS) |
+| **Video checklist shown with its measured bias, never as the result** | On test data the checklist over-counted by 2.56 errors (two-view) and under-counted by 0.33 (single view); A0 beat even the bias-corrected checklist. Its items stay useful as evidence of what was seen. | Checklist total as the headline (it agrees worse with mocap-rule LESS than the average does) |
+| **Attributions in score space, captioned as this model's** | Base value + attributions = the unclipped estimate. The caption says they describe this model on 9 people, not risk factors. | Log-odds attributions (there is no classifier any more) |
+| LESS ≥ 5, compared with `>=`, one value | Published cut-off (Padua et al., 2015); one source of truth (`less_rules.json`; a test checks the evaluation used the same cut-off) | Hard-coded in several places |
 | Every LESS value in `shared/less_rules.json`, tagged | The app and the Python labels must use identical rules; every operational choice is visible | Constants in Dart and a copy in Python |
 | Items 5 and 15 measured against the hip–midfoot line, in hip widths | A vertical through the midfoot flags most wide-stance landings (an aligned leg slants inward); hip width does not foreshorten as the knee bends | A vertical through the midfoot; thigh-length normalising |
 | Item 16 on summed trunk + hip + knee displacement | The published definition covers all three | Knee displacement alone |
 | Item 17 built from its published definition | Faithful to LESS; the overlap with other items is part of LESS itself | A count of flagged items; an FPPA threshold |
-| Single-view: knee flexion estimated (±7°), side-only items skipped, confidence lowered | One camera is the realistic field setup; the screen says what it could not measure | Refusing single-view; scoring side-view items from the front view |
+| Single-view: knee flexion estimated (±7°), side-only items skipped, no score estimated | One camera is the realistic field setup; the screen says what it could not measure | Refusing single-view; scoring side-view items from the front view |
 | Quality gate on consecutive low-confidence frames | Brief dropouts are normal; sustained ones during the landing make the result unreliable | A per-frame gate (too strict); none (unsafe) |
 
 ### Data and runtime
@@ -282,7 +296,7 @@ Each row is **choice → why → rejected alternative**.
 |---|---|---|
 | Seeded 3D synthetic DVJ projected to two cameras | Deterministic tests, and every displayed number is computed by the real domain code from landmarks | Hand-typed numbers per screen |
 | Trailing leg holds its angle while the pelvis tilts | A late foot in the air should not fold its knee | Folding the knee to reach the floor (gave a 39° artefact) |
-| Mock model is linear with exact SHAP (φᵢ = wᵢ(xᵢ − μᵢ)) | Attributions sum exactly to the model output, so the UI's additivity is testable | Made-up attribution numbers |
+| Mock model is linear in score points with exact SHAP (φᵢ = wᵢ(xᵢ − μᵢ)) | Attributions sum exactly to the estimate, so the UI's additivity is testable | Made-up attribution numbers |
 | Session in memory only | Rule 5; health data never touches storage | `localStorage` / IndexedDB history |
 | Runtime details reads the browser's request log | The privacy claim can be checked live, in the viva | Telling users to trust it |
 | The panel is called "Runtime details" | The name in the original spec contains a banned word | Whitelisting that word in the vocabulary test |
@@ -296,7 +310,7 @@ Each row is **choice → why → rejected alternative**.
 |---|---|---|
 | Pose | Synthetic BlazePose-format landmarks from a seeded generator | On-device pose model |
 | Video | Uploads and recordings are validated, then not read; `PickedClip.source` holds the File/Blob | Frames decoded from the clip |
-| Model | Hand-weighted linear model, exact SHAP, placeholder cut-off 0.5 | Trained model and its validation-selected cut-off |
+| Model | Hand-weighted linear score model, exact SHAP; real model v1 ranges and evaluation numbers | Trained model v1 (XGBoost depth 2) exported for the browser |
 | Stage timings | Simulated per fixture (trial A: 8.4 s) | Measured |
 | Player | Synthetic skeleton on a neutral backdrop | Skeleton over the video |
 | LESS values | Provisional values tagged as such | Recalibrated on expert item-level scores if they become available |
@@ -321,11 +335,13 @@ Each row is **choice → why → rejected alternative**.
    (e.g. on initial contact). The mock assumes aligned clips; the real
    pipeline needs an alignment step, and possibly a UI message when it fails.
 5. **Player.** Draw the video under the skeleton, synced to decoded frames.
-6. **Classifier and explanations.** Export the trained model (coefficients
-   JSON for a linear model; ONNX or similar otherwise), its calibration and
-   cut-off. A non-linear model needs SHAP computed in the browser
-   (TreeSHAP for trees) or a different explanation method. Confidence bands
-   are a heuristic today and should be validated.
+6. **Model and explanations.** Export the trained regressor (format decided
+   in the export session, D-015 addendum). It needs no calibration and no
+   cut-off of its own: the range comes from `model_v1_eval.json` and the
+   cut-off from `less_rules.json`. TreeSHAP has to run in the browser, and its
+   attributions must sum to the estimate (the additivity test already checks
+   this). If the model is retrained, update the README, then the JSON; the
+   parity test enforces the order.
 7. **Feature parity with Python.** The Dart features must match the Python
    ones exactly. Add shared test vectors (landmarks → features → LESS items)
    run by both test suites, alongside the shared rule file.

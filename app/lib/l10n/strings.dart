@@ -2,6 +2,7 @@ import '../domain/capture.dart';
 import '../domain/features.dart';
 import '../domain/less.dart';
 import '../domain/less_rules.dart';
+import '../domain/model_eval.dart';
 import '../domain/quality.dart';
 import '../domain/screening_config.dart';
 
@@ -38,40 +39,54 @@ abstract final class S {
   /// FR12. Shown on every result screen.
   static const disclaimerTitle = 'Screening aid, not a clinical assessment';
   static const disclaimerBody =
-      'This tool flags landing patterns that agree with the Landing Error Scoring '
-      'System (LESS). It does not assess injury, forecast future injury or replace '
-      'assessment by a qualified clinician.';
+      'This tool estimates the score the Landing Error Scoring System (LESS) rules give '
+      'on lab motion capture of a landing, with a range. It does not assess injury, '
+      'forecast future injury or replace assessment by a qualified clinician.';
 
   // ---------------------------------------------------------------------------
-  // Risk states (always shown as colour + icon + text)
+  // Score states (always shown as colour + icon + text; D-018). The labels
+  // never say plain "LESS": the "mocap-rule LESS" qualifier lives in the card
+  // title, and the cut-off is named once, from the rule file.
   // ---------------------------------------------------------------------------
-  static const verdictElevated = 'Elevated-risk landing pattern';
-  static const verdictTypical = 'No elevated-risk pattern flagged';
+  static String get stateAbove => 'Above the cut-off ($lessThreshold)';
+  static String get stateBelow => 'Below the cut-off ($lessThreshold)';
+  static String get stateInconclusive => 'Inconclusive: range crosses the cut-off ($lessThreshold)';
+  static const stateChecklistOnly = 'Checklist only: no estimated score from a single camera';
   static const verdictInsufficient = 'Unable to assess';
-  static const toneElevatedShort = 'Elevated';
-  static const toneTypicalShort = 'Not flagged';
+  static const toneAboveShort = 'Above cut-off';
+  static const toneBelowShort = 'Below cut-off';
+  static const toneInconclusiveShort = 'Inconclusive';
+  static const toneChecklistOnlyShort = 'Checklist only';
   static const toneInsufficientShort = 'Insufficient quality';
-  static const verdictElevatedBody =
-      'This landing shows movement patterns associated with higher ACL loading.';
-  static const verdictTypicalBody = 'This landing did not show the movement patterns this screen looks for.';
+  static const stateAboveBody = 'The whole range is at or above the cut-off.';
+  static const stateBelowBody = 'The whole range is below the cut-off.';
+  static const stateInconclusiveBody =
+      'The range includes the cut-off, so the estimate cannot place this landing on either side of it.';
+  static const stateChecklistOnlyBody =
+      'Without the side view the model has nothing to go on: on test data, its single-camera estimate '
+      'was no better than the average. Only the video checklist is shown.';
   static const verdictInsufficientBody =
       'The video quality was not high enough to assess this landing reliably.';
 
-  // Confidence band. Always prefixed with "Confidence" so it is never read as
-  // a risk level.
-  static const confidence = 'Confidence';
-  static const confidenceLow = 'Low';
-  static const confidenceModerate = 'Moderate';
-  static const confidenceHigh = 'High';
-  static String confidenceLabel(String band) => '$confidence: $band';
-  static String calibratedScoreTooltip(String score) =>
-      'Calibrated score $score on a 0 to 1 scale. The band reflects distance from '
-      'the decision threshold, landmark quality and capture setup.';
+  // Score card
+  static const scoreTitle = 'Estimated mocap-rule LESS score';
+  static const scoreSubtitle = 'lab-referenced: LESS rules applied to lab motion capture';
+  static String scoreLine(String estimate, String lower, String upper) =>
+      '$estimate (range $lower to $upper)';
+  static String scoreScaleLabel(String estimate, String lower, String upper, int cutoff) =>
+      'Estimate $estimate, range $lower to $upper, cut-off $cutoff';
+  static String scaleCutoff(int cutoff) => 'Cut-off $cutoff';
 
   // ---------------------------------------------------------------------------
   // LESS
   // ---------------------------------------------------------------------------
-  static String lessScoreLine(int score) => 'LESS score: $score (flagged at $lessThreshold or more)';
+  static String checklistErrors(int n) => 'Video checklist: $n ${n == 1 ? 'error' : 'errors'}';
+
+  /// The video checklist's bias against mocap-rule LESS on test data
+  /// (positive = over-count), worded by its sign.
+  static String checklistBias(double bias) => bias >= 0
+      ? 'On test data, the video checklist over-counted by about ${bias.toStringAsFixed(1)} errors on average.'
+      : 'On test data, the video checklist under-counted by about ${(-bias).toStringAsFixed(1)} errors on average.';
   static String get lessCutoffCitation =>
       'Cut-off: LESS ≥ $lessThreshold (${citation(lessThresholdCitation)}).';
   static const lessGroupInitialContact = 'Initial contact';
@@ -110,9 +125,11 @@ abstract final class S {
   // ---------------------------------------------------------------------------
   // Attributions ("What drove this result")
   // ---------------------------------------------------------------------------
-  static const driversTitle = 'What drove this result';
-  static const towardElevated = 'Toward elevated';
-  static const towardTypical = 'Toward not flagged';
+  static const driversTitle = 'What moved the estimate';
+  static String driversCaveat(int subjects) =>
+      'These describe this model on $subjects people, not established risk factors.';
+  static const raisesEstimate = 'Raises the estimate';
+  static const lowersEstimate = 'Lowers the estimate';
   static const showAll = 'Show all';
   static const showFewer = 'Show fewer';
 
@@ -136,9 +153,8 @@ abstract final class S {
   static const captureTwoView = 'Two-view';
   static const captureTwoViewLong = 'Two-view (frontal + side)';
   static const captureSingleView = 'Single-view frontal';
-  static const checklistDisagrees =
-      'The model and the LESS checklist disagree on this landing. Review the video at the marked frames.';
-  static const singleViewNote = 'Single view: sagittal items are estimated, so confidence is reduced.';
+  static const singleViewNote =
+      'Single view: side-view items are estimated or not measurable, and no score is estimated.';
 
   // ---------------------------------------------------------------------------
   // Generic
@@ -198,7 +214,8 @@ abstract final class S {
   static String reportPage(int n, int of) => 'Page $n of $of';
   static const reportDemoStamp = 'DEMO DATA · synthetic landmarks and a demo model';
   static const reportResult = 'Result';
-  static const reportChecklist = 'LESS checklist';
+  static const reportChecklist = 'Video checklist';
+  static const reportEstimate = 'Estimated mocap-rule LESS score';
   static const reportQuality = 'Quality and provenance';
   static const reportColItem = 'Item';
   static const reportColResult = 'Result';
@@ -243,12 +260,12 @@ abstract final class S {
   static const sessionTitle = 'This session';
   static const sessionSubtitle =
       'Every trial screened in this tab, newest first. They live only in this tab\'s memory.';
-  static const sessionDisagrees = 'Disagrees';
   static const sessionStatTrials = 'Trials';
-  static const sessionStatFlagged = 'Elevated-risk pattern';
-  static const sessionStatNotFlagged = 'Not flagged';
+  static const sessionStatBelow = 'Below the cut-off';
+  static const sessionStatInconclusive = 'Inconclusive';
+  static const sessionStatAbove = 'Above the cut-off';
+  static const sessionStatChecklistOnly = 'Checklist only';
   static const sessionStatUnable = 'Unable to assess';
-  static const sessionStatDisagree = 'Model and checklist disagree';
   static const clearSession = 'Clear session';
   static const clearSessionTitle = 'Clear this session?';
   static String clearSessionBody(int n) =>
@@ -258,8 +275,7 @@ abstract final class S {
   static const homeColTime = 'Time';
   static const homeColCapture = 'Capture';
   static const homeColResult = 'Result';
-  static const homeColLess = 'LESS';
-  static const homeColConfidence = 'Confidence';
+  static const homeColEstimate = 'Estimate (range)';
   static const notAvailable = '—';
   static const footerVersion = 'Version';
   static const footerModel = 'Model build';
@@ -275,7 +291,7 @@ abstract final class S {
   static const newStepDemo = 'Demo trials';
   static const twoViewTradeoff = 'Every LESS item is measured. Needs two cameras filmed at the same time.';
   static const singleViewTradeoff =
-      'One camera. Side-view items are estimated or skipped, so confidence is lower.';
+      'One camera. Side-view items are estimated or skipped, and no score is estimated.';
   static const diagramCameraFront = 'Front';
   static const diagramCameraSide = 'Side';
   static const diagramBox = 'Box';
@@ -329,10 +345,10 @@ abstract final class S {
   static const preflightFrameRate = '60 frames per second recommended (30 minimum)';
   static const preflightClothing = 'Fitted clothing that contrasts with the background';
   static const demoTrialsBody = 'Built-in synthetic trials for demonstration. No file is needed.';
-  static const demoTrialA = 'A · Elevated pattern';
+  static const demoTrialA = 'A · Range crosses the cut-off';
   static const demoTrialB = 'B · Single view';
-  static const demoTrialC = 'C · Low confidence';
-  static const demoTrialD = 'D · Model and checklist disagree';
+  static const demoTrialC = 'C · Low landmark quality';
+  static const demoTrialD = 'D · Below the cut-off';
   static const demoTrialE = 'E · No landing';
   static const runScreening = 'Run screening';
   static const uploadDemoNote =
@@ -371,11 +387,15 @@ abstract final class S {
   // ---------------------------------------------------------------------------
   static const resultsVerdict = 'Result';
   static const howToReadTitle = 'How to read this result';
-  static const howToReadBody =
-      'This result says whether this landing shows movement patterns that agree with an elevated LESS '
-      'score. It is not a forecast that the athlete will be injured, and a landing without a flag does '
-      'not mean the athlete is safe. Use it alongside clinical judgement and other assessments, and '
-      're-screen if the clip quality was limited.';
+  static List<String> howToRead(ModelEval e) => [
+    'This estimates what the LESS rules would score if this landing were measured with lab motion '
+        'capture. It is not a LESS score from a trained rater.',
+    'It does not forecast injury. A result below the cut-off does not mean the athlete is safe.',
+    'The range comes from testing on ${e.subjects} adults: the lab value fell inside it for about 95 % '
+        'of their jumps. With so few people, the true spread may be wider.',
+    'The range is about ±${((e.limits.upper - e.limits.lower) / 2).toStringAsFixed(1)} points wide, so '
+        'most results will be inconclusive or below the cut-off.',
+  ];
   static String lessMeasurableLine(int measured) =>
       '$measured of $lessItemCount items measurable in this view';
   static const resultsPlayer = 'Landing';
@@ -402,7 +422,7 @@ abstract final class S {
   static const rightShort = 'R';
   static const lessChecklist = 'LESS checklist';
   static String attributionFootnote(String base, String output) =>
-      'Contributions in model output units (log-odds). Base value $base + contributions = $output.';
+      'Contributions in points of estimated score. Base value $base + contributions = $output.';
   static const gateLabel = 'Gate';
   static const belowGate = 'Below gate';
   static String framesOf(int a, int b) => '$a / $b';
@@ -488,18 +508,18 @@ abstract final class S {
 
   /// Plain-language description of what was observed for a feature.
   /// Describes the observation and its direction only, never a cause.
-  static String driverSentence(FeatureId id, {required bool towardElevated}) {
+  static String driverSentence(FeatureId id, {required bool raisesEstimate}) {
     String side(String leftText, String rightText) => id.name.endsWith('Left') ? leftText : rightText;
     return switch (id) {
       FeatureId.fppaIcLeft || FeatureId.fppaIcRight =>
-        towardElevated
+        raisesEstimate
             ? side('Left knee moved inward at initial contact', 'Right knee moved inward at initial contact')
             : side(
                 'Left knee stayed over the foot at initial contact',
                 'Right knee stayed over the foot at initial contact',
               ),
       FeatureId.kneeFlexionIcLeft || FeatureId.kneeFlexionIcRight =>
-        towardElevated
+        raisesEstimate
             ? side(
                 'Left knee was fairly straight at initial contact',
                 'Right knee was fairly straight at initial contact',
@@ -509,21 +529,21 @@ abstract final class S {
                 'Right knee was well bent at initial contact',
               ),
       FeatureId.stanceWidthIc =>
-        towardElevated
+        raisesEstimate
             ? 'Feet landed closer together than shoulder width'
             : 'Feet landed about shoulder width apart',
       FeatureId.trunkFlexionIc =>
-        towardElevated
+        raisesEstimate
             ? 'Trunk was fairly upright at initial contact'
             : 'Trunk leaned forward at initial contact',
       FeatureId.kneeFlexionDisplacement =>
-        towardElevated ? 'Knees bent less through the landing' : 'Knees bent deeply through the landing',
+        raisesEstimate ? 'Knees bent less through the landing' : 'Knees bent deeply through the landing',
       FeatureId.valgusDisplacement =>
-        towardElevated
+        raisesEstimate
             ? 'Knees moved further inward during the landing'
             : 'Knees held their alignment during the landing',
       FeatureId.contactOffset =>
-        towardElevated ? 'Feet touched down at different times' : 'Feet touched down together',
+        raisesEstimate ? 'Feet touched down at different times' : 'Feet touched down together',
       _ => id.name,
     };
   }
@@ -564,7 +584,7 @@ abstract final class S {
   static const gallerySectionIcons = 'Icons';
   static const gallerySectionButtons = 'Buttons';
   static const gallerySectionChips = 'Chips and badges';
-  static const gallerySectionVerdict = 'Verdict badges';
+  static const gallerySectionVerdict = 'Result badges';
   static const gallerySectionStats = 'Stats';
   static const gallerySectionCards = 'Cards';
   static const gallerySectionAttribution = 'Attribution rows';
@@ -630,8 +650,9 @@ abstract final class S {
   static const methodDoes = <String>[
     'Tracks body landmarks in a drop vertical jump video, on this device.',
     'Measures joint angles at initial contact and at peak knee flexion.',
-    'Flags landings whose pattern agrees with an elevated Landing Error Scoring System (LESS) score.',
-    'Shows which measurements moved the result, and the LESS checklist behind it.',
+    'Estimates the score the Landing Error Scoring System (LESS) rules give on lab motion capture, '
+        'with a range, and says whether the range is below, across or above the cut-off.',
+    'Shows which measurements moved the estimate, and the LESS checklist scored on the video.',
   ];
   static const methodDoesNot = <String>[
     'Assess injury, forecast future injury or replace a qualified clinician.',
@@ -645,16 +666,53 @@ abstract final class S {
     ('Detect pose', '33 body landmarks per frame, with a confidence gate.'),
     ('Find landing events', 'Initial contact and peak knee flexion.'),
     ('Measure kinematics', 'Knee, hip and trunk angles, stance width, contact timing.'),
-    ('Score', 'The classifier flags or does not flag the landing.'),
+    ('Score', 'The model estimates the mocap-rule LESS total and its range.'),
     ('Explain', 'Feature attributions and the rule-based LESS checklist.'),
   ];
 
-  static const methodDecisionTitle = 'How the decision is made';
-  static const methodClassifierLabel = 'Classifier';
-  static const methodClassifierCutoff =
-      "The classifier's cut-off is selected on validation data to maximise recall at a minimum precision.";
-  static String methodDemoCutoff(String value) =>
-      'Demo build: the mock model has no validation set and uses a placeholder cut-off of $value.';
+  static const methodPerformanceTitle = 'How well this works (model v1)';
+  static String methodPerformanceIntro(ModelEval e) =>
+      'Tested on ${e.subjects} adults (${e.trialsLabelled} lab-scored jumps), repeated ${e.resamplings} times '
+      'with different people held out. Average error against mocap-rule LESS, in points, mean ± SD over the '
+      'repeats. Lower is better.';
+  static const methodColModel = 'Compared';
+  static const methodColError = 'Average error';
+  static const methodColMeaning = 'What it means';
+  static String methodModelName(LadderModel m) => switch (m) {
+    LadderModel.a0 => 'Average only',
+    LadderModel.a => 'Video checklist',
+    LadderModel.aPrime => 'Video checklist, bias-corrected',
+    LadderModel.d => 'Model v1 (this app)',
+  };
+  static String methodModelSentence(LadderModel m, ModelEval e) => switch (m) {
+    LadderModel.a0 => 'Gives every jump the same average score. The bar any method has to beat.',
+    LadderModel.a =>
+      'The LESS rules applied to the video. It over-counts by about '
+          '${e.checklistBiasTwoView.toStringAsFixed(1)} errors.',
+    LadderModel.aPrime => 'The checklist minus its average over-count. Still worse than the average.',
+    LadderModel.d =>
+      'Estimates the score from video measurements. Better than the average by only '
+          '${(e.models[LadderModel.a0]!.maeMean - e.models[LadderModel.d]!.maeMean).toStringAsFixed(2)} points.',
+  };
+  static String methodError(double mean, double sd) =>
+      '${mean.toStringAsFixed(2)} ± ${sd.toStringAsFixed(2)}';
+  static const methodRangeLabel = 'The range';
+  static String methodRange(AgreementLimits l) =>
+      "The range shown with each estimate is model v1's 95 % limits of agreement with lab motion capture: "
+      'the lab value was between ${l.upper.toStringAsFixed(2)} below and ${(-l.lower).toStringAsFixed(2)} '
+      'above the estimate for about 95 % of test jumps. The result compares the whole range, not the '
+      'estimate, with the cut-off.';
+  static const methodModelLimitsLabel = 'What these numbers cannot show';
+  static List<String> methodModelLimits(ModelEval e) => [
+    'Tested on ${e.subjects} adults only. Results may not hold for other people, cameras or ages.',
+    'Only ${e.trialsAtOrAboveCutoff} of ${e.trialsLabelled} lab-scored jumps were at ${e.cutoff} or more, and '
+        'the model estimated ${e.modelTrialsAtOrAboveCutoff == 0 ? 'no' : '${e.modelTrialsAtOrAboveCutoff}'} '
+        'test jump at ${e.cutoff} or more.',
+    'With one camera the model only reproduces the average (error ${e.singleViewMaeD.toStringAsFixed(2)} '
+        'against ${e.singleViewMaeA0.toStringAsFixed(2)} for the average), so single-view results show the '
+        'checklist only.',
+    'Agreement is with LESS rules applied to lab motion capture, not with LESS scored by trained raters.',
+  ];
   static const methodChecklistLabel = 'LESS checklist';
   static const methodBaseline =
       'The checklist applies the 17 LESS rules to the video kinematics. It is the rule-based baseline '
@@ -665,12 +723,7 @@ abstract final class S {
   static const methodSensitivityLabel = 'Sensitivity analysis';
   static String methodSensitivity(List<int> cutoffs) =>
       'Agreement is also reported at LESS ≥ ${cutoffs.join(' and ≥ ')}. These alternatives never decide '
-      'a verdict.';
-  static const methodDisagreementLabel = 'When they disagree';
-  static const methodDisagreement =
-      'If the classifier and the checklist point different ways, the result says so and confidence is '
-      'capped at Moderate. The two are not blended into one number.';
-
+      'the result shown.';
   static const methodRulesTitle = 'LESS checklist rules';
   static const methodRulesIntro =
       'Every threshold lives in one rules file that this app and the analysis pipeline both read. Each item '

@@ -16,9 +16,11 @@ abstract final class AppIcons {
   static const IconData report = LucideIcons.fileText300;
   static const IconData runtime = LucideIcons.gauge300;
 
-  // Risk states: distinct glyph shapes so state survives without colour.
+  // Score states: distinct glyph shapes so state survives without colour.
   static const IconData elevated = LucideIcons.circleAlert300;
   static const IconData typical = LucideIcons.circleCheck300;
+  static const IconData inconclusive = LucideIcons.arrowLeftRight300;
+  static const IconData checklistOnly = LucideIcons.listChecks300;
   static const IconData insufficient = LucideIcons.circleDashed300;
 
   // LESS item states
@@ -27,8 +29,8 @@ abstract final class AppIcons {
   static const IconData lessNotMeasurable = LucideIcons.circleMinus300;
 
   // Attribution direction
-  static const IconData towardElevated = LucideIcons.arrowUpRight300;
-  static const IconData towardTypical = LucideIcons.arrowDownLeft300;
+  static const IconData raisesEstimate = LucideIcons.arrowUpRight300;
+  static const IconData lowersEstimate = LucideIcons.arrowDownLeft300;
 
   // Trust
   static const IconData onDevice = LucideIcons.shieldCheck300;
@@ -60,7 +62,6 @@ abstract final class AppIcons {
   static const IconData chevronDown = LucideIcons.chevronDown300;
   static const IconData chevronUp = LucideIcons.chevronUp300;
   static const IconData info = LucideIcons.info300;
-  static const IconData disagree = LucideIcons.gitCompareArrows300;
   static const IconData help = LucideIcons.circleHelp300;
   static const IconData systemError = LucideIcons.triangleAlert300;
   static const IconData retry = LucideIcons.rotateCcw300;

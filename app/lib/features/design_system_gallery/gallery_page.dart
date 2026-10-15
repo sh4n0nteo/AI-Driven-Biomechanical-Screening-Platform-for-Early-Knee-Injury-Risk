@@ -720,16 +720,6 @@ class _ChipSection extends StatelessWidget {
             ShortcutHint(keys: S.galleryKeysRuntime),
           ],
         ),
-        const SizedBox(height: Space.x4),
-        Wrap(
-          spacing: Space.x6,
-          runSpacing: Space.x3,
-          children: [
-            const ConfidenceMeter(level: ConfidenceLevel.low),
-            const ConfidenceMeter(level: ConfidenceLevel.moderate),
-            ConfidenceMeter(level: ConfidenceLevel.high, scoreTooltip: S.calibratedScoreTooltip('0.81')),
-          ],
-        ),
       ],
     ),
   );
@@ -751,6 +741,18 @@ class _VerdictSection extends StatelessWidget {
           ),
           const SizedBox(height: Space.x4),
         ],
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: ScoreScale(
+            max: 19,
+            estimate: 3.2,
+            lower: 0.8,
+            upper: 5.7,
+            cutoff: 5,
+            cutoffLabel: S.scaleCutoff(5),
+            semanticLabel: S.scoreScaleLabel('3.2', '0.8', '5.7', 5),
+          ),
+        ),
       ],
     ),
   );
@@ -870,7 +872,7 @@ class _LessSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AppCard(
     title: S.lessGroupInitialContact,
-    subtitle: S.lessScoreLine(6),
+    subtitle: S.checklistErrors(6),
     child: Column(
       children: [
         LessItemRow(

@@ -64,7 +64,7 @@ class FailureCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          VerdictBadge(tone: toneOf(result.verdict), size: VerdictBadgeSize.large),
+          VerdictBadge(tone: toneOf(result.state), size: VerdictBadgeSize.large),
           const SizedBox(height: Space.x4),
           Semantics(
             header: true,

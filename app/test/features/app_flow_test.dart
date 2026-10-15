@@ -72,40 +72,63 @@ void main() {
     expect(find.byType(DemoDataPill), findsNothing);
   });
 
-  testWidgets('elevated result: verdict with icon and label, LESS line, disclaimer', (tester) async {
-    await _pumpApp(tester);
-    await _runDemo(tester, S.demoTrialA);
-    expect(tester.takeException(), isNull);
-    expect(find.text(S.verdictElevated), findsOneWidget);
-    expect(find.byIcon(AppIcons.elevated), findsWidgets);
-    expect(find.text(S.lessScoreLine(8)), findsWidgets);
-    expect(find.text(S.checklistDisagrees), findsNothing);
-    expect(find.byKey(Disclaimer.testKey), findsOneWidget);
-    expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
-  });
-
-  testWidgets('no-flag result (single view): reduced-confidence note, items not measurable, disclaimer', (
+  testWidgets('A: inconclusive, estimate with its range on the scale, checklist with its bias', (
     tester,
   ) async {
     await _pumpApp(tester);
-    await _runDemo(tester, S.demoTrialB);
-    expect(find.text(S.verdictTypical), findsOneWidget);
-    expect(find.byIcon(AppIcons.typical), findsWidgets);
-    expect(find.text(S.singleViewNote), findsWidgets);
-    expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
+    await _runDemo(tester, S.demoTrialA);
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.scoreTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(S.stateInconclusive), findsOneWidget);
+    expect(find.byIcon(AppIcons.inconclusive), findsWidgets);
+    expect(find.byType(ScoreScale), findsOneWidget);
+    expect(find.bySemanticsLabel(S.scoreScaleLabel('3.2', '0.8', '5.7', 5)), findsOneWidget);
+    expect(find.text(S.scoreLine('3.2', '0.8', '5.7')), findsOneWidget);
+    // The checklist total is a header on its own card, never the result.
+    expect(find.text(S.checklistErrors(6)), findsOneWidget);
+    expect(find.text(S.checklistBias(ModelEval.current.checklistBiasTwoView)), findsOneWidget);
+    expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
+    expect(find.text(S.driversCaveat(9)), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
-  testWidgets('model and checklist disagree: neutral banner, confidence capped, disclaimer', (tester) async {
+  testWidgets('B: checklist only: no scale, no drivers, items not measurable', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialB);
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.stateChecklistOnly), findsOneWidget);
+    expect(find.byIcon(AppIcons.checklistOnly), findsWidgets);
+    expect(find.byType(ScoreScale), findsNothing);
+    expect(find.textContaining('(range '), findsNothing);
+    expect(find.text(S.driversTitle.toUpperCase()), findsNothing);
+    expect(find.text(S.singleViewNote), findsWidgets);
+    expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
+    expect(find.text(S.checklistBias(ModelEval.current.checklistBiasSingleView)), findsOneWidget);
+    expect(find.byKey(Disclaimer.testKey), findsOneWidget);
+  });
+
+  testWidgets('D: below the cut-off, estimate 1.8 with its range', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialD);
     expect(tester.takeException(), isNull);
-    expect(find.text(S.verdictElevated), findsOneWidget);
-    expect(find.text(S.lessScoreLine(4)), findsWidgets);
-    expect(find.text(S.checklistDisagrees), findsOneWidget);
-    expect(find.byIcon(AppIcons.disagree), findsOneWidget);
-    expect(find.textContaining(S.confidenceHigh), findsNothing);
+    expect(find.text(S.stateBelow), findsOneWidget);
+    expect(find.byIcon(AppIcons.typical), findsWidgets);
+    expect(find.text(S.scoreLine('1.8', '0.0', '4.3')), findsOneWidget);
+    expect(find.text(S.checklistErrors(3)), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
+  });
+
+  testWidgets('how to read this result opens to the four points', (tester) async {
+    await _pumpApp(tester);
+    await _runDemo(tester, S.demoTrialA);
+    final lines = S.howToRead(ModelEval.current);
+    expect(find.text(lines.first), findsNothing);
+    await tester.ensureVisible(find.text(S.howToReadTitle));
+    await tester.tap(find.text(S.howToReadTitle));
+    await tester.pumpAndSettle();
+    for (final line in lines) {
+      expect(find.text(line), findsOneWidget);
+    }
   });
 
   testWidgets('LESS rows tag every item whose rule is not simply the published criterion', (tester) async {
@@ -168,7 +191,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pump(const Duration(milliseconds: 1200));
-    expect(find.text(S.verdictElevated), findsOneWidget);
+    expect(find.text(S.stateInconclusive), findsOneWidget);
   });
 
   testWidgets('player keys: K jumps to peak flexion, I to contact, arrows step', (tester) async {
@@ -210,7 +233,7 @@ void main() {
     );
   });
 
-  testWidgets('session page: every trial with its verdict, the not-saved banner, and clear', (tester) async {
+  testWidgets('session page: every trial with its state, the not-saved banner, and clear', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialA);
     final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
@@ -229,7 +252,8 @@ void main() {
     expect(find.text('S001'), findsOneWidget);
     expect(find.text('S002'), findsOneWidget);
     expect(find.byType(VerdictBadge), findsNWidgets(2));
-    expect(find.text(S.sessionDisagrees), findsOneWidget);
+    expect(find.text(S.toneInconclusiveShort), findsWidgets);
+    expect(find.text(S.toneBelowShort), findsOneWidget);
 
     await tester.tap(find.text(S.clearSession));
     await tester.pumpAndSettle();
@@ -253,7 +277,7 @@ void main() {
       await _pumpApp(tester, size: size);
       await _runDemo(tester, S.demoTrialA);
       expect(tester.takeException(), isNull);
-      expect(find.text(S.verdictElevated), findsOneWidget);
+      expect(find.text(S.stateInconclusive), findsOneWidget);
     });
   }
 
@@ -265,7 +289,17 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(tester.takeException(), isNull);
-      expect(find.text(S.methodClassifierCutoff), findsOneWidget);
+      final e = ModelEval.current;
+      expect(find.text(S.methodPerformanceIntro(e)), findsOneWidget);
+      for (final m in LadderModel.values) {
+        expect(find.text(S.methodModelName(m)), findsOneWidget);
+        expect(find.text(S.methodModelSentence(m, e)), findsOneWidget);
+      }
+      expect(find.text(S.methodError(1.01, 0.05)), findsOneWidget);
+      expect(find.text(S.methodRange(e.limits)), findsOneWidget);
+      for (final line in S.methodModelLimits(e)) {
+        expect(find.text(line), findsOneWidget);
+      }
       expect(find.text(S.lessCutoffCitation), findsOneWidget);
       expect(find.text(S.methodBaseline), findsOneWidget);
       expect(find.text(S.methodSensitivity(lessSensitivityThresholds)), findsOneWidget);

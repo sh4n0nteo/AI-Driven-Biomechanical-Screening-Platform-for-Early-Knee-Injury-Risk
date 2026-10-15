@@ -6,23 +6,40 @@ import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 
-RiskTone toneOf(Verdict v) => switch (v) {
-  Verdict.elevatedPattern => RiskTone.elevated,
-  Verdict.noElevatedPattern => RiskTone.typical,
-  Verdict.unableToAssess => RiskTone.insufficient,
+RiskTone toneOf(ScoreState s) => switch (s) {
+  ScoreState.aboveCutoff => RiskTone.elevated,
+  ScoreState.belowCutoff => RiskTone.typical,
+  ScoreState.inconclusive => RiskTone.inconclusive,
+  ScoreState.checklistOnly => RiskTone.checklistOnly,
+  ScoreState.unableToAssess => RiskTone.insufficient,
 };
 
-ConfidenceLevel levelOf(ConfidenceBand b) => switch (b) {
-  ConfidenceBand.low => ConfidenceLevel.low,
-  ConfidenceBand.moderate => ConfidenceLevel.moderate,
-  ConfidenceBand.high => ConfidenceLevel.high,
+String stateLabel(ScoreState s) => switch (s) {
+  ScoreState.aboveCutoff => S.stateAbove,
+  ScoreState.belowCutoff => S.stateBelow,
+  ScoreState.inconclusive => S.stateInconclusive,
+  ScoreState.checklistOnly => S.stateChecklistOnly,
+  ScoreState.unableToAssess => S.verdictInsufficient,
 };
 
-String bandLabel(ConfidenceBand b) => switch (b) {
-  ConfidenceBand.low => S.confidenceLow,
-  ConfidenceBand.moderate => S.confidenceModerate,
-  ConfidenceBand.high => S.confidenceHigh,
+String stateBody(ScoreState s) => switch (s) {
+  ScoreState.aboveCutoff => S.stateAboveBody,
+  ScoreState.belowCutoff => S.stateBelowBody,
+  ScoreState.inconclusive => S.stateInconclusiveBody,
+  ScoreState.checklistOnly => S.stateChecklistOnlyBody,
+  ScoreState.unableToAssess => S.verdictInsufficientBody,
 };
+
+/// A score on the LESS scale, one decimal.
+String points(double v) => v.toStringAsFixed(1);
+
+/// "3.2 (range 0.8 to 5.7)": the estimate is never shown without its range.
+String scoreText(ScoreEstimate s) => S.scoreLine(points(s.estimate!), points(s.lower!), points(s.upper!));
+
+/// The video checklist's bias on test data for this capture setup.
+double checklistBiasFor(CaptureConfig c) => c == CaptureConfig.twoView
+    ? ModelEval.current.checklistBiasTwoView
+    : ModelEval.current.checklistBiasSingleView;
 
 LessRowState rowStateOf(LessItemState s) => switch (s) {
   LessItemState.flagged => LessRowState.flagged,

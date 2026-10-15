@@ -73,7 +73,7 @@ class AppPalette {
   /// The only risk colour: text, icons and data marks for an elevated finding.
   final Color elevated;
 
-  /// Solid fill for the elevated verdict block.
+  /// Solid fill for the above-the-cut-off result block.
   final Color elevatedSolid;
   final Color onElevatedSolid;
 

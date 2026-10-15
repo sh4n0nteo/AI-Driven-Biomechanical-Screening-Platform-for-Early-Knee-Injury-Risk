@@ -1,5 +1,5 @@
 /// The demo pipeline: synthetic landmarks instead of a pose model, a
-/// hand-authored linear model instead of the trained one. Everything between
+/// hand-authored linear model instead of the trained one (score space). Everything between
 /// (quality gate, event detection, kinematics, features, LESS rules) is the
 /// real domain code, so it is exercised exactly as it will be in production.
 library;
@@ -98,7 +98,7 @@ class MockScreeningPipeline implements ScreeningPipeline {
       input: input,
       pose: pose,
       quality: q,
-      risk: const RiskOutput.unableToAssess(),
+      score: ScoreEstimate.unableToAssess(cutoff: lessThreshold),
       timings: List.unmodifiable(timings),
       provenance: provenance,
       kinematics: kinematics,
@@ -128,30 +128,26 @@ class MockScreeningPipeline implements ScreeningPipeline {
 
     // M5: score.
     yield* stage(PipelineStage.score);
-    final output = const MockRiskModel().evaluate(features);
-    final score = output.score;
-    final verdict = verdictFor(score);
-    // The rule-based checklist is scored here, not in M6, because the
-    // confidence band depends on whether it agrees with the classifier.
+    // Single view: model v1 carries no information without the side view (it
+    // equals the training mean), so no estimate is made (D-018).
+    final singleView = effectiveConfig == CaptureConfig.singleViewFrontal;
+    final output = singleView ? null : const MockRiskModel().evaluate(features);
+    final score = output == null
+        ? ScoreEstimate.checklistOnly(cutoff: lessThreshold)
+        : scoreEstimateFor(
+            output.estimate,
+            limits: ModelEval.current.limits,
+            cutoff: lessThreshold,
+            maxScore: lessMaxScore,
+          );
     final less = scoreLess(features, events);
-    final risk = RiskOutput(
-      verdict: verdict,
-      score: score,
-      logit: output.logit,
-      band: confidenceFor(
-        score: score,
-        config: effectiveConfig,
-        minimumLandmarkConfidence: quality.minimumGroupConfidence,
-        checklistAgrees: checklistAgrees(verdict, less),
-      ),
-    );
     yield StageCompleted(PipelineStage.score, stageMs[PipelineStage.score]!);
 
     // M6: explain.
     yield* stage(PipelineStage.explain);
     final explanation = Explanation(
-      baseValue: output.baseValue,
-      attributions: output.attributions,
+      baseValue: output?.baseValue ?? MockRiskModel.intercept,
+      attributions: output?.attributions ?? const [],
       less: less,
     );
     yield StageCompleted(PipelineStage.explain, stageMs[PipelineStage.explain]!);
@@ -164,7 +160,7 @@ class MockScreeningPipeline implements ScreeningPipeline {
         input: input,
         pose: pose,
         quality: quality,
-        risk: risk,
+        score: score,
         timings: List.unmodifiable(timings),
         provenance: provenance,
         events: events,
