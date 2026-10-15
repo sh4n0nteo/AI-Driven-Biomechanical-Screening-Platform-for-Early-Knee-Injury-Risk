@@ -1,0 +1,47 @@
+name,unit,source,less_items,justification
+knee_flex_ic,deg,blazepose,1,LESS item 1; worse (smaller) leg at its IC
+knee_flex_kfmax,deg,blazepose,12 16,"LESS items 12, 16; low peak knee flexion = stiff landing (Blackburn & Padua 2008)"
+knee_flex_disp,deg,blazepose,12 16,"LESS item 12 (mean over legs, as the rule)"
+hip_flex_ic,deg,blazepose,2,"LESS item 2 (mean over legs, trunk-thigh)"
+hip_flex_kfmax,deg,blazepose,13 16,"LESS items 13, 16"
+hip_flex_disp,deg,blazepose,13 16,LESS item 13
+trunk_flex_ic,deg,blazepose,3,LESS item 3; upright trunk = higher knee load (Blackburn & Padua 2008)
+trunk_flex_kfmax,deg,blazepose,14 16,LESS item 14
+trunk_flex_disp,deg,blazepose,14 16,LESS item 14
+foot_angle_ic,deg,blazepose,4,LESS item 4; worse (smaller) foot
+sagittal_disp_total,deg,blazepose,16,"LESS item 16 (knee + hip + trunk displacement, CP1 total sagittal displacement)"
+time_to_kfmax_ms,ms,blazepose,16,LESS item 16 (stiff vs soft); shorter time to peak flexion = stiffer landing
+knee_medial_offset_ic_worse,hip widths,blazepose,5,LESS item 5; + = medial
+knee_medial_offset_ic_asym,hip widths,blazepose,5,LESS item 5; |L - R| (CP1 symmetry index)
+knee_medial_offset_max_worse,hip widths,blazepose,15,LESS item 15
+knee_medial_offset_max_asym,hip widths,blazepose,15,LESS item 15; |L - R|
+knee_medial_offset_change,hip widths,blazepose,15,"LESS item 15; max - IC, worse leg (validated r 0.86, T13b)"
+fppa_ic_worse,deg,blazepose,5,dynamic valgus at IC (Hewett et al. 2005); + = medial
+fppa_kfmax_worse,deg,blazepose,15,dynamic valgus at KFmax (Hewett et al. 2005)
+fppa_change,deg,blazepose,15,"valgus displacement IC -> KFmax, worse leg (app valgusDisplacement)"
+kasr_ic,ratio,blazepose,5,knee-to-ankle separation ratio at IC (Barber-Westin et al. 2005)
+kasr_kfmax,ratio,blazepose,15,knee-to-ankle separation ratio at KFmax (Barber-Westin et al. 2005)
+trunk_lateral_ic,deg,blazepose,6,LESS item 6; lateral trunk lean (Hewett et al. 2009)
+stance_width_ic,shoulder widths,blazepose,7 8,"LESS items 7, 8"
+foot_prog_max_worse,deg,blazepose,9,"LESS item 9; toe-out +, IC -> KFmax window (D-014 §6)"
+foot_prog_min_worse,deg,blazepose,10,"LESS item 10; toe-in -, IC -> KFmax window"
+contact_offset_ms,ms,blazepose,11,LESS item 11; IC asymmetry |IC_R - IC_L|
+item1,points,blazepose,1,"video checklist LESS item 1, frozen rules (D-016)"
+item2,points,blazepose,2,"video checklist LESS item 2, frozen rules (D-016)"
+item3,points,blazepose,3,"video checklist LESS item 3, frozen rules (D-016)"
+item4,points,blazepose,4,"video checklist LESS item 4, frozen rules (D-016)"
+item5,points,blazepose,5,"video checklist LESS item 5, frozen rules (D-016)"
+item6,points,blazepose,6,"video checklist LESS item 6, frozen rules (D-016)"
+item7,points,blazepose,7,"video checklist LESS item 7, frozen rules (D-016)"
+item8,points,blazepose,8,"video checklist LESS item 8, frozen rules (D-016)"
+item9,points,blazepose,9,"video checklist LESS item 9, frozen rules (D-016)"
+item10,points,blazepose,10,"video checklist LESS item 10, frozen rules (D-016)"
+item11,points,blazepose,11,"video checklist LESS item 11, frozen rules (D-016)"
+item12,points,blazepose,12,"video checklist LESS item 12, frozen rules (D-016)"
+item13,points,blazepose,13,"video checklist LESS item 13, frozen rules (D-016)"
+item14,points,blazepose,14,"video checklist LESS item 14, frozen rules (D-016)"
+item15,points,blazepose,15,"video checklist LESS item 15, frozen rules (D-016)"
+item16,points,blazepose,16,"video checklist LESS item 16, frozen rules (D-016)"
+item17,points,blazepose,17,"video checklist LESS item 17, frozen rules (D-016)"
+checklist_total,points,blazepose,1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17,"video checklist total, measurable-only (D-014 §7, D-016)"
+n_measured,count,blazepose,,number of checklist items measured (D-016)
