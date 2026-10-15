@@ -55,9 +55,13 @@ def _t13b():
     return mod
 
 
-def per_view(subject, trial, cam, role, near_side, fps):
-    """Per-view gate -> fill -> filter (D-009), exactly as T13b (no file written)."""
-    raw = pd.read_parquet(ex.landmark_path(paths.INTERIM, subject, trial, cam, filtered=False))
+def per_view(subject, trial, cam, role, near_side, fps, root=None):
+    """Per-view gate -> fill -> filter (D-009), exactly as T13b (no file written).
+
+    root: the folder holding landmarks/ (default INTERIM, the Python extraction; D-020 passes
+    the browser-CPU landmarks' folder)."""
+    root = paths.INTERIM if root is None else root
+    raw = pd.read_parquet(ex.landmark_path(root, subject, trial, cam, filtered=False))
     return pp.preprocess_raw(raw, fps, PIPELINE.gate_landmarks(role, near_side))
 
 
@@ -74,13 +78,18 @@ def score_row(scores: dict, exclude=frozenset()) -> dict:
 # ---------------------------------------------------------------- scoring
 
 
-def baseline_scores(trials: pd.DataFrame, mocap_kin: dict) -> tuple[pd.DataFrame, list]:
+def baseline_scores(
+    trials: pd.DataFrame, mocap_kin: dict, root=None
+) -> tuple[pd.DataFrame, list]:
+    """root: landmark folder for per_view (default INTERIM, D-020)."""
     rows, excluded = [], []
     for t in trials.itertuples():
         fps, w, h = t.fps, t.width, t.height
-        f_pv, f_gaps = per_view(t.subject_id, t.trial_id, t.frontal_cam, "frontal", None, fps)
+        f_pv, f_gaps = per_view(
+            t.subject_id, t.trial_id, t.frontal_cam, "frontal", None, fps, root
+        )
         l_pv, l_gaps = per_view(
-            t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, fps
+            t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, fps, root
         )
         near = {"left": "L", "right": "R"}[t.near_side]
         base = {"subject": t.subject_id, "trial": t.trial_id, "variant": t.variant}

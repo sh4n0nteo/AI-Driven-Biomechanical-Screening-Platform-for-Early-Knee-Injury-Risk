@@ -1,6 +1,12 @@
 """Feature matrix v1 (D-016) on the 54 OpenCap video trials.
 
-    cd ml && .venv/bin/python spikes/2026-10-15-model-v1/build_features.py
+    cd ml && .venv/bin/python spikes/2026-10-15-model-v1/build_features.py [--source browser_cpu]
+
+--source picks the landmarks (D-020): "python" (default, model v1: the T13a extraction in
+INTERIM/landmarks) or "browser_cpu" (model v1b: the browser's WASM-CPU landmarks converted to
+the same schema in INTERIM/browser_cpu/landmarks). Same code either way; for browser_cpu the
+checklist and the D-014 §7 inclusion are recomputed on the browser landmarks by the labels
+spike's own baseline_scores(), written to the v1b spike folder, and asserted against below.
 
 Reuses the labels spike's per-view preprocessing and the T13b trials table; the kinematics come
 from the frozen `from_blazepose` adapter. Asserts the checklist items equal the labels spike's
@@ -11,6 +17,7 @@ feature_dictionary.csv and matrix_report.json. Exclusions (stage features_v1) ar
 
 from __future__ import annotations
 
+import argparse
 import importlib.util
 import json
 from pathlib import Path
@@ -27,7 +34,13 @@ from aclscreen.labels.kinematics import from_blazepose
 
 HERE = Path(__file__).resolve().parent
 LABELS_SPIKE = HERE.parent / "2026-10-14-labels"
-STAGE = "features_v1"
+V1B = HERE.parent / "2026-10-15-model-v1b-browser"
+# landmark root (under INTERIM; None = INTERIM itself), file tag, exclusions stage, output folder
+SOURCES = {
+    "python": {"root": None, "tag": "v1", "stage": "features_v1", "out": HERE},
+    "browser_cpu": {"root": "browser_cpu", "tag": "v1b", "stage": "features_v1b", "out": V1B},
+}
+STAGE = SOURCES["python"]["stage"]
 # Baseline config in baseline_scores.csv that each view's checklist must equal.
 VIEWS = {"two_view": "two_view", "single_view": "single_view_primary"}
 TARGETS = {"y": f"{mk.PREFIX}total", **{f"y_ge{c}": f"{mk.PREFIX}ge{c}" for c in (4, 5, 6)}}
@@ -40,19 +53,27 @@ def _module(path: Path, name: str):
     return mod
 
 
-def output_path(view: str) -> Path:
-    return paths.PROCESSED / f"features_v1_{view}.parquet"
+def landmark_root(source: str = "python") -> Path | None:
+    r = SOURCES[source]["root"]
+    return None if r is None else paths.INTERIM / r
 
 
-def build() -> tuple[dict[str, pd.DataFrame], list]:
+def output_path(view: str, source: str = "python") -> Path:
+    return paths.PROCESSED / f"features_{SOURCES[source]['tag']}_{view}.parquet"
+
+
+def build(source: str = "python") -> tuple[dict[str, pd.DataFrame], list]:
     lab = _module(LABELS_SPIKE / "run.py", "labels_run")
     trials = lab._t13b().trials_table()
+    root = landmark_root(source)
     rows = {v: [] for v in VIEWS}
     excluded = []
     for t in trials.itertuples():
-        f_pv, _ = lab.per_view(t.subject_id, t.trial_id, t.frontal_cam, "frontal", None, t.fps)
+        f_pv, _ = lab.per_view(
+            t.subject_id, t.trial_id, t.frontal_cam, "frontal", None, t.fps, root
+        )
         l_pv, _ = lab.per_view(
-            t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, t.fps
+            t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, t.fps, root
         )
         for view in VIEWS:
             try:
@@ -114,33 +135,51 @@ def report(df: pd.DataFrame) -> dict:
     }
 
 
-def _log_exclusions(excluded) -> None:
+def _log_exclusions(excluded, stage: str = STAGE) -> None:
     path = paths.MANIFESTS / "exclusions.csv"
     ex_ = pd.read_csv(path, dtype=str)
-    ex_ = ex_[ex_.stage != STAGE]
-    new = pd.DataFrame([(s, t, v, STAGE, c, d) for s, t, v, c, d in excluded], columns=ex_.columns)
+    ex_ = ex_[ex_.stage != stage]
+    new = pd.DataFrame([(s, t, v, stage, c, d) for s, t, v, c, d in excluded], columns=ex_.columns)
     pd.concat([ex_, new]).to_csv(path, index=False)
 
 
+def baseline_table(source: str = "python") -> tuple[pd.DataFrame, list]:
+    """The checklist and inclusion each view's matrix is asserted against: the stored labels
+    spike output for python; recomputed with the same function on the browser landmarks."""
+    if source == "python":
+        return pd.read_csv(LABELS_SPIKE / "baseline_scores.csv"), []
+    lab = _module(LABELS_SPIKE / "run.py", "labels_run")
+    mocap_kin = {(s, t): k for s, t, _, k in mk.load_mocap_trials()}
+    base, excluded = lab.baseline_scores(lab._t13b().trials_table(), mocap_kin, landmark_root(source))
+    SOURCES[source]["out"].mkdir(parents=True, exist_ok=True)
+    base.to_csv(SOURCES[source]["out"] / f"baseline_scores_{source}.csv", index=False)
+    return base, excluded
+
+
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", choices=sorted(SOURCES), default="python")
+    source = ap.parse_args().source
+    cfg = SOURCES[source]
     labels = pd.read_csv(mk.OUT, comment="#")
-    base = pd.read_csv(LABELS_SPIKE / "baseline_scores.csv")
-    mats, excluded = build()
-    _log_exclusions(excluded)
+    base, base_excluded = baseline_table(source)
+    mats, excluded = build(source)
+    _log_exclusions(base_excluded + excluded, cfg["stage"])
     out = {}
     for view, df in mats.items():
         df = attach(df, view, base, labels)
         paths.PROCESSED.mkdir(parents=True, exist_ok=True)
-        df.to_parquet(output_path(view), index=False)
+        df.to_parquet(output_path(view, source), index=False)
         out[view] = report(df)
         if out[view]["warn_columns_gt_rows_over_2"]:
             print(
                 f"WARNING {view}: {len(fm.FEATURES)} columns > "
                 f"{out[view]['rows_included']} rows / 2"
             )
-    fm.dictionary().to_csv(HERE / "feature_dictionary.csv", index=False)
+    if source == "python":
+        fm.dictionary().to_csv(HERE / "feature_dictionary.csv", index=False)
     out["excluded"] = [list(e) for e in excluded]
-    (HERE / "matrix_report.json").write_text(json.dumps(out, indent=2, default=str))
+    (cfg["out"] / "matrix_report.json").write_text(json.dumps(out, indent=2, default=str))
     print(json.dumps(out, indent=2, default=str))
 
 
