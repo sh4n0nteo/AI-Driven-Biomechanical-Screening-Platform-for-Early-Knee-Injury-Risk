@@ -41,3 +41,31 @@ the README, the SHA matches, and the cohort / "C, D, E | 0 / 0 / 5 in every repe
    ladder label "Model v1 (this app)", the range explanation, doc comments in `model_eval.dart`
    and `main.dart`). Also state, where the app describes performance, that v1b's advantage over
    the training mean is not significant at the subject level (p = 0.065, this README).
+
+## Update 2026-10-16: GPU delegate wins the D-020 addendum rule; ship the GPU JSON
+By the pre-registered rule (D-020 addendum, `gpu/README.md`), **GPU becomes the default
+delegate**: D's MAE on GPU features is 1.066 ≤ 1.13, and D beats A0 in 20 / 20 repeats. The
+displayed range must use the limits measured on the delegate that ships, so the app session
+installs **`model_v1b_gpu_eval.json`**, not `model_v1b_eval.json`.
+
+| File | Delegate | D MAE | D limits (estimate − reference) | Range shown | Source README | Use |
+|---|---|---|---|---|---|---|
+| `model_v1b_gpu_eval.json` | **GPU (ships)** | 1.07 ± 0.05 | −0.16 [−2.69, +2.37] | [estimate − 2.37, estimate + 2.69] | `gpu/README.md` | **install this one** |
+| `model_v1b_eval.json` | CPU | 1.07 ± 0.06 | −0.14 [−2.70, +2.42] | [estimate − 2.42, estimate + 2.70] | `README.md` | kept: the right file if the app ever ships CPU |
+
+Both are complete: every number is from the matching README, `version` is `model-v1b-gpu` /
+`model-v1b`, and the SHA-256 is pinned. Tried against the app's parity test without app edits,
+the GPU JSON passes every assertion except the same hard-coded "Single-view D equals the
+training mean" (single-view D is worse than the mean on GPU as well). The 8 literal-number
+tests above fail too, checked by running the full suite with the GPU JSON (9 failures, the same tests; GPU ranges: fixture A 0.8 to 5.9, fixture D 0.0 to
+4.5; D MAE "1.07 ± 0.05").
+
+**Added to the app session's list:**
+- switch `PoseDelegate` to GPU by default, with WASM-CPU as the fallback where WebGL2 isn't
+  available (CP1 §3.2.1 allows this for pose);
+- install `model_v1b_gpu_eval.json` as `shared/model_v1_eval.json`;
+- re-run `tool/network_audit.mjs` with the GPU delegate.
+
+The range for a CPU fallback run is then nominally GPU's, a P6-sized input difference that
+was not evaluated for CPU-on-GPU-limits. Say so in the app, or show no estimate on the
+fallback; that is the app session's call.
