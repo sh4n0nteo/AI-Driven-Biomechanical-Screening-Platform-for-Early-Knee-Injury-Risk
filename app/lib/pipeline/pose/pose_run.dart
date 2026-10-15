@@ -1,0 +1,107 @@
+import 'dart:typed_data';
+
+/// Number of BlazePose landmarks per frame.
+const landmarkCount = 33;
+
+/// Values per normalised landmark: x, y, z, visibility, presence.
+const landmarkFields = 5;
+
+/// Values per world landmark: x, y, z (metres, hip-centred, y down).
+const worldFields = 3;
+
+/// The browser's raw pose output for one clip: what the Python raw parquet
+/// (`extraction.py`, schema "pose-raw 1") holds, for the frames the container
+/// actually has (D-019 b). Python also writes rows for missing pts
+/// (decoded = false); here they are simply absent from [frames].
+///
+/// Conventions as in extraction.py: normalised x, y in [0, 1] of [width] /
+/// [height], image y down; z relative depth on the x scale. Laterality is the
+/// model's: odd indices = participant's left. Undetected frames hold NaN.
+class PoseRun {
+  PoseRun({
+    required this.frames,
+    required this.timestampsMs,
+    required this.detected,
+    required this.landmarks,
+    required this.world,
+    required this.inferMs,
+    required this.modelLoadMs,
+    required this.fps,
+    required this.width,
+    required this.height,
+    required this.delegate,
+  }) : assert(landmarks.length == frames.length * landmarkCount * landmarkFields),
+       assert(world.length == frames.length * landmarkCount * worldFields);
+
+  /// Container pts index of each row, strictly increasing.
+  final Int32List frames;
+  final Int32List timestampsMs;
+  final List<bool> detected;
+
+  /// Row-major [row][landmark][x, y, z, visibility, presence].
+  final Float32List landmarks;
+
+  /// Row-major [row][landmark][x, y, z].
+  final Float32List world;
+
+  /// Wall time of each detectForVideo call in the worker.
+  final Float64List inferMs;
+
+  /// Worker start to landmarker ready (wasm + model load), milliseconds.
+  final double modelLoadMs;
+  final double fps;
+
+  /// Size of the image the model saw (after any resize), in pixels.
+  final int width;
+  final int height;
+  final PoseDelegate delegate;
+
+  int get length => frames.length;
+}
+
+/// MediaPipe inference backend. CPU is the default (D-019 c).
+enum PoseDelegate {
+  cpu('CPU'),
+  gpu('GPU');
+
+  const PoseDelegate(this.wire);
+
+  /// The value tasks-vision expects in `baseOptions.delegate`.
+  final String wire;
+}
+
+/// Why a run failed. The wire names are what the harness reads.
+enum PoseFailureReason {
+  /// An expected container frame never came out of the decoder (D-019 a).
+  droppedFrame('DROPPED_FRAME'),
+
+  /// A decoded frame is not the next one in the container's frame list.
+  unexpectedFrame('UNEXPECTED_FRAME'),
+  decodeError('DECODE_ERROR'),
+
+  /// Not a single frame had a pose.
+  noPose('NO_POSE'),
+  unsupportedContainer('UNSUPPORTED_CONTAINER'),
+
+  /// A codec this app or this browser's VideoDecoder can't decode.
+  unsupportedCodec('UNSUPPORTED_CODEC'),
+
+  /// Frame times are not whole frames at one rate (variable frame rate).
+  unsupportedTiming('UNSUPPORTED_TIMING'),
+  rotationMismatch('ROTATION_MISMATCH'),
+  modelLoad('MODEL_LOAD'),
+  workerError('WORKER_ERROR');
+
+  const PoseFailureReason(this.wire);
+  final String wire;
+}
+
+class PoseFailure implements Exception {
+  const PoseFailure(this.reason, this.detail);
+
+  final PoseFailureReason reason;
+  final String detail;
+
+  @override
+  String toString() => '${reason.wire}: $detail';
+}

@@ -1,0 +1,295 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:typed_data';
+
+import 'pose_run.dart';
+
+/// One coded sample (frame) of the video track, in decode (file) order.
+class Mp4Sample {
+  const Mp4Sample({required this.offset, required this.size, required this.pts, required this.isKey});
+
+  /// Byte range in the file.
+  final int offset;
+  final int size;
+
+  /// Presentation time in track ticks, after the edit list.
+  final int pts;
+  final bool isKey;
+}
+
+/// The video track of an MP4/MOV file: what WebCodecs needs to decode it and
+/// the frame timing Python's extraction uses (D-019 a, b). Browsers expose
+/// neither a file's frame rate nor its pts list, so both are read here.
+class VideoTrack {
+  const VideoTrack({
+    required this.timescale,
+    required this.frameDuration,
+    required this.samples,
+    required this.codec,
+    required this.description,
+    required this.width,
+    required this.height,
+    required this.rotationDeg,
+  });
+
+  /// Ticks per second (mdhd).
+  final int timescale;
+
+  /// The shortest gap between presentation times, in ticks: one frame.
+  final int frameDuration;
+
+  /// Decode order. Every pts is a whole number of [frameDuration]s.
+  final List<Mp4Sample> samples;
+
+  /// WebCodecs codec string, e.g. vp09.00.31.08 or avc1.64001f.
+  final String codec;
+
+  /// Decoder configuration record (avcC body) when the codec needs one.
+  final Uint8List? description;
+
+  /// Coded size, before rotation.
+  final int width;
+  final int height;
+
+  /// Clockwise display rotation from the tkhd matrix: 0, 90, 180 or 270.
+  final int rotationDeg;
+
+  /// Frames per second, as Python's ffprobe value (60/1 -> 60.0).
+  double get fps => timescale / frameDuration;
+
+  /// Container pts index of every frame, ascending (presentation order).
+  /// Gaps are frames the container doesn't have, e.g. OpenCap's pts 1..k.
+  List<int> get frames => [for (final s in samples) s.pts ~/ frameDuration]..sort();
+
+  /// Microsecond timestamp given to a sample's EncodedVideoChunk; the decoded
+  /// VideoFrame carries it back.
+  int timestampUs(Mp4Sample s) => (s.pts * 1000000 / timescale).round();
+
+  bool get _swapped => rotationDeg % 180 != 0;
+  int get displayWidth => _swapped ? height : width;
+  int get displayHeight => _swapped ? width : height;
+}
+
+/// Reads bytes [start, end) of the clip (a File.slice in the browser).
+typedef ByteReader = Future<Uint8List> Function(int start, int end);
+
+/// Finds the top-level moov box without reading the whole file, then parses it.
+Future<VideoTrack> readVideoTrack(ByteReader read, int fileSize) async {
+  var offset = 0;
+  while (offset + 8 <= fileSize) {
+    final head = ByteData.sublistView(await read(offset, math.min(offset + 16, fileSize)));
+    final type = _fourcc(head, 4);
+    if (offset == 0 && type != 'ftyp') {
+      throw const PoseFailure(PoseFailureReason.unsupportedContainer, 'not an MP4/MOV file (no ftyp box)');
+    }
+    var size = head.getUint32(0);
+    var headerSize = 8;
+    if (size == 1) {
+      size = head.getUint64(8);
+      headerSize = 16;
+    } else if (size == 0) {
+      size = fileSize - offset;
+    }
+    if (size < headerSize) break;
+    if (type == 'moov') return parseMoov(await read(offset + headerSize, offset + size));
+    offset += size;
+  }
+  throw const PoseFailure(PoseFailureReason.unsupportedContainer, 'no moov box');
+}
+
+/// Parses the body of a moov box: its first video track.
+VideoTrack parseMoov(Uint8List moov) {
+  for (final trak in _children(ByteData.sublistView(moov)).where((b) => b.type == 'trak')) {
+    final mdia = _child(trak.body, 'mdia');
+    if (mdia == null || _fourcc(_need(mdia, 'hdlr'), 8) != 'vide') continue;
+    final edts = _child(trak.body, 'edts');
+    return _track(
+      tkhd: _need(trak.body, 'tkhd'),
+      mdhd: _need(mdia, 'mdhd'),
+      stbl: _need(_need(mdia, 'minf'), 'stbl'),
+      elst: edts == null ? null : _child(edts, 'elst'),
+    );
+  }
+  throw const PoseFailure(PoseFailureReason.unsupportedContainer, 'no video track');
+}
+
+VideoTrack _track({
+  required ByteData tkhd,
+  required ByteData mdhd,
+  required ByteData stbl,
+  required ByteData? elst,
+}) {
+  final timescale = mdhd.getUint32(mdhd.getUint8(0) == 1 ? 20 : 12);
+  final (codec, description) = _codec(_need(stbl, 'stsd'));
+
+  // Presentation times: decode times (stts) + composition offsets (ctts).
+  final stts = _need(stbl, 'stts');
+  final pts = <int>[];
+  var t = 0;
+  for (var e = 0, n = stts.getUint32(4); e < n; e++) {
+    final count = stts.getUint32(8 + e * 8);
+    final delta = stts.getUint32(12 + e * 8);
+    for (var i = 0; i < count; i++, t += delta) {
+      pts.add(t);
+    }
+  }
+  final ctts = _child(stbl, 'ctts');
+  if (ctts != null) {
+    var s = 0;
+    for (var e = 0, n = ctts.getUint32(4); e < n; e++) {
+      final count = ctts.getUint32(8 + e * 8);
+      final offset = ctts.getInt32(12 + e * 8);
+      for (var i = 0; i < count && s < pts.length; i++) {
+        pts[s++] += offset;
+      }
+    }
+  }
+  // One edit starting the presentation at media_time (what browsers and
+  // ffmpeg apply). Empty edits or several segments aren't modelled.
+  if (elst != null) {
+    if (elst.getUint32(4) != 1) {
+      throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'edit list with more than one entry');
+    }
+    final mediaTime = elst.getUint8(0) == 1 ? elst.getInt64(16) : elst.getInt32(12);
+    if (mediaTime < 0) throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'empty edit');
+    for (var i = 0; i < pts.length; i++) {
+      pts[i] -= mediaTime;
+    }
+  }
+
+  final sorted = [...pts]..sort();
+  if (sorted.length < 2) throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'fewer than 2 frames');
+  // One frame = the shortest gap; gaps where the container has no packets
+  // (OpenCap's pts 1..k) are whole multiples of it, anything else is VFR.
+  var frameDuration = sorted[1] - sorted[0];
+  for (var i = 2; i < sorted.length; i++) {
+    frameDuration = math.min(frameDuration, sorted[i] - sorted[i - 1]);
+  }
+  if (frameDuration <= 0) throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'repeated timestamps');
+  for (final p in sorted) {
+    if (p < 0 || p % frameDuration != 0) {
+      throw PoseFailure(
+        PoseFailureReason.unsupportedTiming,
+        'pts $p is not a whole frame of $frameDuration ticks (variable frame rate)',
+      );
+    }
+  }
+
+  // Where each sample lives: sizes (stsz), chunk offsets (stco/co64), and
+  // which samples each chunk holds (stsc).
+  final stsz = _need(stbl, 'stsz');
+  final fixedSize = stsz.getUint32(4);
+  final sampleCount = stsz.getUint32(8);
+  if (sampleCount != pts.length) {
+    throw PoseFailure(
+      PoseFailureReason.unsupportedContainer,
+      'stsz has $sampleCount samples, stts ${pts.length}',
+    );
+  }
+  final stco = _child(stbl, 'stco');
+  final co64 = _child(stbl, 'co64');
+  final chunkOffsets = stco != null
+      ? [for (var i = 0; i < stco.getUint32(4); i++) stco.getUint32(8 + i * 4)]
+      : [for (var i = 0; i < co64!.getUint32(4); i++) co64.getUint64(8 + i * 8)];
+  final stsc = _need(stbl, 'stsc');
+  final stscEntries = stsc.getUint32(4);
+  final stss = _child(stbl, 'stss');
+  final keys = stss == null
+      ? null
+      : {for (var i = 0; i < stss.getUint32(4); i++) stss.getUint32(8 + i * 4) - 1};
+
+  final samples = <Mp4Sample>[];
+  for (var e = 0; e < stscEntries; e++) {
+    final firstChunk = stsc.getUint32(8 + e * 12) - 1;
+    final perChunk = stsc.getUint32(12 + e * 12);
+    final endChunk = e + 1 < stscEntries ? stsc.getUint32(8 + (e + 1) * 12) - 1 : chunkOffsets.length;
+    for (var c = firstChunk; c < endChunk; c++) {
+      var offset = chunkOffsets[c];
+      for (var k = 0; k < perChunk && samples.length < sampleCount; k++) {
+        final i = samples.length;
+        final size = fixedSize != 0 ? fixedSize : stsz.getUint32(12 + i * 4);
+        samples.add(Mp4Sample(offset: offset, size: size, pts: pts[i], isKey: keys?.contains(i) ?? true));
+        offset += size;
+      }
+    }
+  }
+  if (samples.length != sampleCount) {
+    throw PoseFailure(
+      PoseFailureReason.unsupportedContainer,
+      'chunks hold ${samples.length} of $sampleCount samples',
+    );
+  }
+
+  final matrix = tkhd.getUint8(0) == 1 ? 52 : 40;
+  final a = tkhd.getInt32(matrix) / 65536;
+  final b = tkhd.getInt32(matrix + 4) / 65536;
+  final deg = (math.atan2(b, a) * 180 / math.pi + 360) % 360;
+  final rotation = deg.round();
+  if (rotation % 90 != 0) {
+    throw PoseFailure(PoseFailureReason.rotationMismatch, 'rotation $deg° is not a multiple of 90');
+  }
+
+  return VideoTrack(
+    timescale: timescale,
+    frameDuration: frameDuration,
+    samples: samples,
+    codec: codec,
+    description: description,
+    width: tkhd.getUint32(matrix + 36) >> 16,
+    height: tkhd.getUint32(matrix + 40) >> 16,
+    rotationDeg: rotation % 360,
+  );
+}
+
+/// WebCodecs codec string and description from the first sample entry.
+(String, Uint8List?) _codec(ByteData stsd) {
+  final entry = _children(ByteData.sublistView(stsd, 8)).first;
+  // VisualSampleEntry: 78 bytes of fixed fields, then child boxes.
+  final config = ByteData.sublistView(entry.body, 78);
+  String hex(int v) => v.toRadixString(16).padLeft(2, '0');
+  String dec(int v) => v.toString().padLeft(2, '0');
+  switch (entry.type) {
+    case 'vp09':
+      final c = _need(config, 'vpcC'); // version 1: profile, level, bitDepth << 4 | ...
+      return ('vp09.${dec(c.getUint8(4))}.${dec(c.getUint8(5))}.${dec(c.getUint8(6) >> 4)}', null);
+    case 'avc1' || 'avc3':
+      final c = _need(config, 'avcC'); // profile, compatibility, level
+      return (
+        '${entry.type}.${hex(c.getUint8(1))}${hex(c.getUint8(2))}${hex(c.getUint8(3))}',
+        Uint8List.sublistView(c),
+      );
+    default:
+      // ponytail: HEVC (iPhone default) and AV1 need their codec strings built
+      // from hvcC / av1C; add them in the upload session.
+      throw PoseFailure(PoseFailureReason.unsupportedCodec, 'codec ${entry.type}');
+  }
+}
+
+String _fourcc(ByteData d, int offset) => latin1.decode(Uint8List.sublistView(d, offset, offset + 4));
+
+Iterable<({String type, ByteData body})> _children(ByteData d) sync* {
+  var offset = 0;
+  while (offset + 8 <= d.lengthInBytes) {
+    var size = d.getUint32(offset);
+    var header = 8;
+    if (size == 1) {
+      size = d.getUint64(offset + 8);
+      header = 16;
+    } else if (size == 0) {
+      size = d.lengthInBytes - offset;
+    }
+    if (size < header || offset + size > d.lengthInBytes) return;
+    yield (type: _fourcc(d, offset + 4), body: ByteData.sublistView(d, offset + header, offset + size));
+    offset += size;
+  }
+}
+
+ByteData? _child(ByteData d, String type) {
+  for (final b in _children(d)) {
+    if (b.type == type) return b.body;
+  }
+  return null;
+}
+
+ByteData _need(ByteData d, String type) =>
+    _child(d, type) ?? (throw PoseFailure(PoseFailureReason.unsupportedContainer, 'missing $type box'));

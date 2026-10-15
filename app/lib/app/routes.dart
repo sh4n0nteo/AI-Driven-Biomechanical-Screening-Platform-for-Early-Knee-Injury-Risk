@@ -9,6 +9,9 @@ abstract final class Routes {
   static const methodology = '/methodology';
   static const designSystem = '/design-system';
 
+  /// Pose parity harness (D-019). Not linked anywhere in the UI.
+  static const devPose = '/dev/pose';
+
   static String resultsFor(String id) => '$results/$id';
   static String reportFor(String id) => '$results/$id/report';
 }
