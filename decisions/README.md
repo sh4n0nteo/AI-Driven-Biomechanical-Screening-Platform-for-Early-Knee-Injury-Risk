@@ -47,6 +47,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-017](D-017-model-ladder-and-validation.md) | Model ladder, fixed configurations and validation (pre-registered) | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
 | [D-018](D-018-score-range-not-verdict.md) | App shows an estimated lab-referenced LESS score range, not a binary risk verdict | PROPOSED (SV sign-off pending, asked 2026-10-15) |
 | [D-019](D-019-browser-pose-runtime.md) | Browser pose runtime: frame access, timestamps, delegate, vendoring | PROPOSED |
+| [D-020](D-020-model-v1b-browser-landmarks.md) | Model v1b: the frozen v1 protocol on browser-CPU landmarks | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
 
 ## T14 thesis-revision list
 
@@ -65,3 +66,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-017](D-017-model-ladder-and-validation.md) | Ch3 §3.3.3, §3.4.3, §3.6; Ch4 | Ladder A0/A/A′/B–E, fixed configs, stratified 3-fold × 20, permutation, SHAP stability | |
 | [D-018](D-018-score-range-not-verdict.md) | Ch3 requirements table (FR6, FR13), Ch3 UI design, Ch4 | Score + range + 5 states; confidence band and probability removed; range = inverted BA limits of model D | |
 | [D-019](D-019-browser-pose-runtime.md) | Ch3 §3.4.1, Ch3 Stage A, Ch4/Ch5 | rVFC + container frame list; CPU default; tasks-vision 1.1.0; Python resize gap | |
+| [D-020](D-020-model-v1b-browser-landmarks.md) | Ch3 data, Ch3 §3.2.1, Ch3 model, Ch4 | Browser-CPU landmarks for training; CPU-only pose deviates from CP1 §3.2.1; v1 vs v1b and cost of mismatch | |

@@ -1,0 +1,115 @@
+# D-020 Model v1b: the frozen v1 protocol on browser-CPU landmarks
+
+- **ID:** D-020
+- **Date:** 2026-10-15
+- **Status:** ACCEPTED (owner decision 2026-10-15; SV sign-off pending)
+
+Recorded before any v1b feature matrix, model run or result exists.
+
+## Why now
+The browser runs PoseLandmarker on exactly the frames and timestamps Python uses (D-019), but its
+landmarks differ systematically from Python's. On the CPU delegate the difference is 0.66 px
+median and 3.4 px at p95. A video-checklist item changes in 14 of 54 two-view trials, and one
+trial's inclusion changes (`ml/spikes/2026-10-15-browser-pose-parity/`). Model v1 was trained
+on Python landmarks, so the app would feed it inputs it never saw during training.
+
+## What changed
+### Landmark source
+- **Training and evaluation inputs** come from browser WASM-CPU landmarks:
+  `$ACLSCREEN_DATA_ROOT/interim/browser_landmarks/cpu/`. These are from Chrome 155 on Apple M4,
+  with `@mediapipe/tasks-vision` 1.1.0 and the D-019 default delegate. A second run on all 108
+  clips (`cpu_repeat`) was bit-identical.
+- They are converted, without changing any value, to the Python raw parquet schema in
+  `$ACLSCREEN_DATA_ROOT/interim/browser_cpu/landmarks/`. Missing pts 1…k stay as
+  `decoded = False` rows, exactly as in `extraction.py`.
+- **GPU is not a training source.** CP1 §3.2.1 (System Architecture, inference layer) argues
+  for WASM over WebGL *for the classifier*: "WASM avoids driver-dependent numerical and
+  availability variance that WebGL has across devices". The same argument applies to the pose
+  landmarks once they become model inputs. In addition:
+  - D-007 train/serve parity requires the training landmarks to come from the backend the app
+    runs;
+  - the GPU delegate was further from Python on every measure in the parity spike (P6);
+  - a model trained on one GPU's output can't be checked against another vendor's GPU with
+    the one machine available here.
+
+### Unchanged
+- **Labels:** mocap-rule LESS (D-015).
+- **Features:** definitions and encoding (D-016).
+- **Protocol (D-017):** the ladder, fixed configurations, `partitions.json` and metrics.
+  `partitions.json` is subject-level and drawn once, so it is reused, not redrawn, even
+  though subject 2 DJ3 enters the browser two-view set.
+- **Preprocessing** and the per-view gate (D-007, D-009).
+- **Same code:** the feature matrix is built by the same `build_features.py` with a landmark
+  source parameter. The labels spike's `per_view` / `baseline_scores` get a `root` argument
+  whose default is the old path. A byte-identical test on the v1 matrices proves that the
+  default path is unchanged.
+- **Inclusion** (D-014 §7) is recomputed on the browser landmarks with the same code, and every
+  difference from v1 is listed. Exclusions go to `data/manifests/exclusions.csv` under stage
+  `features_v1b`.
+
+### Two analyses, on the same 20 partitions
+- **(a) Cost of the mismatch: what shipping v1 as is would do.** Every v1 configuration
+  (A0, A, A′, B–E) is trained on the **Python**-landmark features of the training subjects and
+  evaluated on the **browser**-landmark features of the test subjects. Two test-row sets:
+  - **primary:** the rows included on browser landmarks (what the app would process);
+  - **secondary:** rows included under both sources, which separates the feature shift from the
+    inclusion change.
+- **(b) Browser-native v1b:** the full ladder trained and tested on browser-CPU features, with:
+  - the 200-permutation subject-level test for D;
+  - SHAP main effects and pairs (D-017 stability rule);
+  - the bilateral vs asymmetric split;
+  - single view.
+- **Before (a) or (b) runs,** v1's frozen results must reproduce exactly on the Python
+  matrices: `results.csv`, `paired.csv`, `shap_main.csv`, `shap_pairs.csv` and
+  `permutation.json`. Any difference stops the session.
+
+### Committed in advance: what ships
+- **The app ships browser-native D (v1b), whatever its numbers.** It is the only model trained
+  on what the app sees. If v1b D no longer beats A0, that is the finding, and the app shows it.
+- **Every number in `shared/model_v1_eval.json` comes from v1b**, not just D's limits: A0, A,
+  A′, D, the checklist bias, single view and the cohort counts. Otherwise the app would mix
+  two models. The file name stays (renaming it needs `app/` edits), and `"version"` becomes
+  `"model-v1b"`. Its `source` points to the v1b README.
+- **The swap is committed only if `flutter test` stays green without app edits.**
+  `app/test/policy/model_eval_parity_test.dart` hard-codes three v1 conclusions:
+  `'Single-view D equals the training mean'`, `'| C, D, E | 0 / 0 / 5 in every repeat |'` and
+  `modelTrialsAtOrAboveCutoff == 0`.
+  - **If the tests go red,** the v1b JSON and the list of failing assertions go into the spike
+    folder, and the app **knowingly keeps showing model v1's numbers** until a follow-up app
+    session makes the swap. This is recorded in the spike README and in this file's follow-up
+    section.
+- **Model v1's results stay on record, unchanged** (`ml/spikes/2026-10-15-model-v1/`).
+
+### Information only (not an input to any decision)
+- **GPU determinism:** two GPU runs on every clip, compared with each other and with the P6
+  GPU run.
+- **Other browser engines:** the CPU delegate in Playwright Firefox and Playwright WebKit on
+  every clip, compared with Chrome CPU. Playwright WebKit is not identical to Safari. x86 CPUs
+  are untested (only an Apple M4 is available), so whether WASM-CPU landmarks are the same on
+  other hardware is a stated limitation.
+
+## Follow-up (owed regardless of the outcome)
+- **App session:** the app's text still says "model v1": the Methodology title, the
+  "Model v1 (this app)" ladder label, the range explanation, and doc comments in
+  `model_eval.dart` / `main.dart`. That session also makes the JSON swap if this one couldn't,
+  and updates any parity-test assertions that encode v1-specific conclusions.
+
+## What it invalidates
+- **Model v1 as the shipped model.** Its numbers in `shared/model_v1_eval.json`, and therefore
+  D-018's displayed range, are replaced by v1b's.
+- **D-016's implicit assumption** that the training landmarks are Python MediaPipe's output.
+  The feature definitions are unchanged; their landmark source is the browser.
+- **CP1 §3.2.1's pose-backend wording** (pose on an accelerated backend, WASM as a fallback).
+  CPU-only pose, for both training and deployment, is a deviation from CP1.
+- **Nothing in v1's record.** Model v1's results remain the Python-landmark result and are
+  reported next to v1b.
+
+## Thesis sections to update
+- **Ch3 data:** the landmark source for modelling is the browser runtime (WASM-CPU), with the
+  parity evidence (P6).
+- **Ch3 system architecture (§3.2.1):** CPU-only pose and the reason.
+- **Ch3 model:** v1b, the same protocol on browser landmarks, and the cost-of-mismatch analysis.
+- **Ch4:** v1 vs v1b side by side; the cost of shipping v1 as is; inclusion changes; GPU and
+  engine determinism (information only).
+
+## SV sign-off date
