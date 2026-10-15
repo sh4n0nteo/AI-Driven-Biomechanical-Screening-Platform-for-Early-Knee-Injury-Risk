@@ -69,6 +69,15 @@ about the landing. **D vs A′ is the primary comparison.**
   effects are reported as "where the model put credit", not as causes.
 - **Single view:** A0, A, A′, C, D on the single_view matrix, same folds; penalty vs two_view.
 
+## Amendments (2026-10-15, before any result on real data)
+- **SHAP additivity tolerance 1e-6 -> 1e-5.** XGBoost computes attributions and predictions in
+  float32 (eps 1.2e-7); on the synthetic test the sum was off by 2.9e-6, i.e. rounding, not a
+  wrong attribution. 1e-6 is below float32 precision for this model size.
+- **"D beats C" is not evidence of combinations by itself.** The synthetic control
+  (`tests/test_model.py`) shows depth 2 also beats depth 1 on a purely additive target under
+  the fixed 200-tree budget (it fits sums faster). Evidence for combinations = stable SHAP
+  interaction pairs; the D vs C comparison is reported with this caveat.
+
 ## Why
 At 9 subjects a fixed test split leaves 3 subjects and any tuning loop overfits the folds
 (D-002). Fixing the ladder, the configs and the comparisons before results is the only way the
