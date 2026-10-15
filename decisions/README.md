@@ -48,6 +48,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-018](D-018-score-range-not-verdict.md) | App shows an estimated lab-referenced LESS score range, not a binary risk verdict | PROPOSED (SV sign-off pending, asked 2026-10-15) |
 | [D-019](D-019-browser-pose-runtime.md) | Browser pose runtime: frame access, timestamps, delegate, vendoring | PROPOSED |
 | [D-020](D-020-model-v1b-browser-landmarks.md) | Model v1b: the frozen v1 protocol on browser-CPU landmarks | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
+| [D-021](D-021-real-pipeline-ports-python.md) | The real pipeline ports the Python training path; app/lib/domain stays mock-only until the swap | PROPOSED |
 
 ## T14 thesis-revision list
 
