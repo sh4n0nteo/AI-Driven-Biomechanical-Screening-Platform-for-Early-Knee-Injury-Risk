@@ -124,3 +124,40 @@ The v1b JSON and the list of failing tests are in
   engine determinism (information only).
 
 ## SV sign-off date
+
+## Addendum 2026-10-16: GPU delegate for model v1b (pre-registered, before any GPU-feature run)
+**Question.** What does running the app's pose on the GPU delegate cost model v1b?
+
+**Why ask.**
+- GPU is bit-identical run to run (three runs, 108 clips) and 4.6× faster: 15.9 vs 73 ms/frame.
+  It meets CP1's 40 ms/frame target and NFR3; CPU doesn't meet the first and only just meets
+  the second.
+- CPU's portability argument is gone: Playwright Firefox and WebKit CPU differ from Chrome CPU
+  by about 0.7 px median, as much as Chrome CPU differs from Python (v1b README).
+
+**Method (fixed now).**
+- Model: v1b's D exactly as trained, on browser-CPU features of the training subjects.
+- Data: evaluated on GPU-landmark features of the test subjects, on the same 20 partitions.
+  - The GPU features come from the P6 Chrome GPU run (`interim/browser_landmarks/gpu`,
+    bit-identical to both later GPU runs), through the same `build_features.py` with
+    `--source browser_gpu`.
+  - **Primary rows:** the browser-CPU included set (the v1b evaluation rows), with their GPU
+    features.
+  - Any inclusion difference between GPU and CPU landmarks is listed.
+- **No retraining, no new model, no config change.** The cross-source fold loop is
+  `run_mismatch.evaluate_cross`, which is tested equal to `cv.evaluate`.
+- **Gates first:** the v1 and v1b results must reproduce byte for byte before the GPU features
+  are built.
+
+**Rule (fixed now).** GPU becomes the default delegate only if **both** hold:
+1. D's mean MAE on GPU features is within one resampling SD of v1b's own MAE, i.e.
+   **≤ 1.07 + 0.06 = 1.13**. The unrounded GPU mean MAE is compared with 1.13.
+2. D still beats A0 (same rows, same folds) in **≥ 15 of 20** repeats.
+
+Otherwise CPU stays. Either way, the app's displayed range uses the Bland–Altman limits
+measured on the delegate that ships: v1b's own limits if CPU ships, D's limits on GPU features
+if GPU ships.
+
+**Known limitation, outside the rule.** GPU determinism and these numbers come from one Apple
+M4 GPU. Other GPUs and drivers are untested, so whether GPU output carries over to other
+devices is as open as it is for CPU.
