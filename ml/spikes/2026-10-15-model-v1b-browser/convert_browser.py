@@ -30,7 +30,9 @@ def main() -> None:
     for v in sel.itertuples():
         js = json.loads((SOURCE / f"{v.subject_id}_{v.trial_id}_{v.camera}.json").read_text())
         df = br.raw_from_browser(js, int(v.n_frames))
-        py = pd.read_parquet(ex.landmark_path(paths.INTERIM, v.subject_id, v.trial_id, v.camera, False))
+        py = pd.read_parquet(
+            ex.landmark_path(paths.INTERIM, v.subject_id, v.trial_id, v.camera, False)
+        )
         if df[df.decoded].frame.tolist() != py[py.decoded].frame.tolist():
             raise SystemExit(f"{v.subject_id} {v.trial_id} {v.camera}: decoded frames differ")
         out = ex.landmark_path(ROOT, v.subject_id, v.trial_id, v.camera, filtered=False)

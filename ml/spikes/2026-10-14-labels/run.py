@@ -78,16 +78,12 @@ def score_row(scores: dict, exclude=frozenset()) -> dict:
 # ---------------------------------------------------------------- scoring
 
 
-def baseline_scores(
-    trials: pd.DataFrame, mocap_kin: dict, root=None
-) -> tuple[pd.DataFrame, list]:
+def baseline_scores(trials: pd.DataFrame, mocap_kin: dict, root=None) -> tuple[pd.DataFrame, list]:
     """root: landmark folder for per_view (default INTERIM, D-020)."""
     rows, excluded = [], []
     for t in trials.itertuples():
         fps, w, h = t.fps, t.width, t.height
-        f_pv, f_gaps = per_view(
-            t.subject_id, t.trial_id, t.frontal_cam, "frontal", None, fps, root
-        )
+        f_pv, f_gaps = per_view(t.subject_id, t.trial_id, t.frontal_cam, "frontal", None, fps, root)
         l_pv, l_gaps = per_view(
             t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, fps, root
         )

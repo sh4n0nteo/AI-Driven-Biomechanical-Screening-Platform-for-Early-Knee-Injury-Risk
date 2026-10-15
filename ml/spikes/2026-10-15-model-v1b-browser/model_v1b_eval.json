@@ -1,0 +1,60 @@
+{
+  "$comment": "Model v1b evaluation numbers (D-020: the frozen v1 protocol on browser-CPU landmarks) the app displays (D-018). Copied from the README at source.path. source.readme_sha256 is the SHA-256 of that README's bytes: app/test/policy/model_eval_parity_test.dart fails if the README changes (re-check the numbers, then update the hash) or if any number here drifts from it. source.source_commit is provenance only (shown on the Methodology page, not tested; hashes change on squash or rebase). Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
+  "version": "model-v1b",
+  "source": {
+    "path": "ml/spikes/2026-10-15-model-v1b-browser/README.md",
+    "source_commit": "model-v1b branch (D-020)",
+    "readme_sha256": "8ecc9b419f1f80e7c027895c2bd57f7f677fe07be897896b9b21a5b174ebbca8"
+  },
+  "cutoff": 5,
+  "cohort": {
+    "subjects": 9,
+    "resamplings": 20,
+    "trialsLabelled": 60,
+    "trialsAtOrAboveCutoff": 5,
+    "modelTrialsAtOrAboveCutoff": 0
+  },
+  "models": {
+    "A0": {
+      "maeMean": 1.15,
+      "maeSd": 0.01,
+      "iccMean": -0.04,
+      "iccSd": 0.02
+    },
+    "A": {
+      "maeMean": 2.65,
+      "maeSd": 0,
+      "iccMean": 0.16,
+      "iccSd": 0
+    },
+    "Aprime": {
+      "maeMean": 1.62,
+      "maeSd": 0.08,
+      "iccMean": 0.33,
+      "iccSd": 0.02
+    },
+    "D": {
+      "maeMean": 1.07,
+      "maeSd": 0.06,
+      "iccMean": 0.22,
+      "iccSd": 0.1
+    }
+  },
+  "limitsOfAgreement": {
+    "model": "D",
+    "difference": "estimate - reference",
+    "bias": -0.14,
+    "lower": -2.7,
+    "upper": 2.42
+  },
+  "checklistBias": {
+    "$comment": "Model A (video checklist) Bland-Altman bias, checklist - reference. Positive = over-count.",
+    "twoView": 2.57,
+    "singleView": -0.22
+  },
+  "singleView": {
+    "estimateShown": false,
+    "maeD": 1.18,
+    "maeA0": 1.11
+  }
+}

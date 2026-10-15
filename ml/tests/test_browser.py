@@ -13,7 +13,6 @@ N = ex.N_LANDMARKS
 
 
 def result(frames, detected, fps=60.0):
-    n = len(frames)
     lm = [float(f * 1000 + i * 10 + k) for f in frames for i in range(N) for k in range(5)]
     wl = [float(-(f * 1000 + i * 10 + k)) for f in frames for i in range(N) for k in range(3)]
     for row, d in enumerate(detected):  # the browser sends null where it found no pose

@@ -150,7 +150,9 @@ def baseline_table(source: str = "python") -> tuple[pd.DataFrame, list]:
         return pd.read_csv(LABELS_SPIKE / "baseline_scores.csv"), []
     lab = _module(LABELS_SPIKE / "run.py", "labels_run")
     mocap_kin = {(s, t): k for s, t, _, k in mk.load_mocap_trials()}
-    base, excluded = lab.baseline_scores(lab._t13b().trials_table(), mocap_kin, landmark_root(source))
+    base, excluded = lab.baseline_scores(
+        lab._t13b().trials_table(), mocap_kin, landmark_root(source)
+    )
     SOURCES[source]["out"].mkdir(parents=True, exist_ok=True)
     base.to_csv(SOURCES[source]["out"] / f"baseline_scores_{source}.csv", index=False)
     return base, excluded

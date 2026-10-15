@@ -1,0 +1,101 @@
+{
+  "two_view": {
+    "rows_all": 54,
+    "rows_included": 51,
+    "columns": 46,
+    "subjects": 9,
+    "rows_per_subject": {
+      "subject10": 6,
+      "subject11": 6,
+      "subject2": 3,
+      "subject3": 6,
+      "subject4": 6,
+      "subject5": 6,
+      "subject7": 6,
+      "subject8": 6,
+      "subject9": 6
+    },
+    "columns_per_row": 0.9019607843137255,
+    "warn_columns_gt_rows_over_2": true,
+    "warn_columns_gt_training_rows_over_2": true,
+    "all_nan_columns": [],
+    "constant_columns": [
+      "item4",
+      "item5",
+      "item13",
+      "item14",
+      "n_measured"
+    ],
+    "nan_share": {}
+  },
+  "single_view": {
+    "rows_all": 54,
+    "rows_included": 54,
+    "columns": 46,
+    "subjects": 9,
+    "rows_per_subject": {
+      "subject10": 6,
+      "subject11": 6,
+      "subject2": 6,
+      "subject3": 6,
+      "subject4": 6,
+      "subject5": 6,
+      "subject7": 6,
+      "subject8": 6,
+      "subject9": 6
+    },
+    "columns_per_row": 0.8518518518518519,
+    "warn_columns_gt_rows_over_2": true,
+    "warn_columns_gt_training_rows_over_2": true,
+    "all_nan_columns": [
+      "knee_flex_ic",
+      "knee_flex_kfmax",
+      "knee_flex_disp",
+      "hip_flex_ic",
+      "hip_flex_kfmax",
+      "hip_flex_disp",
+      "trunk_flex_ic",
+      "trunk_flex_kfmax",
+      "trunk_flex_disp",
+      "foot_angle_ic",
+      "sagittal_disp_total",
+      "time_to_kfmax_ms",
+      "item1",
+      "item2",
+      "item3",
+      "item4",
+      "item12",
+      "item13",
+      "item14",
+      "item16"
+    ],
+    "constant_columns": [
+      "item5",
+      "item17"
+    ],
+    "nan_share": {
+      "knee_flex_ic": 1.0,
+      "knee_flex_kfmax": 1.0,
+      "knee_flex_disp": 1.0,
+      "hip_flex_ic": 1.0,
+      "hip_flex_kfmax": 1.0,
+      "hip_flex_disp": 1.0,
+      "trunk_flex_ic": 1.0,
+      "trunk_flex_kfmax": 1.0,
+      "trunk_flex_disp": 1.0,
+      "foot_angle_ic": 1.0,
+      "sagittal_disp_total": 1.0,
+      "time_to_kfmax_ms": 1.0,
+      "item1": 1.0,
+      "item2": 1.0,
+      "item3": 1.0,
+      "item4": 1.0,
+      "item12": 1.0,
+      "item13": 1.0,
+      "item14": 1.0,
+      "item16": 1.0,
+      "item17": 0.759
+    }
+  },
+  "excluded": []
+}

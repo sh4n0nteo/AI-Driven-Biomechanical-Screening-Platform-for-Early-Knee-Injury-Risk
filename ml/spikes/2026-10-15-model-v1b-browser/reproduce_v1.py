@@ -1,6 +1,6 @@
 """Gate before anything new runs (D-020): model v1's frozen results reproduce exactly.
 
-    cd ml && .venv/bin/python spikes/2026-10-15-model-v1b-browser/reproduce_v1.py [--permutations 200]
+    cd ml && .venv/bin/python spikes/2026-10-15-model-v1b-browser/reproduce_v1.py
 
 Runs v1's own run_models.py (default source: the Python-landmark matrices) into a temporary
 folder and requires every output file to be byte-identical to the stored v1 files. Exits 1 on

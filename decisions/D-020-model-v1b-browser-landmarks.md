@@ -88,6 +88,17 @@ on Python landmarks, so the app would feed it inputs it never saw during trainin
   are untested (only an Apple M4 is available), so whether WASM-CPU landmarks are the same on
   other hardware is a stated limitation.
 
+## Outcome of the eval-JSON swap (added 2026-10-16, after the v1b results)
+**Not committed. The app knowingly still shows model v1's numbers** until a follow-up app
+session makes the swap. With the v1b JSON in `shared/`, `flutter test` failed in 9 tests:
+- one is the parity test's hard-coded v1 conclusion, "Single-view D equals the training mean"
+  (v1b's single-view D is worse than the mean);
+- eight are app tests with v1's ranges and MAE written in as literals.
+
+The v1b JSON and the list of failing tests are in
+`ml/spikes/2026-10-15-model-v1b-browser/eval_swap.md` / `model_v1b_eval.json`. Results:
+`ml/spikes/2026-10-15-model-v1b-browser/README.md`.
+
 ## Follow-up (owed regardless of the outcome)
 - **App session:** the app's text still says "model v1": the Methodology title, the
   "Model v1 (this app)" ladder label, the range explanation, and doc comments in
