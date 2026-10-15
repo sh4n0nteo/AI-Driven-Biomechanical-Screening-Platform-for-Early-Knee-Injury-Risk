@@ -39,8 +39,12 @@ STABLE_SHARE = 0.5
 TOP = 5
 
 
-TAGS = {"python": "v1", "browser_cpu": "v1b"}
-OUT = {"python": HERE, "browser_cpu": HERE.parent / "2026-10-15-model-v1b-browser"}
+TAGS = {"python": "v1", "browser_cpu": "v1b", "browser_gpu": "v1b_gpu"}
+OUT = {
+    "python": HERE,
+    "browser_cpu": HERE.parent / "2026-10-15-model-v1b-browser",
+    "browser_gpu": HERE.parent / "2026-10-15-model-v1b-browser" / "gpu",
+}
 
 
 def load(view, source="python"):

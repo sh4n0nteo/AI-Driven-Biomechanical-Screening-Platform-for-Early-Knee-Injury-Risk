@@ -11,6 +11,7 @@ indices differ from the Python extraction's (frame identity, D-019).
 
 from __future__ import annotations
 
+import argparse
 import json
 
 import pandas as pd
@@ -19,25 +20,28 @@ from aclscreen import paths
 from aclscreen.pose import browser as br
 from aclscreen.pose import extraction as ex
 
-SOURCE = paths.INTERIM / "browser_landmarks" / "cpu"
-ROOT = paths.INTERIM / "browser_cpu"
-
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--label", default="cpu", help="browser run under INTERIM/browser_landmarks")
+    ap.add_argument("--root", default="browser_cpu", help="output folder under INTERIM")
+    args = ap.parse_args()
+    source = paths.INTERIM / "browser_landmarks" / args.label
+    root = paths.INTERIM / args.root
     videos = pd.read_csv(paths.MANIFESTS / "opencap_videos.csv")
     sel = ex.select_videos(videos, pd.read_csv(paths.MANIFESTS / "opencap_cameras.csv"))
     sha = ex.sha256(ex.MODEL_PATH)
     for v in sel.itertuples():
-        js = json.loads((SOURCE / f"{v.subject_id}_{v.trial_id}_{v.camera}.json").read_text())
+        js = json.loads((source / f"{v.subject_id}_{v.trial_id}_{v.camera}.json").read_text())
         df = br.raw_from_browser(js, int(v.n_frames))
         py = pd.read_parquet(
             ex.landmark_path(paths.INTERIM, v.subject_id, v.trial_id, v.camera, False)
         )
         if df[df.decoded].frame.tolist() != py[py.decoded].frame.tolist():
             raise SystemExit(f"{v.subject_id} {v.trial_id} {v.camera}: decoded frames differ")
-        out = ex.landmark_path(ROOT, v.subject_id, v.trial_id, v.camera, filtered=False)
+        out = ex.landmark_path(root, v.subject_id, v.trial_id, v.camera, filtered=False)
         ex.write_parquet(df, out, br.browser_meta(js, int(v.n_frames), sha))
-    print(f"{len(sel)} browser-CPU raw parquets in {ROOT / 'landmarks'}")
+    print(f"{len(sel)} browser ({args.label}) raw parquets in {root / 'landmarks'}")
 
 
 if __name__ == "__main__":
