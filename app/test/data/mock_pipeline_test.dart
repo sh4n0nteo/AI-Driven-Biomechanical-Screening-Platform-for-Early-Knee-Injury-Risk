@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:acl_screening/data/mock/fixtures.dart';
 import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
@@ -30,50 +29,56 @@ LessResult _less(DvjParams p) {
   return scoreLess(extractFeatures(pose, k, e), e);
 }
 
-DvjParams _variantOfA({double? icValgus, double? peakValgus, double? contactAsymmetryMs}) {
-  final a = DemoTrial.a.params;
-  return DvjParams(
-    seed: a.seed,
-    icKneeFlexionDeg: a.icKneeFlexionDeg,
-    peakKneeFlexionDeg: a.peakKneeFlexionDeg,
-    icValgusDeg: icValgus ?? a.icValgusDeg,
-    peakValgusDeg: peakValgus ?? a.peakValgusDeg,
-    trunkLeanIcDeg: a.trunkLeanIcDeg,
-    trunkLeanPeakDeg: a.trunkLeanPeakDeg,
-    stanceWidthRatio: a.stanceWidthRatio,
-    contactAsymmetryMs: contactAsymmetryMs ?? a.contactAsymmetryMs,
-  );
-}
+/// A stiff, upright, narrow landing (trial A's movement before D-018 re-tuned
+/// it), fixed here so the checklist cut-off tests do not move with the demo.
+DvjParams _stiffLanding({double icValgus = 20, double peakValgus = 19, double contactAsymmetryMs = 20}) =>
+    DvjParams(
+      seed: 1101,
+      icKneeFlexionDeg: 4,
+      peakKneeFlexionDeg: 80,
+      icValgusDeg: icValgus,
+      peakValgusDeg: peakValgus,
+      trunkLeanIcDeg: 8,
+      trunkLeanPeakDeg: 40,
+      stanceWidthRatio: 0.78,
+      contactAsymmetryMs: contactAsymmetryMs,
+    );
+
+List<int> _errorItems(LessResult less) => [
+  for (final r in less.items)
+    if (r.points > 0) r.item.number,
+];
 
 void main() {
-  group('SHAP additivity: base value + sum of attributions = model output (logit)', () {
-    final inputs = <String, (VideoInput, CaptureConfig)>{
-      'demo A': (const VideoInput.demo('A'), CaptureConfig.twoView),
-      'demo B': (const VideoInput.demo('B'), CaptureConfig.singleViewFrontal),
-      'upload, two-view': (
-        const VideoInput(
-          frontal: VideoClip(name: 'f.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.frontal),
-          sagittal: VideoClip(name: 's.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.sagittal),
-        ),
-        CaptureConfig.twoView,
-      ),
-      'upload, single-view': (
-        const VideoInput(
-          frontal: VideoClip(name: 'f.webm', mimeType: 'video/webm', sizeBytes: 1, view: CameraView.frontal),
-        ),
-        CaptureConfig.singleViewFrontal,
+  group('SHAP additivity in score space: base value + attributions = estimate', () {
+    final twoView = <String, VideoInput>{
+      'demo A': const VideoInput.demo('A'),
+      'demo D': const VideoInput.demo('D'),
+      'upload, two-view': const VideoInput(
+        frontal: VideoClip(name: 'f.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.frontal),
+        sagittal: VideoClip(name: 's.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.sagittal),
       ),
     };
-    inputs.forEach((name, input) {
+    twoView.forEach((name, input) {
       test(name, () async {
-        final last = (await _run(input.$1, input.$2)).last as PipelineCompleted;
-        final r = last.result;
+        final r = ((await _run(input, CaptureConfig.twoView)).last as PipelineCompleted).result;
         final ex = r.explanation!;
-        expect(ex.outputLogit, closeTo(r.risk.logit!, 1e-9));
-        // And the calibrated score is the logistic of that logit.
-        final score = r.risk.score!;
-        expect(math.log(score / (1 - score)), closeTo(r.risk.logit!, 1e-9));
+        expect(ex.attributions, isNotEmpty);
+        // Additivity holds for the unclipped model output...
+        expect(ex.outputScore, closeTo(r.score.rawEstimate!, 1e-9));
+        // ...and the shown estimate is that output clipped to the LESS scale.
+        expect(r.score.estimate, ex.outputScore.clamp(0, lessMaxScore));
       });
+    });
+
+    test('single view has no estimate and nothing to attribute', () async {
+      const input = VideoInput(
+        frontal: VideoClip(name: 'f.webm', mimeType: 'video/webm', sizeBytes: 1, view: CameraView.frontal),
+      );
+      final r = ((await _run(input, CaptureConfig.singleViewFrontal)).last as PipelineCompleted).result;
+      expect(r.state, ScoreState.checklistOnly);
+      expect(r.score.hasEstimate, isFalse);
+      expect(r.explanation!.attributions, isEmpty);
     });
 
     test('fixtures that cannot be assessed carry no explanation', () async {
@@ -82,27 +87,32 @@ void main() {
     });
   });
 
-  group('fixture A: elevated-risk pattern, two-view', () {
+  group('fixture A: two-view, range crosses the cut-off', () {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.a));
 
-    test('is flagged with high confidence and passes the quality gate', () {
-      expect(r.verdict, Verdict.elevatedPattern);
+    test('estimate 3.2, range 0.8 to 5.7: inconclusive', () {
       expect(r.config, CaptureConfig.twoView);
       expect(r.quality.passed, isTrue);
-      expect(r.risk.band, ConfidenceBand.high);
+      expect(r.state, ScoreState.inconclusive);
+      expect(r.score.estimate!.toStringAsFixed(1), '3.2');
+      expect(r.score.lower!.toStringAsFixed(1), '0.8');
+      expect(r.score.upper!.toStringAsFixed(1), '5.7');
+      expect(r.score.lower, lessThan(lessThreshold));
+      expect(r.score.upper, greaterThanOrEqualTo(lessThreshold));
     });
 
-    test('LESS score is 8, so the LESS checklist agrees', () {
-      expect(r.explanation!.less.score, 8);
-      expect(r.checklistDisagrees, isFalse);
-      expect(r.explanation!.less.flagged, isTrue);
-      expect(r.explanation!.less.isPartial, isFalse);
+    test('video checklist: 6 errors (items 1, 2, 5, 15 and 17 x2)', () {
+      final less = r.explanation!.less;
+      expect(less.score, 6);
+      expect(_errorItems(less), [1, 2, 5, 15, 17]);
+      expect(less.of(LessItem.overallImpression).points, 2);
+      expect(less.isPartial, isFalse);
     });
 
     test('top drivers: knee valgus at contact, low knee flexion at contact, narrow stance', () {
       final top = r.explanation!.ranked.take(3).map((a) => a.feature).toList();
-      // Valgus and knee flexion at contact contribute almost equally, so
+      // Valgus and knee flexion at contact contribute a similar amount, so
       // their order is not asserted.
       final firstTwo = top.take(2).toSet();
       expect(firstTwo.intersection({FeatureId.fppaIcLeft, FeatureId.fppaIcRight}), hasLength(1));
@@ -117,14 +127,17 @@ void main() {
     test('simulated processing time totals 8.4 s', () => expect(r.totalMs, 8400));
   });
 
-  group('fixture B: no elevated-risk pattern, single-view frontal', () {
+  group('fixture B: single-view frontal, checklist only', () {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.b));
 
-    test('is not flagged, with confidence reduced below high (FR13)', () {
-      expect(r.verdict, Verdict.noElevatedPattern);
+    test('shows the checklist only: no estimate, no range, no attributions', () {
       expect(r.config, CaptureConfig.singleViewFrontal);
-      expect(r.risk.band, isNot(ConfidenceBand.high));
+      expect(r.state, ScoreState.checklistOnly);
+      expect(r.score.estimate, isNull);
+      expect(r.score.lower, isNull);
+      expect(r.score.upper, isNull);
+      expect(r.explanation!.attributions, isEmpty);
     });
 
     test('sagittal items are not measurable or estimated; none claims a side-view measurement', () {
@@ -148,7 +161,8 @@ void main() {
       final failed = events.last as PipelineFailed;
       expect(failed.stage, PipelineStage.pose);
       final r = failed.result!;
-      expect(r.verdict, Verdict.unableToAssess);
+      expect(r.state, ScoreState.unableToAssess);
+      expect(r.score.hasEstimate, isFalse);
       expect(r.quality.reasons, [QualityReasonCode.lowLandmarkConfidence]);
       final feet = r.quality.spans.where((s) => s.group == JointGroup.feet).toList();
       expect(feet, isNotEmpty);
@@ -158,19 +172,23 @@ void main() {
     });
   });
 
-  group('fixture D: the model flags, the LESS checklist does not', () {
+  group('fixture D: two-view, below the cut-off', () {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.d));
 
-    test('model flags the landing; checklist scores 4', () {
-      expect(r.verdict, Verdict.elevatedPattern);
-      expect(r.explanation!.less.score, 4);
-      expect(r.explanation!.less.flagged, isFalse);
+    test('estimate 1.8, range 0.0 to 4.3: below the cut-off', () {
+      expect(r.config, CaptureConfig.twoView);
+      expect(r.state, ScoreState.belowCutoff);
+      expect(r.score.estimate!.toStringAsFixed(1), '1.8');
+      expect(r.score.lower, 0, reason: 'clipped at the bottom of the scale');
+      expect(r.score.upper!.toStringAsFixed(1), '4.3');
+      expect(r.score.upper, lessThan(lessThreshold));
     });
 
-    test('is reported as a disagreement with confidence capped at moderate', () {
-      expect(r.checklistDisagrees, isTrue);
-      expect(r.risk.band, isNot(ConfidenceBand.high));
+    test('video checklist: 3 errors (items 15 and 17 x2)', () {
+      final less = r.explanation!.less;
+      expect(less.score, 3);
+      expect(_errorItems(less), [15, 17]);
     });
   });
 
@@ -179,39 +197,27 @@ void main() {
       final failed = (await _run(const VideoInput.demo('E'), CaptureConfig.twoView)).last as PipelineFailed;
       expect(failed.stage, PipelineStage.events);
       expect(failed.result!.quality.reasons, contains(QualityReasonCode.landingNotDetected));
-      expect(failed.result!.verdict, Verdict.unableToAssess);
-      expect(failed.result!.checklistDisagrees, isFalse);
+      expect(failed.result!.state, ScoreState.unableToAssess);
+      expect(failed.result!.score.hasEstimate, isFalse);
     });
   });
 
-  group('LESS cut-off on real pipeline output (score >= 5 is flagged)', () {
-    // Trial A without its knee valgus flags items 1, 2, 3 and 8 on a soft
-    // landing with no frontal or transverse error, so item 17 is 0: score 4.
+  group('checklist cut-off on real pipeline output (score >= 5 is flagged)', () {
+    // The stiff landing without its knee valgus flags items 1, 2, 3 and 8 with
+    // no frontal or transverse error, so item 17 is 0: score 4.
     test('a trial scoring 4 is not flagged', () {
-      final less = _less(_variantOfA(icValgus: 2, peakValgus: 3));
+      final less = _less(_stiffLanding(icValgus: 2, peakValgus: 3));
       expect(less.score, 4);
-      expect(
-        [
-          for (final r in less.items)
-            if (r.points > 0) r.item.number,
-        ],
-        [1, 2, 3, 8],
-      );
+      expect(_errorItems(less), [1, 2, 3, 8]);
       expect(less.flagged, isFalse);
     });
 
     // ...and with the feet landing 35 ms apart, item 11 adds one point (it is
     // not a frontal or transverse item, so item 17 stays 0): 4 -> 5.
     test('a trial scoring exactly 5 is flagged', () {
-      final less = _less(_variantOfA(icValgus: 2, peakValgus: 3, contactAsymmetryMs: 35));
+      final less = _less(_stiffLanding(icValgus: 2, peakValgus: 3, contactAsymmetryMs: 35));
       expect(less.score, 5);
-      expect(
-        [
-          for (final r in less.items)
-            if (r.points > 0) r.item.number,
-        ],
-        [1, 2, 3, 8, 11],
-      );
+      expect(_errorItems(less), [1, 2, 3, 8, 11]);
       expect(less.flagged, isTrue);
     });
   });

@@ -60,7 +60,8 @@ void main() {
     expect(lessThreshold, 9);
     expect(lessScoreIsFlagged(9), isTrue);
     expect(lessScoreIsFlagged(8), isFalse);
-    expect(S.lessScoreLine(9), contains('9 or more'));
+    expect(S.stateBelow, contains('(9)'));
+    expect(S.stateAbove, contains('(9)'));
     expect(S.lessCutoffCitation, contains('≥ 9'));
     expect(lessSensitivityThresholds, [8, 10]);
   });

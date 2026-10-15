@@ -6,11 +6,16 @@ import '../../l10n/strings.dart';
 import '../shared/playback_controller.dart';
 import '../shared/presentation.dart';
 
-/// The 17 LESS items grouped by phase. Tapping an item shows its frame.
+/// The 17 LESS items grouped by phase, scored on the video. Tapping an item
+/// shows its frame. Its total is shown with its measured bias, never as the
+/// result (D-018).
 class LessCard extends StatefulWidget {
-  const LessCard({super.key, required this.less, required this.controller});
+  const LessCard({super.key, required this.less, required this.bias, required this.controller});
 
   final LessResult less;
+
+  /// The checklist's bias against mocap-rule LESS on test data, this view.
+  final double bias;
   final PlaybackController controller;
 
   @override
@@ -26,11 +31,18 @@ class _LessCardState extends State<LessCard> {
     return AppCard(
       title: S.lessChecklist,
       subtitle: less.isPartial
-          ? '${S.lessScoreLine(less.score)} · ${S.lessMeasurableLine(less.measurableCount)}'
-          : S.lessScoreLine(less.score),
+          ? '${S.checklistErrors(less.score)} · ${S.lessMeasurableLine(less.measurableCount)}'
+          : S.checklistErrors(less.score),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Padding(
+            padding: const EdgeInsets.only(left: Space.x2, right: Space.x2, bottom: Space.x1),
+            child: Text(
+              S.checklistBias(widget.bias),
+              style: TypeScale.small.copyWith(color: context.palette.textSecondary),
+            ),
+          ),
           for (final group in LessGroup.values) ...[
             Padding(
               padding: const EdgeInsets.only(top: Space.x3, bottom: Space.x1, left: Space.x2),

@@ -194,36 +194,4 @@ void main() {
       expect(withLarge.of(LessItem.overallImpression).points, 2);
     });
   });
-
-  group('model and checklist agreement', () {
-    LessResult lessOf(int score) => LessResult([
-      for (final i in LessItem.values)
-        LessItemResult(
-          item: i,
-          state: i.number <= score ? LessItemState.flagged : LessItemState.notFlagged,
-          points: i.number <= score ? 1 : 0,
-        ),
-    ]);
-
-    test('agreement follows the LESS cut-off, not a separate threshold', () {
-      expect(checklistAgrees(Verdict.elevatedPattern, lessOf(lessThreshold)), isTrue);
-      expect(checklistAgrees(Verdict.elevatedPattern, lessOf(lessThreshold - 1)), isFalse);
-      expect(checklistAgrees(Verdict.noElevatedPattern, lessOf(lessThreshold)), isFalse);
-      expect(checklistAgrees(Verdict.noElevatedPattern, lessOf(0)), isTrue);
-      expect(checklistAgrees(Verdict.unableToAssess, lessOf(lessThreshold)), isTrue);
-    });
-
-    test('disagreement caps confidence at moderate and never raises it', () {
-      ConfidenceBand band(double score, {required bool agrees}) => confidenceFor(
-        score: score,
-        config: CaptureConfig.twoView,
-        minimumLandmarkConfidence: 0.95,
-        checklistAgrees: agrees,
-      );
-      expect(band(0.95, agrees: true), ConfidenceBand.high);
-      expect(band(0.95, agrees: false), ConfidenceBand.moderate);
-      expect(band(0.52, agrees: true), ConfidenceBand.low);
-      expect(band(0.52, agrees: false), ConfidenceBand.low);
-    });
-  });
 }

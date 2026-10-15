@@ -4,17 +4,19 @@ library;
 import '../../domain/domain.dart';
 import 'synthetic_dvj.dart';
 
-/// A: elevated-risk pattern, two-view, high landmark quality. Knees move
-///    inward and are fairly straight at contact, the trunk and hips are
-///    upright, stance is narrow.
-/// B: no elevated-risk pattern, single-view frontal (reduced confidence,
-///    sagittal items estimated or not measurable).
+/// Estimates and ranges below use model v1's limits of agreement (D-018).
+///
+/// A: range crosses the cut-off, two-view, high landmark quality. Knees move
+///    inward and are fairly straight at contact, hips upright. Video
+///    checklist 6 errors (items 1, 2, 5, 15, 17 x2); estimate 3.2, range
+///    0.8 to 5.7: inconclusive.
+/// B: single-view frontal: checklist only, no estimate (sagittal items
+///    estimated or not measurable).
 /// C: unable to assess: foot landmarks below the confidence gate during the
 ///    landing.
-/// D: the model and the LESS checklist disagree. Knees cave in at contact
-///    and keep moving in, but the landing is otherwise soft and well flexed:
-///    the model weighs the knee motion heavily and flags it; the checklist
-///    scores 4 (items 5, 15 and 17).
+/// D: below the cut-off, two-view. Soft, well-flexed landing with slight
+///    knee valgus. Video checklist 3 errors (items 15, 17 x2); estimate 1.8,
+///    range 0.0 to 4.3.
 /// E: unable to assess: no landing found (the athlete squats on the floor
 ///    instead of dropping from the box). Drives the second failure screen.
 enum DemoTrial {
@@ -38,9 +40,9 @@ enum DemoTrial {
       peakKneeFlexionDeg: 80,
       icValgusDeg: 20,
       peakValgusDeg: 19,
-      trunkLeanIcDeg: 8,
+      trunkLeanIcDeg: 12,
       trunkLeanPeakDeg: 40,
-      stanceWidthRatio: 0.78,
+      stanceWidthRatio: 0.88,
       contactAsymmetryMs: 20,
     ),
     DemoTrial.b => const DvjParams(
@@ -72,11 +74,11 @@ enum DemoTrial {
       seed: 4404,
       icKneeFlexionDeg: 31,
       peakKneeFlexionDeg: 92,
-      icValgusDeg: 16,
-      peakValgusDeg: 24,
+      icValgusDeg: 6,
+      peakValgusDeg: 8,
       trunkLeanIcDeg: 13,
       trunkLeanPeakDeg: 50,
-      stanceWidthRatio: 0.88,
+      stanceWidthRatio: 1.0,
       contactAsymmetryMs: 12,
     ),
     DemoTrial.e => const DvjParams(seed: 5505, dropFromBox: false),

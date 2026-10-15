@@ -20,7 +20,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(S.galleryTitle), findsOneWidget);
     // Light and dark columns each render every verdict tone.
-    expect(find.byType(VerdictBadge), findsNWidgets(2 * 3 * 3));
+    expect(find.byType(VerdictBadge), findsNWidgets(2 * VerdictBadgeSize.values.length * RiskTone.values.length));
   });
 
   // Regression: between the compact and expanded breakpoints the gallery
@@ -93,26 +93,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('every verdict badge carries an icon and a text label (not colour alone)', (tester) async {
+  testWidgets('every result badge carries an icon and a text label (not colour alone)', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
-        home: const Scaffold(
-          body: Column(
-            children: [
-              VerdictBadge(tone: RiskTone.elevated),
-              VerdictBadge(tone: RiskTone.typical),
-              VerdictBadge(tone: RiskTone.insufficient),
-            ],
-          ),
+        home: Scaffold(
+          body: Column(children: [for (final t in RiskTone.values) VerdictBadge(tone: t)]),
         ),
       ),
     );
-    expect(find.byIcon(AppIcons.elevated), findsOneWidget);
-    expect(find.byIcon(AppIcons.typical), findsOneWidget);
-    expect(find.byIcon(AppIcons.insufficient), findsOneWidget);
-    expect(find.text(S.verdictElevated), findsOneWidget);
-    expect(find.text(S.verdictTypical), findsOneWidget);
-    expect(find.text(S.verdictInsufficient), findsOneWidget);
+    final icons = {
+      AppIcons.elevated: S.stateAbove,
+      AppIcons.typical: S.stateBelow,
+      AppIcons.inconclusive: S.stateInconclusive,
+      AppIcons.checklistOnly: S.stateChecklistOnly,
+      AppIcons.insufficient: S.verdictInsufficient,
+    };
+    expect(icons.keys.toSet(), hasLength(RiskTone.values.length), reason: 'one distinct glyph per state');
+    icons.forEach((icon, label) {
+      expect(find.byIcon(icon), findsOneWidget);
+      expect(find.text(label), findsOneWidget);
+    });
+  });
+
+  testWidgets('inconclusive is drawn unlike every other state, without relying on colour', (tester) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final inc = RiskStyle.of(ctx, RiskTone.inconclusive);
+    // The only tone with a heavy solid outline.
+    for (final t in RiskTone.values.where((t) => t != RiskTone.inconclusive)) {
+      final o = RiskStyle.of(ctx, t);
+      expect(o.outlineWidth, lessThan(inc.outlineWidth), reason: '$t');
+      expect(o.icon, isNot(inc.icon), reason: '$t');
+    }
+    expect(inc.dashed, isFalse, reason: 'dashed belongs to insufficient quality');
+    expect(inc.solidFill, isNot(RiskStyle.of(ctx, RiskTone.typical).solidFill), reason: 'no neutral fill');
   });
 }

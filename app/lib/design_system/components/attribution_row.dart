@@ -32,7 +32,7 @@ class AttributionRow extends StatefulWidget {
   final String value;
   final String? unit;
 
-  /// Signed contribution in model output (logit) space.
+  /// Signed contribution in points of estimated score.
   final double attribution;
 
   /// Largest |attribution| in the list; sets the bar scale.
@@ -56,7 +56,7 @@ class _AttributionRowState extends State<AttributionRow> {
     final dirColor = positive ? p.elevated : p.markNeutral;
     final numberColor = positive ? p.elevated : p.textSecondary;
     final signed = '${positive ? '+' : '−'}${widget.attribution.abs().toStringAsFixed(2)}';
-    final direction = positive ? S.towardElevated : S.towardTypical;
+    final direction = positive ? S.raisesEstimate : S.lowersEstimate;
     final fraction = widget.maxAbsAttribution == 0
         ? 0.0
         : (widget.attribution.abs() / widget.maxAbsAttribution).clamp(0.0, 1.0);
@@ -90,7 +90,7 @@ class _AttributionRowState extends State<AttributionRow> {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          Icon(positive ? AppIcons.towardElevated : AppIcons.towardTypical, size: 14, color: numberColor),
+          Icon(positive ? AppIcons.raisesEstimate : AppIcons.lowersEstimate, size: 14, color: numberColor),
           const SizedBox(width: 2),
           Text(signed, style: TypeScale.smallStrong.tabular.copyWith(color: numberColor)),
         ],
@@ -272,8 +272,8 @@ class AttributionLegend extends StatelessWidget {
       spacing: Space.x4,
       runSpacing: Space.x1,
       children: [
-        item(AppIcons.towardTypical, p.markNeutral, S.towardTypical),
-        item(AppIcons.towardElevated, p.elevated, S.towardElevated),
+        item(AppIcons.lowersEstimate, p.markNeutral, S.lowersEstimate),
+        item(AppIcons.raisesEstimate, p.elevated, S.raisesEstimate),
       ],
     );
   }

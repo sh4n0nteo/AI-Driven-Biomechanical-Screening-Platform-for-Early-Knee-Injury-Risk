@@ -42,7 +42,11 @@ void main() {
     expect(m.lessRows, hasLength(lessItemCount));
     expect(m.drivers, hasLength(5));
     expect(m.isDemo, isTrue);
-    expect(m.facts.map((f) => f.$2), contains(S.lessScoreLine(8)));
+    expect(m.state, ScoreState.inconclusive);
+    expect(m.resultLabel, S.stateInconclusive);
+    expect(m.facts, contains((S.reportEstimate, S.scoreLine('3.2', '0.8', '5.7'))));
+    expect(m.facts, contains((S.reportChecklist, S.checklistErrors(6))));
+    expect(m.notes, contains(S.checklistBias(ModelEval.current.checklistBiasTwoView)));
     expect(m.notes, contains(S.lessCutoffCitation));
     final pdf = await buildReportPdf(m, _fonts());
     expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
@@ -50,9 +54,22 @@ void main() {
     expect(m.fileName, 'landing-screen-S001.pdf');
   });
 
-  test('disagreement is stated in the report', () async {
+  test('below the cut-off: state and range in the report', () async {
     final m = ReportModel.from(await _result(DemoTrial.d), generatedAt: at);
-    expect(m.notes, contains(S.checklistDisagrees));
+    expect(m.state, ScoreState.belowCutoff);
+    expect(m.resultLabel, S.stateBelow);
+    expect(m.facts, contains((S.reportEstimate, S.scoreLine('1.8', '0.0', '4.3'))));
+    expect(_pages(await buildReportPdf(m, _fonts())), 2);
+  });
+
+  test('single view: checklist only, no estimate, no drivers, under-count stated', () async {
+    final m = ReportModel.from(await _result(DemoTrial.b), generatedAt: at);
+    expect(m.state, ScoreState.checklistOnly);
+    expect(m.resultLabel, S.stateChecklistOnly);
+    expect(m.facts.map((f) => f.$1), isNot(contains(S.reportEstimate)));
+    expect(m.drivers, isEmpty);
+    expect(m.notes, contains(S.checklistBias(ModelEval.current.checklistBiasSingleView)));
+    expect(_pages(await buildReportPdf(m, _fonts())), 2);
   });
 
   test('failed trial: one page with what failed and how to re-record', () async {
@@ -70,13 +87,16 @@ void main() {
     expect(e.failure!.tips, S.failLandingTips);
   });
 
-  test('report wording passes the vocabulary rule', () async {
-    final banned = RegExp(r'predict|diagnos|will get injured|injury probability', caseSensitive: false);
+  test('report wording passes the vocabulary rule and has no probability or confidence band', () async {
+    final banned = RegExp(
+      r'predict|diagnos|will get injured|injury probability|probabilit|confidence: |calibrated',
+      caseSensitive: false,
+    );
     for (final t in DemoTrial.values) {
       final m = ReportModel.from(await _result(t), generatedAt: at);
       final words = [
-        m.verdictLabel,
-        m.verdictBody,
+        m.resultLabel,
+        m.resultBody,
         ...m.notes,
         for (final f in m.facts) ...[f.$1, f.$2],
         for (final d in m.drivers) d.sentence,

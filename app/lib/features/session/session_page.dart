@@ -86,19 +86,14 @@ class SessionPage extends ConsumerWidget {
                 runSpacing: Space.x5,
                 children: [
                   Stat(label: S.sessionStatTrials, value: '${session.length}'),
-                  Stat(
-                    label: S.sessionStatFlagged,
-                    value: '${count((r) => r.verdict == Verdict.elevatedPattern)}',
-                  ),
-                  Stat(
-                    label: S.sessionStatNotFlagged,
-                    value: '${count((r) => r.verdict == Verdict.noElevatedPattern)}',
-                  ),
-                  Stat(
-                    label: S.sessionStatUnable,
-                    value: '${count((r) => r.verdict == Verdict.unableToAssess)}',
-                  ),
-                  Stat(label: S.sessionStatDisagree, value: '${count((r) => r.checklistDisagrees)}'),
+                  for (final (state, label) in [
+                    (ScoreState.belowCutoff, S.sessionStatBelow),
+                    (ScoreState.inconclusive, S.sessionStatInconclusive),
+                    (ScoreState.aboveCutoff, S.sessionStatAbove),
+                    (ScoreState.checklistOnly, S.sessionStatChecklistOnly),
+                    (ScoreState.unableToAssess, S.sessionStatUnable),
+                  ])
+                    Stat(label: label, value: '${count((r) => r.state == state)}'),
                 ],
               ),
             ),

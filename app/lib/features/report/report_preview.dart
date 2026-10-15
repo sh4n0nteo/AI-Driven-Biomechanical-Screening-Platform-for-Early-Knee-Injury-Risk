@@ -44,7 +44,7 @@ class ReportPreview extends StatelessWidget {
             sheet(1, [
               _Section(S.reportResult, _VerdictBlock(model: m)),
               const SizedBox(height: 8),
-              Text(m.verdictBody, style: _t(9.5)),
+              Text(m.resultBody, style: _t(9.5)),
               const SizedBox(height: 8),
               _Facts(model: m),
               if (failure != null) ...[
@@ -204,24 +204,43 @@ class _VerdictBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (Color bg, Color fg, IconData icon, bool dashed) = switch (model.verdict) {
-      Verdict.elevatedPattern => (_p.elevatedSolid, _p.onElevatedSolid, AppIcons.elevated, false),
-      Verdict.noElevatedPattern => (_p.subtle, _p.textPrimary, AppIcons.typical, false),
-      Verdict.unableToAssess => (_p.surface, _p.textPrimary, AppIcons.insufficient, true),
+    // Same distinctions as the app's RiskStyle (D-018): solid hue above the
+    // cut-off, neutral fill below, heavy outline when inconclusive, hairline
+    // for checklist only, light outline for unable to assess.
+    final (Color bg, Color fg, IconData icon, Border? border) = switch (model.state) {
+      ScoreState.aboveCutoff => (_p.elevatedSolid, _p.onElevatedSolid, AppIcons.elevated, null),
+      ScoreState.belowCutoff => (_p.subtle, _p.textPrimary, AppIcons.typical, null),
+      ScoreState.inconclusive => (
+        _p.surface,
+        _p.textPrimary,
+        AppIcons.inconclusive,
+        Border.all(color: _p.textPrimary, width: 1.6),
+      ),
+      ScoreState.checklistOnly => (
+        _p.surface,
+        _p.textSecondary,
+        AppIcons.checklistOnly,
+        Border.all(color: _p.border, width: 0.6),
+      ),
+      ScoreState.unableToAssess => (
+        _p.surface,
+        _p.textPrimary,
+        AppIcons.insufficient,
+        Border.all(color: _p.borderStrong, width: 0.8),
+      ),
     };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: bg,
-        border: dashed ? Border.all(color: _p.borderStrong, width: 0.8) : null,
-      ),
+      decoration: BoxDecoration(color: bg, border: border),
       child: Row(
         children: [
           Icon(icon, size: 13, color: fg),
           const SizedBox(width: 8),
-          Text(
-            model.verdictLabel,
-            style: _t(12, weight: FontWeight.w600, color: fg),
+          Flexible(
+            child: Text(
+              model.resultLabel,
+              style: _t(12, weight: FontWeight.w600, color: fg),
+            ),
           ),
         ],
       ),
@@ -334,11 +353,11 @@ class _Drivers extends StatelessWidget {
                             child: ColoredBox(color: _p.subtle),
                           ),
                           Positioned(
-                            left: d.towardElevated ? half : half - w,
+                            left: d.raisesEstimate ? half : half - w,
                             width: w,
                             top: 1,
                             height: 6,
-                            child: ColoredBox(color: d.towardElevated ? _p.elevated : _p.markNeutral),
+                            child: ColoredBox(color: d.raisesEstimate ? _p.elevated : _p.markNeutral),
                           ),
                           Positioned(
                             left: half - 0.25,
@@ -356,12 +375,12 @@ class _Drivers extends StatelessWidget {
               SizedBox(
                 width: 40,
                 child: Text(
-                  '${d.towardElevated ? '+' : '−'}${d.attribution.abs().toStringAsFixed(2)}',
+                  '${d.raisesEstimate ? '+' : '−'}${d.attribution.abs().toStringAsFixed(2)}',
                   textAlign: TextAlign.right,
                   style: _t(
                     8,
                     family: 'JetBrainsMono',
-                    color: d.towardElevated ? _p.elevated : _p.textSecondary,
+                    color: d.raisesEstimate ? _p.elevated : _p.textSecondary,
                   ),
                 ),
               ),

@@ -32,10 +32,17 @@ void main() {
     expect(hits, isEmpty, reason: 'Banned wording found:\n${hits.join('\n')}');
   });
 
-  test('the classifier cut-off is never described as not hand-picked', () {
-    // It is selected on validation data; see decisionThreshold.
-    final hits = scan(dartFiles, RegExp(r'hand-?picked', caseSensitive: false));
-    expect(hits, isEmpty, reason: 'Wording found:\n${hits.join('\n')}');
+  test('D-018: no probability, calibrated score or confidence band anywhere in lib/', () {
+    // The model estimates a score with a range; it has no probability to
+    // calibrate and no band. Landmark "confidence" (the quality gate) is a
+    // different thing and stays.
+    // Case-sensitive on purpose: "lowConfidence:" (quality gate) must not match.
+    final band = RegExp(
+      r'[Pp]robabilit|[Cc]alibrated score|ConfidenceBand|ConfidenceMeter|ConfidenceLevel|confidenceFor|'
+      r'decisionThreshold|(^|[^A-Za-z])Confidence: |confidence(Low|Moderate|High)\b|[Ll]og-?odds|\blogit',
+    );
+    final hits = scan([...dartFiles, ...webFiles], band);
+    expect(hits, isEmpty, reason: 'Probability or confidence-band wording found:\n${hits.join('\n')}');
   });
 
   test('rule 5: no browser storage or persistence APIs referenced', () {

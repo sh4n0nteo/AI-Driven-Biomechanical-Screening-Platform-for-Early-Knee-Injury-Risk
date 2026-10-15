@@ -6,7 +6,8 @@ import '../../l10n/strings.dart';
 import '../shared/playback_controller.dart';
 import '../shared/presentation.dart';
 
-/// "What drove this result": ranked signed attributions, top 5 by default.
+/// "What moved the estimate": ranked signed attributions in score points,
+/// top 5 by default.
 class DriversCard extends StatefulWidget {
   const DriversCard({super.key, required this.explanation, required this.events, required this.controller});
 
@@ -41,7 +42,7 @@ class _DriversCardState extends State<DriversCard> {
                 final (value, unit) = formatFeature(a.observed.value, a.feature.unit);
                 return AttributionRow(
                   rank: i + 1,
-                  sentence: S.driverSentence(a.feature, towardElevated: a.value > 0),
+                  sentence: S.driverSentence(a.feature, raisesEstimate: a.value > 0),
                   value: value,
                   unit: unit,
                   attribution: a.value,
@@ -64,9 +65,14 @@ class _DriversCardState extends State<DriversCard> {
             ),
           const SizedBox(height: Space.x3),
           Text(
+            S.driversCaveat(ModelEval.current.subjects),
+            style: TypeScale.small.copyWith(color: p.textSecondary),
+          ),
+          const SizedBox(height: Space.x2),
+          Text(
             S.attributionFootnote(
               widget.explanation.baseValue.toStringAsFixed(2),
-              widget.explanation.outputLogit.toStringAsFixed(2),
+              widget.explanation.outputScore.toStringAsFixed(2),
             ),
             style: TypeScale.caption.tabular.copyWith(color: p.textSecondary),
           ),

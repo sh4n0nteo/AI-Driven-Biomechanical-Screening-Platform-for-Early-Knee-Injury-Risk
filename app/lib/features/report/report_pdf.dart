@@ -231,12 +231,12 @@ Future<Uint8List> buildReportPdf(ReportModel m, ReportFonts f) async {
                             child: pw.Container(width: c.maxWidth, height: 6, color: subtle),
                           ),
                           pw.Positioned(
-                            left: d.towardElevated ? half : half - w,
+                            left: d.raisesEstimate ? half : half - w,
                             top: 0,
                             child: pw.Container(
                               width: w,
                               height: 6,
-                              color: d.towardElevated ? elevated : _c(_palette.markNeutral),
+                              color: d.raisesEstimate ? elevated : _c(_palette.markNeutral),
                             ),
                           ),
                           pw.Positioned(
@@ -253,9 +253,9 @@ Future<Uint8List> buildReportPdf(ReportModel m, ReportFonts f) async {
               pw.SizedBox(
                 width: 40,
                 child: pw.Text(
-                  '${d.towardElevated ? '+' : '−'}${d.attribution.abs().toStringAsFixed(2)}',
+                  '${d.raisesEstimate ? '+' : '−'}${d.attribution.abs().toStringAsFixed(2)}',
                   textAlign: pw.TextAlign.right,
-                  style: text(8, font: f.mono, color: d.towardElevated ? elevated : muted),
+                  style: text(8, font: f.mono, color: d.raisesEstimate ? elevated : muted),
                 ),
               ),
             ],
@@ -303,7 +303,7 @@ Future<Uint8List> buildReportPdf(ReportModel m, ReportFonts f) async {
     page(1, [
       section(S.reportResult, verdict),
       pw.SizedBox(height: 8),
-      pw.Text(m.verdictBody, style: text(9.5)),
+      pw.Text(m.resultBody, style: text(9.5)),
       pw.SizedBox(height: 8),
       facts,
       if (failure != null) ...[
@@ -333,27 +333,42 @@ Future<Uint8List> buildReportPdf(ReportModel m, ReportFonts f) async {
 
 typedef _Text = pw.TextStyle Function(double size, {pw.Font? font, PdfColor? color, double? height});
 
-/// The verdict as a block with a drawn glyph and a text label, matching the
-/// app: solid for elevated, neutral for not flagged, dashed for unable.
+/// The result as a block with a drawn glyph and a text label, matching the
+/// app (D-018): solid hue above the cut-off, neutral fill below, heavy
+/// outline when inconclusive, hairline for checklist only, light outline for
+/// unable to assess.
 pw.Widget _verdictBlock(ReportModel m, ReportFonts f, _Text text) {
-  final (PdfColor bg, PdfColor fg, bool dashed) = switch (m.verdict) {
-    Verdict.elevatedPattern => (_c(_palette.elevatedSolid), _c(_palette.onElevatedSolid), false),
-    Verdict.noElevatedPattern => (_c(_palette.subtle), _c(_palette.textPrimary), false),
-    Verdict.unableToAssess => (_c(_palette.surface), _c(_palette.textPrimary), true),
+  final (PdfColor bg, PdfColor fg, pw.Border? border) = switch (m.state) {
+    ScoreState.aboveCutoff => (_c(_palette.elevatedSolid), _c(_palette.onElevatedSolid), null),
+    ScoreState.belowCutoff => (_c(_palette.subtle), _c(_palette.textPrimary), null),
+    ScoreState.inconclusive => (
+      _c(_palette.surface),
+      _c(_palette.textPrimary),
+      pw.Border.all(color: _c(_palette.textPrimary), width: 1.6),
+    ),
+    ScoreState.checklistOnly => (
+      _c(_palette.surface),
+      _c(_palette.textSecondary),
+      pw.Border.all(color: _c(_palette.border), width: 0.6),
+    ),
+    ScoreState.unableToAssess => (
+      _c(_palette.surface),
+      _c(_palette.textPrimary),
+      pw.Border.all(color: _c(_palette.borderStrong), width: 0.8),
+    ),
   };
   return pw.Container(
     padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-    decoration: pw.BoxDecoration(
-      color: bg,
-      border: dashed ? pw.Border.all(color: _c(_palette.borderStrong), width: 0.8) : null,
-    ),
+    decoration: pw.BoxDecoration(color: bg, border: border),
     child: pw.Row(
       children: [
-        _Glyph(_glyphFor(m.verdict), color: fg, size: 12),
+        _Glyph(_glyphFor(m.state), color: fg, size: 12),
         pw.SizedBox(width: 8),
-        pw.Text(
-          m.verdictLabel,
-          style: text(12, font: f.semibold, color: fg),
+        pw.Expanded(
+          child: pw.Text(
+            m.resultLabel,
+            style: text(12, font: f.semibold, color: fg),
+          ),
         ),
       ],
     ),
@@ -438,12 +453,14 @@ pw.Widget _lessTable(ReportModel m, ReportFonts f, _Text text, pw.TextStyle labe
   );
 }
 
-enum _GlyphKind { alert, check, dashed, minus }
+enum _GlyphKind { alert, check, dashed, minus, range, list }
 
-_GlyphKind _glyphFor(Verdict v) => switch (v) {
-  Verdict.elevatedPattern => _GlyphKind.alert,
-  Verdict.noElevatedPattern => _GlyphKind.check,
-  Verdict.unableToAssess => _GlyphKind.dashed,
+_GlyphKind _glyphFor(ScoreState s) => switch (s) {
+  ScoreState.aboveCutoff => _GlyphKind.alert,
+  ScoreState.belowCutoff => _GlyphKind.check,
+  ScoreState.inconclusive => _GlyphKind.range,
+  ScoreState.checklistOnly => _GlyphKind.list,
+  ScoreState.unableToAssess => _GlyphKind.dashed,
 };
 
 /// Line icons drawn as vectors, matching the app's Lucide glyphs.
@@ -470,7 +487,7 @@ class _Glyph extends pw.StatelessWidget {
           ..setLineCap(PdfLineCap.round)
           ..setLineJoin(PdfLineJoin.round);
         if (kind == _GlyphKind.dashed) canvas.setLineDashPattern([1.6, 1.4]);
-        if (kind != _GlyphKind.check) {
+        if (kind != _GlyphKind.check && kind != _GlyphKind.range && kind != _GlyphKind.list) {
           canvas
             ..drawEllipse(cx, cy, r, r)
             ..strokePath();
@@ -494,6 +511,36 @@ class _Glyph extends pw.StatelessWidget {
             canvas
               ..moveTo(cx - r * 0.45, cy)
               ..lineTo(cx + r * 0.45, cy)
+              ..strokePath();
+          // Two-way arrow (Lucide arrow-left-right): the range spans the cut-off.
+          case _GlyphKind.range:
+            final a = r * 0.45;
+            canvas
+              ..moveTo(cx - r, cy + a)
+              ..lineTo(cx + r, cy + a)
+              ..moveTo(cx + r - a, cy + a * 2)
+              ..lineTo(cx + r, cy + a)
+              ..lineTo(cx + r - a, cy)
+              ..moveTo(cx + r, cy - a)
+              ..lineTo(cx - r, cy - a)
+              ..moveTo(cx - r + a, cy)
+              ..lineTo(cx - r, cy - a)
+              ..lineTo(cx - r + a, cy - a * 2)
+              ..strokePath();
+          // Three lines with ticks (Lucide list-checks): checklist only.
+          case _GlyphKind.list:
+            for (final dy in [r * 0.6, 0.0, -r * 0.6]) {
+              canvas
+                ..moveTo(cx - r * 0.2, cy + dy)
+                ..lineTo(cx + r, cy + dy);
+            }
+            canvas
+              ..moveTo(cx - r, cy + r * 0.6)
+              ..lineTo(cx - r * 0.75, cy + r * 0.4)
+              ..lineTo(cx - r * 0.4, cy + r * 0.85)
+              ..moveTo(cx - r, cy)
+              ..lineTo(cx - r * 0.75, cy - r * 0.2)
+              ..lineTo(cx - r * 0.4, cy + r * 0.25)
               ..strokePath();
           case _GlyphKind.dashed:
             break;

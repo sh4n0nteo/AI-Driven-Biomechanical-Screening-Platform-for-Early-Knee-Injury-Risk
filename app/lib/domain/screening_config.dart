@@ -15,7 +15,7 @@ int get lessThreshold => LessRules.current.cutoff;
 LessCitation get lessThresholdCitation => LessRules.current.cutoffCitation;
 
 /// Alternative cut-offs reported on the Methodology page as a sensitivity
-/// analysis only. Never used to decide a verdict.
+/// analysis only. Never used to decide the result shown.
 List<int> get lessSensitivityThresholds => LessRules.current.sensitivityCutoffs;
 
 /// LESS is an error count over 17 items; most score 0/1, items 16 (joint
@@ -70,25 +70,6 @@ const double minDropHeightFraction = 0.04;
 
 /// Peak knee flexion is searched for within this window after contact.
 const double kfmaxSearchSeconds = 0.4;
-
-// -----------------------------------------------------------------------------
-// M5: risk output
-// -----------------------------------------------------------------------------
-
-/// Calibrated score at or above which the classifier flags the landing.
-///
-/// The classifier's cut-off is selected on validation data to maximise
-/// recall at a minimum precision. The demo model has no validation set, so
-/// this value is a placeholder until the trained model ships its own.
-const double decisionThreshold = 0.5;
-
-/// Distance of the calibrated score from [decisionThreshold] for each
-/// confidence band, before downgrades for single-view capture or quality.
-const double highConfidenceMargin = 0.3;
-const double moderateConfidenceMargin = 0.15;
-
-/// Minimum landing-window landmark confidence that does not cost a band.
-const double fullConfidenceQuality = 0.85;
 
 // -----------------------------------------------------------------------------
 // Provenance

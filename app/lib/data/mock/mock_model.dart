@@ -1,15 +1,14 @@
-/// Hand-authored linear stand-in for the trained classifier (M5) with exact
-/// SHAP attributions (M6).
+/// Hand-authored linear stand-in for the trained model (M5), which estimates
+/// the mocap-rule LESS total (D-015, D-018), with exact SHAP attributions (M6).
 ///
 /// For a linear model f(x) = b + sum_i w_i * (x_i - mu_i) with independent
 /// features, the interventional SHAP value of feature i is exactly
 /// w_i * (x_i - mu_i), and the base value is b (the output at the reference
 /// point mu). Additivity, base + sum(phi) = f(x), therefore holds for every
-/// input by construction. Weights and references below are illustrative, not
-/// fitted to data; the real model replaces this whole file.
+/// input by construction, in score points. Weights, references and the base
+/// value below are illustrative, not fitted to data; the real model replaces
+/// this whole file.
 library;
-
-import 'dart:math' as math;
 
 import '../../domain/domain.dart';
 
@@ -20,13 +19,12 @@ class MockModelOutput {
   final double baseValue;
   final List<Attribution> attributions;
 
-  double get logit => attributions.fold(baseValue, (sum, a) => sum + a.value);
-
-  /// Calibrated score. The mock's calibration is the logistic function itself.
-  double get score => 1 / (1 + math.exp(-logit));
+  /// Estimated mocap-rule LESS total, before clipping to the scale.
+  double get estimate => attributions.fold(baseValue, (sum, a) => sum + a.value);
 }
 
-/// One linear term: which feature it reads, its weight (logit per unit) and
+/// One linear term: which feature it reads, its weight (score points per
+/// unit) and
 /// its reference value (population mean).
 class _Term {
   const _Term(this.read, this.weight, this.reference);
@@ -61,30 +59,30 @@ class _Term {
 class MockRiskModel {
   const MockRiskModel();
 
-  static const String version = 'mock-linear 0.1';
+  static const String version = 'mock-linear 0.2';
 
-  /// Model output at the reference point (logit).
-  static const double intercept = -0.3;
+  /// Model output at the reference point (score points).
+  static const double intercept = 1.95;
 
   static final List<_Term> _terms = [
-    // More knee valgus at contact pushes toward elevated.
-    _Term((fv) => _worse(fv, FeatureId.fppaIcLeft, FeatureId.fppaIcRight, higherIsWorse: true), 0.09, 4),
-    // Straighter knees at contact push toward elevated.
+    // More knee valgus at contact raises the estimate.
+    _Term((fv) => _worse(fv, FeatureId.fppaIcLeft, FeatureId.fppaIcRight, higherIsWorse: true), 0.04, 4),
+    // Straighter knees at contact raise the estimate.
     _Term(
       (fv) => _worse(fv, FeatureId.kneeFlexionIcLeft, FeatureId.kneeFlexionIcRight, higherIsWorse: false),
-      -0.06,
+      -0.028,
       28,
     ),
-    // Narrower stance pushes toward elevated.
-    _Term((fv) => _single(fv, FeatureId.stanceWidthIc), -2.2, 1.05),
-    // More trunk flexion at contact pushes toward not flagged.
-    _Term((fv) => _single(fv, FeatureId.trunkFlexionIc), -0.03, 15),
-    // Less knee flexion through the landing pushes toward elevated.
-    _Term((fv) => _single(fv, FeatureId.kneeFlexionDisplacement), -0.025, 55),
-    // Knees collapsing inward during the landing push toward elevated.
-    _Term((fv) => _single(fv, FeatureId.valgusDisplacement), 0.06, 5),
-    // Asymmetric contact pushes toward elevated.
-    _Term((fv) => _single(fv, FeatureId.contactOffset), 0.01, 10),
+    // Narrower stance raises the estimate.
+    _Term((fv) => _single(fv, FeatureId.stanceWidthIc), -1.0, 1.05),
+    // More trunk flexion at contact lowers the estimate.
+    _Term((fv) => _single(fv, FeatureId.trunkFlexionIc), -0.014, 15),
+    // Less knee flexion through the landing raises the estimate.
+    _Term((fv) => _single(fv, FeatureId.kneeFlexionDisplacement), -0.012, 55),
+    // Knees collapsing inward during the landing raise the estimate.
+    _Term((fv) => _single(fv, FeatureId.valgusDisplacement), 0.028, 5),
+    // Asymmetric contact raises the estimate.
+    _Term((fv) => _single(fv, FeatureId.contactOffset), 0.005, 10),
   ];
 
   MockModelOutput evaluate(FeatureVector fv) {

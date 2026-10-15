@@ -29,7 +29,9 @@ void main() {
     });
 
     test('UI copy is derived from the constant', () {
-      expect(S.lessScoreLine(6), 'LESS score: 6 (flagged at 5 or more)');
+      expect(S.stateBelow, 'Below the cut-off (5)');
+      expect(S.stateInconclusive, 'Inconclusive: range crosses the cut-off (5)');
+      expect(S.stateAbove, 'Above the cut-off (5)');
       expect(S.lessCutoffCitation, contains('$lessThreshold'));
       expect(S.lessItems, hasLength(lessItemCount));
     });
