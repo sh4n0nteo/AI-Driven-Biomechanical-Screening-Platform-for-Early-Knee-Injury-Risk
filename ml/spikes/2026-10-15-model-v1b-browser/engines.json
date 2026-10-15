@@ -1,0 +1,80 @@
+[
+ {
+  "a": "gpu_run1",
+  "b": "gpu_run2",
+  "clips": 108,
+  "failed": [],
+  "frames_differ": 0,
+  "bit_identical_clips": 108,
+  "px_median": 0.0,
+  "px_p95": 0.0,
+  "px_max": 0.0,
+  "infer_ms_median_of_clips": 15.800000071525574,
+  "browser_string": "chrome 155.0.8059.79"
+ },
+ {
+  "a": "gpu",
+  "b": "gpu_run1",
+  "clips": 108,
+  "failed": [],
+  "frames_differ": 0,
+  "bit_identical_clips": 108,
+  "px_median": 0.0,
+  "px_p95": 0.0,
+  "px_max": 0.0,
+  "infer_ms_median_of_clips": 16.200000047683716,
+  "browser_string": "chrome 155.0.8059.79"
+ },
+ {
+  "a": "cpu",
+  "b": "gpu_run1",
+  "clips": 108,
+  "failed": [],
+  "frames_differ": 0,
+  "bit_identical_clips": 0,
+  "px_median": 1.2372072301561126,
+  "px_p95": 3.8505326590085285,
+  "px_max": 425.9478151696671,
+  "infer_ms_median_of_clips": 16.200000047683716,
+  "browser_string": "chrome 155.0.8059.79"
+ },
+ {
+  "a": "cpu",
+  "b": "webkit_cpu",
+  "clips": 108,
+  "failed": [],
+  "frames_differ": 0,
+  "bit_identical_clips": 0,
+  "px_median": 0.7372877072890518,
+  "px_p95": 3.599182676560826,
+  "px_max": 461.366475841188,
+  "infer_ms_median_of_clips": 74.0,
+  "browser_string": "chrome 26.5"
+ },
+ {
+  "a": "cpu",
+  "b": "firefox_cpu",
+  "clips": 18,
+  "failed": [],
+  "frames_differ": 0,
+  "bit_identical_clips": 0,
+  "px_median": 0.6873022929975562,
+  "px_p95": 3.3666081752026433,
+  "px_max": 259.251317961365,
+  "infer_ms_median_of_clips": 1864.5,
+  "browser_string": "chrome 151.0"
+ },
+ {
+  "a": "webkit_cpu",
+  "b": "firefox_cpu",
+  "clips": 18,
+  "failed": [],
+  "frames_differ": 0,
+  "bit_identical_clips": 0,
+  "px_median": 0.7561104922363382,
+  "px_p95": 3.6372510821552133,
+  "px_max": 161.94052293369347,
+  "infer_ms_median_of_clips": 1864.5,
+  "browser_string": "chrome 151.0"
+ }
+]

@@ -70,9 +70,14 @@ def main() -> None:
         py, bw = rm.load(view, "python"), rm.load(view, "browser_cpu")
         keys = set(zip(py.subject_id, py.trial_id, strict=True))
         both = bw[[k in keys for k in zip(bw.subject_id, bw.trial_id, strict=True)]]
-        for rowset, test in (("browser_included", bw), ("both_included", both.reset_index(drop=True))):
+        for rowset, test in (
+            ("browser_included", bw),
+            ("both_included", both.reset_index(drop=True)),
+        ):
             per_repeat = evaluate_cross(models, py, test, partitions)
-            results.append(cv.summarise(per_repeat).assign(view=view, rowset=rowset, n_rows=len(test)))
+            results.append(
+                cv.summarise(per_repeat).assign(view=view, rowset=rowset, n_rows=len(test))
+            )
             paired += [
                 {**cv.paired(per_repeat, a, b), "view": view, "rowset": rowset}
                 for a, b in PAIRS
@@ -84,7 +89,11 @@ def main() -> None:
     key = ["mae", "rmse", "icc_2_1", "ba_bias", "ba_lo", "ba_hi"]
     show = out[(out.subset == "all") & out.metric.isin(key)].copy()
     show["v"] = show["mean"].round(2).astype(str) + " ± " + show.sd.round(2).astype(str)
-    print(show.pivot_table(index=["view", "rowset", "model"], columns="metric", values="v", aggfunc="first"))
+    print(
+        show.pivot_table(
+            index=["view", "rowset", "model"], columns="metric", values="v", aggfunc="first"
+        )
+    )
     print(pd.DataFrame(paired).round(3).to_string())
 
 
