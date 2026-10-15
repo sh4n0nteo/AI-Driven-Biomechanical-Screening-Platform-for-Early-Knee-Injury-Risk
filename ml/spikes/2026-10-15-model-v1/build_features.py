@@ -39,6 +39,13 @@ V1B = HERE.parent / "2026-10-15-model-v1b-browser"
 SOURCES = {
     "python": {"root": None, "tag": "v1", "stage": "features_v1", "out": HERE},
     "browser_cpu": {"root": "browser_cpu", "tag": "v1b", "stage": "features_v1b", "out": V1B},
+    # D-020 addendum: GPU-delegate landmarks, evaluation inputs only (v1b is not retrained)
+    "browser_gpu": {
+        "root": "browser_gpu",
+        "tag": "v1b_gpu",
+        "stage": "features_v1b_gpu",
+        "out": V1B / "gpu",
+    },
 }
 STAGE = SOURCES["python"]["stage"]
 # Baseline config in baseline_scores.csv that each view's checklist must equal.

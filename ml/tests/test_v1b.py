@@ -57,6 +57,13 @@ def test_model_v1_results_reproduce_byte_for_byte():
     assert rp.reproduce(200) == []
 
 
+@pytest.mark.data
+def test_model_v1b_results_reproduce_byte_for_byte():
+    """D-020 addendum gate: v1b (browser-CPU matrices) reproduces every stored output too."""
+    rp = _module(SPIKES / "2026-10-15-model-v1b-browser" / "reproduce_v1.py", "reproduce_v1b")
+    assert rp.reproduce(200, "browser_cpu") == []
+
+
 def test_cross_source_evaluation_equals_cv_evaluate_when_sources_coincide():
     """Analysis (a)'s fold loop: trained and tested on the same frame it must give exactly
     cv.evaluate's numbers (same folds, same models, same metrics)."""
