@@ -52,6 +52,11 @@ development Mac, or if playback is what makes NFR3 fail.
   different timestamp sequence gives different landmarks even on identical frames.
 
 ### c) Delegate: CPU (WASM) by default
+> **Superseded 2026-10-16** by the D-020 addendum's pre-registered rule: GPU is the default
+> delegate (model v1b's error is unchanged on GPU features; see
+> `ml/spikes/2026-10-15-model-v1b-browser/gpu/README.md`). The text below is the original
+> reasoning.
+
 Python pins the CPU (XNNPACK) delegate (D-007), so the browser default is the WASM CPU
 delegate. The GPU delegate (WebGL2 on an `OffscreenCanvas` in the worker) is measured as an
 option. If the spike shows GPU is close enough and needed for speed, that becomes an amendment

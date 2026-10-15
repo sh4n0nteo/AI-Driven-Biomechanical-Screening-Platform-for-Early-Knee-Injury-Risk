@@ -42,21 +42,28 @@ def main() -> None:
     rm = _module(V1 / "run_models.py", "run_models_v1")
     mm = _module(HERE / "run_mismatch.py", "run_mismatch")
     partitions = json.loads((V1 / "partitions.json").read_text())
-    models = {k: rm.TWO_VIEW[k] for k in MODELS}
-
-    cpu = rm.load("two_view", "browser_cpu")  # included rows: training and reference rows
-    gpu_all = pd.read_parquet(rm.paths.PROCESSED / "features_v1b_gpu_two_view.parquet")
-    keys = list(zip(cpu.subject_id, cpu.trial_id, strict=True))
-    gpu = gpu_all.set_index(["subject_id", "trial_id"]).loc[keys].reset_index()
-    gpu = gpu[cpu.columns]  # same rows, same order as the CPU evaluation
-
+    # Rule models (two_view, A0 and D) plus descriptive ones for a complete eval JSON:
+    # C and E (the "C, D, E" read-out) and single view. The rule uses two_view D vs A0 only.
+    views = {
+        "two_view": {k: rm.TWO_VIEW[k] for k in ("A0", "A", "A'", "C", "D", "E")},
+        "single_view": {k: rm.SINGLE_VIEW[k] for k in ("A0", "A", "A'", "C", "D")},
+    }
     rows, paired = [], []
-    for name, test in (("cpu", cpu), ("gpu", gpu)):
-        per_repeat = mm.evaluate_cross(models, cpu, test, partitions)
-        rows.append(cv.summarise(per_repeat).assign(features=name))
-        paired += [
-            {**cv.paired(per_repeat, a, b), "features": name} for a, b in (("D", "A0"), ("D", "A'"))
-        ]
+    for view, models in views.items():
+        cpu = rm.load(view, "browser_cpu")  # included rows: training and reference rows
+        gpu_all = pd.read_parquet(rm.paths.PROCESSED / f"features_v1b_gpu_{view}.parquet")
+        keys = list(zip(cpu.subject_id, cpu.trial_id, strict=True))
+        gpu = gpu_all.set_index(["subject_id", "trial_id"]).loc[keys].reset_index()
+        gpu = gpu[cpu.columns]  # same rows, same order as the CPU evaluation
+        for name, test in (("cpu", cpu), ("gpu", gpu)):
+            per_repeat = mm.evaluate_cross(models, cpu, test, partitions)
+            rows.append(cv.summarise(per_repeat).assign(features=name, view=view))
+            paired += [
+                {**cv.paired(per_repeat, a, b), "features": name, "view": view}
+                for a, b in (("D", "A0"), ("D", "A'"))
+            ]
+        if view == "two_view":
+            n_rows = len(cpu)
     res = pd.concat(rows)
     pair = pd.DataFrame(paired)
     OUT.mkdir(exist_ok=True)
@@ -91,11 +98,17 @@ def main() -> None:
             "trials": len(c),
         }
 
-    def mean(feat, model, metric):
-        r = res[(res.features == feat) & (res.model == model) & (res.subset == "all")]
+    def mean(feat, model, metric, view="two_view"):
+        r = res[
+            (res.features == feat)
+            & (res.model == model)
+            & (res.subset == "all")
+            & (res.view == view)
+        ]
         return r[r.metric == metric].iloc[0][["mean", "sd"]].astype(float).to_dict()
 
-    d_vs_a0 = pair[(pair.features == "gpu") & (pair.a == "D") & (pair.b == "A0")].iloc[0]
+    tv = pair[pair.view == "two_view"]
+    d_vs_a0 = tv[(tv.features == "gpu") & (tv.a == "D") & (tv.b == "A0")].iloc[0]
     gpu_mae = mean("gpu", "D", "mae")["mean"]
     wins = round(d_vs_a0.a_wins_share * d_vs_a0.n_repeats)
     rule = {
@@ -106,7 +119,7 @@ def main() -> None:
         "condition_2_wins": wins >= MIN_WINS,
     }
     rule["gpu_becomes_default"] = rule["condition_1_mae"] and rule["condition_2_wins"]
-    summary = {"rows": len(cpu), "rule": rule, "changes": changes}
+    summary = {"rows": n_rows, "rule": rule, "changes": changes}
     for feat in ("cpu", "gpu"):
         summary[feat] = {
             mdl: {k: mean(feat, mdl, k) for k in ("mae", "icc_2_1", "ba_bias", "ba_lo", "ba_hi")}

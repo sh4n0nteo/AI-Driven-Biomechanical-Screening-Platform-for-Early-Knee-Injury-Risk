@@ -161,3 +161,21 @@ if GPU ships.
 **Known limitation, outside the rule.** GPU determinism and these numbers come from one Apple
 M4 GPU. Other GPUs and drivers are untested, so whether GPU output carries over to other
 devices is as open as it is for CPU.
+
+**Outcome (2026-10-16, after the run; `ml/spikes/2026-10-15-model-v1b-browser/gpu/README.md`).**
+Both conditions are met:
+1. D's MAE on GPU features is **1.066 ≤ 1.13**: 1.07 ± 0.05, against 1.07 ± 0.06 (1.074) on
+   CPU features.
+2. D beats A0 in **20 / 20** repeats (−0.09 ± 0.05).
+
+**GPU becomes the default delegate.** The model is unchanged: v1b as trained on browser-CPU
+features.
+- **Displayed range:** GPU's limits −0.16 [−2.69, +2.37], i.e. **[estimate − 2.37,
+  estimate + 2.69]**. The ready-made `model_v1b_gpu_eval.json` is in the spike folder
+  (`eval_swap.md`).
+- **Inputs on GPU vs CPU:** at least one checklist item changes in 15 / 54 two-view trials,
+  and subject 2 DJAsym1 would be included on GPU (not in the primary rows).
+- **Not measured on GPU features:** the permutation test (p = 0.065 stays the CPU-feature
+  figure).
+- **Supersedes D-019 c)** (CPU default). The app session switches the delegate and installs
+  the GPU JSON. Until then the app runs CPU and shows model v1's numbers.
