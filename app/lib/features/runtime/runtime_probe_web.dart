@@ -30,7 +30,15 @@ RuntimeSnapshot read() {
     heapLimit = memory.getProperty<JSNumber?>('jsHeapSizeLimit'.toJS)?.toDartInt;
   }
 
+  bool? webgl2;
+  try {
+    webgl2 = web.OffscreenCanvas(1, 1).getContext('webgl2') != null;
+  } catch (_) {
+    webgl2 = false;
+  }
+
   return RuntimeSnapshot(
+    webgl2Available: webgl2,
     heapUsedBytes: heapUsed,
     heapLimitBytes: heapLimit,
     cpuThreads: web.window.navigator.hardwareConcurrency,

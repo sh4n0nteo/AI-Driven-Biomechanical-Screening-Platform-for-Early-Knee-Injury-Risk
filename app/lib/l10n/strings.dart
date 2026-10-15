@@ -3,7 +3,9 @@ import '../domain/features.dart';
 import '../domain/less.dart';
 import '../domain/less_rules.dart';
 import '../domain/model_eval.dart';
+import '../domain/pose_delegate.dart';
 import '../domain/quality.dart';
+import '../domain/screening_result.dart';
 import '../domain/screening_config.dart';
 
 /// Every user-visible string in the app.
@@ -62,9 +64,18 @@ abstract final class S {
   static const stateBelowBody = 'The whole range is below the cut-off.';
   static const stateInconclusiveBody =
       'The range includes the cut-off, so the estimate cannot place this landing on either side of it.';
-  static const stateChecklistOnlyBody =
-      'Without the side view the model has nothing to go on: on test data, its single-camera estimate '
-      'was no better than the average. Only the video checklist is shown.';
+  static String stateChecklistOnlyBody(ModelEval e) =>
+      'With one camera no score is estimated: on test data, the single-camera model ${versusAverage(e.singleViewVersusAverage)} '
+      '(error ${_n2(e.singleViewMaeD)} against ${_n2(e.singleViewMaeA0)}). Only the video checklist is shown.';
+
+  /// How a model compared with giving every jump the training average.
+  static String versusAverage(VersusAverage v) => switch (v) {
+    VersusAverage.better => 'was closer to the lab value than giving every jump the average',
+    VersusAverage.equal => 'did no better than giving every jump the average',
+    VersusAverage.worse => 'was further from the lab value than giving every jump the average',
+  };
+
+  static String _n2(double v) => v.toStringAsFixed(2);
   static const verdictInsufficientBody =
       'The video quality was not high enough to assess this landing reliably.';
 
@@ -363,7 +374,40 @@ abstract final class S {
     ValidationCode.frameRateBelowRecommended =>
       'Below ${recommendedFps.toInt()} fps. Results may be less precise.',
     ValidationCode.missingSideView => 'Two-view capture needs a side camera clip as well.',
+    ValidationCode.unsupportedCodecHevc =>
+      'This video is HEVC ("High Efficiency"), which the pose model cannot read yet. '
+          'iPhone: Settings → Camera → Formats → Most Compatible, then record again.',
+    ValidationCode.unsupportedCodecAv1 =>
+      'This video is AV1, which the pose model cannot read yet. Export it as H.264 (MP4 or MOV) and upload that.',
   };
+
+  // Pose delegate (D-020): which inference backend produced a result.
+  static const poseDelegateLabel = 'Pose delegate';
+  static String poseDelegateValue(Provenance p) {
+    final d = p.delegate;
+    final base = switch (d.fallback) {
+      null => d.delegate == PoseDelegate.gpu ? 'GPU (WebGL2)' : 'CPU (WASM)',
+      DelegateFallback.requested => 'CPU (WASM, requested in the page address)',
+      DelegateFallback.webgl2Unavailable => 'CPU (WASM fallback: no WebGL2 in this browser)',
+      DelegateFallback.gpuInitFailed => 'CPU (WASM fallback: the GPU model failed to start)',
+    };
+    return p.poseRan ? base : '$base · demo data: no pose model ran';
+  }
+
+  /// Short form for narrow stats: the delegate, with the rest as a caption.
+  static String poseDelegateShort(Provenance p) => p.delegate.delegate.wire;
+  static String poseDelegateCaption(Provenance p) => [
+    switch (p.delegate.fallback) {
+      null => p.delegate.delegate == PoseDelegate.gpu ? 'WebGL2' : 'WASM',
+      DelegateFallback.requested => 'WASM, requested in the page address',
+      DelegateFallback.webgl2Unavailable => 'WASM fallback: no WebGL2',
+      DelegateFallback.gpuInitFailed => 'WASM fallback: GPU failed to start',
+    },
+    if (!p.poseRan) 'demo data: no pose model ran',
+  ].join(' · ');
+
+  static String poseDelegateRangeNote(PoseDelegate d) =>
+      'The range uses the limits measured on ${d.wire} landmarks.';
 
   // ---------------------------------------------------------------------------
   // Processing
@@ -387,13 +431,13 @@ abstract final class S {
   // ---------------------------------------------------------------------------
   static const resultsVerdict = 'Result';
   static const howToReadTitle = 'How to read this result';
-  static List<String> howToRead(ModelEval e) => [
+  static List<String> howToRead(ModelEval e, PoseDelegate d) => [
     'This estimates what the LESS rules would score if this landing were measured with lab motion '
         'capture. It is not a LESS score from a trained rater.',
     'It does not forecast injury. A result below the cut-off does not mean the athlete is safe.',
     'The range comes from testing on ${e.subjects} adults: the lab value fell inside it for about 95 % '
         'of their jumps. With so few people, the true spread may be wider.',
-    'The range is about ±${((e.limits.upper - e.limits.lower) / 2).toStringAsFixed(1)} points wide, so '
+    'The range is about ±${e.limitsFor(d).halfWidth.toStringAsFixed(1)} points wide, so '
         'most results will be inconclusive or below the cut-off.',
   ];
   static String lessMeasurableLine(int measured) =>
@@ -670,49 +714,99 @@ abstract final class S {
     ('Explain', 'Feature attributions and the rule-based LESS checklist.'),
   ];
 
-  static const methodPerformanceTitle = 'How well this works (model v1)';
+  static String methodPerformanceTitle(ModelEval e) => 'How well this works (${e.displayName})';
   static String methodPerformanceIntro(ModelEval e) =>
       'Tested on ${e.subjects} adults (${e.trialsLabelled} lab-scored jumps), repeated ${e.resamplings} times '
-      'with different people held out. Average error against mocap-rule LESS, in points, mean ± SD over the '
-      'repeats. Lower is better.';
+      'with different people held out, on landmarks from the ${e.defaultDelegate.wire} pose delegate this app '
+      'uses by default. Average error against mocap-rule LESS, in points, mean ± SD over the repeats. Lower '
+      'is better.';
   static const methodColModel = 'Compared';
   static const methodColError = 'Average error';
   static const methodColMeaning = 'What it means';
-  static String methodModelName(LadderModel m) => switch (m) {
+  static String methodModelName(LadderModel m, ModelEval e) => switch (m) {
     LadderModel.a0 => 'Average only',
     LadderModel.a => 'Video checklist',
     LadderModel.aPrime => 'Video checklist, bias-corrected',
-    LadderModel.d => 'Model v1 (this app)',
+    LadderModel.d => '${e.displayName[0].toUpperCase()}${e.displayName.substring(1)} (this app)',
   };
   static String methodModelSentence(LadderModel m, ModelEval e) => switch (m) {
     LadderModel.a0 => 'Gives every jump the same average score. The bar any method has to beat.',
     LadderModel.a =>
       'The LESS rules applied to the video. It over-counts by about '
-          '${e.checklistBiasTwoView.toStringAsFixed(1)} errors.',
-    LadderModel.aPrime => 'The checklist minus its average over-count. Still worse than the average.',
-    LadderModel.d =>
-      'Estimates the score from video measurements. Better than the average by only '
-          '${(e.models[LadderModel.a0]!.maeMean - e.models[LadderModel.d]!.maeMean).toStringAsFixed(2)} points.',
+          '${e.checklistBiasFor(e.defaultDelegate, twoView: true).toStringAsFixed(1)} errors.',
+    LadderModel.aPrime =>
+      'The checklist minus its average over-count. ${switch (e.aPrimeVersusAverage) {
+        VersusAverage.better => 'Lower average error than the average.',
+        VersusAverage.equal => 'No lower average error than the average.',
+        VersusAverage.worse => 'Still a higher average error than the average.',
+      }}',
+    LadderModel.d => 'Estimates the score from video measurements. ${_dVersusAverage(e)}',
   };
+
+  /// Model D against the training average, as the JSON's numbers say.
+  static String _dVersusAverage(ModelEval e) {
+    final d = e.models[LadderModel.d]!.maeMean;
+    final a0 = e.models[LadderModel.a0]!.maeMean;
+    return switch (e.twoViewVersusAverage) {
+      VersusAverage.better => 'Lower average error than the average, by only ${_n2(a0 - d)} points.',
+      VersusAverage.equal => 'No lower average error than the average.',
+      VersusAverage.worse => 'Higher average error than the average, by ${_n2(d - a0)} points.',
+    };
+  }
+
   static String methodError(double mean, double sd) =>
       '${mean.toStringAsFixed(2)} ± ${sd.toStringAsFixed(2)}';
   static const methodRangeLabel = 'The range';
-  static String methodRange(AgreementLimits l) =>
-      "The range shown with each estimate is model v1's 95 % limits of agreement with lab motion capture: "
-      'the lab value was between ${l.upper.toStringAsFixed(2)} below and ${(-l.lower).toStringAsFixed(2)} '
-      'above the estimate for about 95 % of test jumps. The result compares the whole range, not the '
-      'estimate, with the cut-off.';
+  static String methodRange(ModelEval e) {
+    String between(AgreementLimits l) =>
+        '${l.upper.toStringAsFixed(2)} below and ${(-l.lower).toStringAsFixed(2)} above the estimate';
+    final gpu = e.limitsFor(PoseDelegate.gpu);
+    final cpu = e.limitsFor(PoseDelegate.cpu);
+    return "The range shown with each estimate is ${e.displayName}'s 95 % limits of agreement with lab motion "
+        'capture, measured separately for each pose delegate. On GPU landmarks the lab value was between '
+        '${between(gpu)} for about 95 % of test jumps; on CPU landmarks (the fallback) between ${between(cpu)}. '
+        'Each result uses the limits of the delegate that produced it. The result compares the whole range, '
+        'not the estimate, with the cut-off.';
+  }
+
   static const methodModelLimitsLabel = 'What these numbers cannot show';
   static List<String> methodModelLimits(ModelEval e) => [
     'Tested on ${e.subjects} adults only. Results may not hold for other people, cameras or ages.',
+    _significanceLine(e),
+    'The range spans about ±${e.limitsFor(e.defaultDelegate).halfWidth.toStringAsFixed(1)} points around the '
+        'estimate.',
+    // Provenance of the training landmarks (D-020), not a result.
+    'The model was trained on landmarks from this app running in a browser on one Apple M4 computer '
+        '(CPU delegate); the GPU delegate was checked on the same machine. Other GPUs are untested.',
     'Only ${e.trialsAtOrAboveCutoff} of ${e.trialsLabelled} lab-scored jumps were at ${e.cutoff} or more, and '
         'the model estimated ${e.modelTrialsAtOrAboveCutoff == 0 ? 'no' : '${e.modelTrialsAtOrAboveCutoff}'} '
         'test jump at ${e.cutoff} or more.',
-    'With one camera the model only reproduces the average (error ${e.singleViewMaeD.toStringAsFixed(2)} '
-        'against ${e.singleViewMaeA0.toStringAsFixed(2)} for the average), so single-view results show the '
-        'checklist only.',
+    'With one camera the model ${versusAverage(e.singleViewVersusAverage)} (error ${_n2(e.singleViewMaeD)} '
+        'against ${_n2(e.singleViewMaeA0)}), so single-view results show the checklist only.',
     'Agreement is with LESS rules applied to lab motion capture, not with LESS scored by trained raters.',
   ];
+
+  /// What the subject-level permutation test says, from the JSON's numbers.
+  static String _significanceLine(ModelEval e) {
+    final sig = e.significance;
+    final d = e.models[LadderModel.d]!.maeMean;
+    final a0 = e.models[LadderModel.a0]!.maeMean;
+    final where = sig.measuredOn == e.defaultDelegate
+        ? 'measured on ${sig.measuredOn.wire} landmarks'
+        : 'measured on ${sig.measuredOn.wire} landmarks; no permutation test was pre-registered for '
+              '${e.defaultDelegate.wire}';
+    final compared = switch (e.twoViewVersusAverage) {
+      VersusAverage.better => 'slightly lower than',
+      VersusAverage.equal => 'the same as',
+      VersusAverage.worse => 'higher than',
+    };
+    final verdict = sig.pValue < 0.05 ? 'and this held in a' : 'but not significantly in a';
+    return 'On these ${e.subjects} people, the model\'s average error is $compared giving every jump the '
+        'training average (${_n2(d)} against ${_n2(a0)} on ${e.defaultDelegate.wire} landmarks), $verdict '
+        'subject-level permutation test '
+        '(p = ${sig.pValue.toStringAsFixed(3)}, ${sig.permutations} permutations, $where).';
+  }
+
   static const methodChecklistLabel = 'LESS checklist';
   static const methodBaseline =
       'The checklist applies the 17 LESS rules to the video kinematics. It is the rule-based baseline '

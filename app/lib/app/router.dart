@@ -43,7 +43,7 @@ GoRouter buildRouter() => GoRouter(
     GoRoute(path: Routes.designSystem, builder: (_, _) => const GalleryPage()),
     GoRoute(
       path: Routes.devPose,
-      builder: (_, s) => PoseDevPage(gpu: s.uri.queryParameters['delegate'] == 'GPU'),
+      builder: (_, s) => PoseDevPage(delegate: s.uri.queryParameters['delegate']),
     ),
   ],
 );

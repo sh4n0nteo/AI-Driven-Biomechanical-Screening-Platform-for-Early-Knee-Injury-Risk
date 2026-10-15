@@ -1,13 +1,14 @@
 {
-  "$comment": "Model v1 evaluation numbers the app displays (D-018). Copied from the README at source.path. source.readme_sha256 is the SHA-256 of that README's bytes: app/test/policy/model_eval_parity_test.dart fails if the README changes (re-check the numbers, then update the hash) or if any number here drifts from it. source.source_commit is provenance only (shown on the Methodology page, not tested; hashes change on squash or rebase). Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
-  "version": "model-v1",
-  "source": {
-    "path": "ml/spikes/2026-10-15-model-v1/README.md",
-    "source_commit": "d3875c8",
-    "readme_sha256": "4412aa2eab031493a5e54d445a2a350136652a40e358f5ccdc47000409c40d89"
-  },
+  "$comment": "Model v1b evaluation numbers the app displays (D-018, D-020). Every block names the README that measured its numbers (source.path) and the SHA-256 of that README's bytes; app/test/policy/model_eval_parity_test.dart parses each README and fails on any drift. v1b was trained on browser-CPU landmarks; the app runs the GPU delegate by default (D-020 addendum), so the ladder, cohort and single-view numbers come from the GPU-feature evaluation, and each delegate's range and checklist bias from its own evaluation. Significance was measured on CPU features only. Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
+  "version": "model-v1b",
+  "source_commit": "cc95294",
   "cutoff": 5,
+  "default": "gpu",
   "cohort": {
+    "source": {
+      "path": "ml/spikes/2026-10-15-model-v1b-browser/gpu/README.md",
+      "readme_sha256": "f58ad27c1338729a65d82ef7f8c3b0e39170ae66477e848983e2016ffb4dbee3"
+    },
     "subjects": 9,
     "resamplings": 20,
     "trialsLabelled": 60,
@@ -15,26 +16,90 @@
     "modelTrialsAtOrAboveCutoff": 0
   },
   "models": {
-    "A0": { "maeMean": 1.14, "maeSd": 0.02, "iccMean": -0.05, "iccSd": 0.02 },
-    "A": { "maeMean": 2.64, "maeSd": 0, "iccMean": 0.12, "iccSd": 0 },
-    "Aprime": { "maeMean": 1.75, "maeSd": 0.08, "iccMean": 0.24, "iccSd": 0.02 },
-    "D": { "maeMean": 1.01, "maeSd": 0.05, "iccMean": 0.30, "iccSd": 0.08 }
+    "source": {
+      "path": "ml/spikes/2026-10-15-model-v1b-browser/gpu/README.md",
+      "readme_sha256": "f58ad27c1338729a65d82ef7f8c3b0e39170ae66477e848983e2016ffb4dbee3"
+    },
+    "A0": {
+      "maeMean": 1.15,
+      "maeSd": 0.01,
+      "iccMean": -0.04,
+      "iccSd": 0.02
+    },
+    "A": {
+      "maeMean": 2.71,
+      "maeSd": 0,
+      "iccMean": 0.13,
+      "iccSd": 0
+    },
+    "Aprime": {
+      "maeMean": 1.75,
+      "maeSd": 0.09,
+      "iccMean": 0.27,
+      "iccSd": 0.02
+    },
+    "D": {
+      "maeMean": 1.07,
+      "maeSd": 0.05,
+      "iccMean": 0.23,
+      "iccSd": 0.07
+    }
   },
-  "limitsOfAgreement": {
-    "model": "D",
-    "difference": "estimate - reference",
-    "bias": -0.05,
-    "lower": -2.47,
-    "upper": 2.38
-  },
-  "checklistBias": {
-    "$comment": "Model A (video checklist) Bland-Altman bias, checklist - reference. Positive = over-count.",
-    "twoView": 2.56,
-    "singleView": -0.33
+  "delegates": {
+    "gpu": {
+      "source": {
+        "path": "ml/spikes/2026-10-15-model-v1b-browser/gpu/README.md",
+        "readme_sha256": "f58ad27c1338729a65d82ef7f8c3b0e39170ae66477e848983e2016ffb4dbee3"
+      },
+      "limitsOfAgreement": {
+        "model": "D",
+        "difference": "estimate - reference",
+        "bias": -0.16,
+        "lower": -2.69,
+        "upper": 2.37
+      },
+      "checklistBias": {
+        "$comment": "Model A (video checklist on this delegate's landmarks), checklist - reference. Positive = over-count.",
+        "twoView": 2.63,
+        "singleView": -0.19
+      }
+    },
+    "cpu": {
+      "source": {
+        "path": "ml/spikes/2026-10-15-model-v1b-browser/README.md",
+        "readme_sha256": "8ecc9b419f1f80e7c027895c2bd57f7f677fe07be897896b9b21a5b174ebbca8"
+      },
+      "limitsOfAgreement": {
+        "model": "D",
+        "difference": "estimate - reference",
+        "bias": -0.14,
+        "lower": -2.7,
+        "upper": 2.42
+      },
+      "checklistBias": {
+        "$comment": "Model A (video checklist on this delegate's landmarks), checklist - reference. Positive = over-count.",
+        "twoView": 2.57,
+        "singleView": -0.22
+      }
+    }
   },
   "singleView": {
+    "source": {
+      "path": "ml/spikes/2026-10-15-model-v1b-browser/gpu/README.md",
+      "readme_sha256": "f58ad27c1338729a65d82ef7f8c3b0e39170ae66477e848983e2016ffb4dbee3"
+    },
     "estimateShown": false,
-    "maeD": 1.11,
+    "maeD": 1.2,
     "maeA0": 1.11
+  },
+  "significance": {
+    "source": {
+      "path": "ml/spikes/2026-10-15-model-v1b-browser/README.md",
+      "readme_sha256": "8ecc9b419f1f80e7c027895c2bd57f7f677fe07be897896b9b21a5b174ebbca8"
+    },
+    "$comment": "Subject-level permutation test of D vs a null of swapped subjects (D-017), on CPU features. Not run on GPU features (not pre-registered, D-020 addendum).",
+    "pValue": 0.065,
+    "permutations": 200,
+    "measuredOn": "cpu"
   }
 }

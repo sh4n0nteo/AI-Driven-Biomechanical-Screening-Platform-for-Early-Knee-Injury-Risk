@@ -106,7 +106,7 @@ class ReportModel {
         if (less != null && less.isPartial) ('', S.lessMeasurableLine(less.measurableCount)),
       ],
       notes: [
-        if (less != null) S.checklistBias(checklistBiasFor(r.config)),
+        if (less != null) S.checklistBias(checklistBiasFor(r)),
         if (less != null) S.lessCutoffCitation,
         if (r.config == CaptureConfig.singleViewFrontal && less != null) S.singleViewNote,
       ],
@@ -159,6 +159,7 @@ class ReportModel {
         (S.modelLabel, r.provenance.modelVersion),
         (S.rulesLabel, r.provenance.rulesVersion),
         (S.backendLabel, r.provenance.backend),
+        (S.poseDelegateLabel, S.poseDelegateValue(r.provenance)),
         (S.versionLabel, appVersion),
       ],
       fileName: '${S.reportFileStem}-${r.id}.pdf',

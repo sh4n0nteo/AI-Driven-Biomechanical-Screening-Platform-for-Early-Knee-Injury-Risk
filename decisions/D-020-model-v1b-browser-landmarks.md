@@ -179,3 +179,46 @@ features.
   figure).
 - **Supersedes D-019 c)** (CPU default). The app session switches the delegate and installs
   the GPU JSON. Until then the app runs CPU and shows model v1's numbers.
+
+## App implementation 2026-10-16
+**Installed:** `shared/model_v1_eval.json` now holds model v1b (`"version": "model-v1b"`,
+same file name). Every block names the README that measured it, with that README's SHA-256:
+- the ladder, cohort and single-view numbers come from `gpu/README.md`, the shipped delegate's
+  evaluation;
+- each delegate's limits and checklist bias come from its own README;
+- p = 0.065 comes from the CPU README.
+
+`model_eval_parity_test` checks every number against its README. It hard-codes no result:
+where the app states a comparison or a count, the test checks that the text says what the
+numbers say.
+
+**Per-delegate limits** (estimate − reference), with the range each one shows:
+
+| Delegate | Limits | Range shown | Checklist bias (two-view / single view) |
+|---|---|---|---|
+| GPU (default) | −0.16 [−2.69, +2.37] | [estimate − 2.37, estimate + 2.69] | +2.63 / −0.19 |
+| CPU (fallback) | −0.14 [−2.70, +2.42] | [estimate − 2.42, estimate + 2.70] | +2.57 / −0.22 |
+
+**Delegate.** `BrowserPoseEstimator` defaults to GPU and falls back to WASM-CPU when:
+- the browser has no WebGL2;
+- the GPU landmarker fails to start;
+- the page address asks for CPU (`?delegate=cpu`).
+
+What happened is recorded on each run as `DelegateChoice` (delegate + fallback reason) and
+shown in Runtime details, on the results quality card and on the report.
+
+**The CPU fallback always uses the CPU-measured limits and checklist bias, never GPU's.** The
+same holds for demo (mock) runs, which record the browser's delegate and are labelled "demo
+data: no pose model ran". Unit-tested: the fallback path, limits selection, and the
+CPU-fallback mock run on screen.
+
+**Uploads.** HEVC and AV1 are detected from the MP4/MOV header at upload validation and get a
+specific fix. An H.264 .mov (what iPhone "Most Compatible" produces) passes validation, demuxes
+(`mov_h264_test`), and decodes in Chrome on both delegates (15 / 15 frames, checked through
+`/#/dev/pose`).
+
+**Verification.**
+- `flutter analyze`: clean.
+- `flutter test`: 277 passed.
+- `tool/build_web.sh`: built.
+- `network_audit.mjs`: 0 external requests, with the GPU delegate running.

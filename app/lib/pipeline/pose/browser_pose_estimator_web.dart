@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import 'delegate_fallback.dart';
 import 'frame_timing.dart';
 import 'mp4_demux.dart';
 import 'pose_run.dart';
@@ -21,10 +22,14 @@ import 'worker_protocol.dart';
 /// while [maxInFlight] frames wait for the worker, so memory doesn't grow with
 /// the clip. Nothing is stored or sent.
 class BrowserPoseEstimator {
-  const BrowserPoseEstimator({required this.targetShortEdge, this.delegate = PoseDelegate.cpu});
+  const BrowserPoseEstimator({required this.targetShortEdge, this.choice = const DelegateChoice.gpu()});
 
   final int targetShortEdge;
-  final PoseDelegate delegate;
+
+  /// The delegate to try (D-020 addendum: GPU, unless the page asked for CPU
+  /// or WebGL2 is missing). If the GPU landmarker fails to start, the run
+  /// falls back to CPU; [PoseRun.delegate] records what actually ran.
+  final DelegateChoice choice;
 
   static const maxInFlight = 2;
   static const maxDecodeQueue = 2;
@@ -39,6 +44,8 @@ class BrowserPoseEstimator {
     final run = _Run(this, track, read, onProgress);
     try {
       return await run.go();
+    } on PoseFailure catch (f) {
+      throw f.withDelegate(run.started ? run.ran : null);
     } finally {
       run.dispose();
     }
@@ -76,11 +83,13 @@ class _Run {
   late final List<bool> detected;
   late final Float64List inferMs;
 
-  final ready = Completer<void>();
+  Completer<void> ready = Completer<void>();
   final done = Completer<PoseRun>();
   final closed = Completer<void>();
   Completer<void> wake = Completer<void>();
-  late final web.Worker worker;
+  web.Worker? worker;
+  late DelegateChoice ran;
+  bool started = false;
   web.VideoDecoder? decoder;
   Future<void> sending = Future.value();
   double modelLoadMs = 0;
@@ -97,22 +106,8 @@ class _Run {
 
   Future<PoseRun> go() async {
     final t0 = web.window.performance.now();
-    worker = web.Worker('pose_worker.js'.toJS, web.WorkerOptions(type: 'module'));
-    worker.onmessage = ((web.MessageEvent e) => _onReply(e.data)).toJS;
-    worker.onerror = ((web.Event _) => fail(
-      const PoseFailure(PoseFailureReason.workerError, 'pose_worker.js failed to load'),
-    )).toJS;
-    _post(
-      initMessage(
-        delegate: config.delegate,
-        wasmBase: BrowserPoseEstimator.wasmBase,
-        modelUrl: BrowserPoseEstimator.modelUrl,
-        width: size.width,
-        height: size.height,
-        rotationDeg: track.rotationDeg,
-      ),
-    );
-    await Future.any([ready.future, done.future]);
+    ran = await startWithFallback(config.choice, _start);
+    started = true;
     modelLoadMs = web.window.performance.now() - t0;
 
     final description = track.description;
@@ -215,7 +210,7 @@ class _Run {
       }
       final message = frameMessage(frame, timestampMs(frame, track.fps)).jsify()! as JSObject;
       message.setProperty(WorkerKeys.bitmap.toJS, bitmap);
-      worker.postMessage(message, [bitmap].toJS);
+      worker!.postMessage(message, [bitmap].toJS);
       inFlight++;
     } finally {
       vf.close();
@@ -235,6 +230,8 @@ class _Run {
           if (!ready.isCompleted) ready.complete();
         case WorkerClosed():
           if (!closed.isCompleted) closed.complete();
+        case WorkerFailed(:final failure) when !ready.isCompleted:
+          ready.completeError(failure); // start-up: startWithFallback decides
         case WorkerFailed(:final failure):
           fail(failure);
         case final FrameResult r:
@@ -283,7 +280,7 @@ class _Run {
         fps: track.fps,
         width: size.width,
         height: size.height,
-        delegate: config.delegate,
+        delegate: ran,
       ),
     );
   }
@@ -293,16 +290,49 @@ class _Run {
     _wake();
   }
 
-  void _post(Map<String, Object?> m) => worker.postMessage(m.jsify());
+  void _post(Map<String, Object?> m) => worker!.postMessage(m.jsify());
+
+  /// One start-up attempt on [delegate] in a fresh worker. Throws the
+  /// worker's PoseFailure (and terminates it) if the landmarker can't start.
+  Future<void> _start(PoseDelegate delegate) async {
+    ready = Completer<void>();
+    final w = worker = web.Worker('pose_worker.js'.toJS, web.WorkerOptions(type: 'module'));
+    w.onmessage = ((web.MessageEvent e) => _onReply(e.data)).toJS;
+    w.onerror = ((web.Event _) {
+      const f = PoseFailure(PoseFailureReason.workerError, 'pose_worker.js failed to load');
+      if (ready.isCompleted) {
+        fail(f);
+      } else {
+        ready.completeError(f); // start-up: startWithFallback decides
+      }
+    }).toJS;
+    _post(
+      initMessage(
+        delegate: delegate,
+        wasmBase: BrowserPoseEstimator.wasmBase,
+        modelUrl: BrowserPoseEstimator.modelUrl,
+        width: size.width,
+        height: size.height,
+        rotationDeg: track.rotationDeg,
+      ),
+    );
+    try {
+      await ready.future;
+    } catch (_) {
+      w.terminate();
+      worker = null;
+      rethrow;
+    }
+  }
 
   /// Closes the decoder and the landmarker, then the worker.
   void dispose() {
     if (decoder != null && decoder!.state != 'closed') decoder!.close();
+    final w = worker;
+    if (w == null) return;
     _post(closeMessage);
     unawaited(
-      closed.future
-          .timeout(const Duration(seconds: 2), onTimeout: () {})
-          .whenComplete(() => worker.terminate()),
+      closed.future.timeout(const Duration(seconds: 2), onTimeout: () {}).whenComplete(() => w.terminate()),
     );
   }
 }

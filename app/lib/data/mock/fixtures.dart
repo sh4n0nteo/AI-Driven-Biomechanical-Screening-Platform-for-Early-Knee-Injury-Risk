@@ -4,7 +4,7 @@ library;
 import '../../domain/domain.dart';
 import 'synthetic_dvj.dart';
 
-/// Estimates and ranges below use model v1's limits of agreement (D-018).
+/// Ranges come from the installed model's limits for the run's delegate (D-018, D-020).
 ///
 /// A: range crosses the cut-off, two-view, high landmark quality. Knees move
 ///    inward and are fairly straight at contact, hips upright. Video

@@ -8,6 +8,7 @@ import 'kinematics.dart';
 import 'landing_events.dart';
 import 'pipeline.dart';
 import 'pose.dart';
+import 'pose_delegate.dart';
 import 'quality.dart';
 import 'score.dart';
 
@@ -17,12 +18,20 @@ class Provenance {
     required this.rulesVersion,
     required this.backend,
     required this.isDemo,
+    required this.delegate,
+    required this.poseRan,
   });
 
   final String modelVersion;
   final String rulesVersion;
   final String backend;
   final bool isDemo;
+
+  /// The pose delegate of this run, which selects the range and checklist
+  /// bias shown (D-020). For demo data it is the delegate the browser would
+  /// use: no pose model runs ([poseRan] false).
+  final DelegateChoice delegate;
+  final bool poseRan;
 }
 
 class ScreeningResult {

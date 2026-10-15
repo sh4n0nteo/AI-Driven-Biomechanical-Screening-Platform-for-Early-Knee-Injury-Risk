@@ -12,7 +12,7 @@ import 'domain/domain.dart';
 /// origin at start-up, never from the network.
 const lessRulesAsset = 'assets/shared/less_rules.json';
 
-/// Model v1 evaluation numbers (D-018), bundled the same way.
+/// The shipped model's evaluation numbers (D-018, D-020), bundled the same way.
 const modelEvalAsset = 'assets/shared/model_v1_eval.json';
 
 Future<void> main() async {

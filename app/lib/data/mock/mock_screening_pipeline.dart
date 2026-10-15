@@ -24,8 +24,14 @@ class MockScreeningPipeline implements ScreeningPipeline {
     Future<void> Function(Duration)? delay,
     DateTime Function()? clock,
     this.progressSteps = 12,
+    this.delegate = const DelegateChoice.gpu(),
   }) : _delay = delay ?? Future<void>.delayed,
        _clock = clock ?? DateTime.now;
+
+  /// The delegate the browser would run pose on. No pose model runs here
+  /// (synthetic landmarks), but the run records it and shows its range, so the
+  /// GPU and CPU-fallback paths can both be seen (D-020).
+  final DelegateChoice delegate;
 
   /// Multiplies the simulated stage durations (0 = instant).
   final double speed;
@@ -63,6 +69,8 @@ class MockScreeningPipeline implements ScreeningPipeline {
       rulesVersion: rulesVersion,
       backend: backendName,
       isDemo: true,
+      delegate: delegate,
+      poseRan: false,
     );
 
     Stream<PipelineEvent> stage(PipelineStage s) async* {
@@ -128,15 +136,15 @@ class MockScreeningPipeline implements ScreeningPipeline {
 
     // M5: score.
     yield* stage(PipelineStage.score);
-    // Single view: model v1 carries no information without the side view (it
-    // equals the training mean), so no estimate is made (D-018).
+    // Single view: no estimate is made (D-018; the evaluation's single-view
+    // numbers are in ModelEval and stated on the Methodology page).
     final singleView = effectiveConfig == CaptureConfig.singleViewFrontal;
     final output = singleView ? null : const MockRiskModel().evaluate(features);
     final score = output == null
         ? ScoreEstimate.checklistOnly(cutoff: lessThreshold)
         : scoreEstimateFor(
             output.estimate,
-            limits: ModelEval.current.limits,
+            limits: ModelEval.current.limitsFor(delegate.delegate),
             cutoff: lessThreshold,
             maxScore: lessMaxScore,
           );

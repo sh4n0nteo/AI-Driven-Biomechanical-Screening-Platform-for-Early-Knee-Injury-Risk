@@ -4,6 +4,7 @@ import 'dart:js_interop';
 import 'package:web/web.dart' as web;
 
 import '../../domain/screening_config.dart';
+import '../../pipeline/pose/mp4_demux.dart';
 import 'clip_source.dart';
 
 class _WebClipSource implements ClipSource {
@@ -88,6 +89,12 @@ class _WebClipSource implements ClipSource {
     final ok = video.videoWidth > 0;
     final duration = video.duration;
     web.URL.revokeObjectURL(url);
+    // The codec from the MP4/MOV header (moov only, read with slice(): the
+    // file stays in memory), so HEVC and AV1 get their fix before the run.
+    final codec = await videoSampleEntry(
+      (start, end) async => (await file.slice(start, end).arrayBuffer().toDart).toDart.asUint8List(),
+      file.size,
+    );
     return PickedClip(
       name: file.name,
       mimeType: file.type,
@@ -95,6 +102,7 @@ class _WebClipSource implements ClipSource {
       durationSeconds: ok && duration.isFinite ? duration : null,
       width: ok ? video.videoWidth : null,
       height: ok ? video.videoHeight : null,
+      codec: codec,
       source: file,
     );
   }

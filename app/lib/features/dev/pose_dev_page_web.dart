@@ -7,8 +7,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
+import '../../domain/capture.dart';
+import '../../l10n/strings.dart';
 import '../../pipeline/pose/browser_pose_estimator.dart';
 import '../../pipeline/pose/pose_run.dart';
+import '../runtime/runtime_probe.dart';
 
 /// A symlink to shared/pipeline_config.json, like the other shared assets.
 const pipelineConfigAsset = 'assets/shared/pipeline_config.json';
@@ -19,9 +22,10 @@ const pipelineConfigAsset = 'assets/shared/pipeline_config.json';
 ///   {state: 'idle' | 'running' | 'done' | 'failed', elapsedMs, result | failure}
 /// Everything stays in this tab's memory; nothing is downloaded or stored.
 class PoseDevPage extends StatefulWidget {
-  const PoseDevPage({super.key, this.gpu = false});
+  const PoseDevPage({super.key, this.delegate});
 
-  final bool gpu;
+  /// The route's `delegate` query (CPU or GPU, any case); default GPU (D-020).
+  final String? delegate;
 
   @override
   State<PoseDevPage> createState() => _PoseDevPageState();
@@ -59,7 +63,7 @@ class _PoseDevPageState extends State<PoseDevPage> {
     final target = (constants['TARGET_SHORT_EDGE_PX']! as Map<String, Object?>)['value']! as int;
     final estimator = BrowserPoseEstimator(
       targetShortEdge: target,
-      delegate: widget.gpu ? PoseDelegate.gpu : PoseDelegate.cpu,
+      choice: chooseDelegate(webgl2Available: readRuntime().webgl2Available, override: widget.delegate),
     );
     final t0 = web.window.performance.now();
     try {
@@ -79,7 +83,8 @@ class _PoseDevPageState extends State<PoseDevPage> {
           'fps': r.fps,
           'width': r.width,
           'height': r.height,
-          'delegate': r.delegate.wire,
+          'delegate': r.delegate.delegate.wire,
+          'fallback': r.delegate.fallback?.name,
         },
       });
     } on PoseFailure catch (f) {
@@ -87,7 +92,13 @@ class _PoseDevPageState extends State<PoseDevPage> {
       _publish({
         'state': state,
         'elapsedMs': web.window.performance.now() - t0,
-        'failure': {'reason': f.reason.wire, 'detail': f.detail},
+        'failure': {
+          'reason': f.reason.wire,
+          'detail': f.detail,
+          'delegate': f.delegate?.delegate.wire,
+          'fallback': f.delegate?.fallback?.name,
+          if (codecIssue(f.codec) case final code?) 'fix': S.validationMessage(code),
+        },
       });
     }
     if (mounted) setState(() {});

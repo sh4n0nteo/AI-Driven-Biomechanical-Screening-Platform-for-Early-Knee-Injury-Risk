@@ -73,7 +73,7 @@ class MethodologyPage extends ConsumerWidget {
           section(2, S.methodPipelineTitle, const _Pipeline()),
           section(
             3,
-            S.methodPerformanceTitle,
+            S.methodPerformanceTitle(ModelEval.current),
             AppCard(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,7 +85,7 @@ class MethodologyPage extends ConsumerWidget {
                   const SizedBox(height: Space.x3),
                   _PerformanceTable(eval: ModelEval.current, wide: wide),
                   const _Divider(),
-                  _Statement(label: S.methodRangeLabel, lines: [S.methodRange(ModelEval.current.limits)]),
+                  _Statement(label: S.methodRangeLabel, lines: [S.methodRange(ModelEval.current)]),
                   const _Divider(),
                   _Statement(label: S.methodModelLimitsLabel, lines: S.methodModelLimits(ModelEval.current)),
                   const _Divider(),
@@ -145,7 +145,7 @@ class MethodologyPage extends ConsumerWidget {
   }
 }
 
-/// Model v1 against the baselines (D-017 ladder rows), from model_v1_eval.json.
+/// The shipped model against the baselines (D-017 ladder rows), from model_v1_eval.json.
 class _PerformanceTable extends StatelessWidget {
   const _PerformanceTable({required this.eval, required this.wide});
 
@@ -191,7 +191,7 @@ class _PerformanceTable extends StatelessWidget {
           ),
         for (final m in LadderModel.values)
           row(
-            Text(S.methodModelName(m), style: TypeScale.bodyStrong.copyWith(color: p.textPrimary)),
+            Text(S.methodModelName(m, eval), style: TypeScale.bodyStrong.copyWith(color: p.textPrimary)),
             Text(
               S.methodError(eval.models[m]!.maeMean, eval.models[m]!.maeSd),
               style: TypeScale.mono.tabular.copyWith(color: p.textPrimary),

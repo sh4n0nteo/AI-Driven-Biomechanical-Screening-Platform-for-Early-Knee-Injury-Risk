@@ -143,6 +143,11 @@ class _RuntimeDrawerState extends ConsumerState<RuntimeDrawer> {
                     style: TypeScale.small.copyWith(color: p.textPrimary),
                   ),
                 ),
+                kv(
+                  S.poseDelegateLabel,
+                  text(S.poseDelegateValue(last.provenance)),
+                  note: S.poseDelegateRangeNote(last.provenance.delegate.delegate),
+                ),
                 for (final t in timings) _StageBar(title: _stageTitle(t.stage), ms: t.ms, maxMs: maxMs),
                 kv(S.runtimeTotal, text(S.stageMs(last.totalMs))),
                 if (fps != null)

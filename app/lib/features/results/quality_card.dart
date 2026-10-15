@@ -33,6 +33,11 @@ class QualityCard extends StatelessWidget {
         Stat(label: S.modelLabel, value: result.provenance.modelVersion),
         Stat(label: S.rulesLabel, value: result.provenance.rulesVersion),
         Stat(label: S.backendLabel, value: result.provenance.backend),
+        Stat(
+          label: S.poseDelegateLabel,
+          value: S.poseDelegateShort(result.provenance),
+          caption: S.poseDelegateCaption(result.provenance),
+        ),
       ],
     );
     return AppCard(
