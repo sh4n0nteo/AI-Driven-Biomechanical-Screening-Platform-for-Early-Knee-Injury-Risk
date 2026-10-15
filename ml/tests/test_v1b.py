@@ -47,3 +47,37 @@ def test_python_source_rebuilds_the_v1_matrices_byte_for_byte(bf, tmp_path):
         out = tmp_path / f"{view}.parquet"
         bf.attach(df, view, base, labels).to_parquet(out, index=False)
         assert out.read_bytes() == bf.output_path(view, "python").read_bytes(), view
+
+
+@pytest.mark.data
+def test_model_v1_results_reproduce_byte_for_byte():
+    """The D-020 gate: v1's run_models.py (default source) reproduces every stored output,
+    including the 200-permutation test, byte for byte (about 2 minutes)."""
+    rp = _module(SPIKES / "2026-10-15-model-v1b-browser" / "reproduce_v1.py", "reproduce_v1")
+    assert rp.reproduce(200) == []
+
+
+def test_cross_source_evaluation_equals_cv_evaluate_when_sources_coincide():
+    """Analysis (a)'s fold loop: trained and tested on the same frame it must give exactly
+    cv.evaluate's numbers (same folds, same models, same metrics)."""
+    import numpy as np
+
+    from aclscreen.eval import cv
+    from aclscreen.model.baselines import BASELINES
+
+    mm = _module(SPIKES / "2026-10-15-model-v1b-browser" / "run_mismatch.py", "run_mismatch")
+    rng = np.random.default_rng(0)
+    subjects = [f"s{i}" for i in range(9)]
+    df = pd.DataFrame(
+        {
+            "subject_id": np.repeat(subjects, 4),
+            "trial_id": [f"t{i}" for i in range(4)] * 9,
+            "trial_variant": ["bilateral", "asymmetric"] * 18,
+            "checklist_total": rng.integers(0, 8, 36).astype(float),
+            "y": rng.integers(1, 7, 36).astype(float),
+        }
+    )
+    parts = cv.repeated_partitions(df.subject_id, df.y, n_repeats=5)
+    want, _ = cv.evaluate(BASELINES, df, parts)
+    got = mm.evaluate_cross(BASELINES, df, df, parts)
+    pd.testing.assert_frame_equal(got, want)
