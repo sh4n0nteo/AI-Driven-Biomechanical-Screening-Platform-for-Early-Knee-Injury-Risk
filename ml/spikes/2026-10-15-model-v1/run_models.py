@@ -2,6 +2,11 @@
 subject-level permutation test for D, TreeSHAP for D, single view.
 
     cd ml && .venv/bin/python spikes/2026-10-15-model-v1/run_models.py [--permutations 200]
+        [--source python|browser_cpu] [--out DIR]
+
+--source picks the feature matrices (D-020): python = features_v1_* (model v1, default),
+browser_cpu = features_v1b_* (model v1b). --out is where the outputs go (default: here for
+python, the v1b spike folder for browser_cpu). The frozen-baseline check applies to python.
 
 Partitions come from partitions.json (written by the frozen run_baselines.py, 54bcfab).
 Everything exported is mean +- SD over the 20 repeats (rule 6). Writes here: results.csv,
@@ -34,8 +39,12 @@ STABLE_SHARE = 0.5
 TOP = 5
 
 
-def load(view):
-    df = pd.read_parquet(paths.PROCESSED / f"features_v1_{view}.parquet")
+TAGS = {"python": "v1", "browser_cpu": "v1b"}
+OUT = {"python": HERE, "browser_cpu": HERE.parent / "2026-10-15-model-v1b-browser"}
+
+
+def load(view, source="python"):
+    df = pd.read_parquet(paths.PROCESSED / f"features_{TAGS[source]}_{view}.parquet")
     return df[df.included].reset_index(drop=True)
 
 
@@ -145,14 +154,18 @@ def shap_analysis(df, partitions):
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--permutations", type=int, default=200)
+    ap.add_argument("--source", choices=sorted(TAGS), default="python")
+    ap.add_argument("--out", type=Path)
     args = ap.parse_args()
+    out = args.out or OUT[args.source]
+    out.mkdir(parents=True, exist_ok=True)
     partitions = json.loads((HERE / "partitions.json").read_text())
     labels = pd.read_csv(mk.OUT, comment="#")
     labels = labels[labels.subject != "subject6"]  # no video; permute over video subjects only
 
     results, paired = [], []
     for view, models in (("two_view", TWO_VIEW), ("single_view", SINGLE_VIEW)):
-        df = load(view)
+        df = load(view, args.source)
         per_repeat, _ = cv.evaluate(models, df, partitions)
         results.append(cv.summarise(per_repeat).assign(view=view))
         paired += [
@@ -160,23 +173,24 @@ def main() -> None:
             for a, b in PAIRS + [("A0", "A'")]
             if a in models and b in models
         ]
-    # the frozen baselines must reproduce exactly (same folds, same code)
-    frozen = pd.read_csv(HERE / "baseline_results.csv")
     now = pd.concat(results)
-    chk = frozen.merge(now, on=["view", "model", "subset", "metric"], suffixes=("_f", "_n"))
-    assert len(chk) == len(frozen)
-    assert np.allclose(chk.mean_f, chk.mean_n, equal_nan=True)
-    now.to_csv(HERE / "results.csv", index=False)
-    pd.DataFrame(paired).to_csv(HERE / "paired.csv", index=False)
+    if args.source == "python":
+        # the frozen baselines must reproduce exactly (same folds, same code)
+        frozen = pd.read_csv(HERE / "baseline_results.csv")
+        chk = frozen.merge(now, on=["view", "model", "subset", "metric"], suffixes=("_f", "_n"))
+        assert len(chk) == len(frozen)
+        assert np.allclose(chk.mean_f, chk.mean_n, equal_nan=True)
+    now.to_csv(out / "results.csv", index=False)
+    pd.DataFrame(paired).to_csv(out / "paired.csv", index=False)
 
-    tv = load("two_view")
+    tv = load("two_view", args.source)
     pairs, main_eff, weights = shap_analysis(tv, partitions)
-    pairs.to_csv(HERE / "shap_pairs.csv", index=False)
-    main_eff.to_csv(HERE / "shap_main.csv", index=False)
-    weights.to_csv(HERE / "shap_items.csv", index=False)
+    pairs.to_csv(out / "shap_pairs.csv", index=False)
+    main_eff.to_csv(out / "shap_main.csv", index=False)
+    weights.to_csv(out / "shap_items.csv", index=False)
 
     perm = permutation_test(tv, labels, partitions, args.permutations)
-    (HERE / "permutation.json").write_text(json.dumps(perm, indent=2))
+    (out / "permutation.json").write_text(json.dumps(perm, indent=2))
 
     key = ["mae", "rmse", "icc_2_1", "ba_bias", "ba_lo", "ba_hi", "ge5_kappa"]
     show = now[(now.subset == "all") & now.metric.isin(key)].copy()
