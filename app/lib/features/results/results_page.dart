@@ -120,10 +120,10 @@ class _ResultsViewState extends State<_ResultsView> {
             if (r.score.hasEstimate)
               pair(
                 DriversCard(explanation: explanation, events: events, controller: _playback),
-                LessCard(less: explanation.less, bias: checklistBiasFor(r.config), controller: _playback),
+                LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
               )
             else
-              LessCard(less: explanation.less, bias: checklistBiasFor(r.config), controller: _playback),
+              LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
           ],
           if (series != null && events != null) ...[
             const SizedBox(height: Space.x4),

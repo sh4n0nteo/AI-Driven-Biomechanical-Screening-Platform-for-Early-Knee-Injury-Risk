@@ -14,6 +14,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../support/expected_score.dart';
+
 class _RealPipeline implements ScreeningPipeline {
   @override
   String get backendName => 'test';
@@ -79,17 +81,42 @@ void main() {
     await _runDemo(tester, S.demoTrialA);
     expect(tester.takeException(), isNull);
     expect(find.text(S.scoreTitle.toUpperCase()), findsOneWidget);
-    expect(find.text(S.stateInconclusive), findsOneWidget);
-    expect(find.byIcon(AppIcons.inconclusive), findsWidgets);
+    final want = ExpectedScore.at(3.2, PoseDelegate.gpu);
+    expect(find.text(want.stateText), findsOneWidget);
     expect(find.byType(ScoreScale), findsOneWidget);
-    expect(find.bySemanticsLabel(S.scoreScaleLabel('3.2', '0.8', '5.7', 5)), findsOneWidget);
-    expect(find.text(S.scoreLine('3.2', '0.8', '5.7')), findsOneWidget);
+    expect(find.bySemanticsLabel(want.scaleLabel), findsOneWidget);
+    expect(find.text(want.line), findsOneWidget);
     // The checklist total is a header on its own card, never the result.
     expect(find.text(S.checklistErrors(6)), findsOneWidget);
-    expect(find.text(S.checklistBias(ModelEval.current.checklistBiasTwoView)), findsOneWidget);
+    expect(
+      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
+      findsOneWidget,
+    );
     expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
     expect(find.text(S.driversCaveat(9)), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
+  });
+
+  testWidgets('CPU fallback (?delegate=cpu): the result says CPU and shows the CPU range and bias', (
+    tester,
+  ) async {
+    const cpu = DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.requested);
+    await _pumpApp(
+      tester,
+      pipeline: MockScreeningPipeline(speed: 0, delay: (_) async {}, delegate: cpu),
+    );
+    await _runDemo(tester, S.demoTrialA);
+    expect(tester.takeException(), isNull);
+    final want = ExpectedScore.at(3.2, PoseDelegate.cpu);
+    expect(find.text(want.line), findsOneWidget);
+    // At one decimal the GPU and CPU ranges can print the same (here both
+    // "0.8 to 5.9"); mock_pipeline_test checks the CPU limits numerically.
+    expect(
+      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: true))),
+      findsOneWidget,
+    );
+    expect(find.text('CPU'), findsWidgets);
+    expect(find.textContaining('demo data: no pose model ran'), findsWidgets);
   });
 
   testWidgets('B: checklist only: no scale, no drivers, items not measurable', (tester) async {
@@ -103,7 +130,10 @@ void main() {
     expect(find.text(S.driversTitle.toUpperCase()), findsNothing);
     expect(find.text(S.singleViewNote), findsWidgets);
     expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
-    expect(find.text(S.checklistBias(ModelEval.current.checklistBiasSingleView)), findsOneWidget);
+    expect(
+      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: false))),
+      findsOneWidget,
+    );
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
@@ -111,9 +141,9 @@ void main() {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialD);
     expect(tester.takeException(), isNull);
-    expect(find.text(S.stateBelow), findsOneWidget);
-    expect(find.byIcon(AppIcons.typical), findsWidgets);
-    expect(find.text(S.scoreLine('1.8', '0.0', '4.3')), findsOneWidget);
+    final want = ExpectedScore.at(1.8, PoseDelegate.gpu);
+    expect(find.text(want.stateText), findsOneWidget);
+    expect(find.text(want.line), findsOneWidget);
     expect(find.text(S.checklistErrors(3)), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
@@ -121,7 +151,7 @@ void main() {
   testWidgets('how to read this result opens to the four points', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialA);
-    final lines = S.howToRead(ModelEval.current);
+    final lines = S.howToRead(ModelEval.current, PoseDelegate.gpu);
     expect(find.text(lines.first), findsNothing);
     await tester.ensureVisible(find.text(S.howToReadTitle));
     await tester.tap(find.text(S.howToReadTitle));
@@ -290,13 +320,15 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull);
       final e = ModelEval.current;
+      expect(find.text(S.methodPerformanceTitle(e)), findsOneWidget);
       expect(find.text(S.methodPerformanceIntro(e)), findsOneWidget);
       for (final m in LadderModel.values) {
-        expect(find.text(S.methodModelName(m)), findsOneWidget);
+        expect(find.text(S.methodModelName(m, e)), findsOneWidget);
         expect(find.text(S.methodModelSentence(m, e)), findsOneWidget);
       }
-      expect(find.text(S.methodError(1.01, 0.05)), findsOneWidget);
-      expect(find.text(S.methodRange(e.limits)), findsOneWidget);
+      final d = e.models[LadderModel.d]!;
+      expect(find.text(S.methodError(d.maeMean, d.maeSd)), findsOneWidget);
+      expect(find.text(S.methodRange(e)), findsOneWidget);
       for (final line in S.methodModelLimits(e)) {
         expect(find.text(line), findsOneWidget);
       }

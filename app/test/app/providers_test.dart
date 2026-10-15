@@ -29,4 +29,16 @@ void main() {
     addTearDown(container.dispose);
     expect(container.read(pipelineProvider).isDemo, isFalse);
   });
+
+  test('the delegate override is read before or inside the # part of the page address', () {
+    expect(delegateOverrideFromUrl(Uri.parse('http://x/?delegate=cpu#/new')), 'cpu');
+    expect(delegateOverrideFromUrl(Uri.parse('http://x/#/new?delegate=cpu')), 'cpu');
+    expect(delegateOverrideFromUrl(Uri.parse('http://x/#/results/S001')), isNull);
+  });
+
+  test('the pipeline records the session delegate (GPU outside a browser: WebGL2 unknown)', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    expect(container.read(delegateChoiceProvider), const DelegateChoice.gpu());
+  });
 }

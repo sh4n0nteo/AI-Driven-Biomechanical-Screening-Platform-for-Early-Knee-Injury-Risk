@@ -6,6 +6,8 @@ import 'package:acl_screening/data/mock/synthetic_dvj.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/expected_score.dart';
+
 MockScreeningPipeline _instant() => MockScreeningPipeline(speed: 0, delay: (_) async {});
 
 Future<List<PipelineEvent>> _run(VideoInput input, CaptureConfig config) =>
@@ -87,19 +89,19 @@ void main() {
     });
   });
 
-  group('fixture A: two-view, range crosses the cut-off', () {
+  group('fixture A: two-view, estimate 3.2', () {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.a));
 
-    test('estimate 3.2, range 0.8 to 5.7: inconclusive', () {
+    test('estimate 3.2; range and state from the JSON limits of its delegate (GPU by default)', () {
       expect(r.config, CaptureConfig.twoView);
       expect(r.quality.passed, isTrue);
-      expect(r.state, ScoreState.inconclusive);
+      expect(r.provenance.delegate, const DelegateChoice.gpu());
       expect(r.score.estimate!.toStringAsFixed(1), '3.2');
-      expect(r.score.lower!.toStringAsFixed(1), '0.8');
-      expect(r.score.upper!.toStringAsFixed(1), '5.7');
-      expect(r.score.lower, lessThan(lessThreshold));
-      expect(r.score.upper, greaterThanOrEqualTo(lessThreshold));
+      final want = ExpectedScore.of(r);
+      expect(r.score.lower, closeTo(want.lower, 1e-9));
+      expect(r.score.upper, closeTo(want.upper, 1e-9));
+      expect(r.state, want.state);
     });
 
     test('video checklist: 6 errors (items 1, 2, 5, 15 and 17 x2)', () {
@@ -172,17 +174,47 @@ void main() {
     });
   });
 
-  group('fixture D: two-view, below the cut-off', () {
+  group('CPU fallback: the run gets the CPU range and checklist bias, never the GPU ones (D-020)', () {
+    const cpu = DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.webgl2Unavailable);
+    late ScreeningResult gpuRun;
+    late ScreeningResult cpuRun;
+    setUpAll(() async {
+      gpuRun = await _result(DemoTrial.a);
+      final events = await MockScreeningPipeline(
+        speed: 0,
+        delay: (_) async {},
+        delegate: cpu,
+      ).run(const VideoInput.demo('A'), CaptureConfig.twoView).toList();
+      cpuRun = (events.last as PipelineCompleted).result;
+    });
+
+    test('provenance records the delegate, its fallback reason, and that no pose model ran', () {
+      expect(cpuRun.provenance.delegate, cpu);
+      expect(cpuRun.provenance.poseRan, isFalse);
+    });
+
+    test('same estimate, CPU limits', () {
+      expect(cpuRun.score.estimate, gpuRun.score.estimate);
+      final want = ExpectedScore.at(cpuRun.score.estimate!, PoseDelegate.cpu);
+      expect(cpuRun.score.lower, closeTo(want.lower, 1e-9));
+      expect(cpuRun.score.upper, closeTo(want.upper, 1e-9));
+      final l = ModelEval.current.limitsFor(PoseDelegate.cpu);
+      expect(cpuRun.score.upper, closeTo(cpuRun.score.estimate! - l.lower, 1e-9));
+      expect(cpuRun.score.upper, isNot(closeTo(gpuRun.score.upper!, 1e-9)), reason: 'not the GPU range');
+    });
+  });
+
+  group('fixture D: two-view, estimate 1.8', () {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.d));
 
-    test('estimate 1.8, range 0.0 to 4.3: below the cut-off', () {
+    test('estimate 1.8; range (clipped at 0) and state from the JSON limits of its delegate', () {
       expect(r.config, CaptureConfig.twoView);
-      expect(r.state, ScoreState.belowCutoff);
       expect(r.score.estimate!.toStringAsFixed(1), '1.8');
-      expect(r.score.lower, 0, reason: 'clipped at the bottom of the scale');
-      expect(r.score.upper!.toStringAsFixed(1), '4.3');
-      expect(r.score.upper, lessThan(lessThreshold));
+      final want = ExpectedScore.of(r);
+      expect(r.score.lower, closeTo(want.lower, 1e-9));
+      expect(r.score.upper, closeTo(want.upper, 1e-9));
+      expect(r.state, want.state);
     });
 
     test('video checklist: 3 errors (items 15 and 17 x2)', () {

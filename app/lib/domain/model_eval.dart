@@ -1,11 +1,15 @@
-/// Model v1 evaluation numbers (D-018): what the app says about how well the
-/// estimate agrees with mocap-rule LESS.
+/// The shipped model's evaluation numbers (D-018, D-020): what the app says
+/// about how well the estimate agrees with mocap-rule LESS.
 ///
-/// The values live in `shared/model_v1_eval.json`, copied from the model v1
-/// README and checked against it by test/policy/model_eval_parity_test.dart.
-/// This file only parses them. Like the LESS rules, the app bundles the JSON
-/// and installs it before the first frame (no network).
+/// The values live in `shared/model_v1_eval.json`. Every block names the
+/// README that measured its numbers and that README's SHA-256;
+/// test/policy/model_eval_parity_test.dart checks each number against its
+/// README. This file only parses them. Like the LESS rules, the app bundles
+/// the JSON and installs it before the first frame (no network). Nothing here
+/// states a result: text and tests derive conclusions from the numbers.
 library;
+
+import 'pose_delegate.dart';
 
 class ModelEvalFormatException implements Exception {
   const ModelEvalFormatException(this.message);
@@ -14,6 +18,17 @@ class ModelEvalFormatException implements Exception {
 
   @override
   String toString() => 'ModelEvalFormatException: $message';
+}
+
+/// The README a block of numbers was copied from.
+class SourceRef {
+  const SourceRef({required this.path, required this.readmeSha256});
+
+  /// Repository-relative path.
+  final String path;
+
+  /// SHA-256 of the README's bytes; the parity test checks it.
+  final String readmeSha256;
 }
 
 /// Mean ± SD of one model's metrics over the repeated resamplings.
@@ -40,30 +55,76 @@ class AgreementLimits {
   final double bias;
   final double lower;
   final double upper;
+
+  /// Half the width of the range, in points.
+  double get halfWidth => (upper - lower) / 2;
+}
+
+/// What was measured on one pose delegate's landmarks.
+class DelegateEval {
+  const DelegateEval({
+    required this.source,
+    required this.limits,
+    required this.checklistBiasTwoView,
+    required this.checklistBiasSingleView,
+  });
+
+  final SourceRef source;
+
+  /// Model D's limits of agreement on this delegate: the range shown around
+  /// every estimate a run on this delegate makes.
+  final AgreementLimits limits;
+
+  /// Video checklist (model A) bias on this delegate, checklist − reference;
+  /// positive = over-count.
+  final double checklistBiasTwoView;
+  final double checklistBiasSingleView;
+}
+
+/// The subject-level permutation test for model D (D-017).
+class Significance {
+  const Significance({
+    required this.source,
+    required this.pValue,
+    required this.permutations,
+    required this.measuredOn,
+  });
+
+  final SourceRef source;
+  final double pValue;
+  final int permutations;
+
+  /// The delegate whose landmarks the test ran on.
+  final PoseDelegate measuredOn;
 }
 
 /// The rows of the model ladder the app reports (D-017 names).
 enum LadderModel { a0, a, aPrime, d }
 
+/// How a model's average error compares with the training average, at the
+/// two decimals the app shows.
+enum VersusAverage { better, equal, worse }
+
 class ModelEval {
   const ModelEval({
     required this.version,
-    required this.sourcePath,
     required this.sourceCommit,
-    required this.readmeSha256,
     required this.cutoff,
+    required this.defaultDelegate,
+    required this.cohortSource,
     required this.subjects,
     required this.resamplings,
     required this.trialsLabelled,
     required this.trialsAtOrAboveCutoff,
     required this.modelTrialsAtOrAboveCutoff,
+    required this.modelsSource,
     required this.models,
-    required this.limits,
-    required this.checklistBiasTwoView,
-    required this.checklistBiasSingleView,
+    required this.delegates,
+    required this.singleViewSource,
     required this.singleViewEstimateShown,
     required this.singleViewMaeD,
     required this.singleViewMaeA0,
+    required this.significance,
   });
 
   factory ModelEval.fromJson(Object? json) {
@@ -77,19 +138,25 @@ class ModelEval {
     }
 
     double num_(Map<String, Object?> m, String key, String at) => field<num>(m, key, at).toDouble();
+    PoseDelegate delegate(String key, String at) => PoseDelegate.values.firstWhere(
+      (d) => d.key == key,
+      orElse: () => fail('$at: unknown delegate "$key"'),
+    );
+    SourceRef source(Map<String, Object?> block, String at) {
+      final s = obj(block['source'], '$at.source');
+      final sha = field<String>(s, 'readme_sha256', '$at.source');
+      if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
+        fail('$at.source.readme_sha256: expected 64 lowercase hex characters');
+      }
+      return SourceRef(path: field<String>(s, 'path', '$at.source'), readmeSha256: sha);
+    }
 
     final root = obj(json, r'$');
-    final source = obj(root['source'], 'source');
     final cohort = obj(root['cohort'], 'cohort');
     final models = obj(root['models'], 'models');
-    final loa = obj(root['limitsOfAgreement'], 'limitsOfAgreement');
-    final bias = obj(root['checklistBias'], 'checklistBias');
     final single = obj(root['singleView'], 'singleView');
-
-    if (field<String>(loa, 'difference', 'limitsOfAgreement') != 'estimate - reference') {
-      fail('limitsOfAgreement.difference: only "estimate - reference" is supported');
-    }
-    if (field<String>(loa, 'model', 'limitsOfAgreement') != 'D') fail('limitsOfAgreement.model: expected D');
+    final sig = obj(root['significance'], 'significance');
+    final delegatesJson = obj(root['delegates'], 'delegates');
 
     const keys = {LadderModel.a0: 'A0', LadderModel.a: 'A', LadderModel.aPrime: 'Aprime', LadderModel.d: 'D'};
     ModelMetrics metrics(String key) {
@@ -102,67 +169,127 @@ class ModelEval {
       );
     }
 
-    final limits = AgreementLimits(
-      bias: num_(loa, 'bias', 'limitsOfAgreement'),
-      lower: num_(loa, 'lower', 'limitsOfAgreement'),
-      upper: num_(loa, 'upper', 'limitsOfAgreement'),
-    );
-    if (!(limits.lower < limits.bias && limits.bias < limits.upper)) {
-      fail('limitsOfAgreement: expected lower < bias < upper');
+    DelegateEval delegateEval(PoseDelegate d) {
+      final at = 'delegates.${d.key}';
+      final block = obj(delegatesJson[d.key], at);
+      final loa = obj(block['limitsOfAgreement'], '$at.limitsOfAgreement');
+      final bias = obj(block['checklistBias'], '$at.checklistBias');
+      if (field<String>(loa, 'difference', '$at.limitsOfAgreement') != 'estimate - reference') {
+        fail('$at.limitsOfAgreement.difference: only "estimate - reference" is supported');
+      }
+      if (field<String>(loa, 'model', '$at.limitsOfAgreement') != 'D') {
+        fail('$at.limitsOfAgreement.model: expected D');
+      }
+      final limits = AgreementLimits(
+        bias: num_(loa, 'bias', '$at.limitsOfAgreement'),
+        lower: num_(loa, 'lower', '$at.limitsOfAgreement'),
+        upper: num_(loa, 'upper', '$at.limitsOfAgreement'),
+      );
+      if (!(limits.lower < limits.bias && limits.bias < limits.upper)) {
+        fail('$at.limitsOfAgreement: expected lower < bias < upper');
+      }
+      return DelegateEval(
+        source: source(block, at),
+        limits: limits,
+        checklistBiasTwoView: num_(bias, 'twoView', '$at.checklistBias'),
+        checklistBiasSingleView: num_(bias, 'singleView', '$at.checklistBias'),
+      );
     }
 
     return ModelEval(
       version: field<String>(root, 'version', r'$'),
-      sourcePath: field<String>(source, 'path', 'source'),
-      sourceCommit: field<String>(source, 'source_commit', 'source'),
-      readmeSha256: RegExp(r'^[0-9a-f]{64}$').hasMatch(field<String>(source, 'readme_sha256', 'source'))
-          ? field<String>(source, 'readme_sha256', 'source')
-          : fail('source.readme_sha256: expected 64 lowercase hex characters'),
+      sourceCommit: field<String>(root, 'source_commit', r'$'),
       cutoff: field<int>(root, 'cutoff', r'$'),
+      defaultDelegate: delegate(field<String>(root, 'default', r'$'), 'default'),
+      cohortSource: source(cohort, 'cohort'),
       subjects: field<int>(cohort, 'subjects', 'cohort'),
       resamplings: field<int>(cohort, 'resamplings', 'cohort'),
       trialsLabelled: field<int>(cohort, 'trialsLabelled', 'cohort'),
       trialsAtOrAboveCutoff: field<int>(cohort, 'trialsAtOrAboveCutoff', 'cohort'),
       modelTrialsAtOrAboveCutoff: field<int>(cohort, 'modelTrialsAtOrAboveCutoff', 'cohort'),
+      modelsSource: source(models, 'models'),
       models: {for (final e in keys.entries) e.key: metrics(e.value)},
-      limits: limits,
-      checklistBiasTwoView: num_(bias, 'twoView', 'checklistBias'),
-      checklistBiasSingleView: num_(bias, 'singleView', 'checklistBias'),
+      delegates: {for (final d in PoseDelegate.values) d: delegateEval(d)},
+      singleViewSource: source(single, 'singleView'),
       singleViewEstimateShown: field<bool>(single, 'estimateShown', 'singleView'),
       singleViewMaeD: num_(single, 'maeD', 'singleView'),
       singleViewMaeA0: num_(single, 'maeA0', 'singleView'),
+      significance: Significance(
+        source: source(sig, 'significance'),
+        pValue: num_(sig, 'pValue', 'significance'),
+        permutations: field<int>(sig, 'permutations', 'significance'),
+        measuredOn: delegate(field<String>(sig, 'measuredOn', 'significance'), 'significance.measuredOn'),
+      ),
     );
   }
 
+  /// e.g. "model-v1b"; shown as [displayName].
   final String version;
-  final String sourcePath;
 
-  /// Commit of the model v1 results. Provenance only: shown on the
-  /// Methodology page, never tested (hashes change on squash or rebase).
+  /// Commit of the results. Provenance only: shown on the Methodology page,
+  /// never tested (hashes change on squash or rebase).
   final String sourceCommit;
-
-  /// SHA-256 of the README's bytes; the parity test checks it.
-  final String readmeSha256;
 
   /// The cut-off the evaluation reported at. Must equal the LESS rule file's
   /// cut-off (asserted by a test); the app reads the rule file's.
   final int cutoff;
+
+  /// The delegate the app runs unless it has to fall back (D-020 addendum).
+  final PoseDelegate defaultDelegate;
+
+  final SourceRef cohortSource;
   final int subjects;
   final int resamplings;
   final int trialsLabelled;
   final int trialsAtOrAboveCutoff;
+
+  /// Test jumps the model estimated at or above the cut-off (TP + FP), per
+  /// repeat. A count, not a conclusion: text states whatever it is.
   final int modelTrialsAtOrAboveCutoff;
+
+  /// The ladder rows (measured on the default delegate's landmarks).
+  final SourceRef modelsSource;
   final Map<LadderModel, ModelMetrics> models;
 
-  /// Model D's limits of agreement: the range shown around every estimate.
-  final AgreementLimits limits;
+  final Map<PoseDelegate, DelegateEval> delegates;
 
-  /// Video checklist (model A) bias, checklist − reference; positive = over-count.
-  final double checklistBiasTwoView;
-  final double checklistBiasSingleView;
+  final SourceRef singleViewSource;
   final bool singleViewEstimateShown;
   final double singleViewMaeD;
   final double singleViewMaeA0;
+
+  final Significance significance;
+
+  /// "model v1b" for version "model-v1b".
+  String get displayName => version.replaceAll('-', ' ');
+
+  /// The range a run on [delegate] shows.
+  AgreementLimits limitsFor(PoseDelegate delegate) => delegates[delegate]!.limits;
+
+  /// The video checklist's bias for a run on [delegate].
+  double checklistBiasFor(PoseDelegate delegate, {required bool twoView}) =>
+      twoView ? delegates[delegate]!.checklistBiasTwoView : delegates[delegate]!.checklistBiasSingleView;
+
+  /// Model D against the training average (model A0), two-view, at two decimals.
+  VersusAverage get twoViewVersusAverage =>
+      _versus(models[LadderModel.d]!.maeMean, models[LadderModel.a0]!.maeMean);
+
+  /// The bias-corrected checklist (A′) against the training average, two-view.
+  VersusAverage get aPrimeVersusAverage =>
+      _versus(models[LadderModel.aPrime]!.maeMean, models[LadderModel.a0]!.maeMean);
+
+  /// Model D against the training average with one camera, at two decimals.
+  VersusAverage get singleViewVersusAverage => _versus(singleViewMaeD, singleViewMaeA0);
+
+  static VersusAverage _versus(double model, double average) {
+    final m = (model * 100).round();
+    final a = (average * 100).round();
+    return m < a
+        ? VersusAverage.better
+        : m == a
+        ? VersusAverage.equal
+        : VersusAverage.worse;
+  }
 
   static ModelEval? _current;
 

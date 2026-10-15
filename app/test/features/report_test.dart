@@ -9,6 +9,8 @@ import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../support/expected_score.dart';
+
 Future<ScreeningResult> _result(DemoTrial t) async {
   final last = (await MockScreeningPipeline(
     speed: 0,
@@ -38,15 +40,21 @@ void main() {
   final at = DateTime(2026, 10, 13, 14, 5);
 
   test('scored trial: two A4 pages (result, then the 17-item checklist)', () async {
-    final m = ReportModel.from(await _result(DemoTrial.a), generatedAt: at);
+    final r = await _result(DemoTrial.a);
+    final m = ReportModel.from(r, generatedAt: at);
     expect(m.lessRows, hasLength(lessItemCount));
     expect(m.drivers, hasLength(5));
     expect(m.isDemo, isTrue);
-    expect(m.state, ScoreState.inconclusive);
-    expect(m.resultLabel, S.stateInconclusive);
-    expect(m.facts, contains((S.reportEstimate, S.scoreLine('3.2', '0.8', '5.7'))));
+    final want = ExpectedScore.of(r);
+    expect(m.state, want.state);
+    expect(m.resultLabel, want.stateText);
+    expect(m.facts, contains((S.reportEstimate, want.line)));
     expect(m.facts, contains((S.reportChecklist, S.checklistErrors(6))));
-    expect(m.notes, contains(S.checklistBias(ModelEval.current.checklistBiasTwoView)));
+    expect(
+      m.notes,
+      contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
+    );
+    expect(m.quality, contains((S.poseDelegateLabel, S.poseDelegateValue(r.provenance))));
     expect(m.notes, contains(S.lessCutoffCitation));
     final pdf = await buildReportPdf(m, _fonts());
     expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
@@ -55,10 +63,12 @@ void main() {
   });
 
   test('below the cut-off: state and range in the report', () async {
-    final m = ReportModel.from(await _result(DemoTrial.d), generatedAt: at);
-    expect(m.state, ScoreState.belowCutoff);
-    expect(m.resultLabel, S.stateBelow);
-    expect(m.facts, contains((S.reportEstimate, S.scoreLine('1.8', '0.0', '4.3'))));
+    final r = await _result(DemoTrial.d);
+    final m = ReportModel.from(r, generatedAt: at);
+    final want = ExpectedScore.of(r);
+    expect(m.state, want.state);
+    expect(m.resultLabel, want.stateText);
+    expect(m.facts, contains((S.reportEstimate, want.line)));
     expect(_pages(await buildReportPdf(m, _fonts())), 2);
   });
 
@@ -68,7 +78,10 @@ void main() {
     expect(m.resultLabel, S.stateChecklistOnly);
     expect(m.facts.map((f) => f.$1), isNot(contains(S.reportEstimate)));
     expect(m.drivers, isEmpty);
-    expect(m.notes, contains(S.checklistBias(ModelEval.current.checklistBiasSingleView)));
+    expect(
+      m.notes,
+      contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: false))),
+    );
     expect(_pages(await buildReportPdf(m, _fonts())), 2);
   });
 

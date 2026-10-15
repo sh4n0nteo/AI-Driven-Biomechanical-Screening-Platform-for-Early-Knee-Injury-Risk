@@ -1,9 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 class PoseDevPage extends StatelessWidget {
-  const PoseDevPage({super.key, this.gpu = false});
+  const PoseDevPage({super.key, this.delegate});
 
-  final bool gpu;
+  final String? delegate;
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

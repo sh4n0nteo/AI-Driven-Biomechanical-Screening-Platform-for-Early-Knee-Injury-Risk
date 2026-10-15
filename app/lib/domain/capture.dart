@@ -29,6 +29,7 @@ class VideoClip {
     this.width,
     this.height,
     this.fps,
+    this.codec,
   });
 
   final String name;
@@ -39,6 +40,10 @@ class VideoClip {
   final int? width;
   final int? height;
   final double? fps;
+
+  /// MP4/MOV sample entry type of the video track (e.g. avc1, hvc1, av01),
+  /// read from the file header on upload; null when unknown (e.g. WebM).
+  final String? codec;
 }
 
 /// The input to one screening: one clip per camera, or a built-in demo trial.
@@ -67,7 +72,23 @@ enum ValidationCode {
   frameRateTooLow,
   frameRateBelowRecommended,
   missingSideView,
+
+  /// HEVC (the iPhone camera's default "High Efficiency" format): the pose
+  /// pipeline can't decode it yet. The fix is a camera setting.
+  unsupportedCodecHevc,
+
+  /// AV1: the pose pipeline can't decode it yet. The fix is an H.264 export.
+  unsupportedCodecAv1,
 }
+
+/// The validation code for a video track's MP4/MOV sample entry type, or null
+/// when the pose pipeline can decode it (H.264 avc1/avc3, VP9 vp09) or it is
+/// unknown. Shared by upload validation and the pose pipeline's failures.
+ValidationCode? codecIssue(String? sampleEntry) => switch (sampleEntry) {
+  'hvc1' || 'hev1' || 'dvh1' || 'dvhe' => ValidationCode.unsupportedCodecHevc,
+  'av01' => ValidationCode.unsupportedCodecAv1,
+  _ => null,
+};
 
 class ValidationIssue {
   const ValidationIssue(this.code, this.severity, {this.view});
@@ -95,6 +116,8 @@ List<ValidationIssue> validateClip(VideoClip clip) {
   void warn(ValidationCode c) => issues.add(ValidationIssue(c, ValidationSeverity.warning, view: clip.view));
 
   if (!acceptedVideoMimeTypes.contains(clip.mimeType)) error(ValidationCode.unsupportedFormat);
+  final codec = codecIssue(clip.codec);
+  if (codec != null) error(codec);
 
   final duration = clip.durationSeconds;
   if (duration != null) {

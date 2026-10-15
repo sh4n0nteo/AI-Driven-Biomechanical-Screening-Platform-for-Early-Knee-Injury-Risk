@@ -13,6 +13,7 @@ class RuntimeSnapshot {
     this.sameOriginRequests = 0,
     this.otherOrigins = const [],
     this.supported = true,
+    this.webgl2Available,
   });
 
   /// Chrome-only (performance.memory); null elsewhere.
@@ -26,6 +27,10 @@ class RuntimeSnapshot {
 
   /// False outside a browser (tests).
   final bool supported;
+
+  /// Whether an OffscreenCanvas offers WebGL2 (what the GPU pose delegate
+  /// needs in its worker); null when unknown (outside a browser).
+  final bool? webgl2Available;
 }
 
 RuntimeSnapshot readRuntime() => impl.read();

@@ -11,6 +11,7 @@ export 'less.dart';
 export 'less_rules.dart';
 export 'model_eval.dart';
 export 'pipeline.dart';
+export 'pose_delegate.dart';
 export 'pose.dart';
 export 'quality.dart';
 export 'score.dart';

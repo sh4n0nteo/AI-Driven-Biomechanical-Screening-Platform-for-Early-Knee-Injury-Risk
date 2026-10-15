@@ -26,7 +26,7 @@ String stateBody(ScoreState s) => switch (s) {
   ScoreState.aboveCutoff => S.stateAboveBody,
   ScoreState.belowCutoff => S.stateBelowBody,
   ScoreState.inconclusive => S.stateInconclusiveBody,
-  ScoreState.checklistOnly => S.stateChecklistOnlyBody,
+  ScoreState.checklistOnly => S.stateChecklistOnlyBody(ModelEval.current),
   ScoreState.unableToAssess => S.verdictInsufficientBody,
 };
 
@@ -36,10 +36,12 @@ String points(double v) => v.toStringAsFixed(1);
 /// "3.2 (range 0.8 to 5.7)": the estimate is never shown without its range.
 String scoreText(ScoreEstimate s) => S.scoreLine(points(s.estimate!), points(s.lower!), points(s.upper!));
 
-/// The video checklist's bias on test data for this capture setup.
-double checklistBiasFor(CaptureConfig c) => c == CaptureConfig.twoView
-    ? ModelEval.current.checklistBiasTwoView
-    : ModelEval.current.checklistBiasSingleView;
+/// The video checklist's bias on test data for this run's capture setup and
+/// pose delegate (each delegate's checklist was evaluated on its own landmarks).
+double checklistBiasFor(ScreeningResult r) => ModelEval.current.checklistBiasFor(
+  r.provenance.delegate.delegate,
+  twoView: r.config == CaptureConfig.twoView,
+);
 
 LessRowState rowStateOf(LessItemState s) => switch (s) {
   LessItemState.flagged => LessRowState.flagged,

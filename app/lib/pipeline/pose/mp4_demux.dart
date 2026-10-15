@@ -97,6 +97,19 @@ Future<VideoTrack> readVideoTrack(ByteReader read, int fileSize) async {
   throw const PoseFailure(PoseFailureReason.unsupportedContainer, 'no moov box');
 }
 
+/// The video track's sample entry type (avc1, hvc1, av01, vp09, ...) for upload
+/// validation, or null when the file is not an MP4/MOV or its header can't be
+/// read. Unsupported codecs return their type rather than throwing.
+Future<String?> videoSampleEntry(ByteReader read, int fileSize) async {
+  try {
+    return (await readVideoTrack(read, fileSize)).codec.split('.').first;
+  } on PoseFailure catch (f) {
+    return f.codec;
+  } on Object {
+    return null; // a malformed header is the pose pipeline's to report
+  }
+}
+
 /// Parses the body of a moov box: its first video track.
 VideoTrack parseMoov(Uint8List moov) {
   for (final trak in _children(ByteData.sublistView(moov)).where((b) => b.type == 'trak')) {
@@ -260,8 +273,9 @@ VideoTrack _track({
       );
     default:
       // ponytail: HEVC (iPhone default) and AV1 need their codec strings built
-      // from hvcC / av1C; add them in the upload session.
-      throw PoseFailure(PoseFailureReason.unsupportedCodec, 'codec ${entry.type}');
+      // from hvcC / av1C; until then they fail with a fix the user can apply
+      // (codecFix in pipeline/pose/codec_support.dart).
+      throw PoseFailure(PoseFailureReason.unsupportedCodec, 'codec ${entry.type}', codec: entry.type);
   }
 }
 

@@ -14,8 +14,9 @@ enum ScoreState {
   /// The whole range is at or above the cut-off.
   aboveCutoff,
 
-  /// Single-view capture: the model carries no information here (model v1
-  /// equals the training mean), so only the video checklist is shown.
+  /// Single-view capture: the model carries no information here (D-018; the
+  /// evaluation's single-view numbers are in ModelEval), so only the video
+  /// checklist is shown.
   checklistOnly,
 
   /// The quality gate or landing detection failed.

@@ -1,5 +1,9 @@
 import 'dart:typed_data';
 
+import '../../domain/pose_delegate.dart';
+
+export '../../domain/pose_delegate.dart';
+
 /// Number of BlazePose landmarks per frame.
 const landmarkCount = 33;
 
@@ -54,20 +58,12 @@ class PoseRun {
   /// Size of the image the model saw (after any resize), in pixels.
   final int width;
   final int height;
-  final PoseDelegate delegate;
+
+  /// The delegate that actually ran, with the reason when it is the CPU
+  /// fallback. It selects the range a result from this run shows (D-020).
+  final DelegateChoice delegate;
 
   int get length => frames.length;
-}
-
-/// MediaPipe inference backend. CPU is the default (D-019 c).
-enum PoseDelegate {
-  cpu('CPU'),
-  gpu('GPU');
-
-  const PoseDelegate(this.wire);
-
-  /// The value tasks-vision expects in `baseOptions.delegate`.
-  final String wire;
 }
 
 /// Why a run failed. The wire names are what the harness reads.
@@ -97,10 +93,19 @@ enum PoseFailureReason {
 }
 
 class PoseFailure implements Exception {
-  const PoseFailure(this.reason, this.detail);
+  const PoseFailure(this.reason, this.detail, {this.codec, this.delegate});
 
   final PoseFailureReason reason;
   final String detail;
+
+  /// The sample entry type (e.g. hvc1, av01) for [PoseFailureReason.unsupportedCodec].
+  final String? codec;
+
+  /// The delegate that was running when the run failed (null if it failed
+  /// before the landmarker started).
+  final DelegateChoice? delegate;
+
+  PoseFailure withDelegate(DelegateChoice? d) => PoseFailure(reason, detail, codec: codec, delegate: d);
 
   @override
   String toString() => '${reason.wire}: $detail';

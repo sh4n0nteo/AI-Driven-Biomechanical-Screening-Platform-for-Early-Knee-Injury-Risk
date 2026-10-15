@@ -105,6 +105,7 @@ if (runFlow) {
   // console.error. Only lines starting with "INFO: " are exempt.
   page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('INFO: ')) errors.push(m.text()); });
   const steps = [];
+  let poseDelegate = 'not run';
   const step = async (name, fn) => {
     try {
       await fn();
@@ -161,7 +162,13 @@ if (runFlow) {
     await page.waitForSelector('#pose-input', { state: 'attached', timeout: 20000 });
     await page.setInputFiles('#pose-input', clip);
     await page.waitForFunction(() => ['done', 'failed'].includes(window.__aclPose?.state), null, { timeout: 120000 });
-    const pose = await page.evaluate(() => ({ state: window.__aclPose.state, reason: window.__aclPose.failure?.reason }));
+    const pose = await page.evaluate(() => ({
+      state: window.__aclPose.state,
+      reason: window.__aclPose.failure?.reason,
+      delegate: window.__aclPose.failure?.delegate ?? window.__aclPose.result?.delegate,
+      fallback: window.__aclPose.failure?.fallback ?? window.__aclPose.result?.fallback,
+    }));
+    poseDelegate = `${pose.delegate}${pose.fallback ? ` (fallback: ${pose.fallback})` : ''}`;
     await page.waitForTimeout(3000);
     await rm(dir, { recursive: true });
     if (pose.reason !== 'NO_POSE') throw new Error(`expected NO_POSE, got ${pose.state} ${pose.reason ?? ''}`);
@@ -175,6 +182,7 @@ if (runFlow) {
   });
 
   console.log('\nuser flow (one tab, whole session)');
+  console.log(`  pose delegate that ran:           ${poseDelegate}`);
   for (const s of steps) console.log(`  ${s}`);
   console.log(`  same-origin requests:             ${local}`);
   console.log(`  in-memory (blob:/data:) reads:    ${inMemory.length}`);

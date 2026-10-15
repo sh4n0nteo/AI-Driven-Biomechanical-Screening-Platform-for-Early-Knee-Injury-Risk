@@ -16,7 +16,7 @@ result screen and report page says so.
 **Status:** the interface is complete and runs on a **mock pipeline** behind the
 real interfaces. Landmarks are synthetic and the model is a hand-weighted
 linear stand-in (in score space), so every estimate is demo data; the ranges
-and evaluation numbers are model v1's real ones (`shared/model_v1_eval.json`); a persistent "Demo data" pill
+and evaluation numbers are model v1b's real ones (`shared/model_v1_eval.json`, D-020); a persistent "Demo data" pill
 says so in the top bar. Swapping in the real pipeline is one line (see
 [Swapping the mock for the real pipeline](#swapping-the-mock-for-the-real-pipeline)).
 
@@ -52,7 +52,7 @@ Open `/#/design-system` for the component gallery (every component in every
 state, light and dark).
 
 > **Windows:** `app/assets/shared` is a symlink to `../../shared` (the LESS
-> rule file shared with the Python pipeline, and the model v1 evaluation
+> rule file shared with the Python pipeline, and the model v1b evaluation
 > numbers). Clone with
 > `git clone -c core.symlinks=true …` or the asset will be missing and the app
 > will refuse to start.
@@ -79,8 +79,8 @@ Built-in synthetic trials on the New screening page:
 | D · Below the cut-off | Soft, well-flexed landing with slight knee valgus | Two-view | Estimate 1.8, range 0.0 to 4.3: **below the cut-off**; video checklist 3 errors |
 | E · No landing | Squat on the floor, no drop from the box | Two-view | **Unable to assess** (failure screen) |
 
-No demo trial is above the cut-off: with model v1's limits that needs an
-estimate of at least 7.4, and model v1 never estimated 5 or more.
+No demo trial is above the cut-off: with model v1b's GPU limits that needs an
+estimate of at least 7.4, and model v1b never estimated 5 or more.
 
 Uploads and webcam recordings are validated for real (type, length,
 resolution, frame rate), then a synthetic movement is analysed in their place
@@ -130,7 +130,7 @@ browser's own Performance API.
 | **Failure screens** | Replace the score card when a trial cannot be assessed: which joints failed and when (also hatched on the timeline), or what was checked for a landing; three re-record tips; Try again / Use a demo trial |
 | **Report** | A4 preview, Print, Download PDF; built in the browser |
 | **Session** | Every trial in this tab with its state and estimate (range), counts per state, Clear session |
-| **Methodology** | What the screen does and does not do, the pipeline, "How well this works (model v1)" (error of A0 / A / A′ / D, the range, what the numbers cannot show), every LESS rule with its status and source, limitations, data and versions |
+| **Methodology** | What the screen does and does not do, the pipeline, "How well this works (model v1b)" (error of A0 / A / A′ / D, the range, what the numbers cannot show), every LESS rule with its status and source, limitations, data and versions |
 | **Runtime details** | Pipeline and versions, per-stage latency of the last run, requests to other origins, heap, CPU threads |
 
 ---
@@ -207,7 +207,7 @@ cannot drift apart.
 | 2. No over-claiming vocabulary | One copy file; wording reviewed | `source_policy_test` scans `lib/` and `web/`; `report_test` scans every report |
 | 3. Disclaimer on every result | `Disclaimer` in the score card, the failure card and on every report page | Widget tests for each demo trial's state, both failure states and the report pages |
 | 4. State never by colour alone | `RiskStyle` = colour + icon + label + fill/outline; single risk colour; PDF glyphs drawn as vectors | `gallery_test` (one glyph per state; inconclusive drawn unlike the rest); `contrast_test` (WCAG AA for every token pair) |
-| 8. Evaluation numbers are data | `shared/model_v1_eval.json`, bundled like the rule file | `model_eval_parity_test` parses the model v1 README and D-015; `source_policy_test` (no probability or confidence band in `lib/`) |
+| 8. Evaluation numbers are data | `shared/model_v1_eval.json`, bundled like the rule file | `model_eval_parity_test` parses the README each JSON block names (v1b CPU and GPU evaluations) and D-015, and checks that the app text states what the numbers say; `source_policy_test` (no probability or confidence band in `lib/`) |
 | 5. Nothing persisted | Session is an in-memory Riverpod notifier; webcam recordings and PDFs are in-memory blobs; banners on Home and Session say so | `source_policy_test` (no `localStorage`, `IndexedDB`, cookies, `shared_preferences`, service worker) |
 | 6. "Demo data" pill while mocked | Reads `pipeline.isDemo` | Widget test with a non-demo pipeline override |
 | 7. All copy in one file | `lib/l10n/strings.dart` | `source_policy_test` (no inline prose in `Text(...)`) |
@@ -223,7 +223,7 @@ app/
     app/                       router (hash URLs), shell (nav, top bar, Runtime drawer), providers (swap point), session
     design_system/             tokens, theme, icons, components (button, chip, verdict badge, cards, stepper, ...)
     domain/                    pure Dart: capture, pose, kinematics, quality gate, landing events,
-                               features, LESS rules and scoring, score range and state, model v1 evaluation,
+                               features, LESS rules and scoring, score range and state, model v1b evaluation,
                                explanation, pipeline interface
     data/mock/                 seeded synthetic DVJ generator, demo fixtures A-E, linear score model with exact SHAP,
                                MockScreeningPipeline
@@ -234,7 +234,7 @@ app/
   tool/network_audit.mjs       automated privacy audit
   web/                         index.html (CSP placeholder), flutter_bootstrap.js (font fallback)
 shared/less_rules.json         LESS rules shared with the Python pipeline
-shared/model_v1_eval.json      model v1 evaluation numbers the app displays (D-018)
+shared/model_v1_eval.json      model v1b evaluation numbers the app displays (D-018, D-020)
 ```
 
 ---
@@ -276,9 +276,11 @@ Each row is **choice → why → rejected alternative**.
 | Choice | Why | Rejected |
 |---|---|---|
 | **The app shows an estimated score with a range, not a binary verdict (D-018)** | Model v1 can't support a verdict. Its MAE is 1.01 ± 0.05 points against 1.14 ± 0.02 for guessing the training mean, a gain of only 0.13. Its 95 % limits of agreement are [−2.47, +2.38] on labels that span 1–6, and its ICC is 0.30. It never estimated 5 or more (0 of the 5 trials at ≥ 5), and with one camera it equals the training mean (`ml/spikes/2026-10-15-model-v1/README.md`, `d3875c8`). A binary call at 5 would be "not flagged" for every trial, and a confidence band would describe a probability the model doesn't produce. | **Keeping the verdict and adding a disclaimer.** A disclaimer can't undo a label: "Not flagged" reads as "fine" even when the range runs past the cut-off. |
-| **Range = model v1's Bland–Altman limits, inverted** | The limits are signed values of (estimate − reference), so the lab value lies in [estimate − upper, estimate − lower] = [estimate − 2.38, estimate + 2.47]. Adding the limits instead would put the asymmetry on the wrong side. Both ends are clipped to 0–19 (clipping can't move a value across 5). The limits are read from `shared/model_v1_eval.json`, never typed into Dart. | A per-trial prediction interval (needs a model of its own error that 9 subjects can't support); a symmetric ±MAE band (understates the spread) |
+| **Range = the shipped model's Bland–Altman limits, inverted, for the delegate that ran (D-018, D-020)** | The limits are signed values of (estimate − reference), so the lab value lies in [estimate − upper, estimate − lower]: model v1b on GPU landmarks [estimate − 2.37, estimate + 2.69], on the CPU fallback [estimate − 2.42, estimate + 2.70]. A CPU-fallback run always gets the CPU range. Adding the limits instead would put the asymmetry on the wrong side. Both ends are clipped to 0–19 (clipping can't move a value across 5). The limits are read from `shared/model_v1_eval.json`, never typed into Dart. | A per-trial prediction interval (needs a model of its own error that 9 subjects can't support); a symmetric ±MAE band (understates the spread) |
 | **State from the whole range** | Below = upper < 5; above = lower ≥ 5; inconclusive otherwise. So two-view estimates from 2.53 to 7.38 are inconclusive, which is the honest outcome at this agreement. | The point estimate against 5 (claims a precision the model doesn't have) |
-| **Single view = checklist only** | Single-view model v1 equals the training mean (D vs A0 +0.00 ± 0.09), so an estimate would carry no information about the landing | Showing the mean with a range (looks like a measurement) |
+| **Single view = checklist only** | Single-view D carries no information about the landing: model v1 equalled the training mean, model v1b is worse than it (1.20 vs 1.11 on GPU landmarks). The app states whichever comparison the JSON gives | Showing the mean with a range (looks like a measurement) |
+| **Pose on the GPU delegate, CPU as the fallback (D-020 addendum)** | Model v1b's error is the same on GPU landmarks as on the CPU ones it was trained on (MAE 1.066 vs 1.074, pre-registered rule), and GPU is 4.6× faster. Falls back to WASM-CPU where WebGL2 is missing or the GPU model fails to start. Each run records the delegate that ran; the range and the checklist bias come from that delegate's evaluation | CPU only (fails CP1's 40 ms/frame); GPU without a fallback (no pose at all where WebGL2 is missing) |
+| **HEVC and AV1 are refused at upload with a specific fix** | The pose decoder supports H.264 and VP9 only. The codec is read from the MP4/MOV header on upload: HEVC (the iPhone default) gets "Settings → Camera → Formats → Most Compatible", AV1 an H.264 export. An H.264 .mov (what that setting produces) passes validation and demuxes (`mov_h264_test`) | A generic "unsupported" error after a failed run |
 | **Qualifier in the card title, never in the state labels** | D-015 names the labels "mocap-rule LESS". The card says "Estimated mocap-rule LESS score (lab-referenced)"; the states say "Below the cut-off (5)" and never use plain "LESS". | "LESS score" (implies rater-scored LESS) |
 | **Video checklist shown with its measured bias, never as the result** | On test data the checklist over-counted by 2.56 errors (two-view) and under-counted by 0.33 (single view); A0 beat even the bias-corrected checklist. Its items stay useful as evidence of what was seen. | Checklist total as the headline (it agrees worse with mocap-rule LESS than the average does) |
 | **Attributions in score space, captioned as this model's** | Base value + attributions = the unclipped estimate. The caption says they describe this model on 9 people, not risk factors. | Log-odds attributions (there is no classifier any more) |
@@ -310,7 +312,8 @@ Each row is **choice → why → rejected alternative**.
 |---|---|---|
 | Pose | Synthetic BlazePose-format landmarks from a seeded generator | On-device pose model |
 | Video | Uploads and recordings are validated, then not read; `PickedClip.source` holds the File/Blob | Frames decoded from the clip |
-| Model | Hand-weighted linear score model, exact SHAP; real model v1 ranges and evaluation numbers | Trained model v1 (XGBoost depth 2) exported for the browser |
+| Model | Hand-weighted linear score model, exact SHAP; real model v1b ranges and evaluation numbers | Trained model v1b (XGBoost depth 2) exported for the browser |
+| Pose delegate | Recorded per run (GPU, or the CPU fallback with its reason; `?delegate=cpu` in the page address forces CPU) and labelled "demo data: no pose model ran" | The delegate that actually ran the pose model |
 | Stage timings | Simulated per fixture (trial A: 8.4 s) | Measured |
 | Player | Synthetic skeleton on a neutral backdrop | Skeleton over the video |
 | LESS values | Provisional values tagged as such | Recalibrated on expert item-level scores if they become available |

@@ -28,6 +28,7 @@ class CaptureSetup {
     width: c.width,
     height: c.height,
     fps: c.fps,
+    codec: c.codec,
   );
 
   List<ValidationIssue> issuesFor(CameraView view) {

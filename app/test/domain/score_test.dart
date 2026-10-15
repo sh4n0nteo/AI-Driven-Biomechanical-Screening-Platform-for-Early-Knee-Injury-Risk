@@ -70,15 +70,17 @@ void main() {
     expect(at(5).state, ScoreState.inconclusive);
   });
 
-  test('with the installed model v1 limits, demo-sized estimates land where D-018 says', () {
-    final l = ModelEval.current.limits;
-    ScoreEstimate v1(double raw) => scoreEstimateFor(raw, limits: l, cutoff: cutoff, maxScore: max);
-    // In estimate terms the inconclusive band is [5 + lower, 5 + upper): 2.53 to 7.38.
-    expect(v1(5 + l.lower - 0.01).state, ScoreState.belowCutoff);
-    expect(v1(5 + l.lower + 0.01).state, ScoreState.inconclusive);
-    expect(v1(5 + l.upper - 0.01).state, ScoreState.inconclusive);
-    expect(v1(5 + l.upper + 0.01).state, ScoreState.aboveCutoff);
-  });
+  for (final d in PoseDelegate.values) {
+    test('with the installed ${d.wire} limits, estimates land where D-018 says', () {
+      final l = ModelEval.current.limitsFor(d);
+      ScoreEstimate at(double raw) => scoreEstimateFor(raw, limits: l, cutoff: cutoff, maxScore: max);
+      // In estimate terms the inconclusive band is [5 + lower, 5 + upper).
+      expect(at(5 + l.lower - 0.01).state, ScoreState.belowCutoff);
+      expect(at(5 + l.lower + 0.01).state, ScoreState.inconclusive);
+      expect(at(5 + l.upper - 0.01).state, ScoreState.inconclusive);
+      expect(at(5 + l.upper + 0.01).state, ScoreState.aboveCutoff);
+    });
+  }
 
   test('checklist-only and unable-to-assess carry no estimate', () {
     for (final s in const [

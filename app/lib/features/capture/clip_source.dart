@@ -16,6 +16,7 @@ class PickedClip {
     this.width,
     this.height,
     this.fps,
+    this.codec,
     this.source,
   });
 
@@ -29,6 +30,10 @@ class PickedClip {
   /// Known for webcam recordings (from the camera track); a file's frame rate
   /// cannot be read from a <video> element.
   final double? fps;
+
+  /// MP4/MOV video sample entry type (avc1, hvc1, av01, ...) from the file
+  /// header; null for other containers or if the header could not be read.
+  final String? codec;
 
   /// The browser's handle to the bytes (a File for uploads, a Blob for
   /// webcam recordings), held in memory only. The mock pipeline never reads

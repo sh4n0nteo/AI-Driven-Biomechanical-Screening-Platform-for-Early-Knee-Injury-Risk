@@ -58,7 +58,7 @@ class ScoreCard extends StatelessWidget {
             const Callout(body: S.singleViewNote),
           ],
           const SizedBox(height: Space.x5),
-          const _HowToRead(),
+          _HowToRead(delegate: r.provenance.delegate.delegate),
           const SizedBox(height: Space.x3),
           const Disclaimer(),
         ],
@@ -68,7 +68,10 @@ class ScoreCard extends StatelessWidget {
 }
 
 class _HowToRead extends StatefulWidget {
-  const _HowToRead();
+  const _HowToRead({required this.delegate});
+
+  /// The run's pose delegate: the range width it describes is that delegate's.
+  final PoseDelegate delegate;
 
   @override
   State<_HowToRead> createState() => _HowToReadState();
@@ -102,7 +105,7 @@ class _HowToReadState extends State<_HowToRead> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      for (final line in S.howToRead(ModelEval.current))
+                      for (final line in S.howToRead(ModelEval.current, widget.delegate))
                         Padding(
                           padding: const EdgeInsets.only(bottom: Space.x2),
                           child: Text(line, style: TypeScale.small.copyWith(color: p.textSecondary)),
