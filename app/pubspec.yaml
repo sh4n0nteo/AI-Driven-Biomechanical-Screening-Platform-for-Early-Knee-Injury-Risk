@@ -19,6 +19,9 @@ dependencies:
   web: ^1.1.1
 
 dev_dependencies:
+  # SHA-256 of the model v1 README in the parity test. Already in the lockfile
+  # (transitive); listed so the test may import it. Test-only, not shipped.
+  crypto: ^3.0.7
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0

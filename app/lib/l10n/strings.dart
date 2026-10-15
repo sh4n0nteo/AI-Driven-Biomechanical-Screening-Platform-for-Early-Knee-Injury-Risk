@@ -861,6 +861,9 @@ abstract final class S {
   static const methodDataReferenceValue = 'LESS rules applied to marker-based motion capture (OpenCap)';
   static const methodDataPrevalence = 'Prevalence check';
   static const methodDataPrevalenceValue = 'Limroongreungrat dataset (item-level LESS scores, no video)';
+  static const methodDataEvaluation = 'Model evaluation';
+  static String methodDataEvaluationValue(String version, String commit) =>
+      '$version, results commit $commit';
   static const methodDataDemo = 'This build';
   static const methodDataDemoValue = 'Synthetic landmarks and a demo model. No real athlete data.';
 }

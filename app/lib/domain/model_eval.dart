@@ -50,6 +50,7 @@ class ModelEval {
     required this.version,
     required this.sourcePath,
     required this.sourceCommit,
+    required this.readmeSha256,
     required this.cutoff,
     required this.subjects,
     required this.resamplings,
@@ -113,7 +114,10 @@ class ModelEval {
     return ModelEval(
       version: field<String>(root, 'version', r'$'),
       sourcePath: field<String>(source, 'path', 'source'),
-      sourceCommit: field<String>(source, 'commit', 'source'),
+      sourceCommit: field<String>(source, 'source_commit', 'source'),
+      readmeSha256: RegExp(r'^[0-9a-f]{64}$').hasMatch(field<String>(source, 'readme_sha256', 'source'))
+          ? field<String>(source, 'readme_sha256', 'source')
+          : fail('source.readme_sha256: expected 64 lowercase hex characters'),
       cutoff: field<int>(root, 'cutoff', r'$'),
       subjects: field<int>(cohort, 'subjects', 'cohort'),
       resamplings: field<int>(cohort, 'resamplings', 'cohort'),
@@ -132,7 +136,13 @@ class ModelEval {
 
   final String version;
   final String sourcePath;
+
+  /// Commit of the model v1 results. Provenance only: shown on the
+  /// Methodology page, never tested (hashes change on squash or rebase).
   final String sourceCommit;
+
+  /// SHA-256 of the README's bytes; the parity test checks it.
+  final String readmeSha256;
 
   /// The cut-off the evaluation reported at. Must equal the LESS rule file's
   /// cut-off (asserted by a test); the app reads the rule file's.

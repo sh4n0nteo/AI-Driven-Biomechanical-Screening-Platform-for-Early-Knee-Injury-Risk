@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:acl_screening/domain/domain.dart';
+import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// shared/model_v1_eval.json is a copy of the model v1 README's numbers
@@ -11,7 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// Paths are relative to app/ (where `flutter test` runs).
 void main() {
   final eval = ModelEval.current;
-  final readme = File('../${eval.sourcePath}').readAsStringSync().replaceAll('−', '-').replaceAll('**', '');
+  final readmeBytes = File('../${eval.sourcePath}').readAsBytesSync();
+  final readme = utf8.decode(readmeBytes).replaceAll('−', '-').replaceAll('**', '');
   final d015 = File(
     '../decisions/D-015-target-and-label-name.md',
   ).readAsStringSync().replaceAll(RegExp(r'\s+'), ' ');
@@ -107,17 +109,14 @@ void main() {
     expect(eval.cutoff, lessThreshold);
   });
 
-  test('source commit is the last commit that changed the README', () {
-    final r = Process.runSync('git', [
-      'log',
-      '-1',
-      '--format=%h',
-      '--abbrev=7',
-      '--',
-      '../${eval.sourcePath}',
-    ]);
-    expect(r.exitCode, 0, reason: '${r.stderr}');
-    expect((r.stdout as String).trim(), eval.sourceCommit);
+  test('README is the one these numbers were checked against (SHA-256 of its bytes)', () {
+    // A content hash, not a git commit: it survives shallow clones, squash and
+    // rebase merges, and changes exactly when the README does.
+    expect(
+      sha256.convert(readmeBytes).toString(),
+      eval.readmeSha256,
+      reason: 'README changed: re-check the numbers, then update readme_sha256',
+    );
   });
 
   test('the loader rejects limits in the other sign convention', () {

@@ -1,9 +1,10 @@
 {
-  "$comment": "Model v1 evaluation numbers the app displays (D-018). Copied from the README at source.path, results commit source.commit; app/test/policy/model_eval_parity_test.dart fails if they drift. Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
+  "$comment": "Model v1 evaluation numbers the app displays (D-018). Copied from the README at source.path. source.readme_sha256 is the SHA-256 of that README's bytes: app/test/policy/model_eval_parity_test.dart fails if the README changes (re-check the numbers, then update the hash) or if any number here drifts from it. source.source_commit is provenance only (shown on the Methodology page, not tested; hashes change on squash or rebase). Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
   "version": "model-v1",
   "source": {
     "path": "ml/spikes/2026-10-15-model-v1/README.md",
-    "commit": "d3875c8"
+    "source_commit": "d3875c8",
+    "readme_sha256": "4412aa2eab031493a5e54d445a2a350136652a40e358f5ccdc47000409c40d89"
   },
   "cutoff": 5,
   "cohort": {

@@ -123,6 +123,11 @@ class MethodologyPage extends ConsumerWidget {
                 children: [
                   const _KeyValue(S.methodDataReference, S.methodDataReferenceValue),
                   const _KeyValue(S.methodDataPrevalence, S.methodDataPrevalenceValue),
+                  _KeyValue(
+                    S.methodDataEvaluation,
+                    S.methodDataEvaluationValue(ModelEval.current.version, ModelEval.current.sourceCommit),
+                    mono: true,
+                  ),
                   if (pipeline.isDemo) const _KeyValue(S.methodDataDemo, S.methodDataDemoValue),
                   const _Divider(),
                   const _KeyValue(S.versionLabel, appVersion, mono: true),

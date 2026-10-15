@@ -20,7 +20,10 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(S.galleryTitle), findsOneWidget);
     // Light and dark columns each render every verdict tone.
-    expect(find.byType(VerdictBadge), findsNWidgets(2 * VerdictBadgeSize.values.length * RiskTone.values.length));
+    expect(
+      find.byType(VerdictBadge),
+      findsNWidgets(2 * VerdictBadgeSize.values.length * RiskTone.values.length),
+    );
   });
 
   // Regression: between the compact and expanded breakpoints the gallery
