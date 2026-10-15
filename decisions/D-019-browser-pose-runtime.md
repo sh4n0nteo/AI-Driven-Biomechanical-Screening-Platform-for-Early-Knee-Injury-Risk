@@ -99,6 +99,55 @@ and MD5. So the browser decodes the same YUV planes OpenCV did, including the mi
 BT.601 limited range, swscale's assumption for untagged video), and the spike measures it.
 The transcode is a measurement device, not part of the product: users upload their own MP4.
 
+## Amendment 2026-10-15: a) switched to WebCodecs (revisit trigger hit), and telemetry
+Recorded before the parity run, the same day; nothing above about b)–f) changes except as
+noted here.
+
+**What happened.** A first end-to-end run (subject 2 DJ1 Cam2, Chrome 14x headed, Apple M4)
+failed with `DROPPED_FRAME`, which is the revisit trigger above. Probes on the same clip, with
+the page otherwise idle:
+| Frame access | Frames delivered (of 166) | Cost |
+|---|---|---|
+| rVFC, free-running at 0.5× | 162: callbacks missed at frames 7–9 and 11, right after playback starts | real time / 0.5 |
+| rVFC, free-running at 1× | 84 | real time |
+| rVFC, pause on every frame (back-pressure) | fails at frame 7: each resume is a new playback start | — |
+| Seek to each expected frame, then snapshot | 166, all correct | **217 ms / frame** median (p95 533 ms): about 42 s per clip, because each seek re-decodes from the previous keyframe |
+
+Also measured: inside rVFC, `new VideoFrame(video).timestamp` equals `mediaTime` exactly, but
+`currentTime` lags the presented frame by about 1.3 frames. Turning off Chrome's background
+throttling changes nothing. rVFC is best effort: it can't guarantee every frame at the speeds
+the app needs, and a back-pressure pause makes it worse.
+
+**New a): WebCodecs `VideoDecoder`, with the app's own MP4 demuxer (no new dependency).** The
+header reader from b) is extended to the sample table (`stsz`, `stsc`, `stco`/`co64`, `stss`)
+and the codec configuration box. Each sample is read from the in-memory `File` with
+`slice()`, decoded in file order, and every decoded `VideoFrame` comes out with its own pts.
+That pts must be the next frame in the container's frame list (the same `FrameTracker` check,
+so `DROPPED_FRAME` / `UNEXPECTED_FRAME` stay as defined). Each frame is turned into an
+`ImageBitmap`, closed, and transferred to the worker, as before.
+- **Back-pressure:** no new sample is fed while 2 frames are waiting for the worker or the
+  decoder queue holds more than 2 chunks. Memory doesn't grow with the clip.
+- **Determinism:** no playback clock, no display refresh, no main-thread timing in the path.
+- **Support:** `VideoDecoder` is in Chrome/Edge 94+, Firefox 130+, Safari 16.4+.
+- **Codecs:** VP9 (`vp09`, the parity harness's transcode) and H.264 (`avc1`/`avc3`) are
+  implemented. HEVC (`hvc1`/`hev1`, the iPhone default) and AV1 fail with `UNSUPPORTED_CODEC`
+  until the upload session adds their codec strings.
+- **Rotation (d):** decoded frames are in coded orientation, so the worker rotates by the
+  `tkhd` angle while drawing. The rotated-clip fixture checks this, and the `<video>`
+  dimension check falls away.
+- **Rejected again:** mp4box.js. The sample table is about 60 lines on top of the reader that
+  already exists, and those lines can be unit-tested against synthetic boxes.
+
+**Telemetry (e).** On the same run the network check caught a request to a Google logging
+endpoint from inside the worker. tasks-vision 1.1.0 creates a usage logger for every task,
+with an API key compiled into the wasm, and POSTs every 60 s and on `close()`. There is no
+option to turn it off. The release `<meta>` CSP doesn't apply to workers (a worker gets its
+CSP only from its own HTTP response headers), so nothing blocked it. **Fix:** `pose_worker.js`
+replaces `fetch` in the worker scope with one that refuses any cross-origin URL. The bundle
+looks `fetch` up at call time, so this is enough. `tool/network_audit.mjs` runs a real clip
+through the worker and must see 0 external requests. Non-negotiable 1 would have been broken
+without this. Any future tasks-vision upgrade must be re-audited for the same thing.
+
 ## Why
 Model v1 was trained on landmarks from the Python path. D-007 guarantees parity only from
 stored landmarks onward, so any difference in frames, indices, timestamps or backend changes
