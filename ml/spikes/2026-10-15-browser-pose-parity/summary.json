@@ -1,0 +1,189 @@
+{
+ "problems": [],
+ "determinism_cpu_vs_cpu_repeat": {
+  "clips": 108,
+  "max_abs_diff": 0.0
+ },
+ "rotation_fixture": {
+  "width_height": [
+   720,
+   1280
+  ],
+  "px_vs_upright_median": 0.0,
+  "px_vs_upright_p95": 0.0,
+  "px_vs_upright_max": 0.0
+ },
+ "python_cpu_ms_per_frame": {
+  "median": 16.225395491346717,
+  "q1": 16.05765578278806,
+  "q3": 16.440094230347313
+ },
+ "cpu": {
+  "clips": 108,
+  "browser": "chrome 155.0.8059.79",
+  "px_median": 0.664007435169439,
+  "px_p95": 3.3689861163204067,
+  "px_max": 461.4152434426211,
+  "abs_dvis_median": 0.001592397689819336,
+  "abs_dvis_p95": 0.029341512918472267,
+  "abs_dvis_max": 0.8195503205060959,
+  "world_mm_median_of_clip_medians": 5.991298951172374,
+  "world_mm_max": 1218.634939719644,
+  "gate_flips_per_view": 141,
+  "gate_flips_spec": 555,
+  "frames": 16784,
+  "detected_only_python": 8,
+  "detected_only_browser": 5,
+  "clips_with_detection_diff": 7,
+  "infer_ms": {
+   "median": 73.20000004768372,
+   "q1": 72.80000007152557,
+   "q3": 76.10000002384186,
+   "target": 40.0
+  },
+  "model_load_ms_median": 109.09999996423721,
+  "elapsed_s": {
+   "median": 11.781950000047683,
+   "max": 16.517300000071526
+  },
+  "elapsed_s_180_frames": {
+   "median": 13.433703245473197,
+   "max": 16.59975454536351,
+   "target": 15.0
+  },
+  "inclusion_changed": {
+   "single_view_primary": 0,
+   "two_view": 1
+  },
+  "included": {
+   "single_view_primary": [
+    54,
+    54
+   ],
+   "two_view": [
+    50,
+    51
+   ]
+  },
+  "trials_with_item_flips": {
+   "single_view_primary": 8,
+   "two_view": 14
+  },
+  "total_changed": {
+   "single_view_primary": 8,
+   "two_view": 14
+  }
+ },
+ "cpu_repeat": {
+  "clips": 108,
+  "browser": "chrome 155.0.8059.79",
+  "px_median": 0.664007435169439,
+  "px_p95": 3.3689861163204067,
+  "px_max": 461.4152434426211,
+  "abs_dvis_median": 0.001592397689819336,
+  "abs_dvis_p95": 0.029341512918472267,
+  "abs_dvis_max": 0.8195503205060959,
+  "world_mm_median_of_clip_medians": 5.991298951172374,
+  "world_mm_max": 1218.634939719644,
+  "gate_flips_per_view": 141,
+  "gate_flips_spec": 555,
+  "frames": 16784,
+  "detected_only_python": 8,
+  "detected_only_browser": 5,
+  "clips_with_detection_diff": 7,
+  "infer_ms": {
+   "median": 73.0,
+   "q1": 72.70000004768372,
+   "q3": 75.89999997615814,
+   "target": 40.0
+  },
+  "model_load_ms_median": 108.95000004768372,
+  "elapsed_s": {
+   "median": 11.574450000047683,
+   "max": 16.435
+  },
+  "elapsed_s_180_frames": {
+   "median": 13.396346027031653,
+   "max": 14.573383673517071,
+   "target": 15.0
+  },
+  "inclusion_changed": {
+   "single_view_primary": 0,
+   "two_view": 1
+  },
+  "included": {
+   "single_view_primary": [
+    54,
+    54
+   ],
+   "two_view": [
+    50,
+    51
+   ]
+  },
+  "trials_with_item_flips": {
+   "single_view_primary": 8,
+   "two_view": 14
+  },
+  "total_changed": {
+   "single_view_primary": 8,
+   "two_view": 14
+  }
+ },
+ "gpu": {
+  "clips": 108,
+  "browser": "chrome 155.0.8059.79",
+  "px_median": 1.296542510138852,
+  "px_p95": 4.027636449084942,
+  "px_max": 466.8474796867812,
+  "abs_dvis_median": 0.009803026914596558,
+  "abs_dvis_p95": 0.07528197765350331,
+  "abs_dvis_max": 0.8900754600763321,
+  "world_mm_median_of_clip_medians": 6.968996707541377,
+  "world_mm_max": 1484.7093094599566,
+  "gate_flips_per_view": 420,
+  "gate_flips_spec": 1876,
+  "frames": 16784,
+  "detected_only_python": 7,
+  "detected_only_browser": 10,
+  "clips_with_detection_diff": 8,
+  "infer_ms": {
+   "median": 15.899999976158142,
+   "q1": 15.700000047683716,
+   "q3": 16.700000047683716,
+   "target": 40.0
+  },
+  "model_load_ms_median": 108.19999992847443,
+  "elapsed_s": {
+   "median": 2.9074999999999998,
+   "max": 7.718700000047684
+  },
+  "elapsed_s_180_frames": {
+   "median": 3.3932057915466673,
+   "max": 10.033295652228853,
+   "target": 15.0
+  },
+  "inclusion_changed": {
+   "single_view_primary": 0,
+   "two_view": 2
+  },
+  "included": {
+   "single_view_primary": [
+    54,
+    54
+   ],
+   "two_view": [
+    50,
+    52
+   ]
+  },
+  "trials_with_item_flips": {
+   "single_view_primary": 13,
+   "two_view": 19
+  },
+  "total_changed": {
+   "single_view_primary": 13,
+   "two_view": 19
+  }
+ }
+}

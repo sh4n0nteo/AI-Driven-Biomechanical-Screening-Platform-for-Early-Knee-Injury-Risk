@@ -55,7 +55,9 @@ def framemd5(path: Path, *extra: str) -> list[tuple[int, str]]:
 def transcode(src: Path, dst: Path) -> None:
     if not dst.exists():
         tmp = dst.with_suffix(".part.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), *LOSSLESS, str(tmp)], check=True)
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-i", str(src), *LOSSLESS, str(tmp)], check=True
+        )
         tmp.rename(dst)
     a, b = framemd5(src), framemd5(dst)
     if a != b:
@@ -89,7 +91,13 @@ def main() -> None:
     jobs = []
     for v in sel.itertuples():
         vid = f"{v.subject_id}_{v.trial_id}_{v.camera}"
-        jobs.append({"id": vid, "clip": str(CLIPS / f"{vid}.mp4"), "src": str(paths.DATA_ROOT / v.video_path)})
+        jobs.append(
+            {
+                "id": vid,
+                "clip": str(CLIPS / f"{vid}.mp4"),
+                "src": str(paths.DATA_ROOT / v.video_path),
+            }
+        )
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(lambda j: transcode(Path(j["src"]), Path(j["clip"])), jobs))
     print(f"{len(jobs)} clips: pts and per-frame MD5 identical to the originals")
@@ -99,7 +107,10 @@ def main() -> None:
     jobs.append({"id": ROTATED, "clip": str(CLIPS / f"{ROTATED}.mp4"), "src": str(src)})
 
     (CLIPS / "jobs.json").write_text(
-        json.dumps({"out_dir": str(OUT), "jobs": [{"id": j["id"], "clip": j["clip"]} for j in jobs]}, indent=1)
+        json.dumps(
+            {"out_dir": str(OUT), "jobs": [{"id": j["id"], "clip": j["clip"]} for j in jobs]},
+            indent=1,
+        )
     )
     print(f"job list: {CLIPS / 'jobs.json'} ({len(jobs)} jobs incl. the rotation fixture)")
 
