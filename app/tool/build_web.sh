@@ -13,7 +13,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+# Pose runtime (D-019 e): the vendored tasks-vision files (copied from web/ by flutter
+# build) and the .task model must be exactly the recorded ones, or the build fails.
+tool/check_hashes.sh vendor
+tool/check_hashes.sh model
+
 flutter build web --release --no-web-resources-cdn "$@"
+
+mkdir -p build/web/models
+cp ../models/pose_landmarker_heavy.task build/web/models/
 
 CSP="default-src 'self'; \
 script-src 'self' 'wasm-unsafe-eval'; \
