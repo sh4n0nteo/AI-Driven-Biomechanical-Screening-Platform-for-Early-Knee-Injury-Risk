@@ -81,23 +81,25 @@ def to_raw(js: dict, like: pd.DataFrame) -> pd.DataFrame:
 
 
 def identity_check(py: pd.DataFrame, js: dict) -> list[str]:
-    """Frame indices, timestamps and detected must be identical (a difference is a bug)."""
+    """Frame indices and timestamps must be identical (a difference is a bug). `detected` is
+    model output, so it is measured (detected_diff), not checked here."""
     d = py[py.decoded]
     r = js["result"]
-    out = []
     if list(d.frame) != r["frames"]:
-        out.append(f"frames differ ({len(d)} python, {len(r['frames'])} browser)")
-    elif list(d.timestamp_ms) != r["timestampsMs"]:
-        out.append("timestamps differ")
-    if list(d.detected) != r["detected"]:
-        out.append(f"detected differs in {sum(a != b for a, b in zip(d.detected, r['detected']))} frames")
-    return out
+        return [f"frames differ ({len(d)} python, {len(r['frames'])} browser)"]
+    if list(d.timestamp_ms) != r["timestampsMs"]:
+        return ["timestamps differ"]
+    return []
 
 
 def arrays(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
     d = df[df.decoded]
-    lm = np.stack([d[[ex.lm_col(i, f) for f in ex.LANDMARK_FIELDS]].to_numpy(float) for i in range(N)], 1)
-    wl = np.stack([d[[ex.wlm_col(i, f) for f in ex.WORLD_FIELDS]].to_numpy(float) for i in range(N)], 1)
+    lm = np.stack(
+        [d[[ex.lm_col(i, f) for f in ex.LANDMARK_FIELDS]].to_numpy(float) for i in range(N)], 1
+    )
+    wl = np.stack(
+        [d[[ex.wlm_col(i, f) for f in ex.WORLD_FIELDS]].to_numpy(float) for i in range(N)], 1
+    )
     return lm, wl
 
 
@@ -175,41 +177,54 @@ def main() -> None:
             c = compare(py, br, meta["width"], meta["height"], PIPELINE.gate_landmarks(role, near))
             r = js["result"]
             n = len(r["frames"])
+            pdet, bdet = py[py.decoded].detected.to_numpy(), np.array(r["detected"])
+            load, ms = r["modelLoadMs"], js["elapsedMs"]
             clip_rows.append({
                 "label": label, "id": vid, "role": role, "frames": n,
+                "detected_only_python": int((pdet & ~bdet).sum()),
+                "detected_only_browser": int((~pdet & bdet).sum()),
                 **stats(c["px"], "px"), **stats(np.abs(c["vis"]), "abs_dvis"),
                 "dvis_mean": float(np.nanmean(c["vis"])), **stats(c["mm"], "world_mm"),
                 "gate_flips_per_view": c["gate_flips"], "gate_flips_spec": c["gate_flips_spec"],
                 "infer_ms_median": float(np.median(r["inferMs"])),
                 "model_load_ms": r["modelLoadMs"], "elapsed_s": js["elapsedMs"] / 1000,
-                "elapsed_s_180_frames": (r["modelLoadMs"] + (js["elapsedMs"] - r["modelLoadMs"]) * NFR3_FRAMES / n) / 1000,
+                "elapsed_s_180_frames": (load + (ms - load) * NFR3_FRAMES / n) / 1000,
                 "browser": js["browser"],
             })  # fmt: skip
             for j, i in enumerate(REQ):
                 lm_rows.append({"label": label, "id": vid, "landmark": i, "px": c["px"][:, j],
                                 "vis": np.abs(c["vis"][:, j])})  # fmt: skip
     if any("differ" in p for p in problems):
-        raise SystemExit("Frame identity broken (a bug to fix, not a result):\n" + "\n".join(problems))
+        raise SystemExit(
+            "Frame identity broken (a bug to fix, not a result):\n" + "\n".join(problems)
+        )
 
     per_clip = pd.DataFrame(clip_rows)
     per_clip.to_csv(HERE / "per_clip.csv", index=False, float_format="%.4f")
     per_landmark = []
     for (label, i), g in pd.DataFrame(lm_rows).groupby(["label", "landmark"]):
-        per_landmark.append({"label": label, "landmark": i, **stats(np.concatenate(list(g.px)), "px"),
-                             **stats(np.concatenate(list(g.vis)), "abs_dvis")})  # fmt: skip
+        px, vis = np.concatenate(list(g.px)), np.concatenate(list(g.vis))
+        per_landmark.append(
+            {"label": label, "landmark": i, **stats(px, "px"), **stats(vis, "abs_dvis")}
+        )
     pd.DataFrame(per_landmark).to_csv(HERE / "per_landmark.csv", index=False, float_format="%.4f")
 
     # 2. Inclusion and checklist items, Python vs each browser run.
     stored = pd.read_csv(LABELS / "baseline_scores.csv").set_index(["subject", "trial", "config"])
     inc_rows = []
     for t in trials.itertuples():
-        fv, lv = f"{t.subject_id}_{t.trial_id}_{t.frontal_cam}", f"{t.subject_id}_{t.trial_id}_{t.lateral_cam}"
+        fv, lv = (
+            f"{t.subject_id}_{t.trial_id}_{t.frontal_cam}",
+            f"{t.subject_id}_{t.trial_id}_{t.lateral_cam}",
+        )
         py_f, py_l = py_raw(fv), py_raw(lv)
         for config, view in CONFIGS.items():
             ref_reason, ref_items = trial_outcome(py_f, py_l, t, view)
             want = stored.loc[(t.subject_id, t.trial_id, config)]
             if bool(want.included) != (ref_reason is None):
-                raise SystemExit(f"{fv} {config}: recomputed Python inclusion differs from baseline_scores.csv")
+                raise SystemExit(
+                    f"{fv} {config}: recomputed Python inclusion differs from baseline_scores.csv"
+                )
             for label in labels:
                 if (label, fv) not in raws or (label, lv) not in raws:
                     continue
@@ -240,12 +255,22 @@ def main() -> None:
         else:
             base = raws[("cpu", "subject2_DJ1_Cam2")]
             c = compare(base, to_raw(rjs, base), 720, 1280, REQ)
-            rot = {"width_height": [rjs["result"]["width"], rjs["result"]["height"]], **stats(c["px"], "px_vs_upright")}
+            rot = {
+                "width_height": [rjs["result"]["width"], rjs["result"]["height"]],
+                **stats(c["px"], "px_vs_upright"),
+            }
 
-    summary = {"problems": problems, "determinism_cpu_vs_cpu_repeat": floor, "rotation_fixture": rot}
+    summary = {
+        "problems": problems,
+        "determinism_cpu_vs_cpu_repeat": floor,
+        "rotation_fixture": rot,
+    }
     py_ms = pd.read_parquet(paths.INTERIM / "landmarks" / "_cpu_ms.parquet").ms
-    summary["python_cpu_ms_per_frame"] = {"median": float(py_ms.median()), "q1": float(py_ms.quantile(0.25)),
-                                          "q3": float(py_ms.quantile(0.75))}  # fmt: skip
+    summary["python_cpu_ms_per_frame"] = {
+        "median": float(py_ms.median()),
+        "q1": float(py_ms.quantile(0.25)),
+        "q3": float(py_ms.quantile(0.75)),
+    }
     for label, g in per_clip.groupby("label"):
         ms = np.concatenate([browser_json(label, v)["result"]["inferMs"] for v in g.id])
         inc = inclusion[inclusion.label == label]
@@ -263,19 +288,35 @@ def main() -> None:
             "gate_flips_per_view": int(g.gate_flips_per_view.sum()),
             "gate_flips_spec": int(g.gate_flips_spec.sum()),
             "frames": int(g.frames.sum()),
-            "infer_ms": {"median": float(np.median(ms)), "q1": float(np.percentile(ms, 25)),
-                         "q3": float(np.percentile(ms, 75)), "target": CP1_MS_PER_FRAME},  # fmt: skip
+            "detected_only_python": int(g.detected_only_python.sum()),
+            "detected_only_browser": int(g.detected_only_browser.sum()),
+            "clips_with_detection_diff": int(
+                ((g.detected_only_python + g.detected_only_browser) > 0).sum()
+            ),
+            "infer_ms": {
+                "median": float(np.median(ms)),
+                "q1": float(np.percentile(ms, 25)),
+                "q3": float(np.percentile(ms, 75)),
+                "target": CP1_MS_PER_FRAME,
+            },  # fmt: skip
             "model_load_ms_median": float(g.model_load_ms.median()),
             "elapsed_s": {"median": float(g.elapsed_s.median()), "max": float(g.elapsed_s.max())},
-            "elapsed_s_180_frames": {"median": float(g.elapsed_s_180_frames.median()),
-                                     "max": float(g.elapsed_s_180_frames.max()), "target": NFR3_S},  # fmt: skip
+            "elapsed_s_180_frames": {
+                "median": float(g.elapsed_s_180_frames.median()),
+                "max": float(g.elapsed_s_180_frames.max()),
+                "target": NFR3_S,
+            },  # fmt: skip
             "inclusion_changed": {
-                c: int((s.python_included != s.browser_included).sum()) for c, s in inc.groupby("config")
+                c: int((s.python_included != s.browser_included).sum())
+                for c, s in inc.groupby("config")
             },
             "included": {
-                c: [int(s.python_included.sum()), int(s.browser_included.sum())] for c, s in inc.groupby("config")
+                c: [int(s.python_included.sum()), int(s.browser_included.sum())]
+                for c, s in inc.groupby("config")
             },
-            "trials_with_item_flips": {c: int((s.items_flipped != "").sum()) for c, s in inc.groupby("config")},
+            "trials_with_item_flips": {
+                c: int((s.items_flipped != "").sum()) for c, s in inc.groupby("config")
+            },
             "total_changed": {
                 c: int((s.python_total != s.browser_total).sum()) for c, s in inc.groupby("config")
             },
