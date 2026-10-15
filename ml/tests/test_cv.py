@@ -96,3 +96,21 @@ def test_binary_counts():
     m = cv.metrics(np.array([6.0, 5.0, 1.0, 1.0]), np.array([5.0, 1.0, 5.0, 1.0]))
     assert (m["ge5_tp"], m["ge5_fp"], m["ge5_fn"], m["ge5_tn"]) == (1, 1, 1, 1)
     assert m["ge5_sensitivity"] == 0.5 and m["ge5_specificity"] == 0.5
+
+
+def test_subject_permutation_swaps_whole_subjects():
+    labels = pd.DataFrame({
+        "subject": ["a"] * 4 + ["b"] * 4,
+        "trial": ["DJ1", "DJ2", "DJAsym1", "DJAsym2"] * 2,
+        "variant": ["bilateral", "bilateral", "asymmetric", "asymmetric"] * 2,
+        "t": [1.0, 2.0, 3.0, 4.0, 10.0, 20.0, 30.0, 40.0],
+    })  # fmt: skip
+    # subject a lost DJ1 (excluded); its DJ2 must still map to b's DJ2, not b's DJ1
+    df = pd.DataFrame({
+        "subject_id": ["a", "a", "a", "b"], "trial_id": ["DJ2", "DJAsym1", "DJAsym2", "DJ1"],
+        "trial_variant": ["bilateral", "asymmetric", "asymmetric", "bilateral"],
+    })  # fmt: skip
+    same = cv.subject_permuted_targets(df, labels, {"a": "a", "b": "b"}, "t")
+    assert list(same) == [2.0, 3.0, 4.0, 10.0]
+    swap = cv.subject_permuted_targets(df, labels, {"a": "b", "b": "a"}, "t")
+    assert list(swap) == [20.0, 30.0, 40.0, 1.0]

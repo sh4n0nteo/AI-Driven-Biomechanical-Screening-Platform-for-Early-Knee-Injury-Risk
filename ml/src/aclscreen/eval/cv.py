@@ -163,3 +163,20 @@ def paired(per_repeat: pd.DataFrame, a: str, b: str, metric: str = "mae") -> dic
         "diff_sd": float(d.std(ddof=1)), "a_wins_share": float(np.mean(d < 0)),
         "n_repeats": int(d.size),
     }  # fmt: skip
+
+
+def subject_permuted_targets(
+    df: pd.DataFrame, labels: pd.DataFrame, perm: dict[str, str], target: str
+) -> np.ndarray:
+    """Permutation null at SUBJECT level (D-017): row (s, variant, trial rank) gets the target
+    of (perm[s], variant, same rank) from the full label file, where every subject has all its
+    trials. Ranks are by trial id within (subject, variant), counted over the label file, so a
+    subject with excluded trials still maps onto the donor's matching trials."""
+    lab = labels.assign(rank=labels.groupby(["subject", "variant"]).trial.rank(method="first"))
+    rank = lab.set_index(["subject", "trial"])["rank"]
+    donor = lab.set_index(["subject", "variant", "rank"])[target]
+    key = [
+        (perm[s], v, rank[(s, t)])
+        for s, t, v in zip(df.subject_id, df.trial_id, df.trial_variant, strict=True)
+    ]
+    return donor.loc[key].to_numpy(float)
