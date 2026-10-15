@@ -2,7 +2,7 @@
 
 - **ID:** D-015
 - **Date:** 2026-10-14
-- **Status:** ACCEPTED (decided and accepted by the project owner on 2026-10-14; SV sign-off pending)
+- **Status:** ACCEPTED (owner decision 2026-10-14; SV sign-off 2026-10-15)
 
 Recorded after the T13b labels result (`ml/spikes/2026-10-14-labels/`) and **before any
 modelling**. It applies the recovery plan's pre-written response to a G0 row 5 failure. No item
@@ -72,5 +72,25 @@ classifier at ≥ 5 can't be trained or evaluated with subject-wise splits (CLAU
 - Ch4: label distribution; the item-operationalisation finding.
 - Ch5: limitation 2, now measured.
 
+## Addendum (2026-10-15, with the SV sign-off; before any model code)
+The supervisor approved this target on 2026-10-15. Recorded here rather than in a new D-file,
+because the target itself is unchanged. What the addendum makes explicit:
+- **Model output = a predicted mocap-rule LESS total**, clipped to [0, 19]. The binary flags at
+  4 / 5 / 6 (`less_rules.json` cutoff and sensitivity cut-offs) are derived by thresholding the
+  **predicted** total and reported descriptively only (5 positives at >= 5).
+- **The model's job:** estimate the mocap-rule LESS total from consumer video (BlazePose only),
+  i.e. compensate for video measurement error and use combinations of measurements the additive
+  checklist can't. Inputs: D-016. Model ladder, configs and validation: D-017.
+- **Further invalidations** (beyond the list above):
+  - CP1's classifier framing: recall as the primary metric, Platt calibration of a probability,
+    and selection of a decision threshold tau. There is no probability and no tau to choose:
+    the cut-offs are the published / sensitivity ones applied to the predicted total.
+  - D-003's "M5 returns a probability" and the ONNX TreeEnsembleClassifier: the model is a
+    regressor. The export format is decided in the session that does the export (not this one).
+  - The app's `decisionThreshold` 0.5 placeholder (D-006 list): the app flags at predicted total
+    >= `cutoff`. Changed in an app session.
+- **Thesis sections (added):** Ch1 RQ3 wording; Ch3 §3.3.2, §3.4.3 (no calibration, no tau),
+  §3.6 (regression metrics primary).
+
 ## SV sign-off date
-(pending)
+2026-10-15 (supervisor approval of the regression target, reported by the project owner)

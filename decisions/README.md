@@ -42,7 +42,9 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-012](D-012-single-view-knee-world-landmarks.md) | Single-view knee flexion from BlazePose world landmarks | PROPOSED |
 | [D-013](D-013-single-view-sagittal-at-ic.md) | Single view: sagittal angles at IC are "not measurable from one camera" | PROPOSED |
 | [D-014](D-014-less-labels-operationalisation.md) | LESS labels and rule-based baseline: operationalisation | PROPOSED (owner decision 2026-10-14) |
-| [D-015](D-015-target-and-label-name.md) | Modelling target and label name: continuous "mocap-rule LESS" | ACCEPTED (owner decision 2026-10-14; SV sign-off pending) |
+| [D-015](D-015-target-and-label-name.md) | Modelling target and label name: continuous "mocap-rule LESS" | ACCEPTED (owner decision 2026-10-14; SV sign-off 2026-10-15) |
+| [D-016](D-016-model-inputs.md) | Model inputs: BlazePose kinematics plus the video checklist's output | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
+| [D-017](D-017-model-ladder-and-validation.md) | Model ladder, fixed configurations and validation (pre-registered) | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
 
 ## T14 thesis-revision list
 
@@ -56,4 +58,6 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-011](D-011-video-clock-offset.md) | Ch3 dataset (synchronisation), Ch3 evaluation, Ch4 | Per-trial offset; OFFSET_UNRESOLVED count; uncorrected numbers kept | |
 | [D-004](D-004-event-detection-algorithm.md) | Ch3 §3.4.2 | IC spec = impact detector (verdict 2026-10-14); open ~38 ms marker-vs-video item | |
 | [D-014](D-014-less-labels-operationalisation.md) | Ch3 label derivation, Ch3 evaluation, Ch4, Ch5 limitations | Item 4 via foot angle (CoP check), one-leg aggregation, single-view primary/secondary, items 9/10 window, items 5/15 sensitivity | |
-| [D-015](D-015-target-and-label-name.md) | Ch1 §1.4.3; Ch3 labels, modelling, evaluation; Ch4; Ch5 limitation 2 | Regression on the continuous mocap-rule LESS total; ≥ 5 flag and ≥ 4 descriptive; labels renamed | |
+| [D-015](D-015-target-and-label-name.md) | Ch1 §1.4.3; Ch3 labels, modelling, evaluation; Ch4; Ch5 limitation 2 | Regression on the continuous mocap-rule LESS total; ≥ 5 flag and ≥ 4 descriptive; labels renamed; addendum 2026-10-15: no calibration / τ (Ch1 RQ3, Ch3 §3.3.2, §3.4.3, §3.6) | |
+| [D-016](D-016-model-inputs.md) | Ch3 Table 3.8, feature encoding, modelling | Checklist items + total as inputs; NaN; worse-leg / \|L − R\| encoding | |
+| [D-017](D-017-model-ladder-and-validation.md) | Ch3 §3.3.3, §3.4.3, §3.6; Ch4 | Ladder A0/A/A′/B–E, fixed configs, stratified 3-fold × 20, permutation, SHAP stability | |
