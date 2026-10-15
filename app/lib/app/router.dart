@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/capture/new_screening_page.dart';
 import '../features/design_system_gallery/gallery_page.dart';
+import '../features/dev/pose_dev_page.dart';
 import '../features/home/home_page.dart';
 import '../features/methodology/methodology_page.dart';
 import '../features/processing/processing_page.dart';
@@ -40,5 +41,9 @@ GoRouter buildRouter() => GoRouter(
       ],
     ),
     GoRoute(path: Routes.designSystem, builder: (_, _) => const GalleryPage()),
+    GoRoute(
+      path: Routes.devPose,
+      builder: (_, s) => PoseDevPage(gpu: s.uri.queryParameters['delegate'] == 'GPU'),
+    ),
   ],
 );

@@ -1,0 +1,308 @@
+import 'dart:async';
+import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
+import 'dart:typed_data';
+
+import 'package:web/web.dart' as web;
+
+import 'frame_timing.dart';
+import 'mp4_demux.dart';
+import 'pose_run.dart';
+import 'worker_protocol.dart';
+
+/// Runs PoseLandmarker on an uploaded clip (a File or Blob) and returns the
+/// landmark sequence the Python training path would produce (D-019).
+///
+/// Frames (D-019 amendment): the clip's samples are read from the in-memory
+/// File with slice() and decoded in file order by WebCodecs. Every decoded
+/// VideoFrame carries its pts; it must be the next frame in the container's
+/// frame list, or the run fails. Each frame becomes an ImageBitmap, is closed,
+/// and the bitmap is transferred to web/pose_worker.js. No new sample is fed
+/// while [maxInFlight] frames wait for the worker, so memory doesn't grow with
+/// the clip. Nothing is stored or sent.
+class BrowserPoseEstimator {
+  const BrowserPoseEstimator({required this.targetShortEdge, this.delegate = PoseDelegate.cpu});
+
+  final int targetShortEdge;
+  final PoseDelegate delegate;
+
+  static const maxInFlight = 2;
+  static const maxDecodeQueue = 2;
+  static const wasmBase = 'vendor/tasks-vision/wasm';
+  static const modelUrl = 'models/pose_landmarker_heavy.task';
+
+  Future<PoseRun> run(Object clip, {void Function(int done, int total)? onProgress}) async {
+    final blob = clip as web.Blob;
+    Future<Uint8List> read(int start, int end) async =>
+        (await blob.slice(start, end).arrayBuffer().toDart).toDart.asUint8List();
+    final track = await readVideoTrack(read, blob.size);
+    final run = _Run(this, track, read, onProgress);
+    try {
+      return await run.go();
+    } finally {
+      run.dispose();
+    }
+  }
+}
+
+class _Run {
+  _Run(this.config, this.track, this.read, this.onProgress)
+    : frames = track.frames,
+      tracker = FrameTracker(track.frames, track.fps),
+      size = resizeToShortEdge(track.displayWidth, track.displayHeight, config.targetShortEdge) {
+    final n = frames.length;
+    for (var i = 0; i < n; i++) {
+      rowOf[frames[i]] = i;
+    }
+    landmarks = Float32List(n * landmarkCount * landmarkFields);
+    world = Float32List(n * landmarkCount * worldFields);
+    timestamps = Int32List(n);
+    detected = List.filled(n, false);
+    inferMs = Float64List(n);
+  }
+
+  final BrowserPoseEstimator config;
+  final VideoTrack track;
+  final Future<Uint8List> Function(int start, int end) read;
+  final void Function(int done, int total)? onProgress;
+  final List<int> frames;
+  final FrameTracker tracker;
+  final ({int width, int height}) size;
+
+  final rowOf = <int, int>{};
+  late final Float32List landmarks;
+  late final Float32List world;
+  late final Int32List timestamps;
+  late final List<bool> detected;
+  late final Float64List inferMs;
+
+  final ready = Completer<void>();
+  final done = Completer<PoseRun>();
+  final closed = Completer<void>();
+  Completer<void> wake = Completer<void>();
+  late final web.Worker worker;
+  web.VideoDecoder? decoder;
+  Future<void> sending = Future.value();
+  double modelLoadMs = 0;
+
+  /// Frames out of the decoder, not yet transferred to the worker.
+  int converting = 0;
+
+  /// Frames transferred to the worker, result not back yet.
+  int inFlight = 0;
+  int received = 0;
+  bool flushed = false;
+
+  bool get finished => done.isCompleted;
+
+  Future<PoseRun> go() async {
+    final t0 = web.window.performance.now();
+    worker = web.Worker('pose_worker.js'.toJS, web.WorkerOptions(type: 'module'));
+    worker.onmessage = ((web.MessageEvent e) => _onReply(e.data)).toJS;
+    worker.onerror = ((web.Event _) => fail(
+      const PoseFailure(PoseFailureReason.workerError, 'pose_worker.js failed to load'),
+    )).toJS;
+    _post(
+      initMessage(
+        delegate: config.delegate,
+        wasmBase: BrowserPoseEstimator.wasmBase,
+        modelUrl: BrowserPoseEstimator.modelUrl,
+        width: size.width,
+        height: size.height,
+        rotationDeg: track.rotationDeg,
+      ),
+    );
+    await Future.any([ready.future, done.future]);
+    modelLoadMs = web.window.performance.now() - t0;
+
+    final description = track.description;
+    final decoderConfig = description == null
+        ? web.VideoDecoderConfig(codec: track.codec, codedWidth: track.width, codedHeight: track.height)
+        : web.VideoDecoderConfig(
+            codec: track.codec,
+            description: description.toJS,
+            codedWidth: track.width,
+            codedHeight: track.height,
+          );
+    final support = await web.VideoDecoder.isConfigSupported(decoderConfig).toDart;
+    if (!support.supported) {
+      throw PoseFailure(PoseFailureReason.unsupportedCodec, 'this browser cannot decode ${track.codec}');
+    }
+    final d = decoder = web.VideoDecoder(
+      web.VideoDecoderInit(
+        output: _onDecoded.toJS,
+        error: ((web.DOMException e) => fail(PoseFailure(PoseFailureReason.decodeError, e.message))).toJS,
+      ),
+    );
+    d.ondequeue = ((web.Event _) => _wake()).toJS;
+    d.configure(decoderConfig);
+
+    for (final s in track.samples) {
+      while (!finished &&
+          (converting + inFlight >= BrowserPoseEstimator.maxInFlight ||
+              d.decodeQueueSize > BrowserPoseEstimator.maxDecodeQueue)) {
+        wake = Completer<void>();
+        await Future.any([wake.future, done.future]);
+      }
+      if (finished) break;
+      final bytes = await read(s.offset, s.offset + s.size);
+      if (finished) break;
+      d.decode(
+        web.EncodedVideoChunk(
+          web.EncodedVideoChunkInit(
+            type: s.isKey ? 'key' : 'delta',
+            timestamp: track.timestampUs(s),
+            data: bytes.toJS,
+          ),
+        ),
+      );
+    }
+    if (!finished) {
+      try {
+        await d.flush().toDart;
+      } catch (e) {
+        fail(PoseFailure(PoseFailureReason.decodeError, 'flush: $e'));
+      }
+    }
+    flushed = true;
+    _maybeFinish();
+    return done.future;
+  }
+
+  void _onDecoded(web.VideoFrame vf) {
+    if (finished) {
+      vf.close();
+      return;
+    }
+    final int? frame;
+    try {
+      frame = tracker.observe(vf.timestamp / 1e6);
+    } on PoseFailure catch (f) {
+      vf.close();
+      fail(f);
+      return;
+    }
+    if (frame == null) {
+      vf.close();
+      return;
+    }
+    converting++;
+    // Chained, so bitmaps reach the worker in decode-output (= frame) order.
+    sending = sending.then((_) => _send(frame!, vf));
+  }
+
+  Future<void> _send(int frame, web.VideoFrame vf) async {
+    try {
+      if (finished) return;
+      final web.ImageBitmap bitmap;
+      try {
+        bitmap = await web.window.createImageBitmap(vf).toDart;
+      } catch (e) {
+        fail(PoseFailure(PoseFailureReason.decodeError, 'frame $frame: $e'));
+        return;
+      }
+      if (finished || bitmap.width != track.width || bitmap.height != track.height) {
+        bitmap.close();
+        if (!finished) {
+          fail(
+            PoseFailure(
+              PoseFailureReason.decodeError,
+              'frame $frame is ${bitmap.width}x${bitmap.height}, header says ${track.width}x${track.height}',
+            ),
+          );
+        }
+        return;
+      }
+      final message = frameMessage(frame, timestampMs(frame, track.fps)).jsify()! as JSObject;
+      message.setProperty(WorkerKeys.bitmap.toJS, bitmap);
+      worker.postMessage(message, [bitmap].toJS);
+      inFlight++;
+    } finally {
+      vf.close();
+      converting--;
+    }
+  }
+
+  void _onReply(JSAny? data) {
+    final map = data.dartify()! as Map<Object?, Object?>;
+    if (finished) {
+      if (map[WorkerKeys.type] == WorkerTypes.closed && !closed.isCompleted) closed.complete();
+      return;
+    }
+    try {
+      switch (decodeReply(map)) {
+        case WorkerReady():
+          if (!ready.isCompleted) ready.complete();
+        case WorkerClosed():
+          if (!closed.isCompleted) closed.complete();
+        case WorkerFailed(:final failure):
+          fail(failure);
+        case final FrameResult r:
+          final row = rowOf[r.frame]!;
+          timestamps[row] = r.timestampMs;
+          detected[row] = r.detected;
+          inferMs[row] = r.inferMs;
+          landmarks.setAll(row * landmarkCount * landmarkFields, r.landmarks);
+          world.setAll(row * landmarkCount * worldFields, r.world);
+          inFlight--;
+          received++;
+          onProgress?.call(received, frames.length);
+          _wake();
+          _maybeFinish();
+      }
+    } on PoseFailure catch (f) {
+      fail(f);
+    }
+  }
+
+  void _wake() {
+    if (!wake.isCompleted) wake.complete();
+  }
+
+  void _maybeFinish() {
+    if (finished || !flushed || converting > 0 || inFlight > 0) return;
+    try {
+      tracker.finish();
+    } on PoseFailure catch (f) {
+      fail(f);
+      return;
+    }
+    if (!detected.contains(true)) {
+      fail(PoseFailure(PoseFailureReason.noPose, 'no pose in any of ${detected.length} frames'));
+      return;
+    }
+    done.complete(
+      PoseRun(
+        frames: Int32List.fromList(frames),
+        timestampsMs: timestamps,
+        detected: detected,
+        landmarks: landmarks,
+        world: world,
+        inferMs: inferMs,
+        modelLoadMs: modelLoadMs,
+        fps: track.fps,
+        width: size.width,
+        height: size.height,
+        delegate: config.delegate,
+      ),
+    );
+  }
+
+  void fail(PoseFailure f) {
+    if (!done.isCompleted) done.completeError(f);
+    _wake();
+  }
+
+  void _post(Map<String, Object?> m) => worker.postMessage(m.jsify());
+
+  /// Closes the decoder and the landmarker, then the worker.
+  void dispose() {
+    if (decoder != null && decoder!.state != 'closed') decoder!.close();
+    _post(closeMessage);
+    unawaited(
+      closed.future
+          .timeout(const Duration(seconds: 2), onTimeout: () {})
+          .whenComplete(() => worker.terminate()),
+    );
+  }
+}

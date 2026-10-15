@@ -58,7 +58,13 @@ void main() {
 
   test('rule 1: no remote URLs or runtime font fetching in shipped code', () {
     final remote = RegExp(r'https?://|google_fonts|GoogleFonts|fonts\.gstatic|unpkg|jsdelivr|cdnjs');
-    final hits = scan([...dartFiles, ...webFiles], remote);
+    // Vendored third-party code (web/vendor/, D-019) is exempt from this one
+    // rule: its comments cite URLs it never loads. It is pinned by SHA-256
+    // (VENDOR.md, checked by build_web.sh), the release CSP blocks other
+    // origins, and network_audit.mjs runs it and must see 0 external requests.
+    // The storage and wording rules above still scan it.
+    final ours = webFiles.where((f) => !f.path.startsWith('web${Platform.pathSeparator}vendor')).toList();
+    final hits = scan([...dartFiles, ...ours], remote);
     expect(hits, isEmpty, reason: 'Remote reference found:\n${hits.join('\n')}');
   });
 
