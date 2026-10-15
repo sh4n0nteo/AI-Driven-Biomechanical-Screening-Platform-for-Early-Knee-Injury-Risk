@@ -11,12 +11,14 @@
 //
 // The user flow clicks through a whole session in one tab: demo trial A,
 // results, the report, PDF download and print, the Runtime details drawer,
-// then a failed trial (C). Requests are recorded for the whole session.
+// one real clip through the pose worker (needs ffmpeg), then a failed trial (C). Requests are recorded for the whole session.
 //
 // Requires Playwright: `npm i -g playwright` (or set PLAYWRIGHT_MODULE to its
 // path). Uses an already-installed Chromium; it never downloads one.
+import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -98,7 +100,10 @@ if (runFlow) {
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  // MediaPipe's wasm writes TFLite's informational log ("INFO: Created
+  // TensorFlow Lite XNNPACK delegate for CPU.") to stderr, which surfaces as
+  // console.error. Only lines starting with "INFO: " are exempt.
+  page.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('INFO: ')) errors.push(m.text()); });
   const steps = [];
   const step = async (name, fn) => {
     try {
@@ -142,6 +147,24 @@ if (runFlow) {
     await page.keyboard.press('Control+Period');
     await page.waitForTimeout(600);
     await page.keyboard.press('Control+Period');
+  });
+  await step('run a real clip through the pose worker (#/dev/pose)', async () => {
+    // A synthetic test pattern made by ffmpeg now (no person in it, nothing
+    // committed): loads the vendored wasm, the .task model and the worker, runs
+    // PoseLandmarker on every frame (expected outcome: NO_POSE), then closes the
+    // landmarker, which is when tasks-vision flushes its telemetry (D-019).
+    const dir = await mkdtemp(join(tmpdir(), 'aclscreen-audit-'));
+    const clip = join(dir, 'pattern.mp4');
+    execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=60:duration=1',
+      '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuv420p', '-deadline', 'realtime', clip]);
+    await page.goto(`${origin}/#/dev/pose`);
+    await page.waitForSelector('#pose-input', { state: 'attached', timeout: 20000 });
+    await page.setInputFiles('#pose-input', clip);
+    await page.waitForFunction(() => ['done', 'failed'].includes(window.__aclPose?.state), null, { timeout: 120000 });
+    const pose = await page.evaluate(() => ({ state: window.__aclPose.state, reason: window.__aclPose.failure?.reason }));
+    await page.waitForTimeout(3000);
+    await rm(dir, { recursive: true });
+    if (pose.reason !== 'NO_POSE') throw new Error(`expected NO_POSE, got ${pose.state} ${pose.reason ?? ''}`);
   });
   await step('run demo trial C (failure screen)', async () => {
     await page.goto(`${origin}/#/new`);
