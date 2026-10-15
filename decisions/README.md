@@ -46,6 +46,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-016](D-016-model-inputs.md) | Model inputs: BlazePose kinematics plus the video checklist's output | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
 | [D-017](D-017-model-ladder-and-validation.md) | Model ladder, fixed configurations and validation (pre-registered) | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
 | [D-018](D-018-score-range-not-verdict.md) | App shows an estimated lab-referenced LESS score range, not a binary risk verdict | PROPOSED (SV sign-off pending, asked 2026-10-15) |
+| [D-019](D-019-browser-pose-runtime.md) | Browser pose runtime: frame access, timestamps, delegate, vendoring | PROPOSED |
 
 ## T14 thesis-revision list
 
@@ -63,3 +64,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-016](D-016-model-inputs.md) | Ch3 Table 3.8, feature encoding, modelling | Checklist items + total as inputs; NaN; worse-leg / \|L − R\| encoding | |
 | [D-017](D-017-model-ladder-and-validation.md) | Ch3 §3.3.3, §3.4.3, §3.6; Ch4 | Ladder A0/A/A′/B–E, fixed configs, stratified 3-fold × 20, permutation, SHAP stability | |
 | [D-018](D-018-score-range-not-verdict.md) | Ch3 requirements table (FR6, FR13), Ch3 UI design, Ch4 | Score + range + 5 states; confidence band and probability removed; range = inverted BA limits of model D | |
+| [D-019](D-019-browser-pose-runtime.md) | Ch3 §3.4.1, Ch3 Stage A, Ch4/Ch5 | rVFC + container frame list; CPU default; tasks-vision 1.1.0; Python resize gap | |
