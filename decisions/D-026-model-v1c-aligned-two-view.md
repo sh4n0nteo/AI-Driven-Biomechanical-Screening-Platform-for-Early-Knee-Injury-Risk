@@ -165,3 +165,17 @@ misaligned rows would be served aligned ones.
 - **Ch5:** no blind test of the sync on real two-phone recordings (D-024 B).
 
 ## SV sign-off date
+
+## Addendum 2026-10-18: delegate-rule thresholds (committed before any GPU matrix or number)
+Computed by `run_gpu_v1c.py --cpu-only` (`gpu/thresholds.json`,
+`gpu/cpu_reference_results.csv`). At this commit no v1c GPU feature matrix has been built,
+and no GPU number has been computed.
+- **Rows:** the v1c browser-CPU included set has 48 two_view rows. The intersection with the
+  GPU-resolved trials has **46 rows, 9 subjects**. Two trials are in the CPU set only:
+  - subject11_DJ5: CPU lag −1; GPU sync unresolved, `SYNC_LAGS_DISAGREE`;
+  - subject9_DJ1: CPU lag −8; GPU sync unresolved, `SYNC_TOO_FEW_TRACKS`.
+- **CPU reference on those 46 rows:** D's MAE is 1.046 ± 0.052, and D beats A0 in 20 / 20
+  repeats.
+- **Rule thresholds (fixed now):**
+  1. D's unrounded mean MAE on GPU features ≤ **1.05 + 0.05 = 1.10**;
+  2. D beats A0 on GPU features in **≥ 15 / 20** repeats.

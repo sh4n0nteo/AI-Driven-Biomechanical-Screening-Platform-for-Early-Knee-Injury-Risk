@@ -58,7 +58,7 @@ def row_sets(rm) -> tuple[pd.DataFrame, pd.DataFrame, list]:
     cpu = rm.load("two_view", CPU)
     ok = gpu_resolved()
     keep = [k in ok for k in zip(cpu.subject_id, cpu.trial_id, strict=True)]
-    lags = pd.read_csv(HERE / "sync_lags.csv").set_index(["trial", "source"])
+    lags = pd.read_csv(HERE / "sync_lags.csv", dtype={"lag": "Int64"}).set_index(["trial", "source"])
     diff = []
     for s, t in zip(cpu.subject_id[[not k for k in keep]], cpu.trial_id[[not k for k in keep]], strict=True):
         r = lags.loc[(f"{s}_{t}", "browser_gpu")]
