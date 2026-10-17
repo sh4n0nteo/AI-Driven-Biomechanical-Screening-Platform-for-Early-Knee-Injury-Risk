@@ -4,7 +4,10 @@
 
 --source picks the landmarks (D-020): "python" (default, model v1: the T13a extraction in
 INTERIM/landmarks) or "browser_cpu" (model v1b: the browser's WASM-CPU landmarks converted to
-the same schema in INTERIM/browser_cpu/landmarks). Same code either way; for browser_cpu the
+the same schema in INTERIM/browser_cpu/landmarks). The *_aligned sources (D-026, model v1c)
+are the same landmarks with the lateral camera moved onto the frontal axis by the app sync's
+k = 0 lag (the v1c spike's sync_lags.csv); a trial whose sync is unresolved has no two_view row.
+Same code either way; for browser_cpu the
 checklist and the D-014 §7 inclusion are recomputed on the browser landmarks by the labels
 spike's own baseline_scores(), written to the v1b spike folder, and asserted against below.
 
@@ -35,6 +38,7 @@ from aclscreen.labels.kinematics import from_blazepose
 HERE = Path(__file__).resolve().parent
 LABELS_SPIKE = HERE.parent / "2026-10-14-labels"
 V1B = HERE.parent / "2026-10-15-model-v1b-browser"
+V1C = HERE.parent / "2026-10-18-model-v1c-aligned"
 # landmark root (under INTERIM; None = INTERIM itself), file tag, exclusions stage, output folder
 SOURCES = {
     "python": {"root": None, "tag": "v1", "stage": "features_v1", "out": HERE},
@@ -46,7 +50,21 @@ SOURCES = {
         "stage": "features_v1b_gpu",
         "out": V1B / "gpu",
     },
-}
+    # D-026: the same landmarks with the lateral camera aligned by the app sync's k = 0 lag,
+    # estimated on that source's own landmarks (V1C/sync_lags.csv). v1c trains on browser_cpu.
+    "browser_cpu_aligned": {
+        "root": "browser_cpu", "tag": "v1c", "stage": "features_v1c", "out": V1C,
+        "lags": "browser_cpu",
+    },
+    "browser_gpu_aligned": {
+        "root": "browser_gpu", "tag": "v1c_gpu", "stage": "features_v1c_gpu", "out": V1C / "gpu",
+        "lags": "browser_gpu",
+    },
+    "python_aligned": {
+        "root": None, "tag": "v1c_python", "stage": "features_v1c_python",
+        "out": V1C / "python", "lags": "python",
+    },
+}  # fmt: skip
 STAGE = SOURCES["python"]["stage"]
 # Baseline config in baseline_scores.csv that each view's checklist must equal.
 VIEWS = {"two_view": "two_view", "single_view": "single_view_primary"}
@@ -69,10 +87,28 @@ def output_path(view: str, source: str = "python") -> Path:
     return paths.PROCESSED / f"features_{SOURCES[source]['tag']}_{view}.parquet"
 
 
+def sync_lags(source: str) -> dict | None:
+    """D-026: (subject, trial) -> (lag, reason) for an aligned source; None = no alignment
+    (every source before v1c). lag None = the app's sync is unresolved for that trial."""
+    which = SOURCES[source].get("lags")
+    if which is None:
+        return None
+    df = pd.read_csv(V1C / "sync_lags.csv", dtype={"lag": "Int64"})
+    df = df[df.source == which]
+    assert len(df) == 54 and df.trial.is_unique, which
+    out = {}
+    for r in df.itertuples():
+        subject, trial = r.trial.split("_", 1)
+        out[(subject, trial)] = (int(r.lag), None) if r.resolved else (None, r.reason)
+    return out
+
+
 def build(source: str = "python") -> tuple[dict[str, pd.DataFrame], list]:
     lab = _module(LABELS_SPIKE / "run.py", "labels_run")
-    trials = lab._t13b().trials_table()
+    t13b = lab._t13b()
+    trials = t13b.trials_table()
     root = landmark_root(source)
+    lags = sync_lags(source)
     rows = {v: [] for v in VIEWS}
     excluded = []
     for t in trials.itertuples():
@@ -82,7 +118,12 @@ def build(source: str = "python") -> tuple[dict[str, pd.DataFrame], list]:
         l_pv, _ = lab.per_view(
             t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, t.fps, root
         )
+        lag = 0 if lags is None else lags[(t.subject_id, t.trial_id)][0]
+        if lags is not None and lag is not None:
+            l_pv, _ = t13b.shift_lateral(l_pv, [], lag, f_pv.frame.to_numpy())
         for view in VIEWS:
+            if lag is None and view == "two_view":  # unresolved sync: logged by baseline_scores
+                continue
             try:
                 k = from_blazepose(f_pv, l_pv, t.near_side, t.width, t.height, t.fps, view)
                 a = (
@@ -158,7 +199,7 @@ def baseline_table(source: str = "python") -> tuple[pd.DataFrame, list]:
     lab = _module(LABELS_SPIKE / "run.py", "labels_run")
     mocap_kin = {(s, t): k for s, t, _, k in mk.load_mocap_trials()}
     base, excluded = lab.baseline_scores(
-        lab._t13b().trials_table(), mocap_kin, landmark_root(source)
+        lab._t13b().trials_table(), mocap_kin, landmark_root(source), sync_lags(source)
     )
     SOURCES[source]["out"].mkdir(parents=True, exist_ok=True)
     base.to_csv(SOURCES[source]["out"] / f"baseline_scores_{source}.csv", index=False)

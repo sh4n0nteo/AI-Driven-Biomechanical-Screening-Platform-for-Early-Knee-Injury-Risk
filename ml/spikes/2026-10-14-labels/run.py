@@ -78,8 +78,15 @@ def score_row(scores: dict, exclude=frozenset()) -> dict:
 # ---------------------------------------------------------------- scoring
 
 
-def baseline_scores(trials: pd.DataFrame, mocap_kin: dict, root=None) -> tuple[pd.DataFrame, list]:
-    """root: landmark folder for per_view (default INTERIM, D-020)."""
+def baseline_scores(
+    trials: pd.DataFrame, mocap_kin: dict, root=None, lags: dict | None = None
+) -> tuple[pd.DataFrame, list]:
+    """root: landmark folder for per_view (default INTERIM, D-020).
+    lags (D-026, default None = unchanged): (subject, trial) -> (lag, reason). The lateral
+    table and its gaps are moved onto the frontal axis by the app sync's lag (shift_lateral,
+    D-023 c 6) before scoring; lag None = sync unresolved, so the two_view configs are skipped
+    and logged with the sync's reason (the app refuses the trial). Single view is unaffected."""
+    shift = None if lags is None else _t13b().shift_lateral
     rows, excluded = [], []
     for t in trials.itertuples():
         fps, w, h = t.fps, t.width, t.height
@@ -87,11 +94,17 @@ def baseline_scores(trials: pd.DataFrame, mocap_kin: dict, root=None) -> tuple[p
         l_pv, l_gaps = per_view(
             t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, fps, root
         )
+        lag, sync_reason = (0, None) if lags is None else lags[(t.subject_id, t.trial_id)]
+        if shift is not None and lag is not None:
+            l_pv, l_gaps = shift(l_pv, l_gaps, lag, f_pv.frame.to_numpy())
         near = {"left": "L", "right": "R"}[t.near_side]
         base = {"subject": t.subject_id, "trial": t.trial_id, "variant": t.variant}
         mk_ = mocap_kin[(t.subject_id, t.trial_id)]
         refs = {"mocap": lr.score(mk_), "mocap_near_leg": lr.score(near_leg_only(mk_, near))}
         for name, c in CONFIGS.items():
+            if lag is None and c["view"] == "two_view":
+                excluded.append((t.subject_id, t.trial_id, name, sync_reason, "sync k = 0"))
+                continue
             try:
                 k = from_blazepose(
                     f_pv, l_pv, t.near_side, w, h, fps, c["view"], c.get("displacement", False)

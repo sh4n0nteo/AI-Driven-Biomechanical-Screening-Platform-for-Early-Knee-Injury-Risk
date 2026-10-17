@@ -38,14 +38,15 @@ TARGET = "y"
 NON_INPUTS = [*fm.KEYS, TARGET, *(f"y_ge{c}" for c in cv.CUTOFFS)]
 
 
-def final_fit(df: pd.DataFrame, source: str) -> xgb.Booster:
-    """Model D fitted once on df's included rows (seed from GLOBAL_SEED via XGB_CONFIG)."""
+def final_fit(df: pd.DataFrame, source: str, version: str = VERSION) -> xgb.Booster:
+    """Model D fitted once on df's included rows (seed from GLOBAL_SEED via XGB_CONFIG).
+    version: the model_version attribute (default the shipped v1b; "model-v1c-d", D-026)."""
     fm.check_sources(fm.FEATURES)
     train = df[df.included].reset_index(drop=True)
     booster = ladder.fit_xgb(train, DEPTH).get_booster()
     # Naming the columns changes no tree (tested); it lets the Dart loader check the order.
     booster.feature_names = list(fm.FEATURES)
-    booster.set_attr(model_version=VERSION, training_source=source, n_training_rows=str(len(train)))
+    booster.set_attr(model_version=version, training_source=source, n_training_rows=str(len(train)))
     return booster
 
 
