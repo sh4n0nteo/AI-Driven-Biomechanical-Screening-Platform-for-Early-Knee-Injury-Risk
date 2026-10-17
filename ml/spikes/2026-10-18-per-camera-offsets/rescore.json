@@ -1,0 +1,92 @@
+{
+ "label": "independent reference method, not blind: the k = 0 agreement (r 0.996) was seen before this was pre-registered",
+ "n_trials": 6,
+ "n_cases": 54,
+ "pct_resolved": 100.0,
+ "pct_exact": 85.18518518518519,
+ "pct_off_by_1": 14.814814814814813,
+ "n_wrong_gt1": 0,
+ "pct_wrong_gt1": 0.0,
+ "criterion": {
+  "exact_min_pct": 90,
+  "wrong_gt1_max_pct": 1
+ },
+ "pass": false,
+ "per_shift": [
+  {
+   "shift": -60,
+   "resolved": 6,
+   "exact": 6,
+   "off1": 0,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": -30,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": -7,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": -1,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": 0,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": 1,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": 7,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": 30,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  },
+  {
+   "shift": 60,
+   "resolved": 6,
+   "exact": 5,
+   "off1": 1,
+   "wrong": 0,
+   "n": 6
+  }
+ ],
+ "unresolved_reasons": {},
+ "wrong_gt1_cases": [],
+ "d_nonzero_trials": 4
+}
