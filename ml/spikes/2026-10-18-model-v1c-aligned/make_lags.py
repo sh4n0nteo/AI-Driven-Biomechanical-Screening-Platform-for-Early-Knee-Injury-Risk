@@ -42,7 +42,11 @@ def main() -> None:
     w = lags.pivot(index="trial", columns="source", values="lag")
     res = lags.pivot(index="trial", columns="source", values="resolved")
     checks = {}
-    for a, b in (("browser_cpu", "browser_gpu"), ("python", "browser_gpu"), ("python", "browser_cpu")):
+    for a, b in (
+        ("browser_cpu", "browser_gpu"),
+        ("python", "browser_gpu"),
+        ("python", "browser_cpu"),
+    ):
         both = res[a] & res[b]
         d = (w[a][both] - w[b][both]).astype(int)
         checks[f"{a}_vs_{b}"] = {

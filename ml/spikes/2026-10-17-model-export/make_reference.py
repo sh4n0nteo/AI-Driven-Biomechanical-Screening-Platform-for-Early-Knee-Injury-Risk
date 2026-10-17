@@ -93,9 +93,16 @@ def near(x: np.ndarray, thr: dict[int, np.ndarray]) -> dict[str, dict[str, set]]
     return hits
 
 
-def main() -> None:
-    booster = xgb.Booster(model_file=str(export.MODEL_PATH))
-    model = export.load_json()
+def main(
+    model_path: Path = export.MODEL_PATH,
+    sources: dict[str, str] = SOURCES,
+    out_name: str = "model_parity",
+    here: Path = HERE,
+) -> None:
+    """Defaults: the shipped model (D-022). D-026's v1c export passes its own model, matrices,
+    output folder and spike folder."""
+    booster = xgb.Booster(model_file=str(model_path))
+    model = export.load_json(model_path)
     trees = model["learner"]["gradient_booster"]["model"]["trees"]
     thr: dict[int, list] = {}
     for t in trees:
@@ -107,10 +114,10 @@ def main() -> None:
         f: np.unique(np.asarray(v, dtype=np.float32)).astype(np.float64) for f, v in thr.items()
     }
 
-    out_dir = paths.PROCESSED / "model_parity"
+    out_dir = paths.PROCESSED / out_name
     out_dir.mkdir(parents=True, exist_ok=True)
     counts = {}
-    for source, tag in SOURCES.items():
+    for source, tag in sources.items():
         records = []
         for view in VIEWS:
             df = pd.read_parquet(paths.PROCESSED / f"features_{tag}_{view}.parquet")
@@ -157,7 +164,9 @@ def main() -> None:
         data = json.dumps(
             {
                 "source": source,
-                "model_sha256": export.SHA_PATH.read_text().split()[0],
+                "model_sha256": model_path.with_name(model_path.name + ".sha256")
+                .read_text()
+                .split()[0],
                 "xgboost": xgb.__version__,
                 "rows": records,
             },
@@ -165,7 +174,7 @@ def main() -> None:
         )
         (out_dir / f"{source}.json.gz").write_bytes(gzip.compress(data.encode(), mtime=0))
         print(source, len(records), "rows")
-    (HERE / "near_threshold.json").write_text(json.dumps(counts, indent=2) + "\n")
+    (here / "near_threshold.json").write_text(json.dumps(counts, indent=2) + "\n")
     print(json.dumps(counts, indent=1))
 
 
