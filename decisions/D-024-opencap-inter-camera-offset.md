@@ -66,3 +66,7 @@ Ch3 dataset (synchronisation: per camera, not per trial); Ch4 (the shift test, t
 offset finding, and its effect on the two_view inputs); Ch5 limitations.
 
 ## SV sign-off date
+
+## Owner's choice (2026-10-18)
+Order: **D → A → C** (C in a later session); B deferred. D and A are pre-registered in
+[D-025](D-025-per-camera-clock-offsets.md). Status stays PROPOSED.
