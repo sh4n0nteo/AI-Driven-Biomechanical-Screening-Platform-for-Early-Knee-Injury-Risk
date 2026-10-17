@@ -96,6 +96,49 @@ class PipelineConfig {
   }
 }
 
+/// Two-view clip synchronisation constants, parsed from shared/capture_sync.json
+/// (D-023; same schema as pipeline_config.json, read by the app only).
+class SyncConfig {
+  SyncConfig._(this._c);
+
+  factory SyncConfig.fromJson(Object? json) {
+    final constants = json is Map<String, Object?> ? json['constants'] : null;
+    if (constants is! Map<String, Object?>) throw const ConfigError("missing 'constants' object");
+    return SyncConfig._(constants);
+  }
+
+  final Map<String, Object?> _c;
+
+  double _num(String name) {
+    final entry = _c[name];
+    if (entry is! Map<String, Object?> || entry['value'] is! num) {
+      throw ConfigError("$name: missing or has no numeric 'value'");
+    }
+    return (entry['value']! as num).toDouble();
+  }
+
+  double get maxLagS => _num('SYNC_MAX_LAG_S');
+  double get minOverlapS => _num('SYNC_MIN_OVERLAP_S');
+  double get minTrackR => _num('SYNC_MIN_TRACK_R');
+  int get minTracks => _num('SYNC_MIN_TRACKS').toInt();
+  double get resolvedIqrFrames => _num('SYNC_RESOLVED_IQR_FRAMES');
+  double get fpsRelTolerance => _num('SYNC_FPS_REL_TOLERANCE');
+  double get aspectRelTolerance => _num('SYNC_ASPECT_REL_TOLERANCE');
+
+  /// True when two rates (or aspect ratios) differ by more than [tolerance]
+  /// relative to the larger one.
+  static bool differ(double a, double b, double tolerance) => (a - b).abs() / math.max(a, b) > tolerance;
+
+  static SyncConfig? _current;
+
+  /// The constants in force. The app installs them at start-up from the
+  /// bundled asset; tests install them from the same file.
+  static SyncConfig get current =>
+      _current ?? (throw StateError('Sync config not loaded: call SyncConfig.install first'));
+
+  static void install(SyncConfig config) => _current = config;
+}
+
 class LessConfig {
   LessConfig._(this.cutoff, this.itemCount, this._items);
 

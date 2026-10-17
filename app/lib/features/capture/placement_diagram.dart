@@ -8,10 +8,16 @@ import '../../l10n/strings.dart';
 
 /// Top-down camera placement for a capture configuration: the box, the
 /// landing spot, and each camera with its field of view.
+///
+/// Seen from above with the box at the top: the participant lands facing the
+/// front camera (bottom), so their RIGHT is the screen's LEFT. The side camera
+/// is drawn on the side chosen in capture setup (D-023 a); until a side is
+/// chosen it is drawn on the screen's right (the participant's left), unlabelled.
 class PlacementDiagram extends StatelessWidget {
-  const PlacementDiagram({super.key, required this.config});
+  const PlacementDiagram({super.key, required this.config, this.sideCamera});
 
   final CaptureConfig config;
+  final ParticipantSide? sideCamera;
 
   @override
   Widget build(BuildContext context) {
@@ -21,6 +27,7 @@ class PlacementDiagram extends StatelessWidget {
       child: CustomPaint(
         painter: _PlacementPainter(
           config: config,
+          sideCamera: sideCamera,
           line: p.markNeutral,
           ink: p.textPrimary,
           fill: p.subtle,
@@ -34,6 +41,7 @@ class PlacementDiagram extends StatelessWidget {
 class _PlacementPainter extends CustomPainter {
   _PlacementPainter({
     required this.config,
+    required this.sideCamera,
     required this.line,
     required this.ink,
     required this.fill,
@@ -41,6 +49,7 @@ class _PlacementPainter extends CustomPainter {
   });
 
   final CaptureConfig config;
+  final ParticipantSide? sideCamera;
   final Color line;
   final Color ink;
   final Color fill;
@@ -97,7 +106,9 @@ class _PlacementPainter extends CustomPainter {
     }
     canvas.drawCircle(landing, 3, Paint()..color = ink);
     canvas.drawLine(box.bottomCenter + const Offset(0, 4), landing - Offset(0, h * 0.13), stroke);
-    final labelSide = config == CaptureConfig.twoView ? -1 : 1;
+    // Participant's right = screen left (they face the front camera).
+    final sideOnScreenLeft = sideCamera == ParticipantSide.right;
+    final labelSide = config == CaptureConfig.twoView && !sideOnScreenLeft ? -1 : 1;
     _label(canvas, S.diagramLanding, landing + Offset(labelSide * (h * 0.2 + 20), 0));
 
     // Front camera, facing the athlete.
@@ -106,13 +117,18 @@ class _PlacementPainter extends CustomPainter {
     _label(canvas, S.diagramCameraFront, front + Offset(w * 0.1, -4));
 
     if (config == CaptureConfig.twoView) {
-      // Side camera on the athlete's right, square to the frontal one.
-      final side = Offset(w * 0.9, h * 0.5);
-      _camera(canvas, side, math.pi, w * 0.36);
-      _label(canvas, S.diagramCameraSide, side + Offset(-4, -h * 0.16));
+      // Side camera square to the frontal one, on the chosen side.
+      final side = Offset(sideOnScreenLeft ? w * 0.1 : w * 0.9, h * 0.5);
+      _camera(canvas, side, sideOnScreenLeft ? 0 : math.pi, w * 0.36);
+      _label(canvas, S.diagramCameraSide, side + Offset(sideOnScreenLeft ? 4 : -4, -h * 0.16));
+      final chosen = sideCamera;
+      if (chosen != null) {
+        _label(canvas, S.diagramSideOf(chosen), side + Offset(sideOnScreenLeft ? 4 : -4, h * 0.16));
+      }
     }
   }
 
   @override
-  bool shouldRepaint(_PlacementPainter old) => old.config != config || old.line != line || old.ink != ink;
+  bool shouldRepaint(_PlacementPainter old) =>
+      old.config != config || old.sideCamera != sideCamera || old.line != line || old.ink != ink;
 }

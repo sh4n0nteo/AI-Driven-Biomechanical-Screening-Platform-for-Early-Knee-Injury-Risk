@@ -110,6 +110,17 @@ Future<String?> videoSampleEntry(ByteReader read, int fileSize) async {
   }
 }
 
+/// The video track's frame rate for upload validation (D-023 b: two-view clips
+/// must match), or null when the header can't be read or the codec is
+/// unsupported (that has its own validation error).
+Future<double?> videoFps(ByteReader read, int fileSize) async {
+  try {
+    return (await readVideoTrack(read, fileSize)).fps;
+  } on Object {
+    return null;
+  }
+}
+
 /// Parses the body of a moov box: its first video track.
 VideoTrack parseMoov(Uint8List moov) {
   for (final trak in _children(ByteData.sublistView(moov)).where((b) => b.type == 'trak')) {

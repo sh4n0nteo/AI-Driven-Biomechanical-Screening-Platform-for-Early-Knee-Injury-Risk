@@ -75,6 +75,7 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
               for (final config in CaptureConfig.values)
                 _ConfigCard(
                   config: config,
+                  sideCamera: setup.sideCamera,
                   selected: setup.config == config,
                   onTap: () => ref.read(captureSetupProvider.notifier).setConfig(config),
                 ),
@@ -98,6 +99,23 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
             );
           },
         ),
+        if (setup.config == CaptureConfig.twoView) ...[
+          const SizedBox(height: Space.x4),
+          Wrap(
+            spacing: Space.x3,
+            runSpacing: Space.x2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(S.sideCameraQuestion, style: TypeScale.body.copyWith(color: p.textPrimary)),
+              SegmentedControl<ParticipantSide?>(
+                options: ParticipantSide.values,
+                selected: setup.sideCamera,
+                onChanged: (v) => ref.read(captureSetupProvider.notifier).setSideCamera(v!),
+                labelOf: (v) => S.participantSide(v!),
+              ),
+            ],
+          ),
+        ],
         const SizedBox(height: Space.x10),
         Row(
           children: [
@@ -137,6 +155,12 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
             const Callout(body: S.uploadDemoNote, icon: AppIcons.demo),
             const SizedBox(height: Space.x4),
           ],
+          // Input-level issues (D-023); the empty side slot already says it is missing.
+          for (final issue in setup.inputIssues)
+            if (issue.code != ValidationCode.missingSideView) ...[
+              _IssueLine(issue),
+              const SizedBox(height: Space.x3),
+            ],
           Align(
             alignment: Alignment.centerLeft,
             child: AppButton.primary(
@@ -214,9 +238,15 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
 }
 
 class _ConfigCard extends StatefulWidget {
-  const _ConfigCard({required this.config, required this.selected, required this.onTap});
+  const _ConfigCard({
+    required this.config,
+    required this.sideCamera,
+    required this.selected,
+    required this.onTap,
+  });
 
   final CaptureConfig config;
+  final ParticipantSide? sideCamera;
   final bool selected;
   final VoidCallback onTap;
 
@@ -264,7 +294,7 @@ class _ConfigCardState extends State<_ConfigCard> {
             ],
           ),
           const SizedBox(height: Space.x3),
-          PlacementDiagram(config: widget.config),
+          PlacementDiagram(config: widget.config, sideCamera: widget.sideCamera),
           const SizedBox(height: Space.x3),
           Text(
             twoView ? S.twoViewTradeoff : S.singleViewTradeoff,
@@ -399,27 +429,7 @@ class _ClipSlot extends StatelessWidget {
               ),
             ],
           ),
-          for (final issue in issues) ...[
-            const SizedBox(height: Space.x2),
-            Row(
-              children: [
-                Icon(
-                  issue.severity == ValidationSeverity.error ? AppIcons.systemError : AppIcons.info,
-                  size: 15,
-                  color: issue.severity == ValidationSeverity.error ? p.errorFg : p.textSecondary,
-                ),
-                const SizedBox(width: Space.x2),
-                Expanded(
-                  child: Text(
-                    S.validationMessage(issue.code),
-                    style: TypeScale.small.copyWith(
-                      color: issue.severity == ValidationSeverity.error ? p.errorFg : p.textSecondary,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
+          for (final issue in issues) ...[const SizedBox(height: Space.x2), _IssueLine(issue)],
         ],
       ),
     );
@@ -454,6 +464,31 @@ class _Preflight extends StatelessWidget {
               ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _IssueLine extends StatelessWidget {
+  const _IssueLine(this.issue);
+
+  final ValidationIssue issue;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final color = issue.severity == ValidationSeverity.error ? p.errorFg : p.textSecondary;
+    return Row(
+      children: [
+        Icon(
+          issue.severity == ValidationSeverity.error ? AppIcons.systemError : AppIcons.info,
+          size: 15,
+          color: color,
+        ),
+        const SizedBox(width: Space.x2),
+        Expanded(
+          child: Text(S.validationMessage(issue.code), style: TypeScale.small.copyWith(color: color)),
+        ),
       ],
     );
   }

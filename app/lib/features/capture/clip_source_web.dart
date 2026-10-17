@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
@@ -74,8 +75,8 @@ class _WebClipSource implements ClipSource {
   }
 
   /// Reads duration and resolution with an off-screen <video> element on a
-  /// local blob: URL (an in-memory read, not a network request). Frame rate
-  /// is not exposed by browsers, so it is left unknown.
+  /// local blob: URL (an in-memory read, not a network request); codec and
+  /// frame rate from the MP4/MOV header, read with slice().
   Future<PickedClip> _read(web.File file) async {
     final url = web.URL.createObjectURL(file);
     final video = web.HTMLVideoElement()
@@ -91,10 +92,12 @@ class _WebClipSource implements ClipSource {
     web.URL.revokeObjectURL(url);
     // The codec from the MP4/MOV header (moov only, read with slice(): the
     // file stays in memory), so HEVC and AV1 get their fix before the run.
-    final codec = await videoSampleEntry(
-      (start, end) async => (await file.slice(start, end).arrayBuffer().toDart).toDart.asUint8List(),
-      file.size,
-    );
+    Future<Uint8List> read(int start, int end) async =>
+        (await file.slice(start, end).arrayBuffer().toDart).toDart.asUint8List();
+    final codec = await videoSampleEntry(read, file.size);
+    // Browsers don't expose a file's frame rate; the header has it (D-019 b),
+    // and two-view needs it to check both clips match (D-023 b).
+    final fps = await videoFps(read, file.size);
     return PickedClip(
       name: file.name,
       mimeType: file.type,
@@ -102,6 +105,7 @@ class _WebClipSource implements ClipSource {
       durationSeconds: ok && duration.isFinite ? duration : null,
       width: ok ? video.videoWidth : null,
       height: ok ? video.videoHeight : null,
+      fps: fps,
       codec: codec,
       source: file,
     );

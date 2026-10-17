@@ -1,6 +1,7 @@
 /// M1: video input and validation.
 library;
 
+import '../pipeline/config.dart' show SyncConfig;
 import 'screening_config.dart';
 
 /// How the trial was filmed.
@@ -15,6 +16,10 @@ enum CaptureConfig {
 
 /// Which camera a clip (or landmark sequence) comes from.
 enum CameraView { frontal, sagittal }
+
+/// The participant's anatomical side (D-023 a: which side the side camera is
+/// on, asked in capture setup; it becomes the pipeline's nearSide).
+enum ParticipantSide { left, right }
 
 /// One uploaded or recorded clip. Metadata fields are null until the browser
 /// has read them (MIME type and size are known immediately; duration,
@@ -48,13 +53,17 @@ class VideoClip {
 
 /// The input to one screening: one clip per camera, or a built-in demo trial.
 class VideoInput {
-  const VideoInput({required this.frontal, this.sagittal, this.demoTrialId});
+  const VideoInput({required this.frontal, this.sagittal, this.sideCamera, this.demoTrialId});
 
   /// A built-in demo trial; no file is read.
-  const VideoInput.demo(String id) : frontal = null, sagittal = null, demoTrialId = id;
+  const VideoInput.demo(String id) : frontal = null, sagittal = null, sideCamera = null, demoTrialId = id;
 
   final VideoClip? frontal;
   final VideoClip? sagittal;
+
+  /// Two-view only: the participant's side the side camera films (D-023 a).
+  /// Asked, never inferred; null until the user chooses.
+  final ParticipantSide? sideCamera;
 
   /// Set for built-in demo trials (e.g. "A"), null for uploads.
   final String? demoTrialId;
@@ -72,6 +81,18 @@ enum ValidationCode {
   frameRateTooLow,
   frameRateBelowRecommended,
   missingSideView,
+
+  /// Two-view: the side camera's side (participant's left / right) was not
+  /// chosen (D-023 a).
+  missingSideCameraSide,
+
+  /// Two-view: the clips' frame rates differ beyond SYNC_FPS_REL_TOLERANCE;
+  /// nothing is resampled (D-023 b).
+  frameRateMismatch,
+
+  /// Two-view: the clips' display aspect ratios differ beyond
+  /// SYNC_ASPECT_REL_TOLERANCE (portrait vs landscape, D-023 b).
+  orientationMismatch,
 
   /// HEVC (the iPhone camera's default "High Efficiency" format): the pose
   /// pipeline can't decode it yet. The fix is a camera setting.
@@ -147,14 +168,39 @@ List<ValidationIssue> validateInput(VideoInput input, CaptureConfig config) {
   final frontal = input.frontal;
   if (frontal != null) issues.addAll(validateClip(frontal));
   if (config == CaptureConfig.twoView) {
+    void error(ValidationCode c) => issues.add(ValidationIssue(c, ValidationSeverity.error));
+    if (input.sideCamera == null) error(ValidationCode.missingSideCameraSide);
     final sagittal = input.sagittal;
     if (sagittal == null) {
-      issues.add(const ValidationIssue(ValidationCode.missingSideView, ValidationSeverity.error));
+      error(ValidationCode.missingSideView);
     } else {
       issues.addAll(validateClip(sagittal));
+      if (frontal != null) {
+        for (final c in _pairIssues(frontal, sagittal)) {
+          error(c);
+        }
+      }
     }
   }
   return issues;
+}
+
+/// D-023 b: the two clips must share a frame rate and an orientation. Checked
+/// only when both values are known (the sync re-checks fps when it runs).
+List<ValidationCode> _pairIssues(VideoClip a, VideoClip b) {
+  final sync = SyncConfig.current;
+  final (fa, fb) = (a.fps, b.fps);
+  final (wa, ha, wb, hb) = (a.width, a.height, b.width, b.height);
+  return [
+    if (fa != null && fb != null && SyncConfig.differ(fa, fb, sync.fpsRelTolerance))
+      ValidationCode.frameRateMismatch,
+    if (wa != null &&
+        ha != null &&
+        wb != null &&
+        hb != null &&
+        SyncConfig.differ(wa / ha, wb / hb, sync.aspectRelTolerance))
+      ValidationCode.orientationMismatch,
+  ];
 }
 
 bool hasBlockingIssues(List<ValidationIssue> issues) =>
