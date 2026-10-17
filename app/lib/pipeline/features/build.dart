@@ -81,9 +81,35 @@ TrialResult buildTrial({
   required PipelineConfig cfg,
   required LessConfig less,
 }) {
-  final fps = frontal.fps;
   final fPv = preprocess(frontal, cfg.gateLandmarks('frontal'), cfg);
   final lPv = lateral == null ? null : preprocess(lateral, cfg.gateLandmarks('lateral', nearSide), cfg);
+  return buildViews(
+    frontal: fPv,
+    lateral: lPv,
+    nearSide: nearSide,
+    width: width,
+    height: height,
+    fps: frontal.fps,
+    cfg: cfg,
+    less: less,
+  );
+}
+
+/// [buildTrial] from views already preprocessed and on one frame axis: the
+/// two-view sync (pose/sync.dart, D-023) preprocesses each clip on its own and
+/// aligns the lateral to the frontal before this step.
+TrialResult buildViews({
+  required Preprocessed frontal,
+  Preprocessed? lateral,
+  String? nearSide,
+  required double width,
+  required double height,
+  required double fps,
+  required PipelineConfig cfg,
+  required LessConfig less,
+}) {
+  final fPv = frontal;
+  final lPv = lateral;
   final rules = LessRulesPort(less);
   final out = <String, ViewResult>{};
   for (final view in [if (lPv != null) 'two_view', 'single_view']) {
