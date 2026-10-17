@@ -39,11 +39,15 @@ STABLE_SHARE = 0.5
 TOP = 5
 
 
-TAGS = {"python": "v1", "browser_cpu": "v1b", "browser_gpu": "v1b_gpu"}
+TAGS = {
+    "python": "v1", "browser_cpu": "v1b", "browser_gpu": "v1b_gpu",
+    "browser_cpu_aligned": "v1c",  # D-026: model v1c, camera-aligned two_view rows
+}  # fmt: skip
 OUT = {
     "python": HERE,
     "browser_cpu": HERE.parent / "2026-10-15-model-v1b-browser",
     "browser_gpu": HERE.parent / "2026-10-15-model-v1b-browser" / "gpu",
+    "browser_cpu_aligned": HERE.parent / "2026-10-18-model-v1c-aligned",
 }
 
 

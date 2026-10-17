@@ -1,0 +1,77 @@
+{
+ "browser_cpu_vs_browser_gpu": {
+  "both_resolved": 48,
+  "exact": 41,
+  "within_1": 48,
+  "max_abs_diff": 1,
+  "differ_by_more_than_1": {},
+  "resolved_browser_cpu_only": [
+   "subject11_DJ5",
+   "subject2_DJAsym5",
+   "subject9_DJ1"
+  ],
+  "resolved_browser_gpu_only": []
+ },
+ "python_vs_browser_gpu": {
+  "both_resolved": 48,
+  "exact": 42,
+  "within_1": 48,
+  "max_abs_diff": 1,
+  "differ_by_more_than_1": {},
+  "resolved_python_only": [
+   "subject11_DJ5",
+   "subject8_DJAsym2",
+   "subject9_DJ1"
+  ],
+  "resolved_browser_gpu_only": []
+ },
+ "python_vs_browser_cpu": {
+  "both_resolved": 50,
+  "exact": 47,
+  "within_1": 50,
+  "max_abs_diff": 1,
+  "differ_by_more_than_1": {},
+  "resolved_python_only": [
+   "subject8_DJAsym2"
+  ],
+  "resolved_browser_cpu_only": [
+   "subject2_DJAsym5"
+  ]
+ },
+ "browser_cpu_unresolved": {
+  "subject2_DJ2": "SYNC_TOO_FEW_TRACKS",
+  "subject8_DJAsym2": "SYNC_LAGS_DISAGREE",
+  "subject8_DJAsym3": "SYNC_LAGS_DISAGREE"
+ },
+ "browser_gpu_unresolved": {
+  "subject11_DJ5": "SYNC_LAGS_DISAGREE",
+  "subject2_DJ2": "SYNC_TOO_FEW_TRACKS",
+  "subject2_DJAsym5": "SYNC_LAGS_DISAGREE",
+  "subject8_DJAsym2": "SYNC_LAGS_DISAGREE",
+  "subject8_DJAsym3": "SYNC_LAGS_DISAGREE",
+  "subject9_DJ1": "SYNC_TOO_FEW_TRACKS"
+ },
+ "python_unresolved": {
+  "subject2_DJ2": "SYNC_TOO_FEW_TRACKS",
+  "subject2_DJAsym5": "SYNC_LAGS_DISAGREE",
+  "subject8_DJAsym3": "SYNC_LAGS_DISAGREE"
+ },
+ "browser_cpu_vs_round_d": {
+  "n": 36,
+  "exact": 27,
+  "within_1": 36,
+  "pearson_r": 0.9939518045207003
+ },
+ "browser_gpu_vs_round_d": {
+  "n": 34,
+  "exact": 27,
+  "within_1": 34,
+  "pearson_r": 0.9950883959819307
+ },
+ "python_vs_round_d": {
+  "n": 36,
+  "exact": 28,
+  "within_1": 36,
+  "pearson_r": 0.9951490151231565
+ }
+}
