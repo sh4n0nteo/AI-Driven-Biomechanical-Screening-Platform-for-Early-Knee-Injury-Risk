@@ -523,6 +523,39 @@ subject9,DJ3,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase fram
 subject9,DJAsym1,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase frames 80-104
 subject9,DJAsym2,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase frames 83-98
 subject9,DJAsym3,two_view,landing_inclusion_spec,LANDING_GAP_GT_3,landing phase frames 51-75
+subject2,DJ3,two_view,labels_baseline,LANDING_GAP_GT_3,"window (85, 110)"
+subject2,DJ3,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (85, 110)"
+subject2,DJAsym1,two_view,labels_baseline,LANDING_GAP_GT_3,"window (91, 114)"
+subject2,DJAsym1,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (91, 114)"
+subject2,DJAsym4,two_view,labels_baseline,LANDING_GAP_GT_3,"window (72, 90)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (72, 90)"
+subject2,DJAsym5,two_view,labels_baseline,LANDING_GAP_GT_3,"window (69, 89)"
+subject2,DJAsym5,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (69, 89)"
+subject2,DJAsym1,two_view,features_v1b,LANDING_GAP_GT_3,"window (91, 114)"
+subject2,DJAsym1,two_view_vs_near_leg_mocap,features_v1b,LANDING_GAP_GT_3,"window (91, 114)"
+subject2,DJAsym4,two_view,features_v1b,LANDING_GAP_GT_3,"window (71, 90)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1b,LANDING_GAP_GT_3,"window (71, 90)"
+subject2,DJAsym5,two_view,features_v1b,LANDING_GAP_GT_3,"window (69, 87)"
+subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1b,LANDING_GAP_GT_3,"window (69, 87)"
+subject2,DJAsym4,two_view,features_v1b_gpu,LANDING_GAP_GT_3,"window (71, 90)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1b_gpu,LANDING_GAP_GT_3,"window (71, 90)"
+subject2,DJAsym5,two_view,features_v1b_gpu,LANDING_GAP_GT_3,"window (69, 86)"
+subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1b_gpu,LANDING_GAP_GT_3,"window (69, 86)"
+subject11,DJAsym3,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.43 frames
+subject11,DJAsym5,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.38 frames
+subject2,DJ3,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.12 frames
+subject3,DJAsym2,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.06 frames
+subject4,DJ2,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.17 frames
+subject4,DJAsym1,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.20 frames
+subject5,DJ1,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.40 frames
+subject5,DJ2,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.63 frames
+subject5,DJ3,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.86 frames
+subject5,DJAsym1,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.51 frames
+subject5,DJAsym2,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.66 frames
+subject5,DJAsym3,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.15 frames
+subject7,DJ3,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.02 frames
+subject9,DJ1,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.08 frames
+subject9,DJAsym1,frontal,clock_offset_per_camera,OFFSET_UNRESOLVED,IQR of the frontal camera's track lags 2.28 frames
 subject2,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.23 frames
 subject2,DJ3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.47 frames
 subject2,DJAsym1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.79 frames
@@ -560,21 +593,3 @@ subject11,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 10.80 frames
 subject11,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.79 frames
 subject11,DJAsym4,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.58 frames
 subject11,DJAsym5,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.67 frames
-subject2,DJ3,two_view,labels_baseline,LANDING_GAP_GT_3,"window (85, 110)"
-subject2,DJ3,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (85, 110)"
-subject2,DJAsym1,two_view,labels_baseline,LANDING_GAP_GT_3,"window (91, 114)"
-subject2,DJAsym1,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (91, 114)"
-subject2,DJAsym4,two_view,labels_baseline,LANDING_GAP_GT_3,"window (72, 90)"
-subject2,DJAsym4,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (72, 90)"
-subject2,DJAsym5,two_view,labels_baseline,LANDING_GAP_GT_3,"window (69, 89)"
-subject2,DJAsym5,two_view_vs_near_leg_mocap,labels_baseline,LANDING_GAP_GT_3,"window (69, 89)"
-subject2,DJAsym1,two_view,features_v1b,LANDING_GAP_GT_3,"window (91, 114)"
-subject2,DJAsym1,two_view_vs_near_leg_mocap,features_v1b,LANDING_GAP_GT_3,"window (91, 114)"
-subject2,DJAsym4,two_view,features_v1b,LANDING_GAP_GT_3,"window (71, 90)"
-subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1b,LANDING_GAP_GT_3,"window (71, 90)"
-subject2,DJAsym5,two_view,features_v1b,LANDING_GAP_GT_3,"window (69, 87)"
-subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1b,LANDING_GAP_GT_3,"window (69, 87)"
-subject2,DJAsym4,two_view,features_v1b_gpu,LANDING_GAP_GT_3,"window (71, 90)"
-subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1b_gpu,LANDING_GAP_GT_3,"window (71, 90)"
-subject2,DJAsym5,two_view,features_v1b_gpu,LANDING_GAP_GT_3,"window (69, 86)"
-subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1b_gpu,LANDING_GAP_GT_3,"window (69, 86)"

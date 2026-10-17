@@ -1,0 +1,86 @@
+{
+ "validation": {
+  "lateral_vs_ik (independent)": {
+   "n": 54,
+   "r": 0.9974706341751051,
+   "median_diff_frames": -0.125,
+   "diff_q10_q90": [
+    -0.6975500000000003,
+    0.4658500000000001
+   ],
+   "pass": true
+  },
+  "frontal_vs_ik_plus_sync_k0 (partly derived from the sync, not independent)": {
+   "n": 34,
+   "r": 0.997395066707609,
+   "median_diff_frames": -0.10074999999999967,
+   "diff_q10_q90": [
+    -0.6554000000000001,
+    0.6634499999999998
+   ],
+   "pass": true
+  },
+  "frontal_check_agrees_n": 33
+ },
+ "step1": {
+  "status_frontal": {
+   "OFFSET_IMPRECISE": 33,
+   "OFFSET_UNRESOLVED": 15,
+   "RESOLVED": 6
+  },
+  "status_lateral": {
+   "RESOLVED": 54
+  },
+  "both_resolved": 6,
+  "both_usable": 39,
+  "frontal_usable": 39,
+  "pooled_status": {
+   "OFFSET_UNRESOLVED": 37,
+   "RESOLVED": 11,
+   "OFFSET_IMPRECISE": 6
+  },
+  "pooled_unresolved_now": {
+   "both_resolved": 3,
+   "both_usable": 23,
+   "frontal_usable": 23,
+   "of": 37
+  },
+  "d_both_usable": {
+   "n": 39,
+   "median": 1.148,
+   "q25_q75": [
+    -0.2812499999999992,
+    3.7109999999999994
+   ],
+   "min_max": [
+    -10.254,
+    10.822000000000001
+   ],
+   "n_abs_round_ge2": 25
+  },
+  "agreement_with_sync_k0 (diagnostic only; never selects the re-score truth)": {
+   "both_usable": {
+    "n": 34,
+    "r": 0.9963586729679847,
+    "median_diff": -0.0962499999999995,
+    "pct_within_1": 97.05882352941177
+   },
+   "both_resolved": {
+    "n": 6,
+    "r": 0.9893521526504439,
+    "median_diff": 0.0235000000000003,
+    "pct_within_1": 83.33333333333334
+   }
+  },
+  "subjects_both_usable": {
+   "subject10": 6,
+   "subject8": 6,
+   "subject2": 5,
+   "subject3": 5,
+   "subject7": 5,
+   "subject11": 4,
+   "subject4": 4,
+   "subject9": 4
+  }
+ }
+}
