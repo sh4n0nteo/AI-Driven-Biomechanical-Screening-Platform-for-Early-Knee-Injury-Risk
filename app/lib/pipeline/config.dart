@@ -116,6 +116,9 @@ class LessConfig {
   final int itemCount;
   final Map<int, Map<String, Object?>> _items;
 
+  /// Highest possible total: the sum of the items' maxPoints (config.py max_score).
+  int get maxScore => _items.values.fold(0, (s, i) => s + (i['maxPoints']! as int));
+
   /// Threshold `key` of LESS item `item` (numbering = less_rules.json).
   double threshold(int item, String key) {
     final t = (_items[item]!['thresholds']! as Map<String, Object?>)[key];
