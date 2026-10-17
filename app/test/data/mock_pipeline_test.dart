@@ -59,6 +59,7 @@ void main() {
       'upload, two-view': const VideoInput(
         frontal: VideoClip(name: 'f.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.frontal),
         sagittal: VideoClip(name: 's.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.sagittal),
+        sideCamera: ParticipantSide.right,
       ),
     };
     twoView.forEach((name, input) {

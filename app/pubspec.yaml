@@ -33,6 +33,7 @@ flutter:
     - assets/shared/less_rules.json
     - assets/shared/model_v1_eval.json
     - assets/shared/pipeline_config.json
+    - assets/shared/capture_sync.json
 
   # Fonts are bundled so the app never fetches from a font CDN at runtime (hard rule 1).
   fonts:

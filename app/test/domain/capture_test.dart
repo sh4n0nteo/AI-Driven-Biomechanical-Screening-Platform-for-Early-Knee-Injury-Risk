@@ -48,9 +48,52 @@ void main() {
   });
 
   test('two-view capture requires a side clip', () {
-    final issues = validateInput(VideoInput(frontal: _clip()), CaptureConfig.twoView);
+    final issues = validateInput(
+      VideoInput(frontal: _clip(), sideCamera: ParticipantSide.right),
+      CaptureConfig.twoView,
+    );
     expect(_codes(issues), {ValidationCode.missingSideView});
     expect(validateInput(VideoInput(frontal: _clip()), CaptureConfig.singleViewFrontal), isEmpty);
+  });
+
+  group('two-view contract (D-023)', () {
+    VideoInput pair({
+      ParticipantSide? side = ParticipantSide.left,
+      double? fpsL = 60,
+      int wL = 1080,
+      int hL = 1920,
+    }) => VideoInput(
+      frontal: _clip(),
+      sagittal: _clip(view: CameraView.sagittal, fps: fpsL, w: wL, h: hL),
+      sideCamera: side,
+    );
+    Set<ValidationCode> two(VideoInput i) => _codes(validateInput(i, CaptureConfig.twoView));
+
+    test('a matched pair with a side passes', () => expect(two(pair()), isEmpty));
+
+    test('the side camera side is required and blocking', () {
+      final issues = validateInput(pair(side: null), CaptureConfig.twoView);
+      expect(_codes(issues), {ValidationCode.missingSideCameraSide});
+      expect(hasBlockingIssues(issues), isTrue);
+    });
+
+    test('frame rates must match within SYNC_FPS_REL_TOLERANCE (0.2 %)', () {
+      // 30 and 50 fps also carry the per-clip "below 60 fps" warning.
+      expect(two(pair(fpsL: 30)), contains(ValidationCode.frameRateMismatch));
+      expect(two(pair(fpsL: 50)), contains(ValidationCode.frameRateMismatch));
+      expect(two(pair(fpsL: 59.94)), isNot(contains(ValidationCode.frameRateMismatch))); // 0.1 %
+      expect(two(pair(fpsL: null)), isEmpty); // unknown: re-checked by the sync
+    });
+
+    test('orientation (display aspect) must match within SYNC_ASPECT_REL_TOLERANCE (1 %)', () {
+      expect(two(pair(wL: 1920, hL: 1080)), {ValidationCode.orientationMismatch});
+      expect(two(pair(wL: 720, hL: 1280)), isEmpty); // same aspect, lower resolution
+      expect(two(pair(wL: 1080, hL: 1916)), isEmpty); // 0.2 %
+    });
+
+    test('single view needs no side and checks no pair', () {
+      expect(_codes(validateInput(pair(side: null, fpsL: 30), CaptureConfig.singleViewFrontal)), isEmpty);
+    });
   });
 
   test('demo inputs skip validation', () {

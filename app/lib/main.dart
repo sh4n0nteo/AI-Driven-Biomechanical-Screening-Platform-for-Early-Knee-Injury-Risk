@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'app/app.dart';
 import 'domain/domain.dart';
+import 'pipeline/config.dart' show SyncConfig;
 
 /// Bundled with the app (pubspec assets); a symlink to shared/less_rules.json,
 /// the rule file the Python pipeline also reads. Loaded from the app's own
@@ -15,8 +16,12 @@ const lessRulesAsset = 'assets/shared/less_rules.json';
 /// The shipped model's evaluation numbers (D-018, D-020), bundled the same way.
 const modelEvalAsset = 'assets/shared/model_v1_eval.json';
 
+/// Two-view sync constants (D-023), bundled the same way.
+const captureSyncAsset = 'assets/shared/capture_sync.json';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  SyncConfig.install(SyncConfig.fromJson(jsonDecode(await rootBundle.loadString(captureSyncAsset))));
   LessRules.install(LessRules.fromJson(jsonDecode(await rootBundle.loadString(lessRulesAsset))));
   ModelEval.install(ModelEval.fromJson(jsonDecode(await rootBundle.loadString(modelEvalAsset))));
   runApp(const ProviderScope(child: ScreeningApp()));

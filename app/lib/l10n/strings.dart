@@ -362,6 +362,10 @@ abstract final class S {
   static const demoTrialD = 'D · Below the cut-off';
   static const demoTrialE = 'E · No landing';
   static const runScreening = 'Run screening';
+  static const sideCameraQuestion = "The side camera is on the participant's:";
+  static String participantSide(ParticipantSide s) => s == ParticipantSide.left ? 'Left' : 'Right';
+  static String diagramSideOf(ParticipantSide s) =>
+      s == ParticipantSide.left ? "participant's left" : "participant's right";
   static const uploadDemoNote =
       'Demo mode: uploaded clips are checked, then a synthetic movement is analysed in their place.';
 
@@ -374,6 +378,13 @@ abstract final class S {
     ValidationCode.frameRateBelowRecommended =>
       'Below ${recommendedFps.toInt()} fps. Results may be less precise.',
     ValidationCode.missingSideView => 'Two-view capture needs a side camera clip as well.',
+    ValidationCode.missingSideCameraSide =>
+      "Choose which of the participant's sides the side camera films (left or right).",
+    ValidationCode.frameRateMismatch =>
+      'The two clips have different frame rates. Record both at the same frame rate (for example both at 60 fps).',
+    ValidationCode.orientationMismatch =>
+      'The two clips have different orientations or shapes. Record both in the same orientation '
+          '(both landscape or both portrait).',
     ValidationCode.unsupportedCodecHevc =>
       'This video is HEVC ("High Efficiency"), which the pose model cannot read yet. '
           'iPhone: Settings → Camera → Formats → Most Compatible, then record again.',
