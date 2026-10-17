@@ -10,8 +10,11 @@ cd "$(dirname "$0")/.."
 check() { # table base_dir
   local n=0 file want got
   while IFS=$'\t' read -r file want; do
-    got=$(shasum -a 256 "$2/$file" 2>/dev/null | cut -d' ' -f1) || true
-    [[ "$got" == "$want" ]] || { echo "SHA-256 mismatch for $2/$file: got ${got:-missing}, want $want" >&2; exit 1; }
+    local path="$2/$file"
+    # MODELS.md lists the shipped model as shared/model_v1b_d.json (D-022): repo-root relative.
+    [[ "$file" == shared/* ]] && path="../$file"
+    got=$(shasum -a 256 "$path" 2>/dev/null | cut -d' ' -f1) || true
+    [[ "$got" == "$want" ]] || { echo "SHA-256 mismatch for $path: got ${got:-missing}, want $want" >&2; exit 1; }
     n=$((n + 1))
   done < <(sed -nE 's/^\| `([^`]+)` \|.*`([0-9a-f]{64})`.*/\1	\2/p' "$1")
   [[ $n -gt 0 ]] || { echo "no hash rows in $1" >&2; exit 1; }
