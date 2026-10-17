@@ -4,11 +4,13 @@ the stored matrix's 55 columns."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 
 import numpy as np
 import pandas as pd
 import pytest
+import xgboost as xgb
 
 from aclscreen.features import matrix as fm
 from aclscreen.model import export, ladder
@@ -129,3 +131,18 @@ def test_reference_outputs(tmp_path):
     np.testing.assert_allclose(ref["contribs"].sum(axis=1), ref["raw"], atol=ladder.ADDITIVITY_TOL)
     sha = export.save(booster, tmp_path / "m.json")
     assert (tmp_path / "m.json.sha256").read_text() == f"{sha}  m.json\n"
+
+
+def test_shipped_artefact():
+    """shared/model_v1b_d.json: hash file, MODELS.md, dictionary order, metadata, xgboost."""
+    digest = hashlib.sha256(export.MODEL_PATH.read_bytes()).hexdigest()
+    assert export.SHA_PATH.read_text() == f"{digest}  {export.MODEL_PATH.name}\n"
+    assert digest in (REPO_ROOT / "models" / "MODELS.md").read_text()
+    doc = export.load_json()
+    export.check_feature_names(doc, DICTIONARY)
+    assert doc["version"] == [int(v) for v in xgb.__version__.split(".")[:3]]
+    assert doc["learner"]["attributes"] == {
+        "model_version": export.VERSION,
+        "n_training_rows": "51",
+        "training_source": "browser_cpu",
+    }
