@@ -1,0 +1,48 @@
+{
+  "$comment": "Two-view clip synchronisation constants (decisions/D-023). Read only by the app (app/lib/pipeline/config.dart SyncConfig); Python never synchronises clips (OpenCap's cameras share one frame axis). Kept out of pipeline_config.json because ml/src/aclscreen/config.py rejects unknown constants and the golden generators pin that file's SHA-256. Same schema as pipeline_config.json. Every value was fixed before the OpenCap shift test (ml/spikes/2026-10-17-two-view-sync/) and is not tuned on its results.",
+  "version": "capture-sync 0.1",
+  "constants": {
+    "SYNC_MAX_LAG_S": {
+      "value": 10.0,
+      "unit": "s",
+      "source": "operational",
+      "$comment": "Lag search range +-this many seconds (rounded to frames at the clip's fps). Two recordings started by hand differ by seconds; clips are <= 12 s and need SYNC_MIN_OVERLAP_S of overlap. A track whose peak is on the edge of the range does not vote."
+    },
+    "SYNC_MIN_OVERLAP_S": {
+      "value": 1.0,
+      "unit": "s",
+      "source": "operational",
+      "$comment": "A lag is scored only if at least this many seconds (rounded to frames) of frames are finite in both views (D-011's 60 frames at 60 fps)."
+    },
+    "SYNC_MIN_TRACK_R": {
+      "value": 0.7,
+      "unit": null,
+      "source": "operational",
+      "$comment": "A track votes only if its peak Pearson r is at least this value: below it, the best alignment explains < 49 % of the other view's variance. Guards against flat and noise-only tracks."
+    },
+    "SYNC_MIN_TRACKS": {
+      "value": 3,
+      "unit": "tracks",
+      "source": "operational",
+      "$comment": "Fewer voting tracks than this (of 5) -> SYNC_TOO_FEW_TRACKS, the trial is unable to assess."
+    },
+    "SYNC_RESOLVED_IQR_FRAMES": {
+      "value": 1.0,
+      "unit": "frames",
+      "source": "operational",
+      "$comment": "IQR of the voting tracks' lags <= this -> resolved (D-011's rule); above -> SYNC_LAGS_DISAGREE, unable to assess. No imprecise band."
+    },
+    "SYNC_FPS_REL_TOLERANCE": {
+      "value": 0.002,
+      "unit": "fraction",
+      "source": "operational",
+      "$comment": "|fps_frontal - fps_lateral| / max(fps) above this -> blocking frameRateMismatch (validation) / SYNC_FPS_MISMATCH (sync). Admits 29.97 vs 30 and 59.94 vs 60; no resampling."
+    },
+    "SYNC_ASPECT_REL_TOLERANCE": {
+      "value": 0.01,
+      "unit": "fraction",
+      "source": "operational",
+      "$comment": "|aspect_frontal - aspect_lateral| / max(aspect), aspect = display width / height, above this -> blocking orientationMismatch. twoView converts both views to pixels with one width x height, so a different aspect ratio distorts the sagittal angles; a different resolution at the same aspect does not."
+    }
+  }
+}
