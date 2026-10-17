@@ -1,6 +1,8 @@
 """T13b: Python reference kinematics and events vs force plates and mocap (see README.md).
 
     cd ml && .venv/bin/python spikes/2026-10-14-kinematics-events/run.py
+    ... run.py --synced                       # D-011 pooled offsets -> synced/
+    ... run.py --per-camera [--control-pooled] # D-025 -> 2026-10-18-per-camera-offsets/
 
 Writes here: events.csv, event_summary.csv, lr_offset.csv, angles_at_events.csv,
 angle_summary.csv, angle_by_subject.csv, window_metrics.csv, obliquity.csv, inclusion.csv,
@@ -41,6 +43,8 @@ FLAG = "subject2"  # frontal-camera tracking issue (T13a)
 SIDED = ["knee_flexion", "hip_flexion", "fppa", "knee_medial_offset", "foot_rotation"]
 TRIAL_LEVEL = ["trunk_flexion", "kasr", "stance_width", "trunk_lean"]
 STAGES = ("events", "landing_inclusion_per_view", "landing_inclusion_spec", "kinematics")
+PER_CAMERA = HERE.parent / "2026-10-18-per-camera-offsets"  # D-025
+SYNC_NO_OVERLAP = "SYNC_NO_OVERLAP"  # D-023 c 6 gap code
 
 
 # ---------------------------------------------------------------- loading
@@ -85,12 +89,49 @@ def per_view(subject, trial, cam, role, near_side, fps):
     return filt, gaps, gaps_spec
 
 
+def shift_lateral(df: pd.DataFrame, gaps: list, shift: int, frames) -> tuple[pd.DataFrame, list]:
+    """D-025 e (as D-023 c 6): move the lateral table onto the frontal axis. Output row i =
+    lateral row i - shift (NaN where there is none); gaps move by +shift, clipped to the axis,
+    and uncovered head / tail frames become SYNC_NO_OVERLAP gaps."""
+    frames = np.asarray(frames)
+    out = df.set_index("frame").reindex(frames - shift)
+    out.index = frames
+    out = out.reset_index(names="frame")[df.columns]
+    n, lo, hi = len(frames), shift, len(df) - 1 + shift  # covered output rows [lo, hi]
+    moved = [
+        pp.Gap(gp.code, max(gp.start + shift, 0), min(gp.end + shift, n - 1))
+        for gp in gaps
+        if gp.end + shift >= 0 and gp.start + shift <= n - 1
+    ]
+    if lo > 0:
+        moved.append(pp.Gap(SYNC_NO_OVERLAP, 0, min(lo, n) - 1))
+    if hi < n - 1:
+        moved.append(pp.Gap(SYNC_NO_OVERLAP, max(hi + 1, 0), n - 1))
+    return out, sorted(moved, key=lambda gp: gp.start)
+
+
+def _check_shift_lateral() -> None:
+    """Analytic check: known shifts on a 5-frame table."""
+    df = pd.DataFrame({"frame": range(5), "v": [10.0, 11, 12, 13, 14]})
+    out, gaps = shift_lateral(df, [pp.Gap("X", 3, 4)], 2, range(5))
+    assert out.v.tolist()[2:] == [10, 11, 12] and out.v.isna().tolist()[:2] == [True, True]
+    assert gaps == [pp.Gap(SYNC_NO_OVERLAP, 0, 1)], gaps  # X moved to 5-6: off the axis
+    out, gaps = shift_lateral(df, [pp.Gap("X", 0, 0)], -1, range(5))
+    assert out.v.tolist()[:4] == [11, 12, 13, 14] and np.isnan(out.v.iloc[4])
+    assert gaps == [pp.Gap(SYNC_NO_OVERLAP, 4, 4)], gaps  # X moved to -1: off the axis
+    out, gaps = shift_lateral(df, [pp.Gap("X", 1, 2)], 0, range(5))
+    assert out.equals(df) and gaps == [pp.Gap("X", 1, 2)]
+
+
 # ---------------------------------------------------------------- per trial
 
 
-def process_trial(t, clock_offset: float = 0.0) -> dict:
+def process_trial(t, clock_offset: float = 0.0, lateral_shift: int | None = 0) -> dict:
     """clock_offset (D-011, frames): video frame i shows mocap time (i - offset) / fps.
-    0 = the pre-registered, uncorrected analysis."""
+    0 = the pre-registered, uncorrected analysis.
+    lateral_shift (D-025, frames): the lateral camera is moved onto the frontal axis by this
+    many frames first (shift_lateral); None = its clock is unusable, so no two_view and no
+    lateral events. 0 with the pooled offset is the D-011 run."""
     fps, w, h = t.fps, t.width, t.height
     near = src.SIDE_WORD[t.near_side]
     f_pv, f_gaps, f_gaps_spec = per_view(
@@ -100,6 +141,10 @@ def process_trial(t, clock_offset: float = 0.0) -> dict:
         t.subject_id, t.trial_id, t.lateral_cam, "lateral", t.near_side, fps
     )
     frames = f_pv.frame.to_numpy()
+    if lateral_shift:  # 0 is the identity (_check_shift_lateral)
+        l_raw = l_pv
+        l_pv, l_gaps = shift_lateral(l_raw, l_gaps, lateral_shift, frames)
+        l_gaps_spec = shift_lateral(l_raw, l_gaps_spec, lateral_shift, frames)[1]
     root = paths.DATA_ROOT
     trc = oc.read_trc(root / t.trc_path)
     ik, _ = oc.read_mot(root / t.ik_path)
@@ -108,7 +153,8 @@ def process_trial(t, clock_offset: float = 0.0) -> dict:
 
     rows = []
     for foot in SIDES:
-        inputs = [("bp_frontal", f_pv)] + ([("bp_lateral", l_pv)] if foot == near else [])
+        lat = foot == near and lateral_shift is not None
+        inputs = [("bp_frontal", f_pv)] + ([("bp_lateral", l_pv)] if lat else [])
         for source, df in inputs:
             hgt = src.ankle_height_image(df, foot, h)
             heel, toe = src.app_foot_y_px(df, foot, h)
@@ -138,14 +184,15 @@ def process_trial(t, clock_offset: float = 0.0) -> dict:
     ]
 
     angles, errors = {}, []
-    for name, build in (
+    builds = (
         ("two_view", lambda: src.two_view(f_pv, l_pv, t.near_side, w, h, fps)),
         ("single_view", lambda: src.single_view(f_pv, w, h, fps)),
         (
             "reference",
             lambda: src.reference(trc, ik, facing, frames, fps, (frames - clock_offset) / fps),
         ),
-    ):
+    )
+    for name, build in builds[lateral_shift is None :]:  # no two_view without a lateral clock
         try:
             angles[name] = build()
         except DegenerateGeometryError as err:
@@ -470,14 +517,45 @@ def summarise_angles(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
 
 def main() -> None:
     global OUT
-    synced = "--synced" in sys.argv
+    per_camera = "--per-camera" in sys.argv  # D-025
+    control = "--control-pooled" in sys.argv  # D-025 control: must reproduce synced/
+    synced = "--synced" in sys.argv or per_camera
     trials = trials_table()
     assert len(trials) == 54, len(trials)
     fps = float(trials.fps.iloc[0])
     assert (trials.fps == fps).all()
     results, all_events, obl, excl = {}, [], [], []
     offsets, status = {}, {}
-    if synced:
+    lat_shift, lat_status, agrees = {}, {}, set()
+    if per_camera:
+        _check_shift_lateral()
+        OUT = PER_CAMERA / ("control_pooled" if control else "synced_per_camera")
+        pc = pd.read_csv(PER_CAMERA / "per_camera_offsets.csv")
+        val = json.loads((PER_CAMERA / "per_camera_validation.json").read_text())["validation"]
+        lateral_ok = val["lateral_vs_ik (independent)"]["pass"]  # D-025 d: else no two_view
+        if control:  # pooled D-011 offset on both cameras, no lateral shift
+            pooled = pd.read_csv(HERE / "clock_offsets.csv")
+            pc = pc.drop(columns=["status_pooled"]).merge(pooled, on=["subject", "trial"])
+            pc["L_f"], pc["d_round"] = pc.offset_frames, 0
+            pc["status_f"] = pc["status_l"] = pc.status
+            lateral_ok = True
+        for r in pc.itertuples():
+            k = (r.subject, r.trial)
+            for cam, st, iqr in (("frontal", r.status_f, r.iqr_f), ("lateral", r.status_l, r.iqr_l)):
+                if st == "OFFSET_UNRESOLVED":
+                    excl.append((r.subject, r.trial, cam, "clock_offset_per_camera", st,
+                                 f"IQR of the {cam} camera's track lags {iqr:.2f} frames"))  # fmt: skip
+            if r.status_f == "OFFSET_UNRESOLVED":
+                continue
+            offsets[k], status[k] = float(r.L_f), r.status_f
+            if lateral_ok and r.status_l != "OFFSET_UNRESOLVED":
+                lat_shift[k], lat_status[k] = int(r.d_round), r.status_l
+            if not control and r.frontal_check_agrees:
+                agrees.add(k)
+        trials = trials[
+            [(s, t) in offsets for s, t in zip(trials.subject_id, trials.trial_id, strict=True)]
+        ]
+    elif synced:
         # D-011: apply only if the pre-registered validation gate passed.
         gate = json.loads((HERE / "clock_offset_validation.json").read_text())
         if not gate["gate_pass"]:
@@ -504,7 +582,8 @@ def main() -> None:
         ]
     (OUT / "plots").mkdir(parents=True, exist_ok=True)
     for t in trials.itertuples():
-        res = process_trial(t, offsets.get((t.subject_id, t.trial_id), 0.0))
+        key = (t.subject_id, t.trial_id)
+        res = process_trial(t, offsets.get(key, 0.0), lat_shift.get(key) if per_camera else 0)
         results[(t.subject_id, t.trial_id)] = res
         all_events += res["events"]
         obl.append(res["obliquity"])
@@ -557,6 +636,12 @@ def main() -> None:
     angles["offset_status"] = [
         status.get((s, t), "") for s, t in zip(angles.subject, angles.trial, strict=True)
     ]
+    if per_camera:  # a two_view row is RESOLVED only if both cameras are
+        tv = angles.config == "two_view"
+        angles.loc[tv, "offset_status"] = [
+            st if st != "RESOLVED" else lat_status.get((s, t), "")
+            for s, t, st in zip(angles.subject[tv], angles.trial[tv], angles.offset_status[tv], strict=True)
+        ]
     angles.round(3).to_csv(OUT / "angles_at_events.csv", index=False)
     for r in incl_df[(incl_df.phase == "deployment") & ~incl_df.included].itertuples():
         excl.append(
@@ -604,12 +689,16 @@ def main() -> None:
 
     path = paths.MANIFESTS / "exclusions.csv"
     old = pd.read_csv(path, dtype=str).fillna("")
-    if synced:  # the uncorrected run owns the other stages; this run only adds clock_offset
+    if per_camera:  # D-025 owns only its own stage; D-011's clock_offset rows stay
+        excl = [e for e in excl if e[3] == "clock_offset_per_camera"]
+        old = old[old.stage != "clock_offset_per_camera"]
+    elif synced:  # the uncorrected run owns the other stages; this run only adds clock_offset
         excl = [e for e in excl if e[3] == "clock_offset"]
         old = old[old.stage != "clock_offset"]
     else:
         old = old[~old.stage.isin(STAGES)]
-    pd.concat([old, pd.DataFrame(excl, columns=old.columns)]).to_csv(path, index=False)
+    if not control:
+        pd.concat([old, pd.DataFrame(excl, columns=old.columns)]).to_csv(path, index=False)
 
     # G0 rows
     def pick(config, measure, point, subset="all"):
@@ -684,6 +773,27 @@ def main() -> None:
                 for c in ("two_view", "single_view")
             },
         }
+        if per_camera and not control:
+            # D-025 e: row 2 again, only on trials whose frontal offset agrees with
+            # lag_vs_ik + sync lag(k = 0). Partly derived from the sync, not independent.
+            keep = [(s, t) in agrees for s, t in zip(res_ev.subject, res_ev.trial, strict=True)]
+            _, ev_chk, winner_chk = event_tables(
+                res_ev[keep]
+                .drop(columns=["error_ms", "offset_frames", "frame_corrected", "error_corrected_ms"])
+                .reset_index(drop=True),
+                fps,
+            )
+            ev_chk.round(2).to_csv(OUT / "event_summary_frontal_check.csv", index=False)
+            sel = ev_chk[(ev_chk.source == "bp_frontal") & (ev_chk.correction == "loso_corrected")
+                         & (ev_chk.variant == "all")].set_index("candidate")  # fmt: skip
+            g0["row2_with_frontal_check"] = {
+                "label": "partly derived from the sync, not independent",
+                "n_trials": len(agrees & set(offsets)),
+                "winner": winner_chk,
+                "pct_within_2": {c: float(sel.pct_within_2[c]) for c in sel.index},
+            }
+            g0["n_trials_two_view"] = len(lat_shift)
+            g0["status_counts_lateral"] = pd.Series(lat_status).value_counts().to_dict()
         g0["n_trials_synced"] = len(trials)
         g0["status_counts"] = pd.Series(status).value_counts().to_dict()
     summary = {
