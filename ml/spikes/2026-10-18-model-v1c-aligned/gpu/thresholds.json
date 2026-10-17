@@ -1,0 +1,22 @@
+{
+ "rows_cpu_included": 48,
+ "rows_intersection": 46,
+ "subjects_intersection": 9,
+ "differ": [
+  {
+   "trial": "subject11_DJ5",
+   "cpu": "included, lag -1",
+   "gpu": "sync unresolved: SYNC_LAGS_DISAGREE"
+  },
+  {
+   "trial": "subject9_DJ1",
+   "cpu": "included, lag -8",
+   "gpu": "sync unresolved: SYNC_TOO_FEW_TRACKS"
+  }
+ ],
+ "cpu_reference_d_mae_mean": 1.0463787501272948,
+ "cpu_reference_d_mae_sd": 0.0515286759282074,
+ "cpu_reference_d_beats_a0_wins": 20,
+ "mae_max": 1.1,
+ "min_wins": 15
+}
