@@ -17,8 +17,7 @@ __pycache__/
 *.avi
 *.webm
 
-# Model binaries. When the app bundles its ONNX model (M5), add a negation for
-# that one asset path here.
+# Model binaries. The shipped classifier is text in shared/ (D-022), not here.
 *.onnx
 models/*
 !models/MODELS.md
