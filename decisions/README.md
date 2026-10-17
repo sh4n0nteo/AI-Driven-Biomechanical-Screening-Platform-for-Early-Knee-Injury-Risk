@@ -50,6 +50,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-020](D-020-model-v1b-browser-landmarks.md) | Model v1b: the frozen v1 protocol on browser-CPU landmarks | ACCEPTED (owner decision 2026-10-15; SV sign-off pending) |
 | [D-021](D-021-real-pipeline-ports-python.md) | The real pipeline ports the Python training path; app/lib/domain stays mock-only until the swap | PROPOSED |
 | [D-022](D-022-shipped-model-artefact.md) | Shipped model artefact: final fit of v1b D, exported as XGBoost JSON, evaluated in Dart | PROPOSED |
+| [D-023](D-023-two-view-capture-sync.md) | Two-view capture contract: side-camera side, frame-rate rule, and clip synchronisation | PROPOSED |
 
 ## T14 thesis-revision list
 
@@ -70,3 +71,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-019](D-019-browser-pose-runtime.md) | Ch3 §3.4.1, Ch3 Stage A, Ch4/Ch5 | rVFC + container frame list; CPU default; tasks-vision 1.1.0; Python resize gap | |
 | [D-020](D-020-model-v1b-browser-landmarks.md) | Ch3 data, Ch3 §3.2.1, Ch3 model, Ch4 | Browser-CPU landmarks for training; CPU-only pose deviates from CP1 §3.2.1; v1 vs v1b and cost of mismatch | |
 | [D-022](D-022-shipped-model-artefact.md) | Ch3 §3.2.1 (inference layer), M5/M6, Ch3 verification | No ONNX: booster JSON evaluated + TreeSHAP in Dart; final fit on all v1b rows, CV numbers stand; OpenCap redistribution terms open | |
+| [D-023](D-023-two-view-capture-sync.md) | Ch3 capture protocol, Ch3 §3.4, Ch4, Ch5 limitations | Side asked, fps and orientation must match (no resampling), vertical-track cross-correlation sync, unresolved = unable to assess; OpenCap shift test | |
