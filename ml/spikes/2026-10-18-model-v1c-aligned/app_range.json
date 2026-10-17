@@ -1,0 +1,30 @@
+{
+ "cpu_full_set": {
+  "limits": [
+   -2.76,
+   2.11
+  ],
+  "below_if_estimate_lt": 2.24,
+  "above_if_estimate_ge": 7.11,
+  "n": 960,
+  "min": 1.4228662252426147,
+  "max": 4.835443496704102,
+  "below": 263,
+  "above": 0,
+  "inconclusive": 697
+ },
+ "gpu_rows": {
+  "limits": [
+   -2.95,
+   2.29
+  ],
+  "below_if_estimate_lt": 2.05,
+  "above_if_estimate_ge": 7.29,
+  "n": 920,
+  "min": 1.4411247968673706,
+  "max": 4.815948009490967,
+  "below": 121,
+  "above": 0,
+  "inconclusive": 799
+ }
+}

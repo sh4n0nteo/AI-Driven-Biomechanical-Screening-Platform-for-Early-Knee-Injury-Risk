@@ -593,3 +593,41 @@ subject11,DJ1,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 10.80 frames
 subject11,DJAsym3,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.79 frames
 subject11,DJAsym4,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 9.58 frames
 subject11,DJAsym5,,clock_offset,OFFSET_UNRESOLVED,IQR of track lags 2.67 frames
+subject2,DJ2,two_view,features_v1c,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject2,DJ2,two_view_vs_near_leg_mocap,features_v1c,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject2,DJAsym1,two_view,features_v1c,LANDING_GAP_GT_3,"window (91, 115)"
+subject2,DJAsym1,two_view_vs_near_leg_mocap,features_v1c,LANDING_GAP_GT_3,"window (91, 115)"
+subject2,DJAsym4,two_view,features_v1c,LANDING_GAP_GT_3,"window (71, 93)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1c,LANDING_GAP_GT_3,"window (71, 93)"
+subject2,DJAsym5,two_view,features_v1c,LANDING_GAP_GT_3,"window (69, 88)"
+subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1c,LANDING_GAP_GT_3,"window (69, 88)"
+subject8,DJAsym2,two_view,features_v1c,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym2,two_view_vs_near_leg_mocap,features_v1c,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym3,two_view,features_v1c,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym3,two_view_vs_near_leg_mocap,features_v1c,SYNC_LAGS_DISAGREE,sync k = 0
+subject2,DJ2,two_view,features_v1c_python,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject2,DJ2,two_view_vs_near_leg_mocap,features_v1c_python,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject2,DJ3,two_view,features_v1c_python,LANDING_GAP_GT_3,"window (85, 105)"
+subject2,DJ3,two_view_vs_near_leg_mocap,features_v1c_python,LANDING_GAP_GT_3,"window (85, 105)"
+subject2,DJAsym4,two_view,features_v1c_python,LANDING_GAP_GT_3,"window (72, 93)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1c_python,LANDING_GAP_GT_3,"window (72, 93)"
+subject2,DJAsym5,two_view,features_v1c_python,SYNC_LAGS_DISAGREE,sync k = 0
+subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1c_python,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym3,two_view,features_v1c_python,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym3,two_view_vs_near_leg_mocap,features_v1c_python,SYNC_LAGS_DISAGREE,sync k = 0
+subject11,DJ5,two_view,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject11,DJ5,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject2,DJ2,two_view,features_v1c_gpu,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject2,DJ2,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject2,DJ3,two_view,features_v1c_gpu,LANDING_GAP_GT_3,"window (85, 106)"
+subject2,DJ3,two_view_vs_near_leg_mocap,features_v1c_gpu,LANDING_GAP_GT_3,"window (85, 106)"
+subject2,DJAsym4,two_view,features_v1c_gpu,LANDING_GAP_GT_3,"window (71, 92)"
+subject2,DJAsym4,two_view_vs_near_leg_mocap,features_v1c_gpu,LANDING_GAP_GT_3,"window (71, 92)"
+subject2,DJAsym5,two_view,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject2,DJAsym5,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym2,two_view,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym2,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym3,two_view,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject8,DJAsym3,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
+subject9,DJ1,two_view,features_v1c_gpu,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject9,DJ1,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_TOO_FEW_TRACKS,sync k = 0

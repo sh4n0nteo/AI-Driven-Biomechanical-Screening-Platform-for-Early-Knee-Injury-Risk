@@ -74,5 +74,7 @@ def test_alignment_off_and_lag_zero_give_v1b_byte_for_byte(bf, tmp_path, monkeyp
     _, shifted = run({k: (7, None) for k in keys})
     v1b = pd.read_parquet(bf.output_path("two_view", "browser_cpu"))
     assert not shifted["two_view"].equals(v1b)
-    assert shifted["single_view"].equals(pd.read_parquet(bf.output_path("single_view", "browser_cpu")))
+    assert shifted["single_view"].equals(
+        pd.read_parquet(bf.output_path("single_view", "browser_cpu"))
+    )
     assert paths.PROCESSED.exists()

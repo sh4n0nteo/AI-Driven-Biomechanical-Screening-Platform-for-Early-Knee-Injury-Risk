@@ -1,0 +1,11 @@
+pair,mean_abs_interaction,sd,top5_share,stable,rethreshold
+hip_flex_kfmax x knee_medial_offset_ic_asym,0.017201912138019297,0.006120334079953924,0.75,True,False
+knee_medial_offset_max_worse x trunk_lateral_ic,0.011731911425401146,0.01110752922240684,0.4,False,False
+hip_flex_kfmax x foot_angle_ic,0.011686555136111564,0.0034744869487952795,0.4,False,False
+hip_flex_kfmax x knee_medial_offset_change,0.01064072730902505,0.0070091610164455765,0.4,False,False
+hip_flex_kfmax x trunk_lateral_ic,0.010593048237691012,0.004414596680200765,0.25,False,False
+trunk_lateral_ic x contact_offset_ms,0.010586789840696538,0.005339244570668923,0.45,False,False
+hip_flex_kfmax x foot_prog_max_worse,0.008849968660554926,0.004577661306839762,0.3,False,False
+knee_medial_offset_ic_worse x trunk_lateral_ic,0.008370330584390708,0.0040432424308591945,0.1,False,False
+knee_flex_disp x hip_flex_kfmax,0.00827888432928982,0.004062428234559795,0.1,False,False
+hip_flex_kfmax x kasr_ic,0.008203494985597594,0.0038531303079327238,0.2,False,False

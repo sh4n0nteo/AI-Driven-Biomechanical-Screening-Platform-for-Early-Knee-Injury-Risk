@@ -1,0 +1,61 @@
+{
+ "rows_included_v1b": 50,
+ "rows_included_v1c": 49,
+ "rows_per_subject_v1c": {
+  "subject10": 6,
+  "subject11": 6,
+  "subject2": 2,
+  "subject3": 6,
+  "subject4": 6,
+  "subject5": 6,
+  "subject7": 6,
+  "subject8": 5,
+  "subject9": 6
+ },
+ "subjects_v1c": 9,
+ "inclusion_changes": [
+  {
+   "trial": "subject2_DJ2",
+   "v1b_included": true,
+   "v1b_reason": NaN,
+   "v1c_included": null,
+   "v1c_reason": "SYNC_TOO_FEW_TRACKS"
+  },
+  {
+   "trial": "subject2_DJAsym1",
+   "v1b_included": false,
+   "v1b_reason": "LANDING_GAP_GT_3",
+   "v1c_included": true,
+   "v1c_reason": NaN
+  },
+  {
+   "trial": "subject2_DJAsym5",
+   "v1b_included": false,
+   "v1b_reason": "LANDING_GAP_GT_3",
+   "v1c_included": null,
+   "v1c_reason": "SYNC_LAGS_DISAGREE"
+  },
+  {
+   "trial": "subject8_DJAsym3",
+   "v1b_included": true,
+   "v1b_reason": NaN,
+   "v1c_included": null,
+   "v1c_reason": "SYNC_LAGS_DISAGREE"
+  }
+ ],
+ "positives_ge5_v1b": [
+  "subject5_DJ1",
+  "subject5_DJ2",
+  "subject5_DJ3",
+  "subject8_DJAsym3",
+  "subject9_DJAsym1"
+ ],
+ "positives_ge5_v1c": [
+  "subject5_DJ1",
+  "subject5_DJ2",
+  "subject5_DJ3",
+  "subject9_DJAsym1"
+ ],
+ "rows_compared": 48,
+ "columns_changed": 29
+}

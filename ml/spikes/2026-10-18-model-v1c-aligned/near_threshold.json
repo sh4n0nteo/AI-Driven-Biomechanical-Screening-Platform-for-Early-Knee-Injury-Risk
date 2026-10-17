@@ -1,0 +1,272 @@
+{
+  "browser_gpu/two_view": {
+    "rows": 48,
+    "two_view_included_rows": 46,
+    "rows_with": {
+      "exact": {
+        "integer": 16,
+        "continuous": 33,
+        "any": 36
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      },
+      "abs1e6": {
+        "integer": 16,
+        "continuous": 26,
+        "any": 33
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 14,
+        "any": 14
+      }
+    },
+    "values": {
+      "exact": {
+        "integer": 18,
+        "continuous": 48
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0
+      },
+      "abs1e6": {
+        "integer": 18,
+        "continuous": 31
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 14
+      }
+    },
+    "leaf_changes_without_cast": 11
+  },
+  "browser_gpu/single_view": {
+    "rows": 54,
+    "two_view_included_rows": 0,
+    "rows_with": {
+      "exact": {
+        "integer": 16,
+        "continuous": 23,
+        "any": 33
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      },
+      "abs1e6": {
+        "integer": 16,
+        "continuous": 23,
+        "any": 33
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      }
+    },
+    "values": {
+      "exact": {
+        "integer": 16,
+        "continuous": 23
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0
+      },
+      "abs1e6": {
+        "integer": 16,
+        "continuous": 23
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 0
+      }
+    },
+    "leaf_changes_without_cast": 0
+  },
+  "browser_cpu/two_view": {
+    "rows": 51,
+    "two_view_included_rows": 48,
+    "rows_with": {
+      "exact": {
+        "integer": 20,
+        "continuous": 48,
+        "any": 50
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      },
+      "abs1e6": {
+        "integer": 20,
+        "continuous": 47,
+        "any": 50
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 44,
+        "any": 44
+      }
+    },
+    "values": {
+      "exact": {
+        "integer": 22,
+        "continuous": 250
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0
+      },
+      "abs1e6": {
+        "integer": 22,
+        "continuous": 200
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 110
+      }
+    },
+    "leaf_changes_without_cast": 41
+  },
+  "browser_cpu/single_view": {
+    "rows": 54,
+    "two_view_included_rows": 0,
+    "rows_with": {
+      "exact": {
+        "integer": 18,
+        "continuous": 43,
+        "any": 48
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      },
+      "abs1e6": {
+        "integer": 18,
+        "continuous": 42,
+        "any": 47
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 26,
+        "any": 26
+      }
+    },
+    "values": {
+      "exact": {
+        "integer": 18,
+        "continuous": 98
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0
+      },
+      "abs1e6": {
+        "integer": 18,
+        "continuous": 93
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 38
+      }
+    },
+    "leaf_changes_without_cast": 21
+  },
+  "python/two_view": {
+    "rows": 51,
+    "two_view_included_rows": 49,
+    "rows_with": {
+      "exact": {
+        "integer": 23,
+        "continuous": 37,
+        "any": 42
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      },
+      "abs1e6": {
+        "integer": 23,
+        "continuous": 29,
+        "any": 38
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 11,
+        "any": 11
+      }
+    },
+    "values": {
+      "exact": {
+        "integer": 23,
+        "continuous": 48
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0
+      },
+      "abs1e6": {
+        "integer": 23,
+        "continuous": 34
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 11
+      }
+    },
+    "leaf_changes_without_cast": 8
+  },
+  "python/single_view": {
+    "rows": 54,
+    "two_view_included_rows": 0,
+    "rows_with": {
+      "exact": {
+        "integer": 18,
+        "continuous": 24,
+        "any": 35
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      },
+      "abs1e6": {
+        "integer": 18,
+        "continuous": 24,
+        "any": 35
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 0,
+        "any": 0
+      }
+    },
+    "values": {
+      "exact": {
+        "integer": 18,
+        "continuous": 24
+      },
+      "ulp1": {
+        "integer": 0,
+        "continuous": 0
+      },
+      "abs1e6": {
+        "integer": 18,
+        "continuous": 24
+      },
+      "disagree": {
+        "integer": 0,
+        "continuous": 0
+      }
+    },
+    "leaf_changes_without_cast": 0
+  }
+}
