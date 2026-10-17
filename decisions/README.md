@@ -51,6 +51,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-021](D-021-real-pipeline-ports-python.md) | The real pipeline ports the Python training path; app/lib/domain stays mock-only until the swap | PROPOSED |
 | [D-022](D-022-shipped-model-artefact.md) | Shipped model artefact: final fit of v1b D, exported as XGBoost JSON, evaluated in Dart | PROPOSED |
 | [D-023](D-023-two-view-capture-sync.md) | Two-view capture contract: side-camera side, frame-rate rule, and clip synchronisation | PROPOSED |
+| [D-024](D-024-opencap-inter-camera-offset.md) | OpenCap's two cameras are not on one frame axis: what follows | PROPOSED (written after the D-023 results) |
 
 ## T14 thesis-revision list
 
@@ -72,3 +73,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-020](D-020-model-v1b-browser-landmarks.md) | Ch3 data, Ch3 §3.2.1, Ch3 model, Ch4 | Browser-CPU landmarks for training; CPU-only pose deviates from CP1 §3.2.1; v1 vs v1b and cost of mismatch | |
 | [D-022](D-022-shipped-model-artefact.md) | Ch3 §3.2.1 (inference layer), M5/M6, Ch3 verification | No ONNX: booster JSON evaluated + TreeSHAP in Dart; final fit on all v1b rows, CV numbers stand; OpenCap redistribution terms open | |
 | [D-023](D-023-two-view-capture-sync.md) | Ch3 capture protocol, Ch3 §3.4, Ch4, Ch5 limitations | Side asked, fps and orientation must match (no resampling), vertical-track cross-correlation sync, unresolved = unable to assess; OpenCap shift test | |
+| [D-024](D-024-opencap-inter-camera-offset.md) | Ch3 dataset (synchronisation), Ch4, Ch5 limitations | Cameras offset per trial by up to ±10 frames; two_view training rows misaligned in 36 / 48 resolvable trials; D-011 per camera | |
