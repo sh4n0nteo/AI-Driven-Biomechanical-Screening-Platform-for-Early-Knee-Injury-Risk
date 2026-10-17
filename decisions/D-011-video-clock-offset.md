@@ -70,3 +70,6 @@ mocap use a per-trial offset; trials excluded as `OFFSET_UNRESOLVED`); Ch4 resul
 
 ## SV sign-off date
 (pending)
+
+## Later
+- 2026-10-18: offsets per camera instead of pooled, proposed in [D-025](D-025-per-camera-clock-offsets.md). Nothing above changes.
