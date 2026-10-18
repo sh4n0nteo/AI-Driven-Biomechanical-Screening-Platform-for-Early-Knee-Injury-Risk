@@ -2,7 +2,8 @@
 
     cd ml && .venv/bin/python spikes/2026-10-17-model-export/export.py
 
-Writes shared/model_v1b_d.json and shared/model_v1b_d.json.sha256, then prints the
+Writes model_v1b_d.json and its .sha256 into this folder (they were in shared/ until v1c
+replaced them, D-026 d), then prints the
 models/MODELS.md row. Computes no metric: the fit has seen every row it could be scored on;
 its performance is the cross-validated estimate in the v1b READMEs.
 """
@@ -15,6 +16,8 @@ from aclscreen import paths
 from aclscreen.features import matrix as fm
 from aclscreen.model import export
 
+HERE = paths.REPO_ROOT / "ml" / "spikes" / "2026-10-17-model-export"
+MODEL = HERE / "model_v1b_d.json"
 SOURCE = "browser_cpu"  # v1b's training source (D-020); GPU is the default delegate, not retrained
 MATRIX = "features_v1b_two_view.parquet"
 DICTIONARY = paths.REPO_ROOT / "ml" / "spikes" / "2026-10-15-model-v1" / "feature_dictionary.csv"
@@ -28,14 +31,15 @@ def main() -> None:
     if sorted(df.columns) != sorted([*fm.FEATURES, *export.NON_INPUTS]):
         raise AssertionError(f"unexpected columns in {MATRIX}: {list(df.columns)}")
     booster = export.final_fit(df, SOURCE)
-    sha = export.save(booster)
-    doc = export.load_json()
+    booster.set_attr(model_version="model-v1b-d")  # export.VERSION is the shipped v1c now
+    sha = export.save(booster, MODEL)
+    doc = export.load_json(MODEL)
     export.check_feature_names(doc, DICTIONARY)
     n = booster.attr("n_training_rows")
-    size = export.MODEL_PATH.stat().st_size
+    size = MODEL.stat().st_size
     print(f"rows in matrix {len(df)}, included (trained on) {n}")
     print(
-        f"| `shared/{export.MODEL_PATH.name}` | app/lib/pipeline/model/ (Dart evaluator + "
+        f"| `shared/{MODEL.name}` | app/lib/pipeline/model/ (Dart evaluator + "
         f"TreeSHAP, D-022) | fitted here: `ml/spikes/2026-10-17-model-export/export.py`, xgboost "
         f"{xgb.__version__}, {n} {SOURCE} two_view rows | `{sha}` | {size:,} B | 2026-10-17 |"
     )

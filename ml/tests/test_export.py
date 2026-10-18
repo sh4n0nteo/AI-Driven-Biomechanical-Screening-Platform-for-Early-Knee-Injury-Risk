@@ -134,7 +134,7 @@ def test_reference_outputs(tmp_path):
 
 
 def test_shipped_artefact():
-    """shared/model_v1b_d.json: hash file, MODELS.md, dictionary order, metadata, xgboost."""
+    """shared/model_v1c_d.json (D-026 d): hash file, MODELS.md, dictionary order, metadata, xgboost."""
     digest = hashlib.sha256(export.MODEL_PATH.read_bytes()).hexdigest()
     assert export.SHA_PATH.read_text() == f"{digest}  {export.MODEL_PATH.name}\n"
     assert digest in (REPO_ROOT / "models" / "MODELS.md").read_text()
@@ -143,6 +143,6 @@ def test_shipped_artefact():
     assert doc["version"] == [int(v) for v in xgb.__version__.split(".")[:3]]
     assert doc["learner"]["attributes"] == {
         "model_version": export.VERSION,
-        "n_training_rows": "51",
-        "training_source": "browser_cpu",
+        "n_training_rows": "48",
+        "training_source": "browser_cpu_aligned",
     }

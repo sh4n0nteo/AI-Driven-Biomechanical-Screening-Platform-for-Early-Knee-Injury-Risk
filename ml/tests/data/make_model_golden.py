@@ -6,7 +6,7 @@
 Direction: xgboost is the oracle; Dart must reproduce it (app/test/pipeline/model/).
 
 Files:
-- shipped.json.gz    shared/model_v1b_d.json (read by the Dart test from shared/) on synthetic
+- shipped.json.gz    shared/model_v1c_d.json (read by the Dart test from shared/) on synthetic
                      rows: all NaN; for 8 root splits, the feature exactly ON the threshold,
                      +-1 float32 ulp, and the doubles +-0.25 / +-0.49 ulp away that ROUND ONTO
                      it in float32 (the trap: a double compared with the float32 threshold goes
@@ -47,7 +47,7 @@ ML = Path(__file__).resolve().parents[2]
 REPO = ML.parent
 OUT = ML / "tests" / "data" / "model_golden"
 DEPENDS = [
-    "shared/model_v1b_d.json",
+    "shared/model_v1c_d.json",
     "shared/pipeline_config.json",
     "shared/less_rules.json",
     "ml/src/aclscreen/config.py",
@@ -277,7 +277,7 @@ def main() -> None:
         "shipped",
         {
             "sha256": hashes,
-            "model": "shared/model_v1b_d.json",
+            "model": "shared/model_v1c_d.json",
             "clip": list(cv.CLIP),
             "cases": cases(shipped, rows),
         },

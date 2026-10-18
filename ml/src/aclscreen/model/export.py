@@ -28,8 +28,9 @@ from aclscreen.features import matrix as fm
 from aclscreen.model import ladder
 from aclscreen.paths import REPO_ROOT
 
-NAME = "model_v1b_d"
-VERSION = "model-v1b-d"
+# The shipped model (D-026 d: v1c replaced v1b; v1b is kept in ml/spikes/2026-10-17-model-export/).
+NAME = "model_v1c_d"
+VERSION = "model-v1c-d"
 MODEL_PATH = REPO_ROOT / "shared" / f"{NAME}.json"
 SHA_PATH = REPO_ROOT / "shared" / f"{NAME}.json.sha256"
 DEPTH = 2  # model D (D-017, primary)

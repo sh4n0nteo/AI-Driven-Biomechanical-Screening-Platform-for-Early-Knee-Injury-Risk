@@ -14,8 +14,8 @@ import '../golden_io.dart';
 const modelGoldenDir = '../ml/tests/data/model_golden';
 
 Booster loadShipped() => Booster.fromJson(
-  readJson('../shared/model_v1b_d.json'),
-  sha256Line: File('../shared/model_v1b_d.json.sha256').readAsStringSync(),
+  readJson('../shared/model_v1c_d.json'),
+  sha256Line: File('../shared/model_v1c_d.json.sha256').readAsStringSync(),
   less: loadLessConfig(),
 );
 

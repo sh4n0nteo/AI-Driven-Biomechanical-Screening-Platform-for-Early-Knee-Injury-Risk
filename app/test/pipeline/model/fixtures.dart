@@ -2,7 +2,7 @@ import 'package:acl_screening/pipeline/config.dart';
 import 'package:acl_screening/pipeline/features/matrix.dart';
 
 /// Hand-written booster files in xgboost 3.2.0's JSON layout (the shape of
-/// shared/model_v1b_d.json), for analytic tests and timing. No dart:io, so
+/// shared/model_v1c_d.json), for analytic tests and timing. No dart:io, so
 /// the timing test also runs in Chrome.
 
 Map<String, Object?> treeJson(
