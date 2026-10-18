@@ -13,12 +13,15 @@ Padua et al., 2015). It is not a rater-scored LESS and it is not a statement
 about injury. It is a screening aid, not a clinical assessment, and every
 result screen and report page says so.
 
-**Status:** the interface is complete and runs on a **mock pipeline** behind the
-real interfaces. Landmarks are synthetic and the model is a hand-weighted
-linear stand-in (in score space), so every estimate is demo data; the ranges
-and evaluation numbers are model v1b's real ones (`shared/model_v1_eval.json`, D-020); a persistent "Demo data" pill
-says so in the top bar. Swapping in the real pipeline is one line (see
-[Swapping the mock for the real pipeline](#swapping-the-mock-for-the-real-pipeline)).
+**Status:** uploads run the **real, fully client-side pipeline** (D-027): browser
+pose (MediaPipe PoseLandmarker in a Web Worker, GPU with a CPU fallback) → per-view
+gate, gap fill and filter → two-view clip sync (D-023) → the Dart port of the Python
+training path (events, angles, checklist, inclusion, feature row; D-021) → **model v1c**
+(XGBoost depth 2, evaluated with TreeSHAP in Dart; D-022, D-026) → the D-018 range. The
+built-in demo trials A–E stay on a **mock pipeline** (synthetic landmarks, a linear
+stand-in model) as the viva fallback, and a "Demo data" pill marks every demo run and
+result. The evaluation numbers shown are model v1c's (`shared/model_v1_eval.json`). See
+[The real pipeline](#the-real-pipeline).
 
 ---
 
@@ -27,12 +30,12 @@ says so in the top bar. Swapping in the real pipeline is one line (see
 1. [Run it](#run-it)
 2. [Verify it](#verify-it)
 3. [Tour](#tour)
-4. [Swapping the mock for the real pipeline](#swapping-the-mock-for-the-real-pipeline)
+4. [The real pipeline](#the-real-pipeline)
 5. [The LESS rule file](#the-less-rule-file)
 6. [How the hard rules are enforced](#how-the-hard-rules-are-enforced)
 7. [Project layout](#project-layout)
 8. [Design decisions](#design-decisions)
-9. [What is stubbed](#what-is-stubbed)
+9. [What is still simulated](#what-is-still-simulated)
 10. [What the real integration will change](#what-the-real-integration-will-change)
 
 ---
@@ -52,8 +55,8 @@ Open `/#/design-system` for the component gallery (every component in every
 state, light and dark).
 
 > **Windows:** `app/assets/shared` is a symlink to `../../shared` (the LESS
-> rule file shared with the Python pipeline, and the model v1b evaluation
-> numbers). Clone with
+> rule file shared with the Python pipeline, the shipped model v1c and its
+> evaluation numbers). Clone with
 > `git clone -c core.symlinks=true …` or the asset will be missing and the app
 > will refuse to start.
 
@@ -79,12 +82,14 @@ Built-in synthetic trials on the New screening page:
 | D · Below the cut-off | Soft, well-flexed landing with slight knee valgus | Two-view | Estimate 1.8, range 0.0 to 4.3: **below the cut-off**; video checklist 3 errors |
 | E · No landing | Squat on the floor, no drop from the box | Two-view | **Unable to assess** (failure screen) |
 
-No demo trial is above the cut-off: with model v1b's GPU limits that needs an
-estimate of at least 7.4, and model v1b never estimated 5 or more.
+No demo trial is above the cut-off: with model v1c's GPU limits that needs an
+estimate of at least 7.3, and model v1c never estimated 5 or more. The demo trials'
+estimates come from the mock model; their ranges use v1c's real limits.
 
-Uploads and webcam recordings are validated for real (type, length,
-resolution, frame rate), then a synthetic movement is analysed in their place
-(two-view replays A's movement, single-view B's).
+Uploads (MP4 or MOV, H.264 or VP9) run the real pipeline. Two-view gives the estimate,
+its range and the checklist; single view gives the checklist only. Webcam recording is
+off (D-027 2): browsers record WebM or a fragmented, variable-frame-rate MP4, which the
+frame-exact decoder refuses, so the tab says so and offers upload instead.
 
 ### Keyboard
 
@@ -124,57 +129,45 @@ browser's own Performance API.
 | Screen | What it does |
 |---|---|
 | **Home** | Start, privacy statement, this session's latest trials |
-| **New screening** | Capture setup (two-view or single-view, with placement diagrams), upload slots with validation, webcam recording, pre-flight checklist, demo trials |
+| **New screening** | Capture setup (two-view or single-view, with placement diagrams, the side camera's side), upload slots with validation, pre-flight checklist, demo trials (webcam recording is off, D-027) |
 | **Processing** | Live stage stepper driven by the pipeline's event stream, cancel, skeleton preview |
 | **Results** | Estimated mocap-rule LESS score on a 0–19 scale with its range, the cut-off and the state; synced skeleton player and event timeline; "What moved the estimate" (signed attributions in score points); the 17-item video checklist with its measured bias (tap to jump to the scored frame); knee and FPPA curves; quality and provenance |
 | **Failure screens** | Replace the score card when a trial cannot be assessed: which joints failed and when (also hatched on the timeline), or what was checked for a landing; three re-record tips; Try again / Use a demo trial |
 | **Report** | A4 preview, Print, Download PDF; built in the browser |
 | **Session** | Every trial in this tab with its state and estimate (range), counts per state, Clear session |
-| **Methodology** | What the screen does and does not do, the pipeline, "How well this works (model v1b)" (error of A0 / A / A′ / D, the range, what the numbers cannot show), every LESS rule with its status and source, limitations, data and versions |
+| **Methodology** | What the screen does and does not do, the pipeline, "How well this works (model v1c)" (error of A0 / A / A′ / D, the range, what the numbers cannot show), every LESS rule with its status and source, limitations, data and versions |
 | **Runtime details** | Pipeline and versions, per-stage latency of the last run, requests to other origins, heap, CPU threads |
 
 ---
 
-## Swapping the mock for the real pipeline
+## The real pipeline
 
-**The swap point is `lib/app/providers.dart`, line 12:**
+`lib/app/providers.dart` builds a `CompositeScreeningPipeline`: demo trials go to
+`MockScreeningPipeline` (which throws on anything else), every recording to
+`RealScreeningPipeline` (`lib/pipeline/real_pipeline.dart`). Every screen reads the
+pipeline through `pipelineProvider` and nothing else.
 
-```dart
-final pipelineProvider = Provider<ScreeningPipeline>((ref) => MockScreeningPipeline());
-```
+| Stage | What runs |
+|---|---|
+| validate | `validateInput`: format, length, resolution, frame rate, codec, the side camera's side, matching frame rate and orientation (D-023 b) |
+| pose | `BrowserPoseEstimator` on each clip in turn (WebCodecs + the app's MP4 demuxer, a fresh worker per clip; D-019, D-020). Frames are closed as they are decoded |
+| events | each view gated, gap-filled and filtered on its own clip, then the two-view sync and `alignLateral` (D-023 c) |
+| kinematics | the port's `buildViews`: angles, IC / KFmax, the 17 checklist items, the D-014 §7 inclusion and the model's 46-column row |
+| score | `Booster.evaluate` (model v1c, float32 tree walk) and `scoreEstimateFor` with the limits of the delegate that ran (two-view only) |
+| explain | the TreeSHAP attributions computed with the estimate, labelled by column |
 
-Return the real implementation instead, or override the provider in
-`main.dart`'s `ProviderScope`. Every screen reads the pipeline through this
-provider and nothing else; the "Demo data" pill disappears because it reads
-`isDemo`. `test/app/providers_test.dart` and the widget tests check that a
-single override is enough.
+Every failure keeps its exact reason code. A recording problem (unreadable or
+variable-frame-rate video, a dropped frame, no person, clips that can't be lined up,
+low landmark confidence over the landing, no landing, degenerate geometry) shows the
+failure card with plain-language tips; a fault in the app (pose worker, model file)
+shows the system-error callout. A trial the training path would have excluded is
+"unable to assess", never estimated. The full table is in D-027.
 
-The real pipeline implements `ScreeningPipeline` (`lib/domain/pipeline.dart`):
-
-```dart
-abstract interface class ScreeningPipeline {
-  Stream<PipelineEvent> run(VideoInput input, CaptureConfig config);
-  String get backendName;   // shown in provenance and Runtime details
-  bool get isDemo;          // false for the real pipeline
-  String get modelVersion;  // shown in the footer, report and provenance
-}
-```
-
-`run` emits, in order, for each of the six stages (validate, pose, events,
-kinematics, score, explain): `StageStarted`, any number of `StageProgress`
-(0..1), `StageCompleted(ms)`. It ends with `PipelineCompleted(result)` or
-`PipelineFailed(stage, result?, error?)`. A failed run with an unassessable
-result shows the failure screen; an `error` (e.g. `InputValidationFailure`)
-shows the system-error callout on Processing. Cancelling cancels the stream
-subscription.
-
-Everything between pose and score is **real domain code already**
-(`lib/domain/`, pure Dart, no Flutter imports, enforced by a test): the
-quality gate, landing-event detection, kinematics, features, the LESS rules,
-and the score range and state (`scoreEstimateFor`). The real pipeline replaces
-the synthetic landmarks and the mock model, and should reuse the rest.
-
----
+**End-to-end check.** `tool/e2e_parity.mjs` drives this UI on a release-mode build with
+a test hook (`window.__aclE2E`, compiled in only with `--dart-define=ACLSCREEN_E2E=true`;
+`tool/build_web.sh` fails if it is in the normal build) for all 54 OpenCap trials and
+compares each outcome with the offline chain. Results:
+`ml/spikes/2026-10-18-app-end-to-end/README.md`.
 
 ## The LESS rule file
 
@@ -207,9 +200,9 @@ cannot drift apart.
 | 2. No over-claiming vocabulary | One copy file; wording reviewed | `source_policy_test` scans `lib/` and `web/`; `report_test` scans every report |
 | 3. Disclaimer on every result | `Disclaimer` in the score card, the failure card and on every report page | Widget tests for each demo trial's state, both failure states and the report pages |
 | 4. State never by colour alone | `RiskStyle` = colour + icon + label + fill/outline; single risk colour; PDF glyphs drawn as vectors | `gallery_test` (one glyph per state; inconclusive drawn unlike the rest); `contrast_test` (WCAG AA for every token pair) |
-| 8. Evaluation numbers are data | `shared/model_v1_eval.json`, bundled like the rule file | `model_eval_parity_test` parses the README each JSON block names (v1b CPU and GPU evaluations) and D-015, and checks that the app text states what the numbers say; `source_policy_test` (no probability or confidence band in `lib/`) |
-| 5. Nothing persisted | Session is an in-memory Riverpod notifier; webcam recordings and PDFs are in-memory blobs; banners on Home and Session say so | `source_policy_test` (no `localStorage`, `IndexedDB`, cookies, `shared_preferences`, service worker) |
-| 6. "Demo data" pill while mocked | Reads `pipeline.isDemo` | Widget test with a non-demo pipeline override |
+| 8. Evaluation numbers are data | `shared/model_v1_eval.json`, bundled like the rule file | `model_eval_parity_test` parses the README each JSON block names (v1c CPU and GPU evaluations) and D-015, checks every number and row count, and checks that the app text states what the numbers say; `source_policy_test` (no probability or confidence band in `lib/`) |
+| 5. Nothing persisted | Session is an in-memory Riverpod notifier; a result keeps no handle to the video file; PDFs are in-memory blobs; banners on Home and Session say so | `source_policy_test` (no `localStorage`, `IndexedDB`, cookies, `shared_preferences`, service worker); `network_audit.mjs` checks the tab's storage is empty after a real run |
+| 6. "Demo data" pill on demo runs | Reads the run's or result's `provenance.isDemo` (D-027 1) | `real_run_test`: present on a demo result, absent on a real one |
 | 7. All copy in one file | `lib/l10n/strings.dart` | `source_policy_test` (no inline prose in `Text(...)`) |
 
 ---
@@ -223,7 +216,7 @@ app/
     app/                       router (hash URLs), shell (nav, top bar, Runtime drawer), providers (swap point), session
     design_system/             tokens, theme, icons, components (button, chip, verdict badge, cards, stepper, ...)
     domain/                    pure Dart: capture, pose, kinematics, quality gate, landing events,
-                               features, LESS rules and scoring, score range and state, model v1b evaluation,
+                               features, LESS rules and scoring, score range and state, model v1c evaluation,
                                explanation, pipeline interface
     data/mock/                 seeded synthetic DVJ generator, demo fixtures A-E, linear score model with exact SHAP,
                                MockScreeningPipeline
@@ -234,7 +227,8 @@ app/
   tool/network_audit.mjs       automated privacy audit
   web/                         index.html (CSP placeholder), flutter_bootstrap.js (font fallback)
 shared/less_rules.json         LESS rules shared with the Python pipeline
-shared/model_v1_eval.json      model v1b evaluation numbers the app displays (D-018, D-020)
+shared/model_v1_eval.json      model v1c evaluation numbers the app displays (D-018, D-026, D-027)
+shared/model_v1c_d.json        the shipped model (+ .sha256), evaluated in Dart (D-022, D-026)
 ```
 
 ---
@@ -268,7 +262,7 @@ Each row is **choice → why → rejected alternative**.
 | Sharp corners (4 px cards, 2 px controls) | Precise, technical tone | Rounded 12–16 px cards |
 | "Instrument" details: mono indexed headings, corner marks, dot grid | Gives the product a recognisable identity; the grid is cached behind the scroll view so it costs nothing per frame | Plain layout (lacked character); a grid inside the scroll view (it lagged) |
 | Inconclusive drawn with no fill, a heavy 2 px solid outline and a two-way arrow | It must be told apart from below the cut-off (neutral fill, check), above (vermilion fill, alert), checklist only (hairline outline, list) and unable to assess (dashed outline, dashed circle) in greyscale, without spending a second colour | An amber "maybe" colour (reads as a risk level; traffic-light palette rejected above) |
-| Synthetic skeleton on a neutral backdrop, even for uploads | Drawing a synthetic skeleton over the user's real video would look like real tracking | Overlaying mock landmarks on the uploaded clip |
+| Skeleton on a neutral backdrop | Uploads draw the real landmarks; demo trials draw synthetic ones, and drawing those over a real video would look like tracking. The video under the skeleton is still open | Overlaying landmarks on the uploaded clip (not yet built) |
 | Report always on the light palette | Paper is paper | Following the screen theme |
 
 ### Screening logic
@@ -276,10 +270,10 @@ Each row is **choice → why → rejected alternative**.
 | Choice | Why | Rejected |
 |---|---|---|
 | **The app shows an estimated score with a range, not a binary verdict (D-018)** | Model v1 can't support a verdict. Its MAE is 1.01 ± 0.05 points against 1.14 ± 0.02 for guessing the training mean, a gain of only 0.13. Its 95 % limits of agreement are [−2.47, +2.38] on labels that span 1–6, and its ICC is 0.30. It never estimated 5 or more (0 of the 5 trials at ≥ 5), and with one camera it equals the training mean (`ml/spikes/2026-10-15-model-v1/README.md`, `d3875c8`). A binary call at 5 would be "not flagged" for every trial, and a confidence band would describe a probability the model doesn't produce. | **Keeping the verdict and adding a disclaimer.** A disclaimer can't undo a label: "Not flagged" reads as "fine" even when the range runs past the cut-off. |
-| **Range = the shipped model's Bland–Altman limits, inverted, for the delegate that ran (D-018, D-020)** | The limits are signed values of (estimate − reference), so the lab value lies in [estimate − upper, estimate − lower]: model v1b on GPU landmarks [estimate − 2.37, estimate + 2.69], on the CPU fallback [estimate − 2.42, estimate + 2.70]. A CPU-fallback run always gets the CPU range. Adding the limits instead would put the asymmetry on the wrong side. Both ends are clipped to 0–19 (clipping can't move a value across 5). The limits are read from `shared/model_v1_eval.json`, never typed into Dart. | A per-trial prediction interval (needs a model of its own error that 9 subjects can't support); a symmetric ±MAE band (understates the spread) |
+| **Range = the shipped model's Bland–Altman limits, inverted, for the delegate that ran (D-018, D-020)** | The limits are signed values of (estimate − reference), so the lab value lies in [estimate − upper, estimate − lower]: model v1c on GPU landmarks [estimate − 2.29, estimate + 2.95], on the CPU fallback [estimate − 2.11, estimate + 2.76]. A CPU-fallback run always gets the CPU range. Adding the limits instead would put the asymmetry on the wrong side. Both ends are clipped to 0–19 (clipping can't move a value across 5). The limits are read from `shared/model_v1_eval.json`, never typed into Dart. | A per-trial prediction interval (needs a model of its own error that 9 subjects can't support); a symmetric ±MAE band (understates the spread) |
 | **State from the whole range** | Below = upper < 5; above = lower ≥ 5; inconclusive otherwise. So two-view estimates from 2.53 to 7.38 are inconclusive, which is the honest outcome at this agreement. | The point estimate against 5 (claims a precision the model doesn't have) |
-| **Single view = checklist only** | Single-view D carries no information about the landing: model v1 equalled the training mean, model v1b is worse than it (1.20 vs 1.11 on GPU landmarks). The app states whichever comparison the JSON gives | Showing the mean with a range (looks like a measurement) |
-| **Pose on the GPU delegate, CPU as the fallback (D-020 addendum)** | Model v1b's error is the same on GPU landmarks as on the CPU ones it was trained on (MAE 1.066 vs 1.074, pre-registered rule), and GPU is 4.6× faster. Falls back to WASM-CPU where WebGL2 is missing or the GPU model fails to start. Each run records the delegate that ran; the range and the checklist bias come from that delegate's evaluation | CPU only (fails CP1's 40 ms/frame); GPU without a fallback (no pose at all where WebGL2 is missing) |
+| **Single view = checklist only** | Single-view D carries no information about the landing: model v1 equalled the training mean, models v1b and v1c are worse than it (1.20 vs 1.11 on GPU landmarks; single view isn't synced, so v1c's single-view numbers are v1b's). The app states whichever comparison the JSON gives | Showing the mean with a range (looks like a measurement) |
+| **Pose on the GPU delegate, CPU as the fallback (D-020 addendum, D-026 c)** | The pre-registered rule, re-run for v1c, keeps GPU: D's MAE on GPU landmarks is 1.0958 ≤ 1.10 and it beats the training mean in 19 / 20 repeats. The pass is narrow, and GPU costs v1c some agreement (ICC 0.14 vs 0.24 on the same 46 trials). GPU is 4.6× faster. Falls back to WASM-CPU where WebGL2 is missing or the GPU model fails to start. Each run records the delegate that ran; the range and the checklist bias come from that delegate's evaluation | CPU only (fails CP1's 40 ms/frame); GPU without a fallback (no pose at all where WebGL2 is missing) |
 | **HEVC and AV1 are refused at upload with a specific fix** | The pose decoder supports H.264 and VP9 only. The codec is read from the MP4/MOV header on upload: HEVC (the iPhone default) gets "Settings → Camera → Formats → Most Compatible", AV1 an H.264 export. An H.264 .mov (what that setting produces) passes validation and demuxes (`mov_h264_test`) | A generic "unsupported" error after a failed run |
 | **Qualifier in the card title, never in the state labels** | D-015 names the labels "mocap-rule LESS". The card says "Estimated mocap-rule LESS score (lab-referenced)"; the states say "Below the cut-off (5)" and never use plain "LESS". | "LESS score" (implies rater-scored LESS) |
 | **Video checklist shown with its measured bias, never as the result** | On test data the checklist over-counted by 2.56 errors (two-view) and under-counted by 0.33 (single view); A0 beat even the bias-corrected checklist. Its items stay useful as evidence of what was seen. | Checklist total as the headline (it agrees worse with mocap-rule LESS than the average does) |
@@ -306,52 +300,23 @@ Each row is **choice → why → rejected alternative**.
 
 ---
 
-## What is stubbed
+## What is still simulated
 
-| Part | Now | Real |
-|---|---|---|
-| Pose | Synthetic BlazePose-format landmarks from a seeded generator | On-device pose model |
-| Video | Uploads and recordings are validated, then not read; `PickedClip.source` holds the File/Blob | Frames decoded from the clip |
-| Model | Hand-weighted linear score model, exact SHAP; real model v1b ranges and evaluation numbers | Trained model v1b (XGBoost depth 2) exported for the browser |
-| Pose delegate | Recorded per run (GPU, or the CPU fallback with its reason; `?delegate=cpu` in the page address forces CPU) and labelled "demo data: no pose model ran" | The delegate that actually ran the pose model |
-| Stage timings | Simulated per fixture (trial A: 8.4 s) | Measured |
-| Player | Synthetic skeleton on a neutral backdrop | Skeleton over the video |
-| LESS values | Provisional values tagged as such | Recalibrated on expert item-level scores if they become available |
+| Part | Now |
+|---|---|
+| Demo trials A–E | Synthetic landmarks and a hand-weighted linear model with exact SHAP, labelled "Demo data"; ranges use model v1c's real limits |
+| Demo stage timings | Simulated per fixture (trial A: 8.4 s); real runs show measured timings |
+| Player | The skeleton is drawn on a neutral backdrop, not over the video |
+| Webcam | Off (D-027 2) |
+| LESS values | Provisional values tagged as such |
 
----
+## Still open
 
-## What the real integration will change
-
-1. **Pose model assets.** The weights (several MB) must be bundled as
-   same-origin assets. Libraries such as MediaPipe fetch their WASM and model
-   files from a CDN by default; the file locator must point at our origin or
-   the network audit fails. The CSP already allows `wasm-unsafe-eval` and
-   `blob:` workers.
-2. **Run off the UI thread.** Two views × 150 frames of pose inference takes
-   seconds; it has to run in a Web Worker. The stage and progress events are
-   already designed for it.
-3. **Frame timing.** Browsers do not report a file's frame rate, and
-   recordings can have variable frame rates. Frame timestamps
-   (`requestVideoFrameCallback` or WebCodecs) must drive event timing, or
-   contact asymmetry (item 11, one frame = 16.7 ms at 60 fps) is unreliable.
-4. **Two-view alignment.** Two separate files must be synchronised
-   (e.g. on initial contact). The mock assumes aligned clips; the real
-   pipeline needs an alignment step, and possibly a UI message when it fails.
-5. **Player.** Draw the video under the skeleton, synced to decoded frames.
-6. **Model and explanations.** Export the trained regressor (format decided
-   in the export session, D-015 addendum). It needs no calibration and no
-   cut-off of its own: the range comes from `model_v1_eval.json` and the
-   cut-off from `less_rules.json`. TreeSHAP has to run in the browser, and its
-   attributions must sum to the estimate (the additivity test already checks
-   this). If the model is retrained, update the README, then the JSON; the
-   parity test enforces the order.
-7. **Feature parity with Python.** The Dart features must match the Python
-   ones exactly. Add shared test vectors (landmarks → features → LESS items)
-   run by both test suites, alongside the shared rule file.
-8. **Calibrate on real data.** The confidence gate, event detection
-   (smoothing, IC on noisy landmarks) and the frontal knee-flexion estimator
-   (±7° on synthetic geometry) were tuned on synthetic data.
-9. **Memory.** Real landmark arrays and video blobs for every trial in the
-   session will grow; cap the session or release blobs once scored.
-10. **Browser coverage.** Re-test webcam recording (Safari records MP4) and
-    printing (each browser's PDF viewer) in Chrome, Safari and Firefox.
+1. **Player.** Draw the video under the skeleton, synced to the decoded frames.
+2. **Webcam.** Needs a WebM / fragmented-MP4 demuxer and a rule for variable frame
+   rates: a decision of its own (D-027 2).
+3. **Other devices.** Pose, sync and the NFRs are measured on one Apple M4 in Chrome;
+   other GPUs, Safari and Firefox are untested (`ml/spikes/2026-10-18-app-end-to-end/`).
+4. **Real two-phone recordings.** The sync has no blind test yet (D-024 B).
+5. **Memory.** Results keep landmarks for the player; a long session grows. Cap the
+   session if that becomes a problem.

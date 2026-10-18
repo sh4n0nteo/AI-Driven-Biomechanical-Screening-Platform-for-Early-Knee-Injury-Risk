@@ -11,7 +11,11 @@
 //
 // The user flow clicks through a whole session in one tab: demo trial A,
 // results, the report, PDF download and print, the Runtime details drawer,
-// one real clip through the pose worker (needs ffmpeg), then a failed trial (C). Requests are recorded for the whole session.
+// one real clip through the pose worker (needs ffmpeg), a real two-view upload
+// through the capture page and the real pipeline (D-027), then a failed trial
+// (C). Requests are recorded for the whole session, and at the end the tab's
+// storage must be empty: no IndexedDB database, Cache Storage entry,
+// localStorage / sessionStorage key, OPFS entry or cookie.
 //
 // Requires Playwright: `npm i -g playwright` (or set PLAYWRIGHT_MODULE to its
 // path). Uses an already-installed Chromium; it never downloads one.
@@ -173,6 +177,34 @@ if (runFlow) {
     await rm(dir, { recursive: true });
     if (pose.reason !== 'NO_POSE') throw new Error(`expected NO_POSE, got ${pose.state} ${pose.reason ?? ''}`);
   });
+  let storage = 'not checked';
+  await step('upload two clips and run the real pipeline through the UI (D-027)', async () => {
+    // Two synthetic test patterns (no person; nothing committed) as the front and
+    // side clips: real validation, real pose on both, then the NO_POSE failure card.
+    const dir = await mkdtemp(join(tmpdir(), 'aclscreen-audit-'));
+    const clips = ['front', 'side'].map((n) => join(dir, `${n}.mp4`));
+    for (const clip of clips) {
+      execFileSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=60:duration=2',
+        '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuv420p', '-deadline', 'realtime', clip]);
+    }
+    await page.goto(`${origin}/#/new`);
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+    await page.waitForTimeout(800);
+    await page.getByRole('button', { name: /^Two-view/ }).first().click();
+    await page.getByRole('button', { name: 'Right', exact: true }).first().click();
+    for (const clip of clips) {
+      const [chooser] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        page.getByRole('button', { name: 'Choose file', exact: true }).first().click(),
+      ]);
+      await chooser.setFiles(clip);
+      await page.waitForTimeout(800);
+    }
+    await page.getByRole('button', { name: 'Run screening', exact: true }).click();
+    await page.getByText('No person was found').first().waitFor({ timeout: 180000 });
+    await rm(dir, { recursive: true });
+  });
   await step('run demo trial C (failure screen)', async () => {
     await page.goto(`${origin}/#/new`);
     await page.waitForTimeout(1000);
@@ -181,8 +213,28 @@ if (runFlow) {
     await page.waitForTimeout(1000);
   });
 
+  await step('storage audit: nothing written by the session', async () => {
+    const s = await page.evaluate(async () => {
+      let opfs = 0;
+      try {
+        for await (const _ of (await navigator.storage.getDirectory()).keys()) opfs++;
+      } catch { opfs = -1; }
+      return {
+        indexedDB: (await indexedDB.databases()).length,
+        caches: (await caches.keys()).length,
+        localStorage: localStorage.length,
+        sessionStorage: sessionStorage.length,
+        opfs,
+        cookies: document.cookie.length,
+      };
+    });
+    storage = JSON.stringify(s);
+    if (Object.values(s).some((v) => v > 0)) throw new Error(`storage written: ${storage}`);
+  });
+
   console.log('\nuser flow (one tab, whole session)');
   console.log(`  pose delegate that ran:           ${poseDelegate}`);
+  console.log(`  storage after the session:        ${storage}`);
   for (const s of steps) console.log(`  ${s}`);
   console.log(`  same-origin requests:             ${local}`);
   console.log(`  in-memory (blob:/data:) reads:    ${inMemory.length}`);

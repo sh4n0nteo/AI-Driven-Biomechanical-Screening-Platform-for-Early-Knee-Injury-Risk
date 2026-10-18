@@ -1,0 +1,22 @@
+{
+ "browser": "chrome 155.0.8059.80",
+ "model_sha256": "992cd0996d9526a90f1cb550080c3c3954b06f82291b075f4d81adaa3c4d9cad",
+ "trials": 1,
+ "reproduced": 0,
+ "results": [
+  {
+   "trial": "subject10_DJ1",
+   "control": true,
+   "delegate": "CPU",
+   "ok": false,
+   "first": "pose (frontal)",
+   "mismatches": [
+    "pose (frontal): max |delta| 0.2248457968235016",
+    "pose (lateral): max |delta| 0.42566733807325363",
+    "feature row: 26 columns differ: knee_flex_ic, knee_flex_kfmax, knee_flex_disp, hip_flex_ic",
+    "leaves: leaves [5,6,4,5,4,5,3,4,5,5,5,4,6,6,6,4,3,3,5,6,6,5,4,6,4,4,6,3,6,6 vs [5,6,4,5,4,5,3,4,5,5,5,4,6,6,6,4,3,3,5,6,6,5,4,6,4,4,6,3,6,6",
+    "estimate: raw 2.1589841842651367 vs 2.1987648010253906, estimate 2.1589841842651367 vs 2.1987648010253906"
+   ]
+  }
+ ]
+}
