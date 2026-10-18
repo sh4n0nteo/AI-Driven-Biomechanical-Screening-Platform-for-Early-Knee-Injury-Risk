@@ -14,8 +14,15 @@
 // one real clip through the pose worker (needs ffmpeg), a real two-view upload
 // through the capture page and the real pipeline (D-027), then a failed trial
 // (C). Requests are recorded for the whole session, and at the end the tab's
-// storage must be empty: no IndexedDB database, Cache Storage entry,
-// localStorage / sessionStorage key, OPFS entry or cookie.
+// storage must follow the storage rule (D-028 5, tool/storage_audit.mjs): only
+// the offline cache of this build, holding manifest files with their SHA-256s,
+// and no IndexedDB database, localStorage / sessionStorage key, OPFS entry or cookie.
+// Every same-origin GET must be a manifest file (or sw.js): a file the app loads
+// that the offline cache would miss is a failure.
+//
+//   node tool/network_audit.mjs --url https://<deployed>   # the same, against the host (D-028 1)
+// With --url, every manifest file is also fetched from the host and must have its
+// manifest SHA-256 (the host serves the build unchanged: no injected script).
 //
 // Requires Playwright: `npm i -g playwright` (or set PLAYWRIGHT_MODULE to its
 // path). Uses an already-installed Chromium; it never downloads one.
@@ -25,9 +32,14 @@ import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { collectStorage, judgeStorage, manifestPath, readManifest } from './storage_audit.mjs';
 
 const root = fileURLToPath(new URL('../build/web/', import.meta.url));
-const args = process.argv.slice(2);
+const manifest = readManifest(root);
+let args = process.argv.slice(2);
+const deployed = args[0] === '--url' ? args[1].replace(/\/$/, '') : null;
+if (deployed) args = args.slice(2);
 const routes = args.length ? args : ['/', '/new', '/session', '/methodology', '/design-system'];
 const runFlow = args.length === 0;
 const settleMs = 2500;
@@ -50,8 +62,14 @@ const server = createServer(async (req, res) => {
     res.writeHead(404).end();
   }
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const origin = `http://127.0.0.1:${server.address().port}`;
+if (!deployed) await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const origin = deployed ?? `http://127.0.0.1:${server.address().port}`;
+// Same-origin GETs the offline cache would not hold (D-028 3).
+const unlisted = new Set();
+const listed = (r) => {
+  const path = manifestPath(r.url(), `${origin}/`);
+  if (r.method() === 'GET' && path !== 'sw.js' && !(path in manifest.files)) unlisted.add(path);
+};
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({
@@ -67,7 +85,7 @@ for (const route of routes) {
   page.on('request', (r) => {
     const url = r.url();
     if (url.startsWith('blob:') || url.startsWith('data:')) inMemory.push(url.slice(0, 60));
-    else if (url.startsWith(origin)) local.push(url.slice(origin.length));
+    else if (url.startsWith(origin)) local.push(url.slice(origin.length)), listed(r);
     else external.push(url);
   });
   const errors = [];
@@ -99,7 +117,7 @@ if (runFlow) {
   page.on('request', (r) => {
     const url = r.url();
     if (url.startsWith('blob:') || url.startsWith('data:')) inMemory.push(url.slice(0, 60));
-    else if (url.startsWith(origin)) local++;
+    else if (url.startsWith(origin)) local++, listed(r);
     else external.push(url);
   });
   const errors = [];
@@ -213,23 +231,12 @@ if (runFlow) {
     await page.waitForTimeout(1000);
   });
 
-  await step('storage audit: nothing written by the session', async () => {
-    const s = await page.evaluate(async () => {
-      let opfs = 0;
-      try {
-        for await (const _ of (await navigator.storage.getDirectory()).keys()) opfs++;
-      } catch { opfs = -1; }
-      return {
-        indexedDB: (await indexedDB.databases()).length,
-        caches: (await caches.keys()).length,
-        localStorage: localStorage.length,
-        sessionStorage: sessionStorage.length,
-        opfs,
-        cookies: document.cookie.length,
-      };
-    });
-    storage = JSON.stringify(s);
-    if (Object.values(s).some((v) => v > 0)) throw new Error(`storage written: ${storage}`);
+  await step('storage audit: only manifest files in the offline cache, nothing else stored (D-028 5)', async () => {
+    // Wait for the offline cache to finish, so every entry it will ever hold is judged.
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const s = judgeStorage(await page.evaluate(collectStorage), manifest);
+    storage = s.summary;
+    if (!s.ok) throw new Error(`storage rule broken: ${s.problems.slice(0, 5).join('; ')}`);
   });
 
   console.log('\nuser flow (one tab, whole session)');
@@ -245,7 +252,23 @@ if (runFlow) {
   await ctx.close();
 }
 
+console.log(`\nsame-origin GETs not in the offline manifest: ${unlisted.size}${unlisted.size ? ' ' + JSON.stringify([...unlisted]) : ''}`);
+if (unlisted.size) failed = true;
+
+if (deployed) {
+  // The host must serve the build unchanged (D-028 1): every manifest file, byte for byte.
+  const bad = [];
+  for (const [path, sha] of Object.entries(manifest.files)) {
+    const res = await fetch(`${deployed}/${path === 'index.html' ? '' : path}`);
+    const got = createHash('sha256').update(Buffer.from(await res.arrayBuffer())).digest('hex');
+    if (got !== sha) bad.push(`${path} (HTTP ${res.status})`);
+  }
+  console.log(`deployed files with the manifest SHA-256: ${Object.keys(manifest.files).length - bad.length} / ${Object.keys(manifest.files).length}`);
+  for (const b of bad) console.log(`  - differs: ${b}`);
+  if (bad.length) failed = true;
+}
+
 await browser.close();
-server.close();
-console.log(failed ? '\nFAIL: external requests or page errors detected' : '\nPASS: no request left the origin');
+if (!deployed) server.close();
+console.log(failed ? '\nFAIL: external requests, unlisted files, storage or page errors detected' : '\nPASS: no request left the origin');
 process.exit(failed ? 1 : 0);

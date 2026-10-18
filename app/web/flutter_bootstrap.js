@@ -10,3 +10,7 @@ _flutter.loader.load({
     fontFallbackBaseUrl: 'assets/fallback-fonts/',
   },
 });
+
+// Offline cache (D-028 3), registered after load so the precache never competes with the app.
+// sw.js works only in a build made by tool/build_web.sh; elsewhere it throws and nothing registers.
+window.addEventListener('load', () => navigator.serviceWorker?.register('sw.js').catch(() => {}));

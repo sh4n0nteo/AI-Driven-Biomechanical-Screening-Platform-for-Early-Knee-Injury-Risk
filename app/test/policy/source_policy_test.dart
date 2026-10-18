@@ -52,7 +52,14 @@ void main() {
       r'serviceWorker|openDatabase',
       caseSensitive: false,
     );
-    final hits = scan([...dartFiles, ...webFiles], storage);
+    // D-028 5: the offline cache is the one exception. web/sw.js holds only hash-checked
+    // manifest files (tool/storage_audit.mjs checks that after real runs), and
+    // flutter_bootstrap.js has its one registration line. Nothing in lib/ is exempt.
+    final sw = 'web${Platform.pathSeparator}sw.js';
+    final registration = "navigator.serviceWorker?.register('sw.js')";
+    final hits = scan([...dartFiles, ...webFiles.where((f) => f.path != sw)], storage)
+        .where((h) => !(h.startsWith('web${Platform.pathSeparator}flutter_bootstrap.js:') && h.contains(registration)))
+        .toList();
     expect(hits, isEmpty, reason: 'Storage API referenced:\n${hits.join('\n')}');
   });
 

@@ -39,6 +39,26 @@ let rotation = 0;
 let canvas = null;
 let ctx = null;
 
+// The static host refuses files over 25 MiB (D-028 2), so tool/build_web.sh ships the .task in
+// parts listed in <model>.parts.json with the whole file's SHA-256 (MODELS.md). Joined and
+// checked here, MediaPipe gets the same bytes as from the single file. A mismatch is MODEL_LOAD.
+async function modelOptions(url) {
+  if (!url.endsWith('.parts.json')) return { modelAssetPath: url };
+  const index = new URL(url, self.location.href);
+  const get = async (u) => {
+    const r = await fetch(u);
+    if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`);
+    return r;
+  };
+  const { sha256, parts } = await (await get(index)).json();
+  const chunks = await Promise.all(parts.map(async (p) => new Uint8Array(await (await get(new URL(p, index))).arrayBuffer())));
+  const model = new Uint8Array(chunks.reduce((n, c) => n + c.length, 0));
+  chunks.reduce((at, c) => (model.set(c, at), at + c.length), 0);
+  const got = [...new Uint8Array(await crypto.subtle.digest('SHA-256', model))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  if (got !== sha256) throw new Error(`model SHA-256 ${got}, expected ${sha256}`);
+  return { modelAssetBuffer: model };
+}
+
 async function init(m) {
   width = m.width;
   height = m.height;
@@ -46,7 +66,7 @@ async function init(m) {
   // The wasm loader is import()ed, which needs an absolute URL (same origin).
   const fileset = await FilesetResolver.forVisionTasks(new URL(m.wasmBase, self.location.href).href, true);
   landmarker = await PoseLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: m.modelUrl, delegate: m.delegate },
+    baseOptions: { ...(await modelOptions(m.modelUrl)), delegate: m.delegate },
     runningMode: 'VIDEO',
     numPoses: 1,
     canvas: new OffscreenCanvas(1, 1),

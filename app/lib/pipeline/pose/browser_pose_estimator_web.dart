@@ -34,7 +34,9 @@ class BrowserPoseEstimator {
   static const maxInFlight = 2;
   static const maxDecodeQueue = 2;
   static const wasmBase = 'vendor/tasks-vision/wasm';
-  static const modelUrl = 'models/pose_landmarker_heavy.task';
+  /// The .task in two parts with its SHA-256 (D-028 2): the static host refuses files over
+  /// 25 MiB. pose_worker.js joins and checks them.
+  static const modelUrl = 'models/pose_landmarker_heavy.task.parts.json';
 
   Future<PoseRun> run(Object clip, {void Function(int done, int total)? onProgress}) async {
     final blob = clip as web.Blob;
