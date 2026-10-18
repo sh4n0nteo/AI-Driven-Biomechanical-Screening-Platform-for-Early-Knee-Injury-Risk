@@ -181,4 +181,63 @@ demo machine itself.
   - cross-browser estimate differences;
   - a stale build served until all tabs close.
 
+## Addendum (2026-10-19, owner decision): one download on the first visit
+
+Recorded before the code. Diagnostic: one cold Chrome visit plus its first analysis, with
+`serve.mjs` shaped to 20 Mbps / 40 ms. Every response was logged at the server (path, bytes
+on the wire, `sec-fetch-dest`, `cache-control`) and attributed to page, worker or service
+worker by Playwright.
+
+### Before
+**84.13 MB on the wire in 85 responses. The first result came at 43.8 s.**
+
+| File | Requests | On the wire | Who |
+|---|---|---|---|
+| `pose_landmarker_heavy.task` | **2** | **61.33 MB** | the precache (7.8–34.4 s) and the page's pose worker (12.1–35.8 s), overlapping |
+| tasks-vision `.wasm` | 2 | 7.71 MB | page, then precache |
+| `canvaskit/chromium/canvaskit.wasm` | 2 | 4.16 MB | page, then precache |
+| `main.dart.js` | 2 | 2.35 MB | page, then precache |
+
+**Cause:**
+- On a first visit the page isn't controlled by the worker (no `clients.claim`, D-030 4).
+  So everything the page fetches goes to the network, and the install downloads the same
+  files again with `cache: 'reload'`.
+- **Registration is already after the load event:** `/sw.js` was requested 1,537 ms after
+  navigation start, and `loadEventEnd` was at 1,515 ms. Nothing to move.
+
+### Fix
+1. **Revalidate instead of re-download.**
+   - `serve.mjs` sends a strong `ETag` per representation: the file's SHA-256, with a `-gz`
+     suffix for gzip. It answers a matching `If-None-Match` with 304.
+   - The install fetches with `cache: 'no-cache'` instead of `'reload'`. Files the page
+     already loaded come back as 304s from the HTTP cache.
+   - **The SHA-256 check still applies to every body.** On a mismatch the install retries
+     once with `'reload'`, then fails as before.
+2. **A first-visit hand-off, so the model is fetched once, into the cache.**
+   - **The build id is in the page.** `build_web.sh` writes the build id into the build's
+     `flutter_bootstrap.js`. The id is computed with a placeholder there, then substituted, so
+     the id still covers the bootstrap.
+   - **The page asks.** Only when the page has no controller (a first visit), once this
+     registration's worker is active, the page sends it `{claim: <page build>}`.
+   - **The worker claims only if both hold:**
+     - the build equals its own;
+     - the requesting page is the only window in scope it doesn't control.
+
+     Otherwise it refuses, and the page simply stays on the network, as now. **So no page is
+     ever served by another build's worker. D-030 4 (never a mixed build) holds.**
+   - **The pose stage waits for the hand-off, on a first visit only.** It waits for the claim,
+     a refusal, or the install failing. The pose worker is then created by a controlled page,
+     so it reads the model and tasks-vision from Cache Storage. Later visits are already
+     controlled and don't wait.
+   - **Nothing user-derived is cached.** The cache is still written only during install, with
+     manifest files and their hashes (D-030 5). The hand-off changes who serves a request,
+     not what is stored.
+
+**Expected:** about 44 MB on the wire, and the first result in about 25–28 s. The after-numbers
+are measured with the same diagnostic (`tool/first_visit_requests.mjs`) and recorded below,
+with cold time to first result re-measured in every browser.
+
+### After
+(filled in after the run)
+
 ## SV sign-off date
