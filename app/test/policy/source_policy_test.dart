@@ -52,7 +52,11 @@ void main() {
       r'serviceWorker|openDatabase',
       caseSensitive: false,
     );
-    final hits = scan([...dartFiles, ...webFiles], storage);
+    // D-030 5: the offline cache is the one exception. web/sw.js holds only hash-checked
+    // manifest files (tool/storage_audit.mjs checks that after real runs); its registration is
+    // added by tool/build_web.sh to release builds only. Nothing in lib/ is exempt.
+    final sw = 'web${Platform.pathSeparator}sw.js';
+    final hits = scan([...dartFiles, ...webFiles.where((f) => f.path != sw)], storage);
     expect(hits, isEmpty, reason: 'Storage API referenced:\n${hits.join('\n')}');
   });
 
