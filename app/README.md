@@ -106,7 +106,7 @@ frame-exact decoder refuses, so the tab says so and offers upload instead.
 
 ```bash
 flutter analyze                # clean
-flutter test                   # 206 tests
+flutter test                   # 655 tests (7 more need ACLSCREEN_DATA_ROOT)
 ./tool/build_web.sh
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tool/network_audit.mjs
 ```
