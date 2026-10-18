@@ -2,7 +2,9 @@
 
 - **ID:** D-028
 - **Date:** 2026-10-18
-- **Status:** PROPOSED (owner decision 2026-10-18; SV sign-off pending)
+- **Status:** PROPOSED (owner decision 2026-10-18; SV sign-off pending). Points 1–5 and the
+  deployed-URL measurements of 7 are superseded by D-029 (no public deployment); the
+  cross-browser evaluation (6, 7) stands as evidence.
 
 Recorded before any code of the hosting session. No change to the pipeline, the model or any
 number: this decision is about where the build is served from, what the browser may keep, and
