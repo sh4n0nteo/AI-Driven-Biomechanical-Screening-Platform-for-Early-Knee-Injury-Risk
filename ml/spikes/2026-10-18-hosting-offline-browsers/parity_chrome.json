@@ -1,0 +1,739 @@
+{
+ "browser": "Google Chrome 155.0.8059.80",
+ "model_sha256": "992cd0996d9526a90f1cb550080c3c3954b06f82291b075f4d81adaa3c4d9cad",
+ "build": "1fcc88e4e5362256",
+ "trials": 10,
+ "results": [
+  {
+   "trial": "subject2_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.097322702407837,
+    "lag": 2,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7545,
+    3927
+   ]
+  },
+  {
+   "trial": "subject3_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 3.4798033237457275,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 1,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7249,
+    3724
+   ]
+  },
+  {
+   "trial": "subject4_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.3876829147338867,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 0,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    6936,
+    3523
+   ]
+  },
+  {
+   "trial": "subject5_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 4.720555305480957,
+    "lag": 3,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 1,
+     "12": 1,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 2,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 1,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7796,
+    4080
+   ]
+  },
+  {
+   "trial": "subject7_DJ2",
+   "side": "left",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.65954852104187,
+    "lag": 2,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7478,
+    3826
+   ]
+  },
+  {
+   "trial": "subject8_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "belowCutoff",
+    "estimate": 1.9184764623641968,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 0,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7068,
+    3603
+   ]
+  },
+  {
+   "trial": "subject9_DJ2",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 3.7481586933135986,
+    "lag": -9,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    6414,
+    3317
+   ]
+  },
+  {
+   "trial": "subject10_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.1987648010253906,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    6334,
+    3374
+   ]
+  },
+  {
+   "trial": "subject11_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.1644093990325928,
+    "lag": 10,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "11": 1,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "11": 1,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    6326,
+    3313
+   ]
+  },
+  {
+   "trial": "subject7_DJAsym3",
+   "side": "left",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.2949182987213135,
+    "lag": 4,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 1,
+     "17": 1
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    },
+    "ok": true,
+    "first": null,
+    "mismatches": []
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7756,
+    4032
+   ]
+  }
+ ],
+ "reproduced": 10
+}
