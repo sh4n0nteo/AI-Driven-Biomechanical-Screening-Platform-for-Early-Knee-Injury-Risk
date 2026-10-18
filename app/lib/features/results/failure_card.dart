@@ -25,7 +25,22 @@ class FailureCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final q = result.quality;
-    final noLanding = q.reasons.contains(QualityReasonCode.landingNotDetected);
+    final reason = q.reasons.lastOrNull ?? QualityReasonCode.lowLandmarkConfidence;
+    final noLanding = reason == QualityReasonCode.landingNotDetected;
+    final spans = reason == QualityReasonCode.lowLandmarkConfidence;
+    final (title, body, tips) = switch (reason) {
+      QualityReasonCode.lowLandmarkConfidence => (S.failQualityTitle, S.failQualityBody, S.failQualityTips),
+      QualityReasonCode.landingNotDetected => (S.failLandingTitle, S.failLandingBody, S.failLandingTips),
+      QualityReasonCode.videoUnreadable => (S.failVideoTitle, S.failVideoBody, S.failVideoTips),
+      QualityReasonCode.decodeFailed => (S.failDecodeTitle, S.failDecodeBody, S.failDecodeTips),
+      QualityReasonCode.noPose => (S.failNoPoseTitle, S.failNoPoseBody, S.failNoPoseTips),
+      QualityReasonCode.syncUnresolved => (
+        S.failSyncTitle,
+        q.code == 'LANDING_SYNC_NO_OVERLAP' ? S.failSyncOverlapBody : S.failSyncBody,
+        S.failSyncTips,
+      ),
+      QualityReasonCode.degenerateGeometry => (S.failGeometryTitle, S.failGeometryBody, S.failGeometryTips),
+    };
 
     Widget numbered(List<String> lines) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -69,13 +84,13 @@ class FailureCard extends ConsumerWidget {
           Semantics(
             header: true,
             child: Text(
-              noLanding ? S.failLandingTitle : S.failQualityTitle,
+              title,
               style: TypeScale.title.copyWith(color: p.textPrimary),
             ),
           ),
           const SizedBox(height: Space.x2),
           Text(
-            noLanding ? S.failLandingBody : S.failQualityBody,
+            body,
             style: TypeScale.body.copyWith(color: p.textSecondary),
           ),
           const SizedBox(height: Space.x5),
@@ -83,14 +98,22 @@ class FailureCard extends ConsumerWidget {
           const SizedBox(height: Space.x4),
           SectionLabel(noLanding ? S.failWhatChecked : S.failWhatFailed),
           const SizedBox(height: Space.x3),
-          if (noLanding)
-            numbered(S.failLandingChecks)
-          else
+          if (noLanding) numbered(S.failLandingChecks),
+          if (spans)
             for (final span in q.spans) _SpanRow(span: span, fps: q.fps, controller: controller),
+          if (q.code != null)
+            Padding(
+              padding: const EdgeInsets.only(top: Space.x2),
+              child: Text(
+                S.failCode(q.code!, q.detail),
+                key: const ValueKey('failure-code'),
+                style: TypeScale.monoLabel.copyWith(color: p.textSecondary),
+              ),
+            ),
           const SizedBox(height: Space.x5),
           const SectionLabel(S.failHowToRecord),
           const SizedBox(height: Space.x3),
-          numbered(noLanding ? S.failLandingTips : S.failQualityTips),
+          numbered(tips),
           const SizedBox(height: Space.x6),
           Wrap(
             spacing: Space.x3,

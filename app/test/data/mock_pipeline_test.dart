@@ -56,11 +56,6 @@ void main() {
     final twoView = <String, VideoInput>{
       'demo A': const VideoInput.demo('A'),
       'demo D': const VideoInput.demo('D'),
-      'upload, two-view': const VideoInput(
-        frontal: VideoClip(name: 'f.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.frontal),
-        sagittal: VideoClip(name: 's.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.sagittal),
-        sideCamera: ParticipantSide.right,
-      ),
     };
     twoView.forEach((name, input) {
       test(name, () async {
@@ -75,10 +70,7 @@ void main() {
     });
 
     test('single view has no estimate and nothing to attribute', () async {
-      const input = VideoInput(
-        frontal: VideoClip(name: 'f.webm', mimeType: 'video/webm', sizeBytes: 1, view: CameraView.frontal),
-      );
-      final r = ((await _run(input, CaptureConfig.singleViewFrontal)).last as PipelineCompleted).result;
+      final r = await _result(DemoTrial.b);
       expect(r.state, ScoreState.checklistOnly);
       expect(r.score.hasEstimate, isFalse);
       expect(r.explanation!.attributions, isEmpty);
@@ -275,20 +267,11 @@ void main() {
       expect(ms, DemoTrial.a.stageMs);
     });
 
-    test('invalid input fails at validation with the issues', () async {
+    test('a recording never reaches the mock: it refuses non-demo input (D-027 1)', () {
       const input = VideoInput(
-        frontal: VideoClip(
-          name: 'x.avi',
-          mimeType: 'video/x-msvideo',
-          sizeBytes: 1,
-          view: CameraView.frontal,
-        ),
+        frontal: VideoClip(name: 'f.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.frontal),
       );
-      final failed = (await _run(input, CaptureConfig.singleViewFrontal)).last as PipelineFailed;
-      expect(failed.stage, PipelineStage.validate);
-      expect(failed.result, isNull);
-      final issues = (failed.error! as InputValidationFailure).issues;
-      expect(issues.map((i) => i.code), contains(ValidationCode.unsupportedFormat));
+      expect(() => _run(input, CaptureConfig.singleViewFrontal), throwsArgumentError);
     });
 
     test('cancelling the subscription stops the run', () async {

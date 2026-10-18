@@ -20,6 +20,7 @@ class Provenance {
     required this.isDemo,
     required this.delegate,
     required this.poseRan,
+    this.modelSha256,
   });
 
   final String modelVersion;
@@ -32,6 +33,23 @@ class Provenance {
   /// use: no pose model runs ([poseRan] false).
   final DelegateChoice delegate;
   final bool poseRan;
+
+  /// SHA-256 of the shipped model file (real runs; null for demo data).
+  final String? modelSha256;
+}
+
+/// What the real pipeline computed on the way to the result, for the
+/// end-to-end parity harness (D-027 8) to locate the first stage that differs.
+/// Never shown; never stored.
+class RunTrace {
+  const RunTrace({this.syncLag, this.syncTrackLags, this.featureRow, this.items, this.rawEstimate, this.leaves});
+
+  final int? syncLag;
+  final Map<String, int?>? syncTrackLags;
+  final Map<String, double>? featureRow;
+  final Map<int, int?>? items;
+  final double? rawEstimate;
+  final List<int>? leaves;
 }
 
 class ScreeningResult {
@@ -49,6 +67,7 @@ class ScreeningResult {
     this.kinematics,
     this.features,
     this.explanation,
+    this.trace,
   });
 
   final String id;
@@ -66,6 +85,9 @@ class ScreeningResult {
   final KinematicSeries? kinematics;
   final FeatureVector? features;
   final Explanation? explanation;
+
+  /// Real runs only (D-027 8).
+  final RunTrace? trace;
 
   ScoreState get state => score.state;
 

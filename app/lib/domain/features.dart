@@ -7,7 +7,8 @@ import 'kinematics.dart';
 import 'landing_events.dart';
 import 'pose.dart';
 
-enum FeatureUnit { degrees, shoulderWidths, hipWidths, milliseconds }
+/// ratio, points and count are the real model's input units (feature_dictionary.csv).
+enum FeatureUnit { degrees, shoulderWidths, hipWidths, milliseconds, ratio, points, count }
 
 /// Named features with units. Display names live in the strings file.
 enum FeatureId {
@@ -165,7 +166,7 @@ FeatureVector extractFeatures(PoseData pose, KinematicSeries k, LandingEvents e)
   v[FeatureId.kneeMedialOffsetMax] = FeatureValue(medialMax.$1, measured, frame: medialMax.$2);
   v[FeatureId.stanceWidthIc] = FeatureValue(stanceWidthRatio(frontal, ic), measured);
   v[FeatureId.trunkLateralIc] = FeatureValue(trunkLateralFlexion(frontal, ic), measured);
-  v[FeatureId.contactOffset] = FeatureValue(e.contactOffsetMs.abs(), measured);
+  v[FeatureId.contactOffset] = FeatureValue(((e.right.icFrame - e.left.icFrame) / e.fps * 1000).abs(), measured);
 
   if (sagittal != null) {
     final peak = e.kfmaxFrame;

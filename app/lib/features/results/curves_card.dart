@@ -167,8 +167,10 @@ class _Chart extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final window = [for (var f = start; f <= end; f++) f];
-    final peakL = window.map((f) => left[f]).reduce(math.max);
-    final peakR = window.map((f) => right[f]).reduce(math.max);
+    // NaN = not measured on that frame or leg (e.g. the far leg in two-view, D-009).
+    double peak(List<double> s) => window.map((f) => s[f]).where((v) => v.isFinite).fold(double.nan, _nanMax);
+    final peakL = peak(left);
+    final peakR = peak(right);
     final summary = S.curveSummary(
       title,
       degrees(peakL),
@@ -312,7 +314,7 @@ class _ChartPainter extends CustomPainter {
       for (var f = start; f <= end; f++) ...[left[f], right[f]],
       band.$1,
       band.$2,
-    ];
+    ].where((v) => v.isFinite).toList();
     var lo = values.reduce(math.min);
     var hi = values.reduce(math.max);
     final step = _niceStep((hi - lo) / 4);
@@ -366,10 +368,19 @@ class _ChartPainter extends CustomPainter {
     }
 
     // Series: left solid, right dashed (distinguishable without colour).
+    // A NaN frame breaks the line instead of drawing through it.
     Path series(List<double> s) {
-      final path = Path()..moveTo(x(start), y(s[start]));
-      for (var f = start + 1; f <= end; f++) {
-        path.lineTo(x(f), y(s[f]));
+      final path = Path();
+      var pen = false;
+      for (var f = start; f <= end; f++) {
+        if (!s[f].isFinite) {
+          pen = false;
+        } else if (pen) {
+          path.lineTo(x(f), y(s[f]));
+        } else {
+          path.moveTo(x(f), y(s[f]));
+          pen = true;
+        }
       }
       return path;
     }
@@ -401,8 +412,8 @@ class _ChartPainter extends CustomPainter {
           ..color = p.accentText
           ..strokeWidth = 1.5,
       );
-      canvas.drawCircle(Offset(px, y(left[c])), 4, Paint()..color = p.seriesLeft);
-      canvas.drawCircle(Offset(px, y(right[c])), 4, Paint()..color = p.seriesRight);
+      if (left[c].isFinite) canvas.drawCircle(Offset(px, y(left[c])), 4, Paint()..color = p.seriesLeft);
+      if (right[c].isFinite) canvas.drawCircle(Offset(px, y(right[c])), 4, Paint()..color = p.seriesRight);
     }
   }
 
@@ -424,3 +435,5 @@ class _ChartPainter extends CustomPainter {
   bool shouldRepaint(_ChartPainter old) =>
       old.cursor != cursor || old.left != left || old.palette != palette || old.start != start;
 }
+
+double _nanMax(double a, double b) => a.isNaN ? b : math.max(a, b);

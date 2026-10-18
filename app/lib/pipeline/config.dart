@@ -52,6 +52,7 @@ class PipelineConfig {
   double _num(String name) => (_value(name) as num).toDouble();
   List<int> _ints(String name) => (_value(name) as List<Object?>).cast<int>();
 
+  int get targetShortEdgePx => _int('TARGET_SHORT_EDGE_PX');
   double get visibilityGate => _num('VISIBILITY_GATE');
   int get maxGapFrames => _int('MAX_GAP_FRAMES');
   int get butterworthEffectiveOrder => _int('BUTTERWORTH_EFFECTIVE_ORDER');

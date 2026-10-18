@@ -5,6 +5,7 @@ library;
 import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
+import '../../pipeline/model/labels.dart' show featureUnits;
 
 RiskTone toneOf(ScoreState s) => switch (s) {
   ScoreState.aboveCutoff => RiskTone.elevated,
@@ -55,9 +56,13 @@ LessRowState rowStateOf(LessItemState s) => switch (s) {
   FeatureUnit.shoulderWidths => (value.toStringAsFixed(2), S.unitShoulderWidth),
   FeatureUnit.hipWidths => (value.toStringAsFixed(2), S.unitHipWidth),
   FeatureUnit.milliseconds => (value.round().toString(), S.unitMs),
+  FeatureUnit.ratio => (value.toStringAsFixed(2), ''),
+  FeatureUnit.points => (value.round().toString(), S.unitPoints),
+  FeatureUnit.count => (value.round().toString(), ''),
 };
 
-String degrees(double v) => '${v.toStringAsFixed(1)}${S.unitDegrees}';
+/// A NaN (a frame or leg the pipeline could not measure) shows as a dash.
+String degrees(double v) => v.isFinite ? '${v.toStringAsFixed(1)}${S.unitDegrees}' : S.noValue;
 
 String seconds(int ms) => (ms / 1000).toStringAsFixed(1);
 
@@ -71,6 +76,34 @@ String clockTime(DateTime t) =>
 
 String trialLabel(ScreeningResult r) =>
     r.input.isDemo ? S.demoTrialName(r.input.demoTrialId!) : (r.input.frontal?.name ?? S.uploadedTrial);
+
+/// What an attribution's bar says: the demo model's observation sentence, or
+/// the shipped model's column label (S.featureColumnLabels).
+String attributionSentence(Attribution a) => a.feature != null
+    ? S.driverSentence(a.feature!, raisesEstimate: a.value > 0)
+    : S.featureColumnLabels[a.column]!;
+
+/// The measured value next to the bar, formatted with its unit.
+(String, String) attributionValue(Attribution a) {
+  final v = a.observed;
+  if (v == null) return (S.notMeasuredShort, '');
+  return formatFeature(v, a.feature?.unit ?? _columnUnit[featureUnits[a.column]]!);
+}
+
+/// feature_dictionary.csv unit -> display unit.
+const _columnUnit = {
+  'deg': FeatureUnit.degrees,
+  'ms': FeatureUnit.milliseconds,
+  'hip widths': FeatureUnit.hipWidths,
+  'shoulder widths': FeatureUnit.shoulderWidths,
+  'ratio': FeatureUnit.ratio,
+  'points': FeatureUnit.points,
+  'count': FeatureUnit.count,
+};
+
+/// Frame the player jumps to for an attribution.
+int attributionFrame(Attribution a, LandingEvents e) =>
+    a.feature != null ? frameForFeature(a.feature!, e) : (a.frame ?? e.icFrame);
 
 /// Frame a feature is judged at (for "show in player").
 int frameForFeature(FeatureId id, LandingEvents e) => switch (id) {

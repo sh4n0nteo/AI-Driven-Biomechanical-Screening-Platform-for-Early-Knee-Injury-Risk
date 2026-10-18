@@ -4,11 +4,13 @@ import 'dart:io';
 
 import 'package:acl_screening/domain/less_rules.dart';
 import 'package:acl_screening/domain/model_eval.dart';
-import 'package:acl_screening/pipeline/config.dart' show SyncConfig;
+import 'package:acl_screening/pipeline/config.dart';
+import 'package:acl_screening/pipeline/model/booster.dart';
+import 'package:acl_screening/pipeline/real_pipeline.dart';
 import 'package:flutter/services.dart';
 
-/// Installs the shared LESS rule set and the model v1 evaluation (the same
-/// files the app bundles), then
+/// Installs the shared LESS rule set, the model evaluation, the sync constants
+/// and the real pipeline's assets (the same files the app bundles), then
 /// loads the bundled Inter and JetBrains Mono into the test engine so layout
 /// tests measure real glyph widths instead of the square "Ahem" test font.
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
@@ -18,6 +20,22 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   LessRules.install(LessRules.fromJson(jsonDecode(File('assets/shared/less_rules.json').readAsStringSync())));
   ModelEval.install(
     ModelEval.fromJson(jsonDecode(File('assets/shared/model_v1_eval.json').readAsStringSync())),
+  );
+  final less = LessConfig.fromJson(
+    jsonDecode(File('assets/shared/less_rules.json').readAsStringSync()) as Map<String, Object?>,
+  );
+  RealPipelineAssets.install(
+    RealPipelineAssets(
+      pipeline: PipelineConfig.fromJson(
+        jsonDecode(File('assets/shared/pipeline_config.json').readAsStringSync()) as Map<String, Object?>,
+      ),
+      less: less,
+      booster: Booster.fromJson(
+        jsonDecode(File('assets/shared/model_v1c_d.json').readAsStringSync()) as Map<String, Object?>,
+        sha256Line: File('assets/shared/model_v1c_d.json.sha256').readAsStringSync(),
+        less: less,
+      ),
+    ),
   );
 
   Future<void> load(String family, List<String> files) async {

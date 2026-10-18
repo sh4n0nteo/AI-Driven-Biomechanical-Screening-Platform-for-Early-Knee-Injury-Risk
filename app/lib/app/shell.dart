@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 
 import '../design_system/design_system.dart';
 import '../domain/domain.dart';
+import '../features/run/run_controller.dart';
 import '../features/runtime/runtime_drawer.dart';
 import '../features/shared/presentation.dart';
 import '../l10n/strings.dart';
-import 'providers.dart';
 import 'routes.dart';
 import 'session.dart';
 import 'theme_mode.dart';
@@ -274,8 +274,11 @@ class _TopBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
-    final isDemo = ref.watch(pipelineProvider).isDemo;
     final result = resultId == null ? null : ref.watch(sessionProvider.notifier).byId(resultId!);
+    // Per run (D-027 1): only a demo result, or a demo run in progress, is demo data.
+    final run = ref.watch(runControllerProvider);
+    final isDemo =
+        result?.provenance.isDemo ?? (location.startsWith(Routes.processing) && (run?.input.isDemo ?? false));
     final compact = MediaQuery.sizeOf(context).width < Layout.compact;
 
     return Container(

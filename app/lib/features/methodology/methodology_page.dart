@@ -128,7 +128,7 @@ class MethodologyPage extends ConsumerWidget {
                     S.methodDataEvaluationValue(ModelEval.current.version, ModelEval.current.sourceCommit),
                     mono: true,
                   ),
-                  if (pipeline.isDemo) const _KeyValue(S.methodDataDemo, S.methodDataDemoValue),
+                  const _KeyValue(S.methodDataDemo, S.methodDataDemoValue),
                   const _Divider(),
                   const _KeyValue(S.versionLabel, appVersion, mono: true),
                   _KeyValue(S.modelLabel, pipeline.modelVersion, mono: true),

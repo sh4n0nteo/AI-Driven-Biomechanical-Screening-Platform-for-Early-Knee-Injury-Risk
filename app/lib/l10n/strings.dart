@@ -258,7 +258,7 @@ abstract final class S {
   static const runtimeSameOrigin = 'Requests to this origin';
   static const runtimeSinceLoad = 'Since this tab loaded, from the browser\'s own request log.';
   static const runtimeHeap = 'JavaScript heap in use';
-  static const runtimeHeapNote = 'With the mock pipeline; the real pose model will add its weights.';
+  static const runtimeHeapNote = 'After a demo run: no pose model ran, so its weights are not counted.';
   static const runtimeModelMemory = 'Model weights in memory';
   static const runtimeModelNone = 'None (mock pipeline)';
   static const runtimeThreads = 'CPU threads';
@@ -320,37 +320,11 @@ abstract final class S {
   static String clipSummary(String duration, String size) => '$duration · $size';
   static String megabytes(String mb) => '$mb MB';
   static String secondsShort(String s) => '$s s';
-  static const webcamIdleTitle = 'Record the front view with this camera';
-  static const webcamIdleBody =
-      'Place the device about 3 m in front of the box, at hip height, so the whole body stays in frame from '
-      'the box to the rebound.';
-  static const webcamTurnOn = 'Turn on camera';
-  static const webcamTurnOff = 'Turn off camera';
-  static const webcamRequesting = 'Waiting for camera permission';
-  static const webcamRecord = 'Record (3 s countdown)';
-  static const webcamStop = 'Stop';
-  static const webcamCancelCountdown = 'Cancel';
-  static String webcamRecording(String seconds) => 'Recording · $seconds s';
-  static String webcamMaxNote(int max) => 'Stops automatically at $max s.';
-  static const webcamUseClip = 'Use this clip';
-  static const webcamRecordAgain = 'Record again';
-  static String webcamClipReady(String seconds, String detail) => 'Clip ready · $seconds s$detail';
-  static const webcamDeniedTitle = 'Camera access was blocked';
-  static const webcamDeniedBody =
-      "Allow camera access for this page in the browser's site settings, then try again. Or upload a clip "
-      'instead.';
-  static const webcamUnavailableTitle = 'No camera available';
-  static const webcamUnavailableBody =
-      'This browser or device has no camera this page can use. Cameras need a secure page (https or '
-      'localhost). Upload a clip instead.';
   static const webcamUploadInstead = 'Upload instead';
-  static const webcamPrivacy =
-      'The camera feed stays in this tab. The recording is kept in memory only and cleared when the tab closes.';
-  static const webcamTwoViewNote =
-      'One camera records one view. The recording fills the front view; upload the side view, or switch to '
-      'single-view frontal.';
-  static const webcamFraming = 'Whole body in frame, box included';
-  static const webcamRecDot = 'REC';
+  static const webcamOffTitle = 'Webcam recording is off';
+  static const webcamOffBody =
+      "This browser records the webcam at a varying frame rate, which the pose model can't time frame by "
+      'frame. Record with the camera app at 60 fps, then upload the clip.';
   static const preflightFullBody = 'Whole body in frame, from head to feet, for the whole jump';
   static const preflightCameraHeight = 'Camera at hip height, on a tripod, not moving';
   static const preflightFrameRate = '60 frames per second recommended (30 minimum)';
@@ -366,8 +340,6 @@ abstract final class S {
   static String participantSide(ParticipantSide s) => s == ParticipantSide.left ? 'Left' : 'Right';
   static String diagramSideOf(ParticipantSide s) =>
       s == ParticipantSide.left ? "participant's left" : "participant's right";
-  static const uploadDemoNote =
-      'Demo mode: uploaded clips are checked, then a synthetic movement is analysed in their place.';
 
   static String validationMessage(ValidationCode code) => switch (code) {
     ValidationCode.unsupportedFormat => 'This file type is not supported. Use MP4, MOV or WebM.',
@@ -541,6 +513,56 @@ abstract final class S {
     'Record one drop vertical jump per clip: step off the box, land, jump straight up.',
     'Keep the camera still and level, at about hip height.',
   ];
+  static const failVideoTitle = "This video can't be read";
+  static const failVideoBody =
+      'The browser could not decode this file frame by frame at one constant frame rate, so no result was '
+      'produced. This is a video problem, not a finding about the athlete.';
+  static const failVideoTips = <String>[
+    'Export or record the clip as H.264 MP4 at a constant 60 fps.',
+    'On an iPhone: Settings > Camera > Formats > Most Compatible.',
+    'Upload the original recording; trimming apps often re-encode at a variable frame rate.',
+  ];
+  static const failDecodeTitle = "The video couldn't be read frame by frame";
+  static const failDecodeBody =
+      'A frame the file lists never came out of the decoder, so the frames could not be matched to their '
+      'times and no result was produced. This is a video problem, not a finding about the athlete.';
+  static const failDecodeTips = <String>[
+    'Try again with other tabs and apps closed.',
+    'Export the clip again from the camera app (H.264 MP4, constant 60 fps).',
+    'Use the original recording rather than a copy sent through a messaging app.',
+  ];
+  static const failNoPoseTitle = 'No person was found';
+  static const failNoPoseBody =
+      'The pose model did not find a person in any frame, so no result was produced.';
+  static const failNoPoseTips = <String>[
+    'Keep the whole body in frame, from the box to the rebound.',
+    'Film in even light, with no bright window or lamp behind the athlete.',
+    'Place the camera about 3 to 4 m from the landing spot.',
+  ];
+  static const failSyncTitle = "The two clips couldn't be lined up";
+  static const failSyncBody =
+      'The front and side clips are matched by the up-and-down movement both cameras see. Their timings did '
+      'not agree, so a result could be scored at the wrong moment and none was produced.';
+  static const failSyncOverlapBody =
+      'The front and side clips were lined up, but the side clip does not cover the whole landing, so no '
+      'result was produced.';
+  static const failSyncTips = <String>[
+    'Start both cameras, then jump. Stop them after the rebound.',
+    'Keep both feet, knees and hips in view in both cameras for the whole jump.',
+    'Record both clips at the same frame rate and in the same orientation.',
+  ];
+  static const failGeometryTitle = "The body landmarks couldn't be measured";
+  static const failGeometryBody =
+      'Some landmarks landed on top of each other, so an angle had no defined value and no result was '
+      'produced. This is a video problem, not a finding about the athlete.';
+  static const failGeometryTips = <String>[
+    'Keep the whole body visible, not cut off at the frame edge.',
+    'Place the camera at about hip height, level, facing the athlete.',
+    "Don't stand too close: the whole jump should fit in the frame.",
+  ];
+  static String failCode(String code, String? detail) => detail == null || detail.isEmpty
+      ? 'Reason code $code'
+      : 'Reason code $code \u00B7 $detail';
   static const timelineLowConfidence = 'Low confidence';
 
   static String jointGroup(JointGroup g) => switch (g) {
@@ -603,6 +625,60 @@ abstract final class S {
     };
   }
 
+  /// Plain-language label for every input column of the shipped model (D-022),
+  /// for its TreeSHAP attributions, in feature_dictionary.csv order
+  /// (labels_test). Observation wording only: each says what was measured in
+  /// the video, never what it means for the person (non-negotiable 2).
+  /// "Larger" / "smaller" leg = the per-leg aggregation of D-016 / D-014 §2.
+  static const featureColumnLabels = <String, String>{
+    'knee_flex_ic': 'Knee bend at first contact (smaller leg)',
+    'knee_flex_kfmax': 'Knee bend at deepest point (mean of legs)',
+    'knee_flex_disp': 'Knee bend gained from first contact to deepest point',
+    'hip_flex_ic': 'Hip bend at first contact',
+    'hip_flex_kfmax': 'Hip bend at deepest knee bend',
+    'hip_flex_disp': 'Hip bend gained after first contact',
+    'trunk_flex_ic': 'Forward trunk lean at first contact',
+    'trunk_flex_kfmax': 'Forward trunk lean at deepest knee bend',
+    'trunk_flex_disp': 'Forward trunk lean gained after first contact',
+    'foot_angle_ic': 'Foot angle to the floor at first contact (smaller foot)',
+    'sagittal_disp_total': 'Knee, hip and trunk bend gained after first contact, combined',
+    'time_to_kfmax_ms': 'Time from first contact to deepest knee bend',
+    'knee_medial_offset_ic_worse': 'Knee position inside the foot at first contact (larger leg)',
+    'knee_medial_offset_ic_asym': 'Left-right difference in knee position at first contact',
+    'knee_medial_offset_max_worse': 'Largest inward knee position during landing (larger leg)',
+    'knee_medial_offset_max_asym': 'Left-right difference in largest inward knee position',
+    'knee_medial_offset_change': 'Inward knee movement after first contact (larger leg)',
+    'fppa_ic_worse': 'Knee angle seen from the front at first contact (larger leg)',
+    'fppa_kfmax_worse': 'Knee angle seen from the front at deepest knee bend (larger leg)',
+    'fppa_change': 'Change in front-view knee angle during landing (larger leg)',
+    'kasr_ic': 'Knee-to-ankle width ratio at first contact',
+    'kasr_kfmax': 'Knee-to-ankle width ratio at deepest knee bend',
+    'trunk_lateral_ic': 'Sideways trunk lean at first contact',
+    'stance_width_ic': 'Foot spacing at first contact, in shoulder widths',
+    'foot_prog_max_worse': 'Toe-out angle during landing (larger foot)',
+    'foot_prog_min_worse': 'Toe-in angle during landing (larger foot)',
+    'contact_offset_ms': 'Time between the two feet touching down',
+    'item1': 'Checklist item 1: knee flexion at initial contact',
+    'item2': 'Checklist item 2: hip flexion at initial contact',
+    'item3': 'Checklist item 3: trunk flexion at initial contact',
+    'item4': 'Checklist item 4: ankle plantar flexion at initial contact',
+    'item5': 'Checklist item 5: medial knee position at initial contact',
+    'item6': 'Checklist item 6: lateral trunk flexion at initial contact',
+    'item7': 'Checklist item 7: stance width, wide',
+    'item8': 'Checklist item 8: stance width, narrow',
+    'item9': 'Checklist item 9: foot position, toe-out',
+    'item10': 'Checklist item 10: foot position, toe-in',
+    'item11': 'Checklist item 11: symmetric initial foot contact',
+    'item12': 'Checklist item 12: knee flexion displacement',
+    'item13': 'Checklist item 13: hip flexion displacement',
+    'item14': 'Checklist item 14: trunk flexion displacement',
+    'item15': 'Checklist item 15: medial knee displacement',
+    'item16': 'Checklist item 16: joint displacement',
+    'item17': 'Checklist item 17: overall impression',
+    'checklist_total': 'Video checklist total',
+    'n_measured': 'Number of checklist items the video could measure',
+  };
+
   // ---------------------------------------------------------------------------
   // Units (number and unit are rendered separately; see MeasureText)
   // ---------------------------------------------------------------------------
@@ -614,6 +690,10 @@ abstract final class S {
   static const unitFps = 'fps';
   static const unitShoulderWidth = '\u00D7 shoulder';
   static const unitHipWidth = '\u00D7 hip width';
+  static const unitPoints = 'pts';
+  static const notMeasuredShort = 'not measured';
+  static const noValue = '\u2014';
+  static const playerNoLandmarks = 'No body landmarks: the run stopped before the pose model produced a frame.';
 
   // ---------------------------------------------------------------------------
   // Accessibility labels
@@ -969,6 +1049,6 @@ abstract final class S {
   static const methodDataEvaluation = 'Model evaluation';
   static String methodDataEvaluationValue(String version, String commit) =>
       '$version, results commit $commit';
-  static const methodDataDemo = 'This build';
-  static const methodDataDemoValue = 'Synthetic landmarks and a demo model. No real athlete data.';
+  static const methodDataDemo = 'Demo trials';
+  static const methodDataDemoValue = 'The built-in demo trials A to E: synthetic landmarks and a demo model, labelled as demo data. Uploads run the real pipeline.';
 }

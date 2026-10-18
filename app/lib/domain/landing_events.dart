@@ -14,23 +14,38 @@ class SideEvents {
 }
 
 class LandingEvents {
-  const LandingEvents({required this.left, required this.right, required this.fps});
+  const LandingEvents({required SideEvents this._left, required SideEvents this._right, required this.fps})
+    : _ic = null,
+      _kfmax = null;
 
-  final SideEvents left;
-  final SideEvents right;
+  /// The real pipeline's landing phase (trial IC, trial KFmax) as the port
+  /// computed it (D-014 §7). A leg may have no events of its own (D-021 #8),
+  /// so per-leg events are not carried.
+  const LandingEvents.trial({required int icFrame, required int kfmaxFrame, required this.fps})
+    : _left = null,
+      _right = null,
+      _ic = icFrame,
+      _kfmax = kfmaxFrame;
+
+  final SideEvents? _left;
+  final SideEvents? _right;
   final double fps;
+  final int? _ic;
+  final int? _kfmax;
+
+  /// Per-leg events: demo (domain) detection only.
+  bool get hasSides => _left != null;
+  SideEvents get left => _left ?? (throw StateError('the real pipeline carries trial events only'));
+  SideEvents get right => _right ?? (throw StateError('the real pipeline carries trial events only'));
 
   SideEvents of(Side side) => side == Side.left ? left : right;
 
   /// First foot contact; the LESS "initial contact" frame.
-  int get icFrame => left.icFrame < right.icFrame ? left.icFrame : right.icFrame;
+  int get icFrame => _ic ?? (left.icFrame < right.icFrame ? left.icFrame : right.icFrame);
 
   /// Later of the two legs' peak flexion frames; the LESS "maximum knee
   /// flexion" frame.
-  int get kfmaxFrame => left.kfmaxFrame > right.kfmaxFrame ? left.kfmaxFrame : right.kfmaxFrame;
-
-  /// Right contact minus left contact, in ms (positive = left foot first).
-  double get contactOffsetMs => (right.icFrame - left.icFrame) / fps * 1000;
+  int get kfmaxFrame => _kfmax ?? (left.kfmaxFrame > right.kfmaxFrame ? left.kfmaxFrame : right.kfmaxFrame);
 }
 
 /// Finds IC and KFmax for each leg, or null when no drop landing is found.

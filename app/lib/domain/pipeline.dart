@@ -68,6 +68,13 @@ class PipelineCompleted extends PipelineEvent {
   final ScreeningResult result;
 }
 
+/// Validation failed before any processing. Carried as [PipelineFailed.error].
+class InputValidationFailure {
+  const InputValidationFailure(this.issues);
+
+  final List<ValidationIssue> issues;
+}
+
 /// Runs one screening. Cancel by cancelling the stream subscription.
 abstract interface class ScreeningPipeline {
   Stream<PipelineEvent> run(VideoInput input, CaptureConfig config);

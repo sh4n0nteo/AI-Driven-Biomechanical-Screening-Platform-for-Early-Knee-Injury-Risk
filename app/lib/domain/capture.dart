@@ -35,6 +35,7 @@ class VideoClip {
     this.height,
     this.fps,
     this.codec,
+    this.source,
   });
 
   final String name;
@@ -49,6 +50,23 @@ class VideoClip {
   /// MP4/MOV sample entry type of the video track (e.g. avc1, hvc1, av01),
   /// read from the file header on upload; null when unknown (e.g. WebM).
   final String? codec;
+
+  /// The browser's in-memory handle to the bytes (a File or Blob); null for
+  /// tests and once a run no longer needs it. Never stored or sent.
+  final Object? source;
+
+  /// The same clip without the byte handle: what a result keeps (D-027 6).
+  VideoClip withoutSource() => VideoClip(
+    name: name,
+    mimeType: mimeType,
+    sizeBytes: sizeBytes,
+    view: view,
+    durationSeconds: durationSeconds,
+    width: width,
+    height: height,
+    fps: fps,
+    codec: codec,
+  );
 }
 
 /// The input to one screening: one clip per camera, or a built-in demo trial.
@@ -69,6 +87,11 @@ class VideoInput {
   final String? demoTrialId;
 
   bool get isDemo => demoTrialId != null;
+
+  /// The same input without the clips' byte handles (D-027 6).
+  VideoInput withoutSources() => isDemo
+      ? this
+      : VideoInput(frontal: frontal?.withoutSource(), sagittal: sagittal?.withoutSource(), sideCamera: sideCamera);
 }
 
 enum ValidationSeverity { error, warning }

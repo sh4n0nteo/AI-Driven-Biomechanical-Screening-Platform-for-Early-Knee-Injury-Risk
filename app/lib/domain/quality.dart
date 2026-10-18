@@ -28,8 +28,28 @@ enum JointGroup {
   bool get gated => this != JointGroup.head;
 }
 
-/// Why a trial could not be assessed (or why confidence was reduced).
-enum QualityReasonCode { lowLandmarkConfidence, landingNotDetected }
+/// Why a trial could not be assessed. The real pipeline's reason codes map
+/// onto these (D-027); [QualityReport.code] keeps the exact code.
+enum QualityReasonCode {
+  lowLandmarkConfidence,
+  landingNotDetected,
+
+  /// UNSUPPORTED_CODEC / _CONTAINER / _TIMING, ROTATION_MISMATCH.
+  videoUnreadable,
+
+  /// DROPPED_FRAME, UNEXPECTED_FRAME, DECODE_ERROR.
+  decodeFailed,
+
+  /// NO_POSE: no frame had a pose.
+  noPose,
+
+  /// SYNC_TOO_FEW_TRACKS, SYNC_LAGS_DISAGREE, SYNC_FPS_MISMATCH,
+  /// LANDING_SYNC_NO_OVERLAP (D-023 d).
+  syncUnresolved,
+
+  /// DEGENERATE_GEOMETRY.
+  degenerateGeometry,
+}
 
 /// A run of consecutive frames where a joint group was below the gate.
 class LowConfidenceSpan {
@@ -60,7 +80,18 @@ class QualityReport {
     required this.fps,
     required this.reasons,
     required this.spans,
+    this.code,
+    this.detail,
   });
+
+  /// A report for a run that stopped before any landmarks could be judged
+  /// (e.g. the video could not be read).
+  QualityReport.failed(QualityReasonCode reason, {required String this.code, this.detail, this.fps = 0})
+    : groupConfidence = const {},
+      framesAnalysed = 0,
+      framesTotal = 0,
+      reasons = [reason],
+      spans = const [];
 
   /// Mean visibility per joint group across all frames and views (0..1).
   final Map<JointGroup, double> groupConfidence;
@@ -72,6 +103,13 @@ class QualityReport {
   final List<QualityReasonCode> reasons;
   final List<LowConfidenceSpan> spans;
 
+  /// The real pipeline's reason code (e.g. SYNC_LAGS_DISAGREE), when it
+  /// failed; null for demo runs.
+  final String? code;
+
+  /// The pipeline's detail for [code] (e.g. which frame was dropped).
+  final String? detail;
+
   bool get passed => reasons.isEmpty;
 
   /// Lowest gated group confidence; drives the confidence band.
@@ -80,13 +118,26 @@ class QualityReport {
       .map((e) => e.value)
       .fold(1.0, (a, b) => a < b ? a : b);
 
-  QualityReport withReason(QualityReasonCode code) => QualityReport(
+  QualityReport withSpans(List<LowConfidenceSpan> s) => QualityReport(
     groupConfidence: groupConfidence,
     framesAnalysed: framesAnalysed,
     framesTotal: framesTotal,
     fps: fps,
-    reasons: [...reasons, code],
+    reasons: reasons,
+    spans: s,
+    code: code,
+    detail: detail,
+  );
+
+  QualityReport withReason(QualityReasonCode reason, {String? code, String? detail}) => QualityReport(
+    groupConfidence: groupConfidence,
+    framesAnalysed: framesAnalysed,
+    framesTotal: framesTotal,
+    fps: fps,
+    reasons: [...reasons, reason],
     spans: spans,
+    code: code ?? this.code,
+    detail: detail ?? this.detail,
   );
 }
 
