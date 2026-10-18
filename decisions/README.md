@@ -54,6 +54,7 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-024](D-024-opencap-inter-camera-offset.md) | OpenCap's two cameras are not on one frame axis: what follows | PROPOSED (written after the D-023 results) |
 | [D-025](D-025-per-camera-clock-offsets.md) | Per-camera video ↔ mocap clock offsets (D-024 option D, then A) | PROPOSED |
 | [D-026](D-026-model-v1c-aligned-two-view.md) | Model v1c: v1b's frozen protocol on camera-aligned two-view rows | ACCEPTED (owner decision 2026-10-18; SV sign-off pending) |
+| [D-027](D-027-real-pipeline-in-app.md) | Real pipeline in the app: composition, failure mapping, demo trials | PROPOSED (owner decision 2026-10-18; SV sign-off pending) |
 
 ## T14 thesis-revision list
 
@@ -78,3 +79,4 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-024](D-024-opencap-inter-camera-offset.md) | Ch3 dataset (synchronisation), Ch4, Ch5 limitations | Cameras offset per trial by up to ±10 frames; two_view training rows misaligned in 36 / 48 resolvable trials; D-011 per camera | |
 | [D-025](D-025-per-camera-clock-offsets.md) | Ch3 dataset (synchronisation), Ch3 evaluation, Ch4, Ch5 limitations | D-011 per camera; inter-camera d = L_f − L_l; P9 re-score not blind (truth without the sync); G0 rows 2–4 per camera, row 2 with/without the partly-derived frontal check | |
 | [D-026](D-026-model-v1c-aligned-two-view.md) | Ch3 data, Ch3 model, Ch4, Ch5 limitations | Two-view rows aligned by the app's own sync (per-delegate lag), unresolved = excluded; v1c ships whatever its numbers; GPU-default rule re-run on CPU ∩ GPU-resolved rows | |
+| [D-027](D-027-real-pipeline-in-app.md) | Ch3 §3.2.1 and UI design, Ch4 implementation and end-to-end verification, Ch5 limitations | Uploads run the real pipeline, demo trials stay on the mock (per-run pill); every failure code mapped; inclusion failures unable to assess; webcam off; end-to-end parity on 54 trials and NFRs on one machine | |
