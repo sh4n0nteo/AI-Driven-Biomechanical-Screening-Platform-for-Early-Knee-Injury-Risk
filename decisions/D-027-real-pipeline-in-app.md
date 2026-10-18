@@ -114,3 +114,18 @@ with the other foot (D-021 #8), and fails only as `NO_EVENTS` when no foot has e
   end-to-end check (its reference lags are the app's own); webcam off.
 
 ## SV sign-off date
+
+## Outcome (2026-10-18, after the run; `ml/spikes/2026-10-18-app-end-to-end/`)
+- **The deployed app reproduces the offline chain on 54 / 54 trials** (real UI, release-mode
+  e2e build, Chrome 155 on Apple M4, GPU):
+  - 46 estimates within 1e-6, with identical leaves and checklist items;
+  - 8 refusals with the offline reason codes (6 sync-unresolved, 2 `LANDING_GAP_GT_3`);
+  - single view: checklist only on all 54.
+  - The CPU positive control was caught at the pose stage.
+- **NFRs on this machine (10 runs, median):**
+  - end to end 8.3 s (NFR3 < 15 s);
+  - longest main-thread task 71 ms, max 84 (NFR4 < 100 ms);
+  - page JS heap 44 MiB, renderer RSS 0.9 GB upper bound (NFR6 < 1.5 GB);
+  - 0 external requests and empty storage.
+- The sync stage was checked against the app's own offline lags, not an independent truth.
+  Status stays PROPOSED.

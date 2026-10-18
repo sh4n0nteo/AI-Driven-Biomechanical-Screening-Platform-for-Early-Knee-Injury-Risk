@@ -30,7 +30,11 @@ import 'pose/sync.dart';
 /// Runs pose on one clip (a File or Blob). In the app: [BrowserPoseEstimator];
 /// in VM tests: a replay of stored landmarks.
 typedef PoseRunner =
-    Future<PoseRun> Function(Object clip, DelegateChoice choice, void Function(int done, int total) onProgress);
+    Future<PoseRun> Function(
+      Object clip,
+      DelegateChoice choice,
+      void Function(int done, int total) onProgress,
+    );
 
 /// The shared files the real pipeline reads, parsed once at start-up
 /// (main.dart) or from disk in tests.
@@ -44,7 +48,8 @@ class RealPipelineAssets {
   static RealPipelineAssets? _current;
 
   static RealPipelineAssets get current =>
-      _current ?? (throw StateError('Real pipeline assets not loaded: call RealPipelineAssets.install first'));
+      _current ??
+      (throw StateError('Real pipeline assets not loaded: call RealPipelineAssets.install first'));
 
   static void install(RealPipelineAssets assets) => _current = assets;
 }
@@ -128,17 +133,19 @@ class RealScreeningPipeline implements ScreeningPipeline {
     // Lets the browser paint and handle input between stages (NFR4).
     Future<void> yieldToBrowser() => Future<void>.delayed(Duration.zero);
 
-    ScreeningResult unable(QualityReport q, {PoseData? pose, bool poseRan = true}) => ScreeningResult(
-      id: id,
-      createdAt: _clock(),
-      config: config,
-      input: input.withoutSources(),
-      pose: pose ?? _noPose(input),
-      quality: q,
-      score: ScoreEstimate.unableToAssess(cutoff: assets.less.cutoff),
-      timings: List.unmodifiable(timings),
-      provenance: provenance(poseRan),
-    );
+    ScreeningResult unable(QualityReport q, {PoseData? pose, bool poseRan = true, RunTrace? trace}) =>
+        ScreeningResult(
+          id: id,
+          createdAt: _clock(),
+          config: config,
+          input: input.withoutSources(),
+          pose: pose ?? _noPose(input),
+          quality: q,
+          score: ScoreEstimate.unableToAssess(cutoff: assets.less.cutoff),
+          timings: List.unmodifiable(timings),
+          provenance: provenance(poseRan),
+          trace: trace,
+        );
 
     // M1: validate.
     yield start(PipelineStage.validate);
@@ -157,7 +164,10 @@ class RealScreeningPipeline implements ScreeningPipeline {
     for (final (i, clip) in clips.indexed) {
       final source = clip.source;
       if (source == null) {
-        yield PipelineFailed(PipelineStage.pose, error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'));
+        yield PipelineFailed(
+          PipelineStage.pose,
+          error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'),
+        );
         return;
       }
       // Progress is forwarded live while the run is pending; the run's
@@ -191,7 +201,9 @@ class RealScreeningPipeline implements ScreeningPipeline {
 
     // M3: per-view preprocess and the two-view sync.
     yield start(PipelineStage.events);
-    final nearSide = input.sideCamera == null ? null : (input.sideCamera == ParticipantSide.left ? 'left' : 'right');
+    final nearSide = input.sideCamera == null
+        ? null
+        : (input.sideCamera == ParticipantSide.left ? 'left' : 'right');
     final rawF = rawFromBrowser(runs[0]);
     final rawL = twoView ? rawFromBrowser(runs[1]) : null;
     final fPv = preprocess(rawF, cfg.gateLandmarks('frontal'), cfg);
@@ -201,12 +213,23 @@ class RealScreeningPipeline implements ScreeningPipeline {
       final own = preprocess(rawL, cfg.gateLandmarks('lateral', nearSide), cfg);
       sync = estimateLag(fPv, own, nearSide!, rawF.fps, rawL.fps, SyncConfig.current);
       if (!sync.resolved) {
-        final q = _quality(rawF, rawL, null, fPv, null, cfg, nearSide).withReason(
-          QualityReasonCode.syncUnresolved,
-          code: sync.reason,
-          detail: _syncDetail(sync),
+        final q = _quality(
+          rawF,
+          rawL,
+          null,
+          fPv,
+          null,
+          cfg,
+          nearSide,
+        ).withReason(QualityReasonCode.syncUnresolved, code: sync.reason, detail: _syncDetail(sync));
+        yield PipelineFailed(
+          PipelineStage.events,
+          result: unable(
+            q,
+            pose: _poseData(rawF, rawL, 0),
+            trace: RunTrace(syncTrackLags: sync.perTrackLags),
+          ),
         );
-        yield PipelineFailed(PipelineStage.events, result: unable(q, pose: _poseData(rawF, rawL, 0)));
         return;
       }
       lPv = alignLateral(own, sync.lag!, fPv.frame);
@@ -235,7 +258,11 @@ class RealScreeningPipeline implements ScreeningPipeline {
       final q = quality.withReason(_inclusionReason(code), code: code, detail: vr.error?.message);
       yield PipelineFailed(
         PipelineStage.kinematics,
-        result: unable(q.withSpans(_landingSpans(q.spans, vr.window)), pose: pose),
+        result: unable(
+          q.withSpans(_landingSpans(q.spans, vr.window)),
+          pose: pose,
+          trace: RunTrace(syncLag: sync?.lag, syncTrackLags: sync?.perTrackLags, items: vr.scores),
+        ),
       );
       return;
     }
@@ -355,7 +382,10 @@ String _syncDetail(SyncResult s) => [
 bool _atIc(String column) {
   final item = RegExp(r'^item(\d+)$').firstMatch(column);
   if (item != null) return int.parse(item.group(1)!) <= 11;
-  return column.contains('_ic') || column == 'contact_offset_ms' || column == 'checklist_total' || column == 'n_measured';
+  return column.contains('_ic') ||
+      column == 'contact_offset_ms' ||
+      column == 'checklist_total' ||
+      column == 'n_measured';
 }
 
 LessItemResult _lessItem(LessItem item, int? points, int frame) => LessItemResult(
@@ -391,9 +421,7 @@ PoseData _poseData(RawLandmarks f, RawLandmarks? l, int lag) {
     fps: raw.fps,
     imageWidth: raw.width,
     imageHeight: raw.height,
-    frames: [
-      for (var i = 0; i < f.length; i++) _frame(raw, i - shift),
-    ],
+    frames: [for (var i = 0; i < f.length; i++) _frame(raw, i - shift)],
   );
   return PoseData(
     frontal: seq(f, CameraView.frontal, 0),
@@ -472,7 +500,13 @@ QualityReport _quality(
       }
       if (worst == null) continue;
       spans.add(
-        LowConfidenceSpan(group: worst, view: view, startFrame: gap.start, endFrame: gap.end, minConfidence: low),
+        LowConfidenceSpan(
+          group: worst,
+          view: view,
+          startFrame: gap.start,
+          endFrame: gap.end,
+          minConfidence: low,
+        ),
       );
     }
   }

@@ -212,6 +212,8 @@ function poseDiff(published, clipId, shift = 0) {
   for (let j = 0; j < stored.frames.length; j++) {
     if (!stored.detected[j]) continue;
     const row = stored.frames[j] + shift;
+    // A lateral frame the sync lag moves off the frontal axis is not published (D-023 c 6).
+    if (row < 0 || row * 33 * 4 >= published.length) continue;
     for (let i = 0; i < 33; i++) {
       for (let f = 0; f < 4; f++) {
         const want = stored.landmarks[(j * 33 + i) * 5 + f];

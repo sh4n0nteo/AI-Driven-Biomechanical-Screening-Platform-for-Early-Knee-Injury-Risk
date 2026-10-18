@@ -1,0 +1,276 @@
+{
+ "trial": "subject7_DJAsym3",
+ "browser": "chrome 155.0.8059.80",
+ "runs": [
+  {
+   "wallMs": 9105,
+   "pipelineMs": 8840,
+   "stageMs": {
+    "validate": 0,
+    "pose": 8765,
+    "events": 53,
+    "kinematics": 21,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 77,
+   "longTasks": 2,
+   "peakJsHeapBytes": 46260356,
+   "peakRendererRssBytes": 941309952,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8170,
+   "pipelineMs": 7994,
+   "stageMs": {
+    "validate": 0,
+    "pose": 7919,
+    "events": 54,
+    "kinematics": 20,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 67,
+   "longTasks": 2,
+   "peakJsHeapBytes": 45767256,
+   "peakRendererRssBytes": 955547648,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8298,
+   "pipelineMs": 8041,
+   "stageMs": {
+    "validate": 0,
+    "pose": 7966,
+    "events": 54,
+    "kinematics": 20,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 67,
+   "longTasks": 2,
+   "peakJsHeapBytes": 45582532,
+   "peakRendererRssBytes": 1068056576,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8263,
+   "pipelineMs": 8014,
+   "stageMs": {
+    "validate": 0,
+    "pose": 7907,
+    "events": 83,
+    "kinematics": 23,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 84,
+   "longTasks": 2,
+   "peakJsHeapBytes": 46515944,
+   "peakRendererRssBytes": 939671552,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8213,
+   "pipelineMs": 8034,
+   "stageMs": {
+    "validate": 0,
+    "pose": 7955,
+    "events": 56,
+    "kinematics": 21,
+    "score": 2,
+    "explain": 0
+   },
+   "longestTaskMs": 64,
+   "longTasks": 2,
+   "peakJsHeapBytes": 47465728,
+   "peakRendererRssBytes": 932446208,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8170,
+   "pipelineMs": 7984,
+   "stageMs": {
+    "validate": 0,
+    "pose": 7908,
+    "events": 55,
+    "kinematics": 20,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 76,
+   "longTasks": 2,
+   "peakJsHeapBytes": 44381516,
+   "peakRendererRssBytes": 933871616,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8177,
+   "pipelineMs": 7995,
+   "stageMs": {
+    "validate": 0,
+    "pose": 7918,
+    "events": 55,
+    "kinematics": 21,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 69,
+   "longTasks": 2,
+   "peakJsHeapBytes": 46544740,
+   "peakRendererRssBytes": 1042972672,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8774,
+   "pipelineMs": 8511,
+   "stageMs": {
+    "validate": 0,
+    "pose": 8415,
+    "events": 73,
+    "kinematics": 22,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 73,
+   "longTasks": 2,
+   "peakJsHeapBytes": 45792176,
+   "peakRendererRssBytes": 997343232,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8644,
+   "pipelineMs": 8387,
+   "stageMs": {
+    "validate": 0,
+    "pose": 8282,
+    "events": 83,
+    "kinematics": 21,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 84,
+   "longTasks": 2,
+   "peakJsHeapBytes": 44338816,
+   "peakRendererRssBytes": 957366272,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  },
+  {
+   "wallMs": 8729,
+   "pipelineMs": 8478,
+   "stageMs": {
+    "validate": 0,
+    "pose": 8385,
+    "events": 69,
+    "kinematics": 23,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": 69,
+   "longTasks": 2,
+   "peakJsHeapBytes": 47589376,
+   "peakRendererRssBytes": 893468672,
+   "external": 0,
+   "storage": {
+    "indexedDB": 0,
+    "caches": 0,
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": 0
+   },
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "frames": 180
+  }
+ ]
+}
