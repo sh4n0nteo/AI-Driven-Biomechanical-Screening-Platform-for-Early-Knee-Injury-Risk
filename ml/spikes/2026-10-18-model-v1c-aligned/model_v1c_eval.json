@@ -1,7 +1,7 @@
 {
   "$comment": "Model v1c evaluation numbers for the app (D-018, D-026). v1c = v1b's frozen protocol on two-view rows whose lateral camera is aligned by the app's own sync (D-023), per delegate; trained on aligned browser-CPU landmarks. GPU stays the default delegate by the re-applied D-020 addendum rule (D-026 c), so the ladder, cohort and single-view numbers come from the GPU-feature evaluation (two_view: the CPU-included rows whose GPU sync resolves, 46), and each delegate's range and checklist bias from its own evaluation (CPU: the 48 CPU-included rows). Significance was measured on CPU features only. Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated. Ready for the app session to install as shared/model_v1_eval.json; not installed here.",
   "version": "model-v1c",
-  "source_commit": "",
+  "source_commit": "89ff7cf",
   "cutoff": 5,
   "default": "gpu",
   "cohort": {

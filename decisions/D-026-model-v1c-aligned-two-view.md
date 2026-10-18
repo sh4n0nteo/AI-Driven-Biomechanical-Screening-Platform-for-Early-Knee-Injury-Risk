@@ -179,3 +179,24 @@ and no GPU number has been computed.
 - **Rule thresholds (fixed now):**
   1. D's unrounded mean MAE on GPU features ≤ **1.05 + 0.05 = 1.10**;
   2. D beats A0 on GPU features in **≥ 15 / 20** repeats.
+
+## Outcome (2026-10-18, after the run; `ml/spikes/2026-10-18-model-v1c-aligned/`, `89ff7cf`)
+- **v1c (CPU, 48 aligned rows):**
+  - D MAE 1.03 ± 0.05 vs A0 1.16 ± 0.02 (−0.14 ± 0.04, 20 / 20);
+  - permutation p = 0.035;
+  - limits −0.33 [−2.76, +2.11].
+  - v1b had 1.07 ± 0.06, p = 0.065, on 51 rows.
+- **Like for like** (descriptive, not pre-registered): on the same 48 trials, unaligned D gets
+  1.12 (p = 0.124) and aligned D 1.03.
+- **Rule: GPU stays the default delegate.**
+  - D's GPU MAE 1.0958 ≤ 1.10, and D beats A0 in 19 / 20 repeats.
+  - The pass on condition 1 is narrow (0.004).
+  - App range on GPU: [estimate − 2.29, estimate + 2.95]. Checklist bias +2.13 two-view,
+    −0.19 single view. CPU fallback: [estimate − 2.11, estimate + 2.76], +1.96 / −0.22.
+- **Positives:** 4 of the 5 labelled positives are in the v1c rows. subject8_DJAsym3 doesn't
+  sync on either delegate.
+- **Ready for the app session, in the spike folder (not installed):**
+  - `model_v1c_d.json` (+ `.sha256`);
+  - `MODELS_row.md`;
+  - `model_v1c_eval.json`;
+  - the Python reference outputs.
