@@ -55,6 +55,8 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-025](D-025-per-camera-clock-offsets.md) | Per-camera video ↔ mocap clock offsets (D-024 option D, then A) | PROPOSED |
 | [D-026](D-026-model-v1c-aligned-two-view.md) | Model v1c: v1b's frozen protocol on camera-aligned two-view rows | ACCEPTED (owner decision 2026-10-18; SV sign-off pending) |
 | [D-027](D-027-real-pipeline-in-app.md) | Real pipeline in the app: composition, failure mapping, demo trials | PROPOSED (owner decision 2026-10-18; SV sign-off pending) |
+| [D-028](D-028-static-hosting-offline-browsers.md) | Static hosting, offline cache and cross-browser evaluation | PROPOSED (owner decision 2026-10-18; SV sign-off pending); deployment parts (1–5, deployed-URL measurements) superseded by D-029 |
+| [D-029](D-029-no-public-deployment-local-chrome-demo.md) | No public deployment; local Chrome demo only | PROPOSED (owner decision 2026-10-18; SV sign-off pending) |
 
 ## T14 thesis-revision list
 
@@ -80,3 +82,5 @@ in their own "Thesis sections to update" and are not copied here yet.
 | [D-025](D-025-per-camera-clock-offsets.md) | Ch3 dataset (synchronisation), Ch3 evaluation, Ch4, Ch5 limitations | D-011 per camera; inter-camera d = L_f − L_l; P9 re-score not blind (truth without the sync); G0 rows 2–4 per camera, row 2 with/without the partly-derived frontal check | |
 | [D-026](D-026-model-v1c-aligned-two-view.md) | Ch3 data, Ch3 model, Ch4, Ch5 limitations | Two-view rows aligned by the app's own sync (per-delegate lag), unresolved = excluded; v1c ships whatever its numbers; GPU-default rule re-run on CPU ∩ GPU-resolved rows | |
 | [D-027](D-027-real-pipeline-in-app.md) | Ch3 §3.2.1 and UI design, Ch4 implementation and end-to-end verification, Ch5 limitations | Uploads run the real pipeline, demo trials stay on the mock (per-run pill); every failure code mapped; inclusion failures unable to assess; webcam off; end-to-end parity on 54 trials and NFRs on one machine | |
+| [D-028](D-028-static-hosting-offline-browsers.md) | Ch3 deployment and NFR2, Ch4 deployment and cross-browser evaluation, Ch5 limitations | Cloudflare Pages (private repo), deploy gated on the OpenCap licence; .task in two parts; hand-written service worker caching only hash-checked manifest files, one cache per build, no skipWaiting; storage rule; Chrome / Safari / Playwright Firefox / Playwright WebKit (not Safari); fixed 10-trial parity subset. Deployment parts superseded by D-029: only the cross-browser evaluation stays | |
+| [D-029](D-029-no-public-deployment-local-chrome-demo.md) | Ch3 deployment, Ch4 cross-browser evaluation, Ch5 limitations | No host, local release build in Chrome; NFR2 by local serving, no service worker; OpenCap redistribution question no longer applies; cross-browser estimate differences (Safari max 0.72, subject5_DJ1 refused outside Chrome) and Firefox's 20.8 s are known limitations | |
