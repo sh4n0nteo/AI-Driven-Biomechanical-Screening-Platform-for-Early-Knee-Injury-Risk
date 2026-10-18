@@ -96,10 +96,10 @@ void main() {
 
   test('the shipped file: SHA-256 matches its .sha256 file, version and inputs', () {
     final b = loadShipped();
-    final digest = sha256.convert(File('../shared/model_v1b_d.json').readAsBytesSync()).toString();
+    final digest = sha256.convert(File('../shared/model_v1c_d.json').readAsBytesSync()).toString();
     expect(b.modelSha256, digest);
     expect(File('../models/MODELS.md').readAsStringSync(), contains(digest));
-    expect(b.modelVersion, 'model-v1b-d');
+    expect(b.modelVersion, 'model-v1c-d');
     expect(b.featureNames, features);
     expect(b.trees.length, 200);
     expect(loadLessConfig().maxScore, 19);

@@ -1,5 +1,5 @@
-/// The shipped classifier (D-022): model v1b D as xgboost's own JSON
-/// (shared/model_v1b_d.json), evaluated and explained here in pure Dart,
+/// The shipped classifier (D-022): model v1c D as xgboost's own JSON
+/// (shared/model_v1c_d.json; v1c since D-026 d), evaluated and explained here in pure Dart,
 /// with no ONNX runtime. The estimate and its explanation come from the same
 /// trees, so the attributions add up to the raw score the estimate is clipped
 /// from.

@@ -7,16 +7,16 @@ import 'golden_test.dart' show loadShipped;
 
 /// Real-data parity (local only; CI has no data, D-022): the Dart evaluator +
 /// TreeSHAP on every stored feature row of all three landmark sources, against
-/// xgboost's outputs from ml/spikes/2026-10-17-model-export/make_reference.py.
+/// xgboost's outputs from ml/spikes/2026-10-18-model-v1c-aligned/export_v1c.py (make_reference.py).
 ///
 ///   cd app && ACLSCREEN_DATA_ROOT=... flutter test test/pipeline/model/model_parity_test.dart
 ///
 /// Skipped when ACLSCREEN_DATA_ROOT is unset or the model_parity files are missing.
 void main() {
   final root = Platform.environment['ACLSCREEN_DATA_ROOT'];
-  final dir = root == null ? null : '$root/processed/model_parity';
+  final dir = root == null ? null : '$root/processed/model_parity_v1c';
   final skip = dir == null || !Directory(dir).existsSync()
-      ? 'ACLSCREEN_DATA_ROOT not set or no model_parity files (run make_reference.py)'
+      ? 'ACLSCREEN_DATA_ROOT not set or no model_parity_v1c files (run export_v1c.py)'
       : null;
 
   // GPU = the app's default delegate (headline); CPU = v1b's training rows; python = v1's landmarks.

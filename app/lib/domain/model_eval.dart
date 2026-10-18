@@ -67,9 +67,13 @@ class DelegateEval {
     required this.limits,
     required this.checklistBiasTwoView,
     required this.checklistBiasSingleView,
+    required this.rows,
   });
 
   final SourceRef source;
+
+  /// Two-view rows (trials) this delegate's numbers were measured on.
+  final int rows;
 
   /// Model D's limits of agreement on this delegate: the range shown around
   /// every estimate a run on this delegate makes.
@@ -88,9 +92,18 @@ class Significance {
     required this.pValue,
     required this.permutations,
     required this.measuredOn,
+    required this.rows,
+    required this.maeD,
+    required this.maeA0,
   });
 
   final SourceRef source;
+
+  /// Two-view rows the test ran on, and D's and the training mean's MAE on
+  /// them (the numbers the p-value belongs to).
+  final int rows;
+  final double maeD;
+  final double maeA0;
   final double pValue;
   final int permutations;
 
@@ -118,9 +131,13 @@ class ModelEval {
     required this.trialsAtOrAboveCutoff,
     required this.modelTrialsAtOrAboveCutoff,
     required this.modelsSource,
+    required this.modelsRows,
     required this.models,
+    required this.cpuOnSameRowsMaeD,
+    required this.cpuOnSameRowsIccD,
     required this.delegates,
     required this.singleViewSource,
+    required this.singleViewRows,
     required this.singleViewEstimateShown,
     required this.singleViewMaeD,
     required this.singleViewMaeA0,
@@ -193,6 +210,7 @@ class ModelEval {
         limits: limits,
         checklistBiasTwoView: num_(bias, 'twoView', '$at.checklistBias'),
         checklistBiasSingleView: num_(bias, 'singleView', '$at.checklistBias'),
+        rows: field<int>(block, 'rows', at),
       );
     }
 
@@ -208,9 +226,13 @@ class ModelEval {
       trialsAtOrAboveCutoff: field<int>(cohort, 'trialsAtOrAboveCutoff', 'cohort'),
       modelTrialsAtOrAboveCutoff: field<int>(cohort, 'modelTrialsAtOrAboveCutoff', 'cohort'),
       modelsSource: source(models, 'models'),
+      modelsRows: field<int>(models, 'rows', 'models'),
       models: {for (final e in keys.entries) e.key: metrics(e.value)},
+      cpuOnSameRowsMaeD: num_(obj(models['cpuOnSameRows'], 'models.cpuOnSameRows'), 'maeMean', 'models.cpuOnSameRows'),
+      cpuOnSameRowsIccD: num_(obj(models['cpuOnSameRows'], 'models.cpuOnSameRows'), 'iccMean', 'models.cpuOnSameRows'),
       delegates: {for (final d in PoseDelegate.values) d: delegateEval(d)},
       singleViewSource: source(single, 'singleView'),
+      singleViewRows: field<int>(single, 'rows', 'singleView'),
       singleViewEstimateShown: field<bool>(single, 'estimateShown', 'singleView'),
       singleViewMaeD: num_(single, 'maeD', 'singleView'),
       singleViewMaeA0: num_(single, 'maeA0', 'singleView'),
@@ -219,6 +241,9 @@ class ModelEval {
         pValue: num_(sig, 'pValue', 'significance'),
         permutations: field<int>(sig, 'permutations', 'significance'),
         measuredOn: delegate(field<String>(sig, 'measuredOn', 'significance'), 'significance.measuredOn'),
+        rows: field<int>(sig, 'rows', 'significance'),
+        maeD: num_(sig, 'maeD', 'significance'),
+        maeA0: num_(sig, 'maeA0', 'significance'),
       ),
     );
   }
@@ -249,11 +274,20 @@ class ModelEval {
 
   /// The ladder rows (measured on the default delegate's landmarks).
   final SourceRef modelsSource;
+
+  /// Two-view rows (trials) the ladder was measured on.
+  final int modelsRows;
   final Map<LadderModel, ModelMetrics> models;
+
+  /// Model D on the training delegate's (CPU) features of the same rows as
+  /// [models]: what the default delegate's numbers are compared with.
+  final double cpuOnSameRowsMaeD;
+  final double cpuOnSameRowsIccD;
 
   final Map<PoseDelegate, DelegateEval> delegates;
 
   final SourceRef singleViewSource;
+  final int singleViewRows;
   final bool singleViewEstimateShown;
   final double singleViewMaeD;
   final double singleViewMaeA0;

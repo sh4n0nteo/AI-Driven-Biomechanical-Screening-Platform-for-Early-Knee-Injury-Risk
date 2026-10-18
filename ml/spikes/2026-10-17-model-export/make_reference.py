@@ -94,12 +94,12 @@ def near(x: np.ndarray, thr: dict[int, np.ndarray]) -> dict[str, dict[str, set]]
 
 
 def main(
-    model_path: Path = export.MODEL_PATH,
+    model_path: Path = HERE / "model_v1b_d.json",
     sources: dict[str, str] = SOURCES,
     out_name: str = "model_parity",
     here: Path = HERE,
 ) -> None:
-    """Defaults: the shipped model (D-022). D-026's v1c export passes its own model, matrices,
+    """Defaults: model v1b (D-022), shipped until v1c replaced it (D-026 d). D-026's v1c export passes its own model, matrices,
     output folder and spike folder."""
     booster = xgb.Booster(model_file=str(model_path))
     model = export.load_json(model_path)

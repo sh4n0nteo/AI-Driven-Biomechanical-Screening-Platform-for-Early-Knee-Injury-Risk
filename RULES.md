@@ -10,7 +10,7 @@ code changes. If a request would break a rule below, stop and say so.
 - shared/   less_rules.json and pipeline_config.json: the ONLY home for thresholds and
             constants, read by both app/ and ml/.
             capture_sync.json: the app-only two-view sync constants (D-023).
-            Also the shipped model artefact model_v1b_d.json (+ .sha256), D-022.
+            Also the shipped model artefact model_v1c_d.json (+ .sha256), D-022, D-026.
 - ml/       Offline Python tooling: pose extraction, labels, training, evaluation.
             Never a runtime service.
 - decisions/, logbook/, data/manifests/  (committed). Raw and derived data live outside

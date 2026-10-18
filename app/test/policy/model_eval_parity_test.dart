@@ -146,6 +146,37 @@ void main() {
       );
     });
 
+    // "46 rows, 9 subjects" / "(browser CPU, aligned, 48 rows)" / "54 rows, = v1b".
+    bool statesRows(SourceRef s, int rows) =>
+        RegExp('(^|[ (])$rows rows[,)]').hasMatch(readme(s).replaceAll(RegExp(r'\s+'), ' '));
+
+    test('row counts: each block names the rows its README measured on', () {
+      expect(statesRows(eval.modelsSource, eval.modelsRows), isTrue, reason: 'models.rows');
+      for (final MapEntry(key: d, value: de) in eval.delegates.entries) {
+        expect(statesRows(de.source, de.rows), isTrue, reason: 'delegates.${d.key}.rows');
+      }
+      expect(statesRows(eval.singleViewSource, eval.singleViewRows), isTrue, reason: 'singleView.rows');
+      expect(statesRows(eval.significance.source, eval.significance.rows), isTrue, reason: 'significance.rows');
+      // The ladder block and the default delegate's limits come from the same rows.
+      expect(eval.modelsRows, eval.delegates[eval.defaultDelegate]!.rows);
+    });
+
+    test('significance: D and the training mean on the rows the test ran on', () {
+      final ladder = ladderOf(eval.significance.source);
+      expect(eval.significance.maeD, parseMeanSd(ladder['D']![1]).$1);
+      expect(eval.significance.maeA0, parseMeanSd(ladder['A0']![1]).$1);
+      expect(eval.significance.rows, eval.delegates[eval.significance.measuredOn]!.rows);
+    });
+
+    test('models.cpuOnSameRows: D on CPU vs default-delegate features of the same rows', () {
+      final rows = {for (final r in table(readme(eval.modelsSource), '### v1c on CPU vs GPU features')) r[0]: r};
+      expect(eval.cpuOnSameRowsMaeD, parseMeanSd(rows['D MAE']![1]).$1);
+      expect(eval.cpuOnSameRowsIccD, parseMeanSd(rows['D ICC(2,1)']![1]).$1);
+      // The other column is the ladder's own D row.
+      expect(eval.models[LadderModel.d]!.maeMean, parseMeanSd(rows['D MAE']![2]).$1);
+      expect(eval.models[LadderModel.d]!.iccMean, parseMeanSd(rows['D ICC(2,1)']![2]).$1);
+    });
+
     test('significance: p and the number of permutations, on the delegate it names', () {
       final text = readme(eval.significance.source);
       expect(text, contains('p = ${eval.significance.pValue.toStringAsFixed(3)}'));
