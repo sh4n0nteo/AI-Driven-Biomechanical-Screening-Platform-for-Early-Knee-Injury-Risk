@@ -1,0 +1,155 @@
+{
+ "url": "http://127.0.0.1:62735",
+ "browser": "Google Chrome 155.0.8059.80",
+ "build": "474af1a73b215994",
+ "throttle": "20 Mbps down, 5 Mbps up, 40 ms RTT (CDP, page requests only)",
+ "coldFirstFrameMs": {
+  "median": 6569.850000023842,
+  "q1": 6565.8499999940395,
+  "q3": 6576.250000029802,
+  "max": 6582.5,
+  "n": 10
+ },
+ "warmFirstFrameMs": {
+  "median": 139.45000004768372,
+  "q1": 136.49999997019768,
+  "q3": 143.15000000596046,
+  "max": 152,
+  "n": 10
+ },
+ "offlineReadyMs": {
+  "median": 6687.900000035763,
+  "q1": 6675.700000047684,
+  "q3": 6694.074999988079,
+  "max": 6711.600000023842,
+  "n": 10
+ },
+ "offlineReadyAt20MbpsEstimateMs": 27162.3612,
+ "coldTransferredBytesExModels": {
+  "median": 14827021,
+  "q1": 14827021,
+  "q3": 14827021,
+  "max": 14827021,
+  "n": 10
+ },
+ "bundle": {
+  "manifestExModels": {
+   "files": 46,
+   "raw": 37101932,
+   "gzip9": 12931353
+  },
+  "chromeLoadedExModels": {
+   "files": 26,
+   "raw": 14821905,
+   "gzip9": 5831447
+  },
+  "models": {
+   "assets/assets/shared/model_v1c_d.json": {
+    "raw": 139576,
+    "gzip9": 18796
+   },
+   "models/pose_landmarker_heavy.task.0": {
+    "raw": 20971520,
+    "gzip9": 19503560
+   },
+   "models/pose_landmarker_heavy.task.1": {
+    "raw": 9692722,
+    "gzip9": 9032872
+   },
+   "models/pose_landmarker_heavy.task.parts.json": {
+    "raw": 153,
+    "gzip9": 133
+   }
+  },
+  "manifestTotalRaw": 67905903
+ },
+ "offline": {
+  "ok": true,
+  "readyBefore": "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+  "wallMs": 8446,
+  "shown": "Estimate 2.3, range 0.0 to 5.2, cut-off 5",
+  "d027Estimate": 2.2949182987213135,
+  "estimateMatches": true,
+  "networkResponses": [],
+  "failedRequests": [],
+  "storage": {
+   "ok": true,
+   "summary": "cache 50/50 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "problems": [],
+   "cached": 50,
+   "total": 50
+  }
+ },
+ "runs": [
+  {
+   "coldFirstFrameMs": 6580.300000071526,
+   "offlineReadyMs": 6694.899999976158,
+   "warmFirstFrameMs": 138.90000009536743,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6577.200000047684,
+   "offlineReadyMs": 6695.700000047684,
+   "warmFirstFrameMs": 143.60000002384186,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6582.5,
+   "offlineReadyMs": 6691.600000023842,
+   "warmFirstFrameMs": 135.89999997615814,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6567.800000071526,
+   "offlineReadyMs": 6672.900000095367,
+   "warmFirstFrameMs": 134.69999992847443,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6573.399999976158,
+   "offlineReadyMs": 6684.099999904633,
+   "warmFirstFrameMs": 138.29999995231628,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6564.700000047684,
+   "offlineReadyMs": 6688.300000071526,
+   "warmFirstFrameMs": 141.79999995231628,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6565.5,
+   "offlineReadyMs": 6672.600000023842,
+   "warmFirstFrameMs": 134.80000007152557,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6571.899999976158,
+   "offlineReadyMs": 6711.600000023842,
+   "warmFirstFrameMs": 152,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6566.899999976158,
+   "offlineReadyMs": 6687.5,
+   "warmFirstFrameMs": 140,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  },
+  {
+   "coldFirstFrameMs": 6550.699999928474,
+   "offlineReadyMs": 6657.299999952316,
+   "warmFirstFrameMs": 148.40000009536743,
+   "coldTransferredBytesExModels": 14827021,
+   "warmResourcesFromWorker": 26
+  }
+ ]
+}

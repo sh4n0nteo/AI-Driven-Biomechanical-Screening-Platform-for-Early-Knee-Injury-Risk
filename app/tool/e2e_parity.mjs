@@ -123,7 +123,8 @@ if (opt.browser === 'safari') {
   const pw = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
   browser = isChrome
     ? await pw.chromium.launch({ channel: 'chrome', headless: false })
-    : await pw[opt.browser].launch({ headless: false });
+    // PW_EXECUTABLE: an already-installed Playwright build of another revision (no download).
+    : await pw[opt.browser].launch({ headless: false, executablePath: process.env.PW_EXECUTABLE });
   browserVersion = browser.version();
 }
 const browserLabel = {
@@ -159,17 +160,21 @@ const resetProbes = () => {
 const offlineReady = () =>
   Promise.race([navigator.serviceWorker.ready.then(() => true), new Promise((r) => setTimeout(() => r(false), 120000))]);
 
-// RSS of the browser's content processes that appeared after `baseline` (non-Chrome, NFR6).
+// RSS of the browser's content processes (non-Chrome, NFR6), an upper bound. Firefox and
+// WebKit: every content process of that Playwright build (one page is open; Firefox reuses its
+// processes across contexts). Safari: only those that appeared after safaridriver started,
+// because other apps share the system WebContent processes.
 const contentProc = {
-  firefox: /ms-playwright\/firefox.*-contentproc/,
+  firefox: /ms-playwright\/firefox.*plugin-container .*-isForBrowser/,
   webkit: /ms-playwright\/webkit.*(WebContent|WebProcess)/,
   safari: /^(?!.*ms-playwright).*com\.apple\.WebKit\.WebContent/,
 }[opt.browser];
-const processes = () =>
-  execFileSync('ps', ['-axww', '-o', 'pid=,rss=,command=']).toString().trim().split('\n').map((l) => {
+function processes() { // a declaration: startSafari() needs it before this line runs
+  return execFileSync('ps', ['-axww', '-o', 'pid=,rss=,command=']).toString().trim().split('\n').map((l) => {
     const [, pid, rss, command] = l.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/);
     return { pid, rss: Number(rss) * 1024, command };
   });
+}
 const newContentRss = (baseline) =>
   processes().filter((p) => contentProc.test(p.command) && !baseline.has(p.pid)).reduce((a, p) => a + p.rss, 0);
 
@@ -179,7 +184,7 @@ async function runUi(args) {
 }
 
 async function runUiPlaywright({ frontal, lateral, side, delegate, measure = false }) {
-  const baseline = new Set(isChrome ? [] : processes().map((p) => p.pid));
+  const baseline = new Set(); // see contentProc
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
   await page.addInitScript(probes);
@@ -250,6 +255,9 @@ async function runUiPlaywright({ frontal, lateral, side, delegate, measure = fal
 
 // ---------------------------------------------------------------- Safari over WebDriver
 async function startSafari() {
+  // Processes before the driver starts: Safari reuses its automation WebContent process across
+  // sessions, so "new since the run started" would miss it from the second run on.
+  const baseline = new Set(processes().map((p) => p.pid));
   const port = 4444 + Math.floor(Math.random() * 1000);
   const proc = spawn('safaridriver', ['-p', String(port)], { stdio: 'ignore' });
   const wd = async (method, path, body) => {
@@ -270,12 +278,11 @@ async function startSafari() {
   const probe = await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
   const version = probe.capabilities.browserVersion;
   await wd('DELETE', `/session/${probe.sessionId}`);
-  return { wd, version, close: async () => proc.kill() };
+  return { wd, version, baseline, close: async () => proc.kill() };
 }
 
 async function runUiSafari({ frontal, lateral, side, delegate, measure = false }) {
-  const { wd } = browser;
-  const baseline = new Set(processes().map((p) => p.pid));
+  const { wd, baseline } = browser;
   const { sessionId } = await wd('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } });
   const s = (path) => `/session/${sessionId}${path}`;
   // An async script: `body` is a function's source, called with args; its promise is awaited.
@@ -297,14 +304,29 @@ async function runUiSafari({ frontal, lateral, side, delegate, measure = false }
     await sleep(1500);
     const swReady = await run(offlineReady);
     await run(probes);
-    await run(() => document.querySelector('flt-semantics-placeholder')?.click());
-    await sleep(800);
-    // Click a Flutter semantics button by its accessible name (exact, or a prefix).
-    const click = (name, prefix = false) =>
+    // A cold Safari can take well over a second to boot the app: wait (up to 60 s) until its
+    // semantics tree has buttons, turning it on as soon as the placeholder appears.
+    for (let t0 = Date.now(); !(await run(() => {
+      document.querySelector('flt-semantics-placeholder')?.click();
+      return document.querySelectorAll('[role="button"]').length > 0;
+    })); await sleep(500)) {
+      if (Date.now() - t0 > 60000) throw new Error('the app did not start in Safari within 60 s');
+    }
+    // Click a Flutter semantics button by its accessible name (exact, or a prefix), retrying for
+    // up to 10 s while the page builds (Playwright's locators wait the same way).
+    const click = async (name, prefix = false) => {
+      for (let t0 = Date.now(); ; await sleep(250)) {
+        try { return await clickNow(name, prefix); } catch (e) { if (Date.now() - t0 > 10000) throw e; }
+      }
+    };
+    const clickNow = (name, prefix) =>
       run((n, p) => {
         const label = (e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim();
         const el = [...document.querySelectorAll('[role="button"]')].find((e) => (p ? label(e).startsWith(n) : label(e) === n));
-        if (!el) throw new Error(`no button ${n}`);
+        if (!el) {
+          const seen = [...document.querySelectorAll('[role="button"]')].map(label).slice(0, 30);
+          throw new Error(`no button ${n}; buttons: ${JSON.stringify(seen)}; placeholder ${!!document.querySelector('flt-semantics-placeholder')}`);
+        }
         el.click();
       }, name, prefix);
     // File inputs: the next click gets the next queued clip (see the header).
