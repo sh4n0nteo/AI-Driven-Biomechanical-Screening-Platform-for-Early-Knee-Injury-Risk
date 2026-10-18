@@ -1,0 +1,761 @@
+{
+ "browser": "Safari 26.6.2",
+ "model_sha256": "992cd0996d9526a90f1cb550080c3c3954b06f82291b075f4d81adaa3c4d9cad",
+ "build": "ed652c3f569fffa2",
+ "trials": 10,
+ "results": [
+  {
+   "trial": "subject2_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.1105661392211914,
+    "lag": 2,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 1,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    9063,
+    4368
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": 0.013243436813354492,
+    "twoViewItemsDiffer": [
+     "9"
+    ],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.24239581823349
+   }
+  },
+  {
+   "trial": "subject3_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 3.5661253929138184,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 1,
+     "17": 2
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    8232,
+    4273
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": 0.08632206916809082,
+    "twoViewItemsDiffer": [],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.6265124082565308
+   }
+  },
+  {
+   "trial": "subject4_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.3876829147338867,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 0,
+     "17": 2
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7864,
+    4022
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": 0,
+    "twoViewItemsDiffer": [],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.4063013568520546
+   }
+  },
+  {
+   "trial": "subject5_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "unableToAssess",
+    "code": "LANDING_GAP_GT_3",
+    "estimate": null,
+    "lag": 2,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 1,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 1,
+     "11": 1,
+     "12": 1,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 1,
+     "17": 2
+    }
+   },
+   "singleView": {
+    "state": "unableToAssess",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 0,
+     "10": 1,
+     "11": 1,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    8663,
+    4618
+   ],
+   "vsChrome": {
+    "sameState": false,
+    "estimateDelta": null,
+    "twoViewItemsDiffer": [
+     "2",
+     "8",
+     "16"
+    ],
+    "singleViewItemsDiffer": [
+     "8"
+    ],
+    "poseMaxAbsDelta": 0.497655987739563
+   }
+  },
+  {
+   "trial": "subject7_DJ2",
+   "side": "left",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.640397548675537,
+    "lag": 2,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    9386,
+    4480
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": -0.019150972366333008,
+    "twoViewItemsDiffer": [],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.39540617913007736
+   }
+  },
+  {
+   "trial": "subject8_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "belowCutoff",
+    "estimate": 1.9355018138885498,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 1,
+     "16": 0,
+     "17": 2
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 1,
+     "16": null,
+     "17": 2
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    8043,
+    3989
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": 0.017025351524353027,
+    "twoViewItemsDiffer": [],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.4302023947238922
+   }
+  },
+  {
+   "trial": "subject9_DJ2",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 3.3953371047973633,
+    "lag": -10,
+    "delegate": "GPU",
+    "items": {
+     "1": 0,
+     "2": 0,
+     "3": 1,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7062,
+    3974
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": -0.35282158851623535,
+    "twoViewItemsDiffer": [
+     "1"
+    ],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.46756595373153687
+   }
+  },
+  {
+   "trial": "subject10_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.3227176666259766,
+    "lag": 0,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 0,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    7409,
+    3904
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": 0.12395286560058594,
+    "twoViewItemsDiffer": [],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.2633102312684059
+   }
+  },
+  {
+   "trial": "subject11_DJ1",
+   "side": "right",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 2.0790064334869385,
+    "lag": 10,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "11": 1,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 1,
+     "9": 1,
+     "10": 1,
+     "11": 1,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    8198,
+    3743
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": -0.0854029655456543,
+    "twoViewItemsDiffer": [],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.14227735996246338
+   }
+  },
+  {
+   "trial": "subject7_DJAsym3",
+   "side": "left",
+   "twoView": {
+    "state": "inconclusive",
+    "estimate": 3.018963575363159,
+    "lag": 4,
+    "delegate": "GPU",
+    "items": {
+     "1": 1,
+     "2": 0,
+     "3": 0,
+     "4": 0,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": 0,
+     "13": 0,
+     "14": 0,
+     "15": 0,
+     "16": 0,
+     "17": 1
+    }
+   },
+   "singleView": {
+    "state": "checklistOnly",
+    "delegate": "GPU",
+    "items": {
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": 0,
+     "6": 0,
+     "7": 0,
+     "8": 0,
+     "9": 1,
+     "10": 1,
+     "11": 0,
+     "12": null,
+     "13": null,
+     "14": null,
+     "15": 0,
+     "16": null,
+     "17": null
+    }
+   },
+   "external": 0,
+   "pageErrors": [],
+   "storage": [
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0"
+   ],
+   "storageOk": true,
+   "offlineCacheReady": [
+    true,
+    true
+   ],
+   "wallMs": [
+    9009,
+    4613
+   ],
+   "vsChrome": {
+    "sameState": true,
+    "estimateDelta": 0.7240452766418457,
+    "twoViewItemsDiffer": [
+     "16"
+    ],
+    "singleViewItemsDiffer": [],
+    "poseMaxAbsDelta": 0.3611331656575203
+   }
+  }
+ ]
+}

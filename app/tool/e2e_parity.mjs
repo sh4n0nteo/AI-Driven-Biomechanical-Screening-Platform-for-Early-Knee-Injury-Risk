@@ -105,9 +105,12 @@ const manifest = readManifest(web);
 // never part of serve.mjs.
 const clips = [];
 const serveApp = createHandler({ root: web, throttleMbps: Number(opt['throttle-mbps']), rttMs: Number(opt['rtt-ms']) });
+// --server-stop (scripted browsers): once set, every app request's connection is destroyed, as
+// if the server were gone; only the clip route, standing in for the file picker, stays up.
+let appDown = false;
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://x').pathname;
-  if (!path.startsWith('/__clip/')) return serveApp(req, res);
+  if (!path.startsWith('/__clip/')) return appDown ? req.socket.destroy() : serveApp(req, res);
   const file = clips[Number(path.slice(8))];
   if (!file) return res.writeHead(404).end();
   res.writeHead(200, { 'content-type': 'video/mp4' }).end(await readFile(file));
@@ -290,6 +293,7 @@ async function startSafari() {
   const baseline = new Set(processes().map((p) => p.pid));
   const port = 4444 + Math.floor(Math.random() * 1000);
   const proc = spawn('safaridriver', ['-p', String(port)], { stdio: 'ignore' });
+  process.on('exit', () => proc.kill()); // also when a run throws: no stale driver keeps Safari paired
   const wd = async (method, path, body) => {
     const r = await fetch(`http://127.0.0.1:${port}${path}`, {
       method,
@@ -328,6 +332,7 @@ async function startSafari() {
         return v.v;
       },
       close: () => wd('DELETE', s('')).catch(() => {}),
+      screenshot: async () => Buffer.from(await wd('GET', s('/screenshot')), 'base64'),
     };
   };
   return { version, baseline, newSession, close: async () => proc.kill() };
@@ -341,6 +346,7 @@ async function startFirefoxBidi() {
   const exe = process.env.FIREFOX_EXECUTABLE ?? '/Applications/Firefox.app/Contents/MacOS/firefox';
   const profile = await mkdtemp(join(tmpdir(), 'aclscreen-ff-'));
   const proc = spawn(exe, ['--remote-debugging-port=0', '--no-remote', '--profile', profile, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  process.on('exit', () => proc.kill());
   const wsUrl = await new Promise((ok, fail) => {
     let err = '';
     proc.stderr.on('data', (d) => {
@@ -415,7 +421,8 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
     // A cold first visit (--load) goes straight on, without waiting for the cache.
     if (!cold) await sleep(1500);
     const swReady = cold ? null : await run(offlineReady);
-    if (stopServer) await session.open(url); // the first load ended with the worker active: now controlled
+    // The first load ended with the worker active; a real navigation (not '#' only) is controlled.
+    if (stopServer) await session.open(url.replace('/#', '/?offline=1#'));
     await run(probes);
     // A cold Safari can take well over a second to boot the app: wait (up to 60 s) until its
     // semantics tree has buttons, turning it on as soon as the placeholder appears.
@@ -449,7 +456,7 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       HTMLInputElement.prototype.click = function () {
         if (this.type !== 'file') return orig.call(this);
         const [src, name] = window.__files.shift();
-        (src instanceof Blob ? Promise.resolve(src) : fetch(src).then((r) => r.blob())).then((b) => {
+        fetch(src).then((r) => r.blob()).then((b) => {
           const dt = new DataTransfer();
           dt.items.add(new File([b], name, { type: 'video/mp4' }));
           this.files = dt.files;
@@ -459,19 +466,13 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
     });
     // --server-stop: the page is now controlled by the worker; the clips are read into memory
     // (a user's local files), then the server is stopped before anything else happens.
-    let held = 0;
     if (stopServer) {
-      const urls = [frontal, lateral].filter(Boolean).map((p) => (clips.push(p), `/__clip/${clips.length - 1}`));
-      await run((us) => Promise.all(us.map((u) => fetch(u).then((r) => r.blob()))).then((bs) => { window.__blobs = bs; }), urls);
-      server.close();
-      server.closeAllConnections();
+      appDown = true;
+      server.closeAllConnections(); // no kept-alive connection survives
     }
     const choose = async (path) => {
-      if (stopServer) await run((i, n) => window.__files.push([window.__blobs[i], n]), held++, basename(path));
-      else {
-        clips.push(path);
-        await run((u, n) => window.__files.push([u, n]), `/__clip/${clips.length - 1}`, basename(path));
-      }
+      clips.push(path);
+      await run((u, n) => window.__files.push([u, n]), `/__clip/${clips.length - 1}`, basename(path));
       await click('Choose file');
       await sleep(1500); // fetch + header + <video> metadata
     };
@@ -495,7 +496,16 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       const [phase, now] = await run(() => [window.__aclE2E?.phase, performance.now()]);
       resultAt = now;
       if (['completed', 'failed'].includes(phase)) break;
-      if (Date.now() - t0 > 5 * 60 * 1000) throw new Error('the run timed out');
+      if (Date.now() - t0 > 5 * 60 * 1000) {
+        const last = await run(() => ({
+          hook: { phase: window.__aclE2E?.phase, error: window.__aclE2E?.error, stage: window.__aclE2E?.stage },
+          controlled: !!navigator.serviceWorker.controller,
+          screen: [...document.querySelectorAll('flt-semantics')].map((e) => e.getAttribute('aria-label') ?? (e.children.length ? '' : e.textContent)).filter(Boolean).slice(0, 40),
+          resources: performance.getEntriesByType('resource').slice(-15).map((e) => [e.name.replace(location.origin, ''), Math.round(e.duration), e.transferSize]),
+        }));
+        if (session.screenshot) await writeFile(join(tmpdir(), 'aclscreen-timeout.png'), await session.screenshot());
+        throw new Error(`the run timed out (screenshot: ${join(tmpdir(), 'aclscreen-timeout.png')}): ${JSON.stringify(last)}`);
+      }
       await sleep(100);
     }
     const wallMs = Date.now() - t0;
@@ -505,6 +515,7 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       longTasks: window.__longTasks,
       heartbeatMs: window.__hb.max,
       // No request events over WebDriver: the page's own resource timing instead.
+      notFromWorker: performance.getEntriesByType('resource').filter((e) => !e.workerStart && !e.name.startsWith('blob:')).map((e) => [e.name.replace(location.origin, ''), e.initiatorType, e.transferSize]),
       external: performance.getEntriesByType('resource').map((e) => e.name)
         .filter((u) => !u.startsWith(location.origin) && !u.startsWith('blob:') && !u.startsWith('data:')),
     }));
@@ -514,7 +525,7 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       // result from the same first visit, then warm load.
       load = { firstFrameMs: null, fcpMs: await run(fcp), firstResultMs: resultAt };
       load.offlineReadyMs = await run(offlineReadyAt);
-      await session.open(url);
+      await session.open(url.replace('/#', '/?warm=1#')); // a real navigation: same URL with only '#' would not reload
       Object.assign(load, { warmFirstFrameMs: null, warmFcpMs: await run(fcp) });
     }
     const storage = judgeStorage(await run(collectStorage), manifest);
@@ -644,11 +655,15 @@ if (opt.load) {
   const setup = setupOf(NFR_TRIAL);
   const run = await runUi({ ...setup, stopServer: true });
   const r = run.hook.result;
-  const d027 = readJson(join(spike, 'e2e_results.json')).results.find((x) => x.trial === NFR_TRIAL).twoView.estimate;
-  const ok = r?.estimate === d027 && run.external.length === 0 && run.storage.ok;
-  const out = { browser: browserLabel, build: manifest.build, trial: NFR_TRIAL, serverStopped: true, state: r?.state ?? run.hook.phase, error: r ? undefined : run.hook.error,
-    estimate: r?.estimate, d027Estimate: d027, delegate: r?.delegate, wallMs: run.wallMs, external: run.external.length, storage: run.storage.summary, storageOk: run.storage.ok, ok };
-  console.log(`server stopped: ${out.state} ${out.estimate} (D-027 ${d027}), ${out.delegate}, ${run.wallMs} ms, external ${out.external}, ${out.storage} -> ${ok ? 'PASS' : 'FAIL'}`);
+  // The reference is this browser's own online result for the trial (its NFR runs, server up):
+  // landmarks differ by browser (P6b), so D-027's Chrome value is the reference only in Chrome.
+  const online = readJson(join(crossSpike, `nfr_${opt.browser}.json`)).runs[0].estimate;
+  const ok = r?.estimate === online && run.external.length === 0 && run.storage.ok;
+  const out = { browser: browserLabel, build: manifest.build, trial: NFR_TRIAL, appRequestsRefused: true, state: r?.state ?? run.hook.phase, error: r ? undefined : run.hook.error,
+    estimate: r?.estimate, onlineEstimate: online, delegate: r?.delegate, wallMs: run.wallMs, external: run.external.length, notFromWorker: run.notFromWorker,
+    storage: run.storage.summary, storageOk: run.storage.ok, ok };
+  console.log(`server stopped: ${out.state} ${out.estimate} (online ${online}), ${out.delegate}, ${run.wallMs} ms, external ${out.external}, ${out.storage} -> ${ok ? 'PASS' : 'FAIL'}`);
+  console.log(`  not served by the worker: ${JSON.stringify(run.notFromWorker)}`);
   await writeFile(opt.out ?? join(crossSpike, `offline_server_stopped_${opt.browser}.json`), JSON.stringify(out, null, 1));
 } else if (opt.nfr) {
   const setup = setupOf(opt.nfr);
