@@ -1,0 +1,184 @@
+# D-030 Local static serving, offline cache and cross-browser evaluation
+
+- **ID:** D-030
+- **Date:** 2026-10-18
+- **Status:** PROPOSED (owner decision 2026-10-18; SV sign-off pending)
+
+Recorded before any code of this session. No change to the pipeline, the model or any number.
+It supersedes D-029's NFR2 and storage-rule wording; D-029's "no public deployment" stands.
+
+## CP1, quoted
+- **Table 3.2, phase-5 gate:** "End-to-end run completes in Chrome, Edge and Firefox from a
+  static host with no backend service."
+- **§3.2.1:** assets are fetched from a static host and cached by a service worker, and the app
+  is fully functional offline after that.
+- **Table 3.13:** "Asset delivery: static host with service-worker caching".
+- **Table 3.17:** the bundle size is specified "gzipped".
+
+**D-029 departed from CP1** when it met NFR2 "by local serving, no service worker". This
+decision restores the CP1 design: a static host, with service-worker caching. The host is the
+demo machine itself.
+
+## What changed
+1. **Serving: `app/tool/serve.mjs`.** It is the static host of the phase-5 gate.
+   - Node built-ins only, no new dependency.
+   - Serves `build/web` and nothing else: GET and HEAD for existing build files, 404 for
+     anything else, and paths are never allowed to leave the build directory. No other
+     routes and no backend.
+   - Correct MIME types: `.wasm` as `application/wasm`, `.mjs` / `.js` as `text/javascript`,
+     `.json` as `application/json`, the `.task` model as `application/octet-stream`.
+   - Sends the build's CSP as a response header too. The `<meta>` CSP does not reach
+     workers; the header does.
+   - `Cache-Control: no-cache` on `index.html`, `sw.js` and `build.json`, so a new build is
+     picked up.
+   - **Compression:** gzip only (no Brotli), because Table 3.17 specifies "gzipped". It
+     applies when the request accepts gzip and the file is compressible (not `.task` or
+     `.png`).
+   - **Binding:** `127.0.0.1` by default (a secure context, so no certificate is needed).
+   - **Public deployment stays out of scope (D-029).** A local static server meets the
+     phase-5 gate as worded: a static host with no backend service. Public hosting would
+     add only reach, which a local demo for examiners doesn't need. It would also bring back
+     redistribution of the OpenCap-derived model.
+2. **LAN mode for phones.**
+   - **Why it's needed:** a phone reaches the app at a non-localhost address. Browsers treat
+     plain HTTP there as insecure, which disables service workers, WebCodecs (the frame
+     decoder) and `crypto.subtle`. Without a secure context the app can't run pose on a phone
+     at all. The camera is not the reason: webcam recording is off (D-027 2).
+   - **Android (primary route):** USB port forwarding via `chrome://inspect` (localhost on
+     the phone is a secure context; no certificate).
+   - **iPhone:** `serve.mjs --https --cert … --key …` binds the LAN address, only with that
+     explicit flag. It uses a locally generated certificate (mkcert, installed and trusted by
+     the owner).
+   - The steps are in the spike README.
+3. **Offline (NFR2): a hand-written service worker, `web/sw.js`.**
+   - **Why not Flutter's:** Flutter 3.47.7 still writes `flutter_service_worker.js`, but it is
+     a stub that skips waiting, unregisters itself and reloads its clients. The PWA strategy
+     flag is gone, so Flutter no longer provides offline caching. The stub is left unlisted
+     and unregistered.
+   - **Manifest.** `tool/build_web.sh` writes `asset_manifest.json`:
+     `{build, files: {path: sha256}}`, plus the exclusion pattern. `build` is a hash of the
+     file list. The manifest is inlined into `sw.js`, so any rebuild makes the browser see a
+     changed worker.
+     - **Included:** every file the app can load. That is the app, fonts and assets, the
+       CanvasKit variants a JS build can pick, the tasks-vision bundle and wasm, the pose
+       worker, the `.task` model (one file: a local server has no file-size limit), the
+       model and config JSON, and `build.json`.
+     - **Excluded:** `*.symbols`, the skwasm, skwasm_heavy, wimp and webparagraph renderers
+       (not loadable without `--wasm`), Flutter's stub worker, `sw.js` itself.
+     - Every audit asserts that each same-origin GET is a manifest file.
+   - **install:** fetch every listed file (`cache: 'reload'`), check its SHA-256, put it into
+     `aclscreen-<build>`. Any mismatch fails the install and deletes that cache; the old
+     build stays.
+   - **fetch:** cache-first, and only for same-origin GETs of manifest paths (navigations map
+     to `index.html`). On a miss it fetches from the network **without caching**. It never
+     writes to the cache outside install.
+   - **activate:** delete every other `aclscreen-*` cache.
+   - **Registered in release builds only.** `build_web.sh` adds the registration line to the
+     build's `flutter_bootstrap.js`; `web/` has none. So `flutter run` never registers a
+     worker.
+     - `serve.mjs` uses its own fixed port (8080 by default), and a worker is scoped to its
+       origin, so a release cache never serves a dev run.
+4. **Update flow: never a mixed build.**
+   - No `skipWaiting`, no `clients.claim`.
+   - A new build installs into its own cache and takes over only once every tab of the app is
+     closed.
+   - A page is served only by the worker it started with.
+5. **Storage rule (NFR1 with NFR2).**
+   - Cache Storage may hold only one cache, `aclscreen-<current build>`, whose entries are
+     exactly manifest paths with their manifest SHA-256s.
+   - No IndexedDB, localStorage, sessionStorage, OPFS or cookies.
+   - **A user file, landmark, feature or result in any storage is a failure.**
+   - `tool/storage_audit.mjs` checks this after real runs, in every audit and harness, with a
+     positive control (constructed bad storage must be flagged).
+   - `source_policy_test` keeps the storage ban in `lib/`. The only exception is `web/sw.js`.
+6. **Build hash in the app.**
+   - The home footer and Runtime details show "Build `<hash>`", read from `build.json`.
+     Because `build.json` is served cache-first by the worker, the hash shown is the build
+     actually running.
+   - Use it to check which cached build is live before a demo. A build not made by
+     `build_web.sh` shows "development build".
+7. **Browsers.**
+
+   | Browser | How it runs | Measured |
+   |---|---|---|
+   | Google Chrome | installed, Playwright channel `chrome`, headed | full metric set |
+   | Microsoft Edge | installed, Playwright channel `msedge`, headed | full metric set |
+   | Safari | real Safari via `safaridriver` | full metric set |
+   | Playwright Firefox | Playwright's build, labelled **"not a Firefox release"** | the 10-run metrics |
+   | Firefox | the release, over WebDriver BiDi: Node's built-in WebSocket, no new dependency | **one gate run**: load plus one full real analysis |
+   | Playwright WebKit | reported separately, labelled **"not Safari"** | full metric set |
+
+   A browser that differs or is slow is a reported result, never tuned.
+8. **Measurement methods, fixed before any number.**
+   - **Serving for every measurement:** `serve.mjs` (gzip on). The harnesses use its request
+     handler. The server-stopped offline test kills the `serve.mjs` process.
+   - **Throttling:** `serve.mjs --throttle-mbps 20 --rtt-ms 40`.
+     - It is **server-side bandwidth shaping, not full network emulation.** All responses share
+       one 20 Mbps budget, and each response's first byte is delayed by 40 ms.
+     - It applies the same way to every browser, and to the worker's precache.
+     - In Chrome, CDP `Network.emulateNetworkConditions` (20 Mbps / 40 ms, page requests only)
+       is reported alongside as a cross-check, with the server unthrottled.
+   - **Cold load:** a fresh profile or context, navigation start → Flutter's
+     `flutter-first-frame` (L3 < 5 s).
+   - **Cold time to first result:** a first visit → the first analysis's result rendered, with
+     the harness acting as soon as the UI allows. It includes the model download and any
+     precache still running. It is reported **in the same table as cold load**, so neither
+     number is read without the other. It is not an NFR3 measure.
+   - **Warm load:** a reload with the worker active, same throttle (L3 < 2 s).
+   - **Bundle:** gzip -9 of the manifest minus models, and of what each browser actually
+     loaded (L3 < 8 MB). The models (`.task`, model JSON) are reported separately.
+   - **Offline:** after the first load and a complete cache, a full real two-view analysis of
+     `subject7_DJAsym3` through the UI, done twice:
+     1. Chrome with Playwright's offline mode;
+     2. with the `serve.mjs` process stopped, in Chrome and in Safari.
+
+     Both must complete. Pass = the estimate shown equals D-027's, no request reaches the
+     network, and the storage rule holds.
+   - **Per browser:**
+     - whether it loads, and the delegate that ran;
+     - the NFR trial `subject7_DJAsym3`, two-view, 10 runs, median + IQR (NFR3);
+     - the longest main-thread task (NFR4): the Long Tasks API in Chromium. Everywhere a
+       10 ms heartbeat's longest gap is also recorded, calibrated on Chrome. Non-Chromium
+       values are **labelled approximate**;
+     - peak JS heap (NFR6) where the browser exposes it: Chromium only, via CDP. Elsewhere
+       it isn't exposed, and the RSS of the content processes is given as an upper bound,
+       labelled as such;
+     - parity on the fixed subset (D-028 7): subject2_DJ1, subject3_DJ1, subject4_DJ1,
+       subject5_DJ1, subject7_DJ2, subject8_DJ1, subject9_DJ2, subject10_DJ1, subject11_DJ1
+       and subject7_DJAsym3.
+       - Chrome must reproduce the offline chain bit for bit.
+       - The others report the estimate delta against Chrome (landmarks differ by about
+         0.7 px, P6b) and the checklist items exactly.
+
+## Why
+- **CP1 specifies a static host with service-worker caching** (Table 3.13, §3.2.1). The phase-5
+  gate needs only a static host with no backend. A local `serve.mjs` is both, without public
+  hosting.
+- **A worker that caches only hash-checked build files, never at runtime, gives NFR2 without
+  weakening NFR1.** The storage rule makes that checkable.
+- **One cache per build with no skipWaiting** is the simplest update flow that can't mix builds.
+  Release-only registration on its own port keeps dev runs off any cache.
+- **Server-side shaping** is the only throttle that applies identically to every browser,
+  including the worker's fetches. CDP stays as the Chrome cross-check.
+
+## What it invalidates
+- D-029: "NFR2 is met by construction … not met by a cache", and its storage rule (D-027 6's
+  "nothing in Cache Storage"). Now: the worker cache, under rule 5 above.
+- app/README: rule 5's "no service worker".
+- The D-028 spike's numbers stay as that build's evidence. This session re-measures on its
+  own build.
+
+## Thesis sections to update
+- Ch3 §3.2.1, Table 3.13: local static host (`serve.mjs`), the service worker, the storage
+  rule; LAN/HTTPS for phones.
+- Ch4: serving setup, load (with cold time to first result), offline tests, cross-browser
+  evaluation.
+- Ch5 limitations:
+  - one Mac;
+  - shaping, not full emulation;
+  - real Firefox gate only;
+  - approximate non-Chromium long tasks;
+  - cross-browser estimate differences;
+  - a stale build served until all tabs close.
+
+## SV sign-off date
