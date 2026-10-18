@@ -47,8 +47,9 @@ if not (row and files.get('models/pose_landmarker_heavy.task') == row[1]):
     errors.append(f'models/pose_landmarker_heavy.task: manifest {files.get("models/pose_landmarker_heavy.task")}, MODELS.md {row and row[1]}')
 if json.loads((out / 'build.json').read_text()) != {'build': m['build']}:
     errors.append('build.json does not name this build')
-if "navigator.serviceWorker?.register('sw.js')" not in (out / 'flutter_bootstrap.js').read_text():
-    errors.append('the build has no service-worker registration')
+boot = (out / 'flutter_bootstrap.js').read_text()
+if "sw.register('sw.js')" not in boot or f"claim: '{m['build']}'" not in boot:
+    errors.append('the build has no service-worker registration naming this build')
 embedded = json.dumps({'build': m['build'], 'files': files}, sort_keys=True)
 if f'const MANIFEST = {embedded};' not in (out / 'sw.js').read_text():
     errors.append('sw.js does not embed asset_manifest.json')

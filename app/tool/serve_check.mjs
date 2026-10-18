@@ -2,6 +2,7 @@
 // no path out of the root, and the bandwidth shaping. Synthetic root, known answers.
 //   node tool/serve_check.mjs
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,6 +46,15 @@ res = await get('/m.task', { headers: { 'accept-encoding': 'gzip' } });
 assert.equal(res.headers.get('content-type'), 'application/octet-stream');
 assert.equal(res.headers.get('content-encoding'), null, '.task is sent as is');
 assert.equal(Number(res.headers.get('content-length')), 1000);
+
+// ETag (D-030 addendum): strong, one per representation; a matching If-None-Match gets a 304.
+const sha = createHash('sha256').update(wasm).digest('hex');
+assert.equal((await get('/a.wasm', { headers: { 'accept-encoding': 'identity' } })).headers.get('etag'), `"${sha}"`);
+const gzTag = (await get('/a.wasm', { headers: { 'accept-encoding': 'gzip' } })).headers.get('etag');
+assert.equal(gzTag, `"${sha}-gz"`);
+assert.equal((await get('/a.wasm', { headers: { 'accept-encoding': 'gzip', 'if-none-match': gzTag } })).status, 304);
+assert.equal((await get('/a.wasm', { headers: { 'accept-encoding': 'identity', 'if-none-match': gzTag } })).status, 200, 'the gzip tag does not match the plain body');
+assert.equal((await get('/a.wasm', { headers: { 'if-none-match': '"other"' } })).status, 200);
 
 assert.equal((await get('/c.json')).headers.get('content-type'), 'application/json');
 assert.equal((await get('/w.mjs')).headers.get('content-type'), 'text/javascript');
