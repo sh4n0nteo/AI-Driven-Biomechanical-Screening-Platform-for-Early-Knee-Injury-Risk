@@ -248,7 +248,7 @@ class ModelEval {
     );
   }
 
-  /// e.g. "model-v1b"; shown as [displayName].
+  /// e.g. "model-v1c"; shown as [displayName].
   final String version;
 
   /// Commit of the results. Provenance only: shown on the Methodology page,
@@ -294,7 +294,7 @@ class ModelEval {
 
   final Significance significance;
 
-  /// "model v1b" for version "model-v1b".
+  /// "model v1c" for version "model-v1c".
   String get displayName => version.replaceAll('-', ' ');
 
   /// The range a run on [delegate] shows.

@@ -312,7 +312,7 @@ abstract final class S {
   static const slotFrontal = 'Front camera';
   static const slotSagittal = 'Side camera';
   static const dropHint = 'Drop a video here or choose a file';
-  static const dropFormats = 'MP4, MOV or WebM · 1.5 to 12 s · 60 fps recommended';
+  static const dropFormats = 'MP4 or MOV · 1.5 to 12 s · 60 fps recommended';
   static const chooseFile = 'Choose file';
   static const replaceFile = 'Replace';
   static const removeFile = 'Remove';
@@ -342,7 +342,7 @@ abstract final class S {
       s == ParticipantSide.left ? "participant's left" : "participant's right";
 
   static String validationMessage(ValidationCode code) => switch (code) {
-    ValidationCode.unsupportedFormat => 'This file type is not supported. Use MP4, MOV or WebM.',
+    ValidationCode.unsupportedFormat => 'This file type is not supported. Use MP4 or MOV.',
     ValidationCode.tooShort => 'The clip is shorter than $minClipSeconds s. Include the whole jump.',
     ValidationCode.tooLong => 'The clip is longer than ${maxClipSeconds.toInt()} s. Trim it to the jump.',
     ValidationCode.resolutionTooLow => 'The video is below ${minShortSidePx}p. Film at 720p or higher.',
@@ -807,10 +807,10 @@ abstract final class S {
 
   static String methodPerformanceTitle(ModelEval e) => 'How well this works (${e.displayName})';
   static String methodPerformanceIntro(ModelEval e) =>
-      'Tested on ${e.subjects} adults (${e.trialsLabelled} lab-scored jumps), repeated ${e.resamplings} times '
+      'Tested on ${e.modelsRows} two-view jumps from ${e.subjects} adults, repeated ${e.resamplings} times '
       'with different people held out, on landmarks from the ${e.defaultDelegate.wire} pose delegate this app '
-      'uses by default. Average error against mocap-rule LESS, in points, mean ± SD over the repeats. Lower '
-      'is better.';
+      "uses by default, with the two cameras lined up by the app's own sync. Average error against "
+      'mocap-rule LESS, in points, mean ± SD over the repeats. Lower is better.';
   static const methodColModel = 'Compared';
   static const methodColError = 'Average error';
   static const methodColMeaning = 'What it means';
@@ -866,9 +866,12 @@ abstract final class S {
     _significanceLine(e),
     'The range spans about ±${e.limitsFor(e.defaultDelegate).halfWidth.toStringAsFixed(1)} points around the '
         'estimate.',
-    // Provenance of the training landmarks (D-020), not a result.
+    _delegateLine(e),
+    // Provenance of the training landmarks (D-020, D-026), not a result.
     'The model was trained on landmarks from this app running in a browser on one Apple M4 computer '
-        '(CPU delegate); the GPU delegate was checked on the same machine. Other GPUs are untested.',
+        "(CPU delegate), with the two cameras lined up by the app's own sync, the same way the app lines "
+        'them up for every two-view screening. The GPU delegate was checked on the same machine. Other GPUs '
+        'are untested.',
     'Only ${e.trialsAtOrAboveCutoff} of ${e.trialsLabelled} lab-scored jumps were at ${e.cutoff} or more, and '
         'the model estimated ${e.modelTrialsAtOrAboveCutoff == 0 ? 'no' : '${e.modelTrialsAtOrAboveCutoff}'} '
         'test jump at ${e.cutoff} or more.',
@@ -877,25 +880,44 @@ abstract final class S {
     'Agreement is with LESS rules applied to lab motion capture, not with LESS scored by trained raters.',
   ];
 
-  /// What the subject-level permutation test says, from the JSON's numbers.
+  /// What the subject-level permutation test says, from the JSON's numbers:
+  /// the test's own rows and delegate, then the default delegate's numbers.
   static String _significanceLine(ModelEval e) {
     final sig = e.significance;
     final d = e.models[LadderModel.d]!.maeMean;
     final a0 = e.models[LadderModel.a0]!.maeMean;
     final where = sig.measuredOn == e.defaultDelegate
         ? 'measured on ${sig.measuredOn.wire} landmarks'
-        : 'measured on ${sig.measuredOn.wire} landmarks; no permutation test was pre-registered for '
-              '${e.defaultDelegate.wire}';
-    final compared = switch (e.twoViewVersusAverage) {
-      VersusAverage.better => 'slightly lower than',
-      VersusAverage.equal => 'the same as',
-      VersusAverage.worse => 'higher than',
-    };
+        : 'measured on ${sig.measuredOn.wire} landmarks, the ones it was trained on; no permutation test was '
+              'pre-registered for ${e.defaultDelegate.wire}';
+    final compared = sig.maeD < sig.maeA0
+        ? 'slightly lower than'
+        : sig.maeD == sig.maeA0
+        ? 'the same as'
+        : 'higher than';
     final verdict = sig.pValue < 0.05 ? 'and this held in a' : 'but not significantly in a';
+    // Within a factor of two of the 0.05 threshold either way: said, not hidden.
+    final near = sig.pValue >= 0.025 && sig.pValue < 0.1
+        ? ' The advantage is small and p is near the 0.05 threshold.'
+        : '';
+    final defaultDelegate = sig.measuredOn == e.defaultDelegate
+        ? ''
+        : ' The same comparison on ${e.defaultDelegate.wire} landmarks (this app\'s default, ${e.modelsRows} '
+              'jumps): ${_n2(d)} against ${_n2(a0)}.';
     return 'On these ${e.subjects} people, the model\'s average error is $compared giving every jump the '
-        'training average (${_n2(d)} against ${_n2(a0)} on ${e.defaultDelegate.wire} landmarks), $verdict '
+        'training average (${_n2(sig.maeD)} against ${_n2(sig.maeA0)} over ${sig.rows} jumps), $verdict '
         'subject-level permutation test '
-        '(p = ${sig.pValue.toStringAsFixed(3)}, ${sig.permutations} permutations, $where).';
+        '(p = ${sig.pValue.toStringAsFixed(3)}, ${sig.permutations} permutations, $where).$near$defaultDelegate';
+  }
+
+  /// The default delegate's agreement against the training delegate's, on the
+  /// same rows (D-026 c).
+  static String _delegateLine(ModelEval e) {
+    final gpu = e.models[LadderModel.d]!;
+    final lower = gpu.iccMean < e.cpuOnSameRowsIccD ? 'lower' : 'not lower';
+    return 'Agreement on ${e.defaultDelegate.wire} landmarks is $lower than on the CPU landmarks the model was '
+        'trained on: on the same ${e.modelsRows} jumps, ICC ${_n2(gpu.iccMean)} against '
+        '${_n2(e.cpuOnSameRowsIccD)}, average error ${_n2(gpu.maeMean)} against ${_n2(e.cpuOnSameRowsMaeD)}.';
   }
 
   static const methodChecklistLabel = 'LESS checklist';

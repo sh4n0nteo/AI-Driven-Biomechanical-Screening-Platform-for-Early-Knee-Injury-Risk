@@ -31,7 +31,9 @@ bool lessScoreIsFlagged(int score) => score >= lessThreshold;
 // -----------------------------------------------------------------------------
 
 /// Accepted containers (MIME types) for uploaded clips.
-const Set<String> acceptedVideoMimeTypes = {'video/mp4', 'video/quicktime', 'video/webm'};
+/// MP4 and MOV only: the pose decoder reads the MP4/MOV sample table (D-019);
+/// WebM would fail later as UNSUPPORTED_CONTAINER, so it is refused here (D-027).
+const Set<String> acceptedVideoMimeTypes = {'video/mp4', 'video/quicktime'};
 
 /// A DVJ trial (box drop, landing, rebound) fits in a few seconds; much longer
 /// clips usually contain set-up footage that confuses event detection.

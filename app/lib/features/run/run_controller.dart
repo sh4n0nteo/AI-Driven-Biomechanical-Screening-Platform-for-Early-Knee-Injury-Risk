@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/session.dart';
 import '../../design_system/components/stepper.dart';
 import '../../domain/domain.dart';
+import 'e2e_hook.dart';
 
 enum RunPhase { running, completed, failed, cancelled }
 
@@ -97,6 +98,12 @@ class RunController extends Notifier<RunState?> {
 
   void _on(PipelineEvent e) {
     if (state == null) return;
+    _fold(e);
+    // Test builds only (D-027 8); a false constant in the release build.
+    if (e2eHook && e is! StageProgress) publishE2e(state!);
+  }
+
+  void _fold(PipelineEvent e) {
     switch (e) {
       case StageStarted(:final stage):
         _update(stage, (st) => st.copyWith(status: StepStatus.active, fraction: 0));
@@ -120,6 +127,7 @@ class RunController extends Notifier<RunState?> {
     final stage = s.stages.entries.where((e) => e.value.status == StepStatus.active).firstOrNull?.key;
     if (stage != null) _update(stage, (st) => st.copyWith(status: StepStatus.failed));
     state = state!.copyWith(phase: RunPhase.failed, failedStage: stage, error: error);
+    if (e2eHook) publishE2e(state!);
   }
 }
 

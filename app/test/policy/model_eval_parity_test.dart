@@ -156,7 +156,11 @@ void main() {
         expect(statesRows(de.source, de.rows), isTrue, reason: 'delegates.${d.key}.rows');
       }
       expect(statesRows(eval.singleViewSource, eval.singleViewRows), isTrue, reason: 'singleView.rows');
-      expect(statesRows(eval.significance.source, eval.significance.rows), isTrue, reason: 'significance.rows');
+      expect(
+        statesRows(eval.significance.source, eval.significance.rows),
+        isTrue,
+        reason: 'significance.rows',
+      );
       // The ladder block and the default delegate's limits come from the same rows.
       expect(eval.modelsRows, eval.delegates[eval.defaultDelegate]!.rows);
     });
@@ -169,7 +173,9 @@ void main() {
     });
 
     test('models.cpuOnSameRows: D on CPU vs default-delegate features of the same rows', () {
-      final rows = {for (final r in table(readme(eval.modelsSource), '### v1c on CPU vs GPU features')) r[0]: r};
+      final rows = {
+        for (final r in table(readme(eval.modelsSource), '### v1c on CPU vs GPU features')) r[0]: r,
+      };
       expect(eval.cpuOnSameRowsMaeD, parseMeanSd(rows['D MAE']![1]).$1);
       expect(eval.cpuOnSameRowsIccD, parseMeanSd(rows['D ICC(2,1)']![1]).$1);
       // The other column is the ladder's own D row.
@@ -247,6 +253,43 @@ void main() {
       expect(line, contains(sig.pValue < 0.05 ? 'held' : 'not significantly'));
       expect(line, contains('measured on ${sig.measuredOn.wire} landmarks'));
     });
+
+    test('"Tested on": the two-view rows the ladder was evaluated on, not the labelled set', () {
+      final intro = S.methodPerformanceIntro(eval);
+      expect(intro, contains('${eval.modelsRows} two-view jumps from ${eval.subjects} adults'));
+      expect(intro, isNot(contains('lab-scored')));
+    });
+
+    test(
+      'default delegate vs training delegate: the text states the same-row numbers and their direction',
+      () {
+        final line = S.methodModelLimits(eval).singleWhere((l) => l.startsWith('Agreement on'));
+        final d = eval.models[LadderModel.d]!;
+        expect(
+          line,
+          contains(
+            'ICC ${d.iccMean.toStringAsFixed(2)} against ${eval.cpuOnSameRowsIccD.toStringAsFixed(2)}',
+          ),
+        );
+        expect(line, contains(d.iccMean < eval.cpuOnSameRowsIccD ? 'is lower' : 'is not lower'));
+        expect(line, contains('same ${eval.modelsRows} jumps'));
+      },
+    );
+
+    test(
+      'significance: the training-delegate numbers it was measured with, and "near the threshold" only near it',
+      () {
+        final sig = eval.significance;
+        final line = S.methodModelLimits(eval).singleWhere((l) => l.contains('permutation test'));
+        expect(
+          line,
+          contains(
+            '${sig.maeD.toStringAsFixed(2)} against ${sig.maeA0.toStringAsFixed(2)} over ${sig.rows} jumps',
+          ),
+        );
+        expect(line.contains('near the 0.05 threshold'), sig.pValue >= 0.025 && sig.pValue < 0.1);
+      },
+    );
 
     test('the model name comes from the JSON version', () {
       expect(S.methodPerformanceTitle(eval), contains(eval.displayName));

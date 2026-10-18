@@ -10,6 +10,11 @@
 # into the browser's PDF viewer, which counts as an embedded object. The CSP is release-only: the
 # debug server (flutter run) needs eval and a websocket that a strict policy
 # would block.
+#
+#   OUT=build/web_e2e tool/build_web.sh --dart-define=ACLSCREEN_E2E=true
+# builds the end-to-end parity harness's copy (D-027 8): same flags, mode and CSP,
+# plus the window.__aclE2E test hook. Without that define the hook is a false
+# constant that dart2js removes; this script then checks that it is absent.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,10 +23,16 @@ cd "$(dirname "$0")/.."
 tool/check_hashes.sh vendor
 tool/check_hashes.sh model
 
-flutter build web --release --no-web-resources-cdn "$@"
+OUT=${OUT:-build/web}
+flutter build web --release --no-web-resources-cdn --output "$OUT" "$@"
 
-mkdir -p build/web/models
-cp ../models/pose_landmarker_heavy.task build/web/models/
+if [[ " $* " != *"ACLSCREEN_E2E=true"* ]] && grep -q '__aclE2E' "$OUT/main.dart.js"; then
+  echo "the e2e test hook (__aclE2E) is in a build made without ACLSCREEN_E2E" >&2
+  exit 1
+fi
+
+mkdir -p "$OUT/models"
+cp ../models/pose_landmarker_heavy.task "$OUT/models/"
 
 CSP="default-src 'self'; \
 script-src 'self' 'wasm-unsafe-eval'; \
@@ -36,13 +47,13 @@ object-src blob:; \
 base-uri 'self'; \
 form-action 'none'"
 
-python3 - "$CSP" <<'PY'
+python3 - "$CSP" "$OUT" <<'PY'
 import sys, pathlib
 csp = sys.argv[1]
-p = pathlib.Path('build/web/index.html')
+p = pathlib.Path(sys.argv[2]) / 'index.html'
 html = p.read_text()
 marker = '<!-- CSP_PLACEHOLDER: tool/build_web.sh injects a strict Content-Security-Policy here in release builds. -->'
 assert marker in html, 'CSP placeholder missing from web/index.html'
 p.write_text(html.replace(marker, f'<meta http-equiv="Content-Security-Policy" content="{csp}">'))
-print('CSP injected into build/web/index.html')
+print(f'CSP injected into {p}')
 PY
