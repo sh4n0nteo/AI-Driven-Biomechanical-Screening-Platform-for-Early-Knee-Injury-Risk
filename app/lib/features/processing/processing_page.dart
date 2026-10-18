@@ -8,10 +8,10 @@ import 'package:go_router/go_router.dart';
 import '../../app/routes.dart';
 import '../../app/shell.dart';
 import '../../data/mock/fixtures.dart';
-import '../../data/mock/mock_screening_pipeline.dart';
 import '../../data/mock/synthetic_dvj.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
+import '../../pipeline/real_pipeline.dart' show PipelineFault;
 import '../../l10n/strings.dart';
 import '../run/run_controller.dart';
 import '../shared/skeleton_painter.dart';
@@ -129,6 +129,8 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
               title: S.runFailedTitle,
               body: error is InputValidationFailure
                   ? '${S.runFailedValidation} ${error.issues.map((i) => S.validationMessage(i.code)).join(' ')}'
+                  : error is PipelineFault
+                  ? '${S.runFailedSystem} ${S.failCode(error.code, error.detail)}'
                   : S.runFailedSystem,
               actions: [
                 AppButton(

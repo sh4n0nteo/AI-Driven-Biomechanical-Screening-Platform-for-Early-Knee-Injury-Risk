@@ -109,6 +109,13 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
     final sequence = _view == CameraView.sagittal && r.pose.sagittal != null
         ? r.pose.sagittal!
         : r.pose.frontal;
+    // The run stopped before pose produced any frame (e.g. the video could not be read).
+    if (sequence.length == 0) {
+      return AppCard(
+        title: S.resultsPlayer,
+        child: Text(S.playerNoLandmarks, style: TypeScale.body.copyWith(color: p.textSecondary)),
+      );
+    }
 
     return Focus(
       focusNode: _focus,

@@ -12,13 +12,16 @@ void main() {
   ).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')).toList();
   final sep = Platform.pathSeparator;
   // pose/ (the browser pose runtime, D-019) predates the port and already uses
-  // package:web and domain/pose_delegate.dart; everything else is the port.
+  // package:web and domain/pose_delegate.dart; real_pipeline.dart composes the
+  // port into the app's ScreeningPipeline (D-027), so it maps onto domain
+  // types by design. Everything else is the port.
   final port = pipeline
       .where(
         (f) =>
-            !f.path.contains('${sep}pose$sep') ||
-            f.path.endsWith('${sep}preprocess.dart') ||
-            f.path.endsWith('${sep}browser.dart'),
+            (!f.path.contains('${sep}pose$sep') ||
+                f.path.endsWith('${sep}preprocess.dart') ||
+                f.path.endsWith('${sep}browser.dart')) &&
+            !f.path.endsWith('${sep}real_pipeline.dart'),
       )
       .toList();
 

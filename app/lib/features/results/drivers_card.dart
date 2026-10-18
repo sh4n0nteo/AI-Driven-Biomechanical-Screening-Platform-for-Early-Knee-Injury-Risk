@@ -39,17 +39,17 @@ class _DriversCardState extends State<DriversCard> {
             Builder(
               builder: (context) {
                 final a = shown[i];
-                final (value, unit) = formatFeature(a.observed.value, a.feature.unit);
+                final (value, unit) = attributionValue(a);
                 return AttributionRow(
                   rank: i + 1,
-                  sentence: S.driverSentence(a.feature, raisesEstimate: a.value > 0),
+                  sentence: attributionSentence(a),
                   value: value,
                   unit: unit,
                   attribution: a.value,
                   maxAbsAttribution: maxAbs,
                   onTap: () => widget.controller
                     ..pause()
-                    ..seek(frameForFeature(a.feature, widget.events)),
+                    ..seek(attributionFrame(a, widget.events)),
                 );
               },
             ),

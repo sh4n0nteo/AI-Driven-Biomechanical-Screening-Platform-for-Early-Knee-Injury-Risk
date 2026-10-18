@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/providers.dart';
 import '../../app/routes.dart';
 import '../../app/shell.dart';
 import '../../data/mock/fixtures.dart';
@@ -15,7 +14,6 @@ import '../run/run_controller.dart';
 import 'capture_setup.dart';
 import 'clip_source.dart';
 import 'placement_diagram.dart';
-import 'webcam_panel.dart';
 
 class NewScreeningPage extends ConsumerStatefulWidget {
   const NewScreeningPage({super.key});
@@ -61,7 +59,6 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final setup = ref.watch(captureSetupProvider);
-    final isDemo = ref.watch(pipelineProvider).isDemo;
     final width = MediaQuery.sizeOf(context).width;
 
     final main = Column(
@@ -130,14 +127,21 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
           ],
         ),
         const SizedBox(height: Space.x3),
+        // Webcam recording is off: the browser records WebM or a fragmented,
+        // variable-frame-rate MP4, which the pose decoder refuses (D-027 2).
         if (_webcamTab)
-          WebcamPanel(
-            twoView: setup.config == CaptureConfig.twoView,
-            onUse: (clip) {
-              ref.read(captureSetupProvider.notifier).setClip(CameraView.frontal, clip);
-              setState(() => _webcamTab = false);
-            },
-            onUploadInstead: () => setState(() => _webcamTab = false),
+          Callout(
+            title: S.webcamOffTitle,
+            body: S.webcamOffBody,
+            icon: AppIcons.camera,
+            actions: [
+              AppButton(
+                label: S.webcamUploadInstead,
+                leadingIcon: AppIcons.upload,
+                size: AppButtonSize.small,
+                onPressed: () => setState(() => _webcamTab = false),
+              ),
+            ],
           )
         else ...[
           for (final view in setup.requiredViews) ...[
@@ -150,10 +154,6 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
               onRemove: () => ref.read(captureSetupProvider.notifier).setClip(view, null),
             ),
             const SizedBox(height: Space.x3),
-          ],
-          if (isDemo) ...[
-            const Callout(body: S.uploadDemoNote, icon: AppIcons.demo),
-            const SizedBox(height: Space.x4),
           ],
           // Input-level issues (D-023); the empty side slot already says it is missing.
           for (final issue in setup.inputIssues)

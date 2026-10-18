@@ -27,17 +27,15 @@ class PickedClip {
   final int? width;
   final int? height;
 
-  /// Known for webcam recordings (from the camera track); a file's frame rate
-  /// cannot be read from a <video> element.
+  /// Read from the MP4/MOV header (a <video> element doesn't expose it).
   final double? fps;
 
   /// MP4/MOV video sample entry type (avc1, hvc1, av01, ...) from the file
   /// header; null for other containers or if the header could not be read.
   final String? codec;
 
-  /// The browser's handle to the bytes (a File for uploads, a Blob for
-  /// webcam recordings), held in memory only. The mock pipeline never reads
-  /// it; the real pose model will decode frames from it.
+  /// The browser's handle to the bytes (a File), held in memory only. The
+  /// real pipeline decodes frames from it (D-019); nothing is stored or sent.
   final Object? source;
 }
 

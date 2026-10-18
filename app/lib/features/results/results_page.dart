@@ -53,7 +53,7 @@ class _ResultsView extends StatefulWidget {
 
 class _ResultsViewState extends State<_ResultsView> {
   late final PlaybackController _playback = PlaybackController(
-    length: widget.result.pose.frameCount,
+    length: widget.result.pose.frameCount < 1 ? 1 : widget.result.pose.frameCount,
     fps: widget.result.pose.fps,
     // Open on contact, or for a failed trial on the first failed frame.
     initialFrame: widget.result.events?.icFrame ?? widget.result.quality.spans.firstOrNull?.startFrame ?? 0,

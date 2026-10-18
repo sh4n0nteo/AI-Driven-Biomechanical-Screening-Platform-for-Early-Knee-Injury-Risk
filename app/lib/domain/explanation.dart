@@ -4,16 +4,26 @@ library;
 import 'features.dart';
 import 'less.dart';
 
-/// One feature's signed contribution to the estimated mocap-rule LESS score,
+/// One input's signed contribution to the estimated mocap-rule LESS score,
 /// in score points. Positive raises the estimate.
+///
+/// Exactly one of [feature] (the demo model's domain feature) and [column]
+/// (the shipped model's input column, feature_dictionary.csv) is set.
 class Attribution {
-  const Attribution({required this.feature, required this.value, required this.observed});
+  const Attribution({required this.value, this.feature, this.column, this.observed, this.frame})
+    : assert((feature == null) != (column == null));
 
-  final FeatureId feature;
+  final FeatureId? feature;
+  final String? column;
   final double value;
 
-  /// The measured feature value it explains (shown next to the bar).
-  final FeatureValue observed;
+  /// The measured input value it explains (shown next to the bar); null when
+  /// the input was not measured (MISSING, NaN in the model row).
+  final double? observed;
+
+  /// The frame the input is read at, for "show in player"; null = the
+  /// feature's usual event frame.
+  final int? frame;
 }
 
 class Explanation {

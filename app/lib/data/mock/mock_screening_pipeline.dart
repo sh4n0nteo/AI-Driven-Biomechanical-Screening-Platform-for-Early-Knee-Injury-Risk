@@ -11,13 +11,6 @@ import 'fixtures.dart';
 import 'mock_model.dart';
 import 'synthetic_dvj.dart';
 
-/// Validation failed before any processing. Carried as [PipelineFailed.error].
-class InputValidationFailure {
-  const InputValidationFailure(this.issues);
-
-  final List<ValidationIssue> issues;
-}
-
 class MockScreeningPipeline implements ScreeningPipeline {
   MockScreeningPipeline({
     this.speed = 1.0,
@@ -59,6 +52,8 @@ class MockScreeningPipeline implements ScreeningPipeline {
 
   @override
   Stream<PipelineEvent> run(VideoInput input, CaptureConfig config) async* {
+    // Only built-in demo trials reach the mock; a recording never does (D-027 1).
+    if (!input.isDemo) throw ArgumentError('the mock pipeline runs demo trials only (D-027 1)');
     final trial = _trialFor(input, config);
     final effectiveConfig = input.isDemo ? trial.config : config;
     final stageMs = trial.stageMs;

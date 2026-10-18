@@ -38,6 +38,8 @@ class _RuntimeDrawerState extends ConsumerState<RuntimeDrawer> {
     final p = context.palette;
     final pipeline = ref.watch(pipelineProvider);
     final last = ref.watch(sessionProvider).firstOrNull;
+    // Per run (D-027 1): the last run's own provenance says whether it was demo data.
+    final demo = last?.provenance.isDemo ?? false;
     final s = _snapshot;
     final mono = TypeScale.mono.tabular.copyWith(color: p.textPrimary);
 
@@ -119,12 +121,12 @@ class _RuntimeDrawerState extends ConsumerState<RuntimeDrawer> {
             section(S.runtimePipeline, [
               kv(S.backendLabel, text(pipeline.backendName)),
               kv(S.modelLabel, text(pipeline.modelVersion)),
-              if (pipeline.isDemo) kv(S.runtimeModelMemory, text(S.runtimeModelNone)),
+              if (demo) kv(S.runtimeModelMemory, text(S.runtimeModelNone)),
               kv(S.rulesLabel, text(rulesVersion)),
               kv(S.versionLabel, text(appVersion)),
               kv(
                 S.runtimeData,
-                pipeline.isDemo
+                demo
                     ? const DemoDataPill()
                     : Text(S.runtimeDataReal, style: TypeScale.small.copyWith(color: p.textPrimary)),
               ),
@@ -154,7 +156,7 @@ class _RuntimeDrawerState extends ConsumerState<RuntimeDrawer> {
                   kv(
                     S.runtimeThroughput,
                     text(S.runtimeFramesPerSecond(fps.toStringAsFixed(0))),
-                    note: pipeline.isDemo ? S.runtimeSimulated : null,
+                    note: demo ? S.runtimeSimulated : null,
                   ),
               ],
             ]),
@@ -189,7 +191,7 @@ class _RuntimeDrawerState extends ConsumerState<RuntimeDrawer> {
                         ? S.runtimeNotReported
                         : S.megabytes((s.heapUsedBytes! / (1024 * 1024)).toStringAsFixed(1)),
                   ),
-                  note: pipeline.isDemo ? S.runtimeHeapNote : null,
+                  note: demo ? S.runtimeHeapNote : null,
                 ),
                 kv(S.runtimeThreads, text(s.cpuThreads == null ? S.runtimeNotReported : '${s.cpuThreads}')),
               ],

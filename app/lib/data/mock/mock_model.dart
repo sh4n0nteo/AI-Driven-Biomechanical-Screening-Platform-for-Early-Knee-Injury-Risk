@@ -92,7 +92,12 @@ class MockRiskModel {
       if (read == null) continue;
       final (id, observed) = read;
       attributions.add(
-        Attribution(feature: id, value: term.weight * (observed.value - term.reference), observed: observed),
+        Attribution(
+          feature: id,
+          value: term.weight * (observed.value - term.reference),
+          observed: observed.value,
+          frame: observed.frame,
+        ),
       );
     }
     return MockModelOutput(baseValue: intercept, attributions: attributions);

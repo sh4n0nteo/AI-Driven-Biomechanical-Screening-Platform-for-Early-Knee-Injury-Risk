@@ -120,7 +120,14 @@ class SkeletonPainter extends CustomPainter {
     );
 
     final stroke = (w / 120).clamp(2.0, 4.0);
+    // Frames or landmarks the pose model did not produce (NaN) are not drawn.
+    bool known(PoseLandmark l) {
+      final p = sequence.frames[frame][l];
+      return p.x.isFinite && p.y.isFinite;
+    }
+
     for (final (a, b) in skeletonBones) {
+      if (!known(a) || !known(b)) continue;
       final lowVis =
           sequence.visibility(frame, a) < landmarkConfidenceGate ||
           sequence.visibility(frame, b) < landmarkConfidenceGate;
@@ -132,21 +139,24 @@ class SkeletonPainter extends CustomPainter {
     }
 
     // Head: a circle through nose and ears.
-    final nose = at(PoseLandmark.nose);
-    final earL = at(PoseLandmark.leftEar);
-    final earR = at(PoseLandmark.rightEar);
-    final headCentre = Offset((earL.dx + earR.dx) / 2, (earL.dy + earR.dy + nose.dy) / 3);
-    final headR = ((earL - earR).distance / 2).clamp(stroke * 3, double.infinity);
-    canvas.drawCircle(
-      headCentre,
-      headR,
-      Paint()
-        ..color = left
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke,
-    );
+    if (known(PoseLandmark.nose) && known(PoseLandmark.leftEar) && known(PoseLandmark.rightEar)) {
+      final nose = at(PoseLandmark.nose);
+      final earL = at(PoseLandmark.leftEar);
+      final earR = at(PoseLandmark.rightEar);
+      final headCentre = Offset((earL.dx + earR.dx) / 2, (earL.dy + earR.dy + nose.dy) / 3);
+      final headR = ((earL - earR).distance / 2).clamp(stroke * 3, double.infinity);
+      canvas.drawCircle(
+        headCentre,
+        headR,
+        Paint()
+          ..color = left
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = stroke,
+      );
+    }
 
     for (final l in PoseLandmark.values.skip(11)) {
+      if (!known(l)) continue;
       final p = at(l);
       final vis = sequence.visibility(frame, l);
       final r = stroke * 1.1;
@@ -165,7 +175,7 @@ class SkeletonPainter extends CustomPainter {
     }
 
     if (highlight != null) {
-      for (final l in [PoseLandmark.leftKnee, PoseLandmark.rightKnee]) {
+      for (final l in [PoseLandmark.leftKnee, PoseLandmark.rightKnee].where(known)) {
         canvas.drawCircle(
           at(l),
           stroke * 3.2,

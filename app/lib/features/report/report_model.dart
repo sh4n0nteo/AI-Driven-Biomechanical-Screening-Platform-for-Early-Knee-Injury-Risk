@@ -113,9 +113,9 @@ class ReportModel {
       drivers: [
         for (final a in ranked)
           () {
-            final (value, unit) = formatFeature(a.observed.value, a.feature.unit);
+            final (value, unit) = attributionValue(a);
             return ReportDriver(
-              sentence: S.driverSentence(a.feature, raisesEstimate: a.value > 0),
+              sentence: attributionSentence(a),
               value: value,
               unit: unit,
               attribution: a.value,

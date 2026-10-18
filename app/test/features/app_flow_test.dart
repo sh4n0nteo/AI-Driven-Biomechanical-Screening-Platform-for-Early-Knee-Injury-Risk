@@ -61,12 +61,15 @@ Future<void> _runDemo(WidgetTester tester, String buttonLabel) async {
 }
 
 void main() {
-  testWidgets('home shows the designed empty state, privacy statement and demo pill', (tester) async {
+  testWidgets('home shows the designed empty state and privacy statement; no demo pill without a demo run', (
+    tester,
+  ) async {
     await _pumpApp(tester);
     expect(find.text(S.emptySessionTitle), findsOneWidget);
     expect(find.text(S.privacyStatement), findsWidgets);
     expect(find.text(S.sessionNotSaved), findsOneWidget);
-    expect(find.byType(DemoDataPill), findsOneWidget);
+    // Per run (D-027 1): the pill marks demo results, not the app.
+    expect(find.byType(DemoDataPill), findsNothing);
   });
 
   testWidgets('the demo pill disappears with a real pipeline (single override)', (tester) async {
@@ -82,6 +85,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text(S.scoreTitle.toUpperCase()), findsOneWidget);
     final want = ExpectedScore.at(3.2, PoseDelegate.gpu);
+    expect(find.byType(DemoDataPill), findsOneWidget, reason: 'a demo result is labelled');
     expect(find.text(want.stateText), findsOneWidget);
     expect(find.byType(ScoreScale), findsOneWidget);
     expect(find.bySemanticsLabel(want.scaleLabel), findsOneWidget);
@@ -392,17 +396,17 @@ void main() {
     expect(find.byKey(RuntimeDrawer.testKey), findsOneWidget);
   });
 
-  testWidgets('webcam tab without a camera explains why and offers upload instead', (tester) async {
+  testWidgets('webcam tab says recording is off (D-027 2) and offers upload instead', (tester) async {
     await _pumpApp(tester);
     await tester.tap(find.text(S.startScreening).first);
     await tester.pump();
     await tester.tap(find.text(S.tabWebcam));
     await tester.pump();
     expect(tester.takeException(), isNull);
-    expect(find.text(S.webcamUnavailableTitle), findsOneWidget);
+    expect(find.text(S.webcamOffTitle), findsOneWidget);
     await tester.tap(find.text(S.webcamUploadInstead));
     await tester.pump();
-    expect(find.text(S.webcamUnavailableTitle), findsNothing);
+    expect(find.text(S.webcamOffTitle), findsNothing);
     expect(find.text(S.chooseFile), findsWidgets);
   });
 
