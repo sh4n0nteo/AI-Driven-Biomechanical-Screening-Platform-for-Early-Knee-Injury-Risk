@@ -1,0 +1,78 @@
+{
+ "trial": "subject7_DJAsym3",
+ "browser": "Google Chrome 155.0.8059.80",
+ "build": "ed652c3f569fffa2",
+ "shaping": "serve.mjs shaping 20 Mbps shared, 40 ms first byte (not full network emulation)",
+ "runs": [
+  {
+   "firstFrameMs": 3369.6999999284744,
+   "fcpMs": 3468,
+   "firstResultMs": 42055.299999952316,
+   "offlineReadyMs": 42163,
+   "warmFirstFrameMs": 136.59999990463257,
+   "warmFcpMs": 176,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.2949182987213135,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3110.5,
+   "fcpMs": 3204,
+   "firstResultMs": 41321.199999928474,
+   "offlineReadyMs": 41426.299999952316,
+   "warmFirstFrameMs": 131.80000007152557,
+   "warmFcpMs": 172,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.2949182987213135,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3114.5,
+   "fcpMs": 3204,
+   "firstResultMs": 41142.800000071526,
+   "offlineReadyMs": 41251.5,
+   "warmFirstFrameMs": 129.30000007152557,
+   "warmFcpMs": 172,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.2949182987213135,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3042.5,
+   "fcpMs": 3128,
+   "firstResultMs": 41223.799999952316,
+   "offlineReadyMs": 41327.700000047684,
+   "warmFirstFrameMs": 132.5,
+   "warmFcpMs": 172,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.2949182987213135,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3040.5,
+   "fcpMs": 3132,
+   "firstResultMs": 41334.60000002384,
+   "offlineReadyMs": 41438.199999928474,
+   "warmFirstFrameMs": 129.20000004768372,
+   "warmFcpMs": 168,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.2949182987213135,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  }
+ ]
+}

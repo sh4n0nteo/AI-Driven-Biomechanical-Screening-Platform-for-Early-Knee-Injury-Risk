@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "A": "e478f45d5ce16fe4",
+  "B": "ed652c3f569fffa2"
+ },
+ "steps": [
+  [
+   "A cached, A served",
+   "A",
+   [
+    "aclscreen-e478f45d5ce16fe4"
+   ]
+  ],
+  [
+   "B deployed, same tab reloaded (B waiting)",
+   "A",
+   [
+    "aclscreen-e478f45d5ce16fe4",
+    "aclscreen-ed652c3f569fffa2"
+   ]
+  ],
+  [
+   "every tab closed, new tab",
+   "B",
+   [
+    "aclscreen-ed652c3f569fffa2"
+   ]
+  ]
+ ],
+ "ok": true
+}

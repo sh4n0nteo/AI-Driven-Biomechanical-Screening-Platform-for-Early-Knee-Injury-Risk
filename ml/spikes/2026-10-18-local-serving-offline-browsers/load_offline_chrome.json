@@ -1,0 +1,144 @@
+{
+ "browser": "Google Chrome 155.0.8059.80",
+ "build": "e478f45d5ce16fe4",
+ "cdpCrossCheck": {
+  "throttle": "CDP 20 Mbps down, 5 Mbps up, 40 ms RTT (page requests only); serve.mjs unthrottled, gzip on",
+  "coldFirstFrameMs": {
+   "median": 2883.2999999523163,
+   "q1": 2883,
+   "q3": 2893.7000000476837,
+   "max": 3108.5,
+   "n": 5
+  },
+  "warmFirstFrameMs": {
+   "median": 169.19999992847443,
+   "q1": 153.59999990463257,
+   "q3": 169.39999997615814,
+   "max": 180.29999995231628,
+   "n": 5
+  },
+  "coldTransferredBytesExModels": {
+   "median": 5849658,
+   "q1": 5849658,
+   "q3": 5849658,
+   "max": 5849658,
+   "n": 5
+  }
+ },
+ "bundle": {
+  "manifestExModels": {
+   "files": 47,
+   "raw": 37106271,
+   "gzip9": 12932434
+  },
+  "chromeLoadedExModels": {
+   "files": 27,
+   "raw": 14827415,
+   "gzip9": 5833037,
+   "paths": [
+    "index.html",
+    "flutter_bootstrap.js",
+    "canvaskit/chromium/canvaskit.js",
+    "main.dart.js",
+    "assets/FontManifest.json",
+    "favicon.png",
+    "assets/fonts/MaterialIcons-Regular.otf",
+    "assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+    "assets/assets/fonts/inter/Inter-Regular.ttf",
+    "assets/assets/fonts/inter/Inter-Medium.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+    "assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+    "assets/fonts/fallback/Roboto-Regular.ttf",
+    "assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+    "canvaskit/chromium/canvaskit.wasm",
+    "assets/assets/fonts/inter/Inter-SemiBold.ttf",
+    "assets/assets/shared/capture_sync.json",
+    "assets/assets/shared/less_rules.json",
+    "assets/assets/shared/model_v1_eval.json",
+    "assets/assets/shared/pipeline_config.json",
+    "assets/assets/shared/model_v1c_d.json.sha256",
+    "build.json"
+   ]
+  },
+  "models": {
+   "assets/assets/shared/model_v1c_d.json": {
+    "raw": 139576,
+    "gzip9": 18796
+   },
+   "models/pose_landmarker_heavy.task": {
+    "raw": 30664242,
+    "gzip9": 28536750
+   }
+  }
+ },
+ "offline": [
+  {
+   "how": "playwright-offline",
+   "readyBefore": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "shown": "Estimate 2.3, range 0.0 to 5.2, cut-off 5",
+   "d027Estimate": 2.2949182987213135,
+   "estimateMatches": true,
+   "wallMs": 7923,
+   "networkResponses": [],
+   "failedRequests": [],
+   "storage": {
+    "ok": true,
+    "summary": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "problems": [],
+    "cached": 49,
+    "total": 49
+   },
+   "ok": true
+  },
+  {
+   "how": "server-process-killed",
+   "readyBefore": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "shown": "Estimate 2.3, range 0.0 to 5.2, cut-off 5",
+   "d027Estimate": 2.2949182987213135,
+   "estimateMatches": true,
+   "wallMs": 7912,
+   "networkResponses": [],
+   "failedRequests": [],
+   "storage": {
+    "ok": true,
+    "summary": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "problems": [],
+    "cached": 49,
+    "total": 49
+   },
+   "ok": true
+  }
+ ],
+ "runs": [
+  {
+   "coldFirstFrameMs": 3108.5,
+   "warmFirstFrameMs": 169.19999992847443,
+   "coldTransferredBytesExModels": 5849658
+  },
+  {
+   "coldFirstFrameMs": 2893.7000000476837,
+   "warmFirstFrameMs": 153.59999990463257,
+   "coldTransferredBytesExModels": 5849658
+  },
+  {
+   "coldFirstFrameMs": 2883,
+   "warmFirstFrameMs": 180.29999995231628,
+   "coldTransferredBytesExModels": 5849658
+  },
+  {
+   "coldFirstFrameMs": 2883.2999999523163,
+   "warmFirstFrameMs": 169.39999997615814,
+   "coldTransferredBytesExModels": 5849658
+  },
+  {
+   "coldFirstFrameMs": 2882.600000023842,
+   "warmFirstFrameMs": 153,
+   "coldTransferredBytesExModels": 5849658
+  }
+ ]
+}
