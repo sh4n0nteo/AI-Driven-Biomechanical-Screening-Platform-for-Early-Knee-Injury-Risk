@@ -74,10 +74,34 @@ out = pathlib.Path(sys.argv[1])
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
 boot = out / 'flutter_bootstrap.js'
-boot.write_text(boot.read_text() + (
-    "\n// Offline cache (D-030 3): release builds only (added by tool/build_web.sh), after load so the\n"
-    "// precache never competes with the app.\n"
-    "window.addEventListener('load', () => navigator.serviceWorker?.register('sw.js').catch(() => {}));\n"))
+boot.write_text(boot.read_text() + """
+// Offline cache (D-030 3 and addendum): release builds only (added by tool/build_web.sh).
+// Registered after load, so the precache never competes with the app. On a first visit (no
+// controller), window.__aclOffline settles once this build's worker has taken the page over,
+// refused, or failed to install; the pose stage waits for it, so the model is downloaded once,
+// into the cache. A returning visit is already controlled and settles at once.
+window.__aclOffline = new Promise((settle) => {
+  const sw = navigator.serviceWorker;
+  if (!sw) return settle();
+  const firstVisit = !sw.controller;
+  if (!firstVisit) settle();
+  window.addEventListener('load', () => sw.register('sw.js').then((reg) => {
+    if (!firstVisit) return;
+    const ask = () => {
+      const reply = new MessageChannel();
+      reply.port1.onmessage = () => settle(); // claimed or refused: go on either way
+      reg.active.postMessage({ claim: '__ACL_BUILD__' }, [reply.port2]);
+    };
+    const w = reg.installing ?? reg.waiting;
+    if (reg.active && !w) return ask();
+    if (!w) return settle();
+    w.addEventListener('statechange', () => {
+      if (w.state === 'activated') ask();
+      if (w.state === 'redundant') settle();
+    });
+  }, () => settle()));
+});
+""")
 
 exclude = (r'\.symbols$|^canvaskit/(skwasm|skwasm_heavy|wimp)\.|^canvaskit/webparagraph/'
            r'|^flutter_service_worker\.js$|^sw\.js$|^asset_manifest\.json$|^\.last_build_id$')
@@ -86,7 +110,11 @@ files = {
     for p in sorted(out.rglob('*'))
     if p.is_file() and not re.search(exclude, p.relative_to(out).as_posix())
 }
+# The build id covers the bootstrap with its placeholder; the id is then written into it, so the
+# page knows its own build for the first-visit hand-off (D-030 addendum).
 build = sha(json.dumps(files, sort_keys=True).encode())[:16]
+boot.write_text(boot.read_text().replace('__ACL_BUILD__', build))
+files['flutter_bootstrap.js'] = sha(boot.read_bytes())
 (out / 'build.json').write_text(json.dumps({'build': build}))
 files['build.json'] = sha((out / 'build.json').read_bytes())
 manifest = {'build': build, 'files': dict(sorted(files.items()))}

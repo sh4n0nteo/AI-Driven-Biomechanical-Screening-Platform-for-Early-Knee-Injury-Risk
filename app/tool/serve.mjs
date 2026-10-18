@@ -11,7 +11,8 @@
 // - The CSP of the build's index.html <meta> is also sent as a header (it then reaches workers).
 // - gzip only (CP1 Table 3.17 says "gzipped"), when the request accepts it and the file is
 //   compressible; compressed once per file version and kept in memory.
-// - Cache-Control: no-cache on every response: the browser revalidates, and offline use is the
+// - Cache-Control: no-cache and a strong ETag (the SHA-256, "-gz" for gzip) on every response:
+//   the browser revalidates (304 when unchanged), and offline use is the
 //   service worker's job (web/sw.js), not the HTTP cache's.
 // - Binds 127.0.0.1 (a secure context, no certificate). Only --https binds the LAN (0.0.0.0).
 // - --throttle-mbps / --rtt-ms: server-side bandwidth shaping, NOT full network emulation. All
@@ -28,6 +29,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 
 export const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
@@ -64,7 +66,7 @@ export function shaper(mbps, rttMs = 0) {
 export function createHandler({ root, gzip = true, throttleMbps = 0, rttMs = 0 }) {
   root = resolve(root);
   const csp = readFileSync(resolve(root, 'index.html'), 'utf8').match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
-  const gzipped = new Map(); // path -> {mtimeMs, body}
+  const versions = new Map(); // path -> {mtimeMs, raw, sha, gz}
   const net = shaper(throttleMbps, rttMs);
   return async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405, { allow: 'GET, HEAD' }).end();
@@ -86,15 +88,25 @@ export function createHandler({ root, gzip = true, throttleMbps = 0, rttMs = 0 }
     const ext = extname(file);
     const headers = { 'content-type': TYPES[ext] ?? 'application/octet-stream', 'cache-control': 'no-cache', vary: 'accept-encoding' };
     if (csp) headers['content-security-policy'] = csp;
-    let body = await readFile(file);
+    let hit = versions.get(file);
+    if (hit?.mtimeMs !== info.mtimeMs) {
+      const raw = await readFile(file);
+      versions.set(file, (hit = { mtimeMs: info.mtimeMs, raw, sha: createHash('sha256').update(raw).digest('hex') }));
+    }
+    let body = hit.raw;
+    let etag = `"${hit.sha}"`;
     if (gzip && !STORED.has(ext) && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '')) {
-      let hit = gzipped.get(file);
-      if (hit?.mtimeMs !== info.mtimeMs) gzipped.set(file, (hit = { mtimeMs: info.mtimeMs, body: gzipSync(body, { level: 9 }) }));
-      body = hit.body;
+      hit.gz ??= gzipSync(hit.raw, { level: 9 });
+      body = hit.gz;
+      etag = `"${hit.sha}-gz"`;
       headers['content-encoding'] = 'gzip';
     }
-    headers['content-length'] = body.length;
+    // Strong ETag per representation (D-030 addendum): the worker's install revalidates what the
+    // page already loaded and gets a 304 instead of the whole file again.
+    headers.etag = etag;
     if (net.rttMs) await new Promise((r) => setTimeout(r, net.rttMs));
+    if ((req.headers['if-none-match'] ?? '').split(/\s*,\s*/).includes(etag)) return res.writeHead(304, headers).end();
+    headers['content-length'] = body.length;
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
     await net.send(res, body);

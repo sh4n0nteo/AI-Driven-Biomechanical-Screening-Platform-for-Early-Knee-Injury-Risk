@@ -30,6 +30,7 @@ const { values: opt } = parseArgs({
   options: {
     runs: { type: 'string', default: '5' },
     update: { type: 'boolean', default: false },
+    handoff: { type: 'boolean', default: false },
     out: { type: 'string' },
   },
 });
@@ -110,6 +111,31 @@ if (opt.update) {
   for (const [name, served, names] of steps) console.log(`${name}: served ${served}, caches ${JSON.stringify(names)}`);
   console.log(ok ? 'PASS: never a mixed build' : 'FAIL: update flow');
   await writeFile(opt.out ?? join(spike, 'update_flow.json'), JSON.stringify({ builds: { A: A.build, B: B.build }, steps, ok }, null, 1));
+  await browser.close();
+  await stop(host);
+  process.exit(ok ? 0 : 1);
+}
+
+// ---------------------------------------------------------------- first-visit hand-off guard
+// D-030 addendum: the worker claims a first-visit page only when it is the only window it
+// doesn't control. Two first-visit tabs at once: both must be refused (stay uncontrolled);
+// one tab alone: claimed.
+if (opt.handoff) {
+  const host = await serve(web);
+  const controlledAfter = async (n) => {
+    const ctx = await browser.newContext();
+    const pages = await Promise.all([...Array(n)].map(() => ctx.newPage()));
+    await Promise.all(pages.map((p) => p.goto(`${host.url}#/`, { waitUntil: 'load' })));
+    await Promise.all(pages.map((p) => p.evaluate(() => window.__aclOffline)));
+    const c = await Promise.all(pages.map((p) => p.evaluate(() => !!navigator.serviceWorker.controller)));
+    await ctx.close();
+    return c;
+  };
+  const one = await controlledAfter(1);
+  const two = await controlledAfter(2);
+  const ok = one[0] === true && two.every((c) => c === false);
+  console.log(`hand-off: one first-visit tab controlled ${JSON.stringify(one)}; two at once ${JSON.stringify(two)} -> ${ok ? 'PASS' : 'FAIL'}`);
+  await writeFile(opt.out ?? join(spike, 'handoff_guard.json'), JSON.stringify({ build: manifest.build, oneTab: one, twoTabs: two, ok }, null, 1));
   await browser.close();
   await stop(host);
   process.exit(ok ? 0 : 1);

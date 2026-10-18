@@ -242,23 +242,31 @@ async function runUiPlaywright({ frontal, lateral, side, delegate, measure = fal
   await choose(frontal);
   if (lateral) await choose(lateral);
 
-  let heap = 0, rss = 0, timer;
+  let heap = 0, rss = 0, timer, readMem = null;
   if (measure && isChromium) {
     const cdp = await context.newCDPSession(page);
     await cdp.send('Performance.enable');
     const b = await browser.newBrowserCDPSession();
     const info = await b.send('SystemInfo.getProcessInfo');
     const renderers = info.processInfo.filter((p) => p.type === 'renderer').map((p) => p.id);
+    readMem = async () => {
+      const m = await cdp.send('Performance.getMetrics');
+      const kb = execFileSync('ps', ['-o', 'rss=', '-p', renderers.join(',')]).toString().trim().split(/\s+/).map(Number);
+      return { heap: m.metrics.find((x) => x.name === 'JSHeapUsedSize').value, rss: kb.reduce((a, c) => a + c, 0) * 1024 };
+    };
+  } else if (measure) {
+    readMem = async () => ({ heap: null, rss: newContentRss(baseline) });
+  }
+  // CP1 §3.2: memory before the run (app loaded, idle), its peak, and 3 s after the result.
+  const before = readMem ? await readMem() : null;
+  if (readMem) {
     timer = setInterval(async () => {
       try {
-        const m = await cdp.send('Performance.getMetrics');
-        heap = Math.max(heap, m.metrics.find((x) => x.name === 'JSHeapUsedSize').value);
-        const kb = execFileSync('ps', ['-o', 'rss=', '-p', renderers.join(',')]).toString().trim().split(/\s+/).map(Number);
-        rss = Math.max(rss, kb.reduce((a, c) => a + c, 0) * 1024);
+        const m = await readMem();
+        heap = Math.max(heap, m.heap ?? 0);
+        rss = Math.max(rss, m.rss);
       } catch {}
     }, 100);
-  } else if (measure) {
-    timer = setInterval(() => { try { rss = Math.max(rss, newContentRss(baseline)); } catch {} }, 100);
   }
   await page.evaluate(resetProbes);
   const t0 = Date.now();
@@ -269,6 +277,11 @@ async function runUiPlaywright({ frontal, lateral, side, delegate, measure = fal
   });
   const wallMs = Date.now() - t0;
   if (timer) clearInterval(timer);
+  let after = null;
+  if (readMem) {
+    await page.waitForTimeout(3000);
+    after = await readMem();
+  }
   const out = await page.evaluate(() => ({ hook: window.__aclE2E, longTasks: window.__longTasks, heartbeatMs: window.__hb.max, resultAt: performance.now() }));
   let load;
   if (cold) {
@@ -283,7 +296,7 @@ async function runUiPlaywright({ frontal, lateral, side, delegate, measure = fal
   const storage = judgeStorage(await page.evaluate(collectStorage), manifest);
   await page.waitForTimeout(500);
   await context.close();
-  return { ...out, wallMs, external, errors, storage, swReady, heap: heap || null, rss, load };
+  return { ...out, wallMs, external, errors, storage, swReady, heap: heap || null, rss, load, memBefore: before, memAfter: after };
 }
 
 // ---------------------------------------------------------------- Safari over WebDriver
@@ -487,6 +500,7 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
     if (lateral) await choose(lateral);
 
     let rss = 0;
+    const before = measure ? { heap: null, rss: newContentRss(baseline) } : null; // CP1 §3.2, as above
     const timer = measure ? setInterval(() => { try { rss = Math.max(rss, newContentRss(baseline)); } catch {} }, 100) : null;
     await run(resetProbes);
     const t0 = Date.now();
@@ -529,7 +543,12 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       Object.assign(load, { warmFirstFrameMs: null, warmFcpMs: await run(fcp) });
     }
     const storage = judgeStorage(await run(collectStorage), manifest);
-    return { ...out, wallMs, errors: [], storage, swReady, heap: null, rss, load };
+    let after = null;
+    if (measure) {
+      await sleep(3000);
+      after = { heap: null, rss: newContentRss(baseline) };
+    }
+    return { ...out, wallMs, errors: [], storage, swReady, heap: null, rss, load, memBefore: before, memAfter: after };
   } finally {
     await session.close();
   }
@@ -622,12 +641,27 @@ function compareToChrome(trial, setup, two, one, chrome) {
   const itemDiff = (a, b) => [...Array(17)].map((_, i) => `${i + 1}`).filter((k) => a?.[k] != b?.[k]);
   const twoItems = itemDiff(r.portItems, c.items);
   const oneItems = itemDiff(one.hook.result?.portItems, chrome.singleView.items);
+  const poseMax = r.poseFrontal ? poseDiff(r.poseFrontal, setup.frontalId) : null;
+  // NFR10 (D-030 addendum): each stage against Chrome, in pipeline order; the first that differs.
+  const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const featureCols = r.featureRow && c.featureRow
+    ? Object.keys(c.featureRow).filter((k) => !close(r.featureRow[k], c.featureRow[k], 1e-6)) : null;
+  const stages = [
+    ['landmarks', poseMax ? `max |delta| ${poseMax.toFixed(4)} (normalized x, y, z, visibility)` : null],
+    ['sync', same([r.syncLag, r.syncTrackLags], [c.lag, c.trackLags]) ? null : `lag ${r.syncLag} vs ${c.lag}; track lags ${JSON.stringify(r.syncTrackLags)} vs ${JSON.stringify(c.trackLags)}`],
+    ['events', same(r.events, c.events) ? null : `IC / KFmax ${JSON.stringify(r.events)} vs ${JSON.stringify(c.events)}`],
+    ['features', featureCols == null ? (r.featureRow || c.featureRow ? 'feature row on one side only' : null) : featureCols.length ? `${featureCols.length} of ${Object.keys(c.featureRow).length} columns` : null],
+    ['checklist', twoItems.length ? `items ${twoItems.join(', ')}` : null],
+    ['model', r.state !== c.state || (r.code ?? null) !== (c.code ?? null) || !close(r.estimate, c.estimate, 1e-6) ? `${r.state} ${r.code ?? ''} ${r.estimate ?? ''} vs ${c.state} ${c.code ?? ''} ${c.estimate ?? ''}`.replace(/\s+/g, ' ').trim() : null],
+  ];
   return {
     sameState: r.state === c.state && (r.code ?? null) === (c.code ?? null),
     estimateDelta: r.estimate != null && c.estimate != null ? r.estimate - c.estimate : null,
     twoViewItemsDiffer: twoItems,
     singleViewItemsDiffer: oneItems,
-    poseMaxAbsDelta: r.poseFrontal ? poseDiff(r.poseFrontal, setup.frontalId) : null,
+    poseMaxAbsDelta: poseMax,
+    firstStageDiffering: stages.find(([, d]) => d)?.[0] ?? null,
+    stages: Object.fromEntries(stages),
   };
 }
 
@@ -681,6 +715,11 @@ if (opt.load) {
       heartbeatMaxGapMs: run.heartbeatMs,
       peakJsHeapBytes: run.heap,
       peakRendererRssBytes: run.rss,
+      rssBeforeBytes: run.memBefore?.rss ?? null,
+      rssAfterBytes: run.memAfter?.rss ?? null,
+      heapBeforeBytes: run.memBefore?.heap ?? null,
+      heapAfterBytes: run.memAfter?.heap ?? null,
+      fallback: r?.fallback,
       external: run.external.length,
       storage: run.storage.summary,
       storageOk: run.storage.ok,
@@ -718,7 +757,10 @@ if (opt.load) {
     const row = {
       trial,
       side: setup.side,
-      twoView: { state: r.state ?? two.hook.phase, code: r.code ?? (r.state ? undefined : two.hook.error), estimate: r.estimate, lag: r.syncLag, delegate: r.delegate, items: r.portItems },
+      twoView: {
+        state: r.state ?? two.hook.phase, code: r.code ?? (r.state ? undefined : two.hook.error), detail: r.detail, estimate: r.estimate,
+        lag: r.syncLag, trackLags: r.syncTrackLags, events: r.events, featureRow: r.featureRow, delegate: r.delegate, fallback: r.fallback, items: r.portItems,
+      },
       singleView: { state: one.hook.result?.state ?? one.hook.phase, delegate: one.hook.result?.delegate, items: one.hook.result?.portItems },
       external: two.external.length + one.external.length,
       pageErrors: [...two.errors, ...one.errors],

@@ -37,6 +37,11 @@ class BrowserPoseEstimator {
   static const modelUrl = 'models/pose_landmarker_heavy.task';
 
   Future<PoseRun> run(Object clip, {void Function(int done, int total)? onProgress}) async {
+    // First visit (D-030 addendum): wait until the offline cache has taken this page over (or
+    // refused, or failed), so the worker created below reads the model from the cache instead
+    // of downloading it a second time. Settled at once on a returning visit; absent in dev.
+    final handOff = web.window.getProperty<JSPromise?>('__aclOffline'.toJS);
+    if (handOff != null) await handOff.toDart;
     final blob = clip as web.Blob;
     Future<Uint8List> read(int start, int end) async =>
         (await blob.slice(start, end).arrayBuffer().toDart).toDart.asUint8List();
