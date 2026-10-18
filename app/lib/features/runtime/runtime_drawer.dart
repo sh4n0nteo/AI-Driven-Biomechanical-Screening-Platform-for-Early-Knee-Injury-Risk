@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/build_info.dart';
 import '../../app/providers.dart';
 import '../../app/session.dart';
 import '../../design_system/design_system.dart';
@@ -124,6 +125,7 @@ class _RuntimeDrawerState extends ConsumerState<RuntimeDrawer> {
               if (demo) kv(S.runtimeModelMemory, text(S.runtimeModelNone)),
               kv(S.rulesLabel, text(rulesVersion)),
               kv(S.versionLabel, text(appVersion)),
+              kv(S.buildLabel, text(buildLabelFor(ref.watch(buildIdProvider)))),
               kv(
                 S.runtimeData,
                 demo

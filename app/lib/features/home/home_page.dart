@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/build_info.dart';
 import '../../app/providers.dart';
 import '../../app/routes.dart';
 import '../../app/session.dart';
@@ -94,6 +95,7 @@ class HomePage extends ConsumerWidget {
             runSpacing: Space.x2,
             children: [
               _FooterItem(S.footerVersion, appVersion),
+              _FooterItem(S.buildLabel, buildLabelFor(ref.watch(buildIdProvider))),
               _FooterItem(S.footerModel, pipeline.modelVersion),
               _FooterItem(S.rulesLabel, rulesVersion),
               Text(S.researchPrototype, style: TypeScale.caption.copyWith(color: p.textSecondary)),
