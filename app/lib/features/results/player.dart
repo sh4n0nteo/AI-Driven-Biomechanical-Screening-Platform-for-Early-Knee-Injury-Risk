@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -16,10 +17,13 @@ import '../shared/skeleton_painter.dart';
 /// Keys (while the player has focus): left/right step one frame, I jumps to
 /// initial contact, K to peak knee flexion, Space plays or pauses.
 class ResultPlayer extends StatefulWidget {
-  const ResultPlayer({super.key, required this.result, required this.controller});
+  const ResultPlayer({super.key, required this.result, required this.controller, this.focusItem});
 
   final ScreeningResult result;
   final PlaybackController controller;
+
+  /// The LESS item in focus in the checklist; its joints are ringed.
+  final ValueListenable<LessItem?>? focusItem;
 
   @override
   State<ResultPlayer> createState() => _ResultPlayerState();
@@ -139,12 +143,10 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
             final flaggedAtPeak =
                 less?.of(LessItem.medialKneeDisplacement).state == LessItemState.flagged ||
                 (less?.of(LessItem.overallImpression).points ?? 0) == 2;
-            final highlight = events == null
-                ? null
-                : ((f - events.icFrame).abs() <= 1 && flaggedAtIc) ||
-                      (f == events.kfmaxFrame && flaggedAtPeak)
-                ? p.elevated
-                : null;
+            final atFlaggedEvent =
+                events != null &&
+                (((f - events.icFrame).abs() <= 1 && flaggedAtIc) ||
+                    (f == events.kfmaxFrame && flaggedAtPeak));
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -168,16 +170,41 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
                           bottom: Space.x8,
                           child: Semantics(
                             label: S.frameCounter(f + 1, _c.length, _c.ms),
-                            child: CustomPaint(
-                              painter: SkeletonPainter(
-                                sequence: sequence,
-                                frame: f,
-                                left: p.textPrimary,
-                                right: p.markNeutral,
-                                floor: p.borderStrong,
-                                lowConfidence: p.textTertiary,
-                                highlight: highlight,
-                              ),
+                            child: ValueListenableBuilder<LessItem?>(
+                              valueListenable: widget.focusItem ?? _noFocus,
+                              builder: (context, item, _) {
+                                // The item in focus wins; otherwise the knees at a
+                                // flagged event. Only a flagged item gets colour (the
+                                // risk colour); any other item is ringed in neutral ink,
+                                // so flagged and not flagged never read as red / green.
+                                final (ring, color) = item != null
+                                    ? (
+                                        jointsOf(item),
+                                        less?.of(item).state == LessItemState.flagged ? p.elevated : p.ink,
+                                      )
+                                    : atFlaggedEvent
+                                    ? (_knees, p.elevated)
+                                    : (const <PoseLandmark>{}, null);
+                                // The ring fades in each time the focus changes.
+                                return TweenAnimationBuilder<double>(
+                                  key: ValueKey((item, atFlaggedEvent)),
+                                  tween: Tween(begin: 0, end: 1),
+                                  duration: context.motion(Motion.fast),
+                                  curve: Motion.standard,
+                                  builder: (context, t, _) => CustomPaint(
+                                    painter: SkeletonPainter(
+                                      sequence: sequence,
+                                      frame: f,
+                                      left: p.textPrimary,
+                                      right: p.markNeutral,
+                                      floor: p.borderStrong,
+                                      lowConfidence: p.textTertiary,
+                                      ring: ring,
+                                      ringColor: color?.withValues(alpha: t),
+                                    ),
+                                  ),
+                                );
+                              },
                             ),
                           ),
                         ),
@@ -260,6 +287,9 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
   }
 }
 
+const Set<PoseLandmark> _knees = {PoseLandmark.leftKnee, PoseLandmark.rightKnee};
+final ValueListenable<LessItem?> _noFocus = ValueNotifier(null);
+
 class _Readout extends StatelessWidget {
   const _Readout({required this.series, required this.frame});
 
@@ -311,7 +341,13 @@ class _Readout extends StatelessWidget {
 
 /// Scrubber with labelled IC and KFmax markers. Tap or drag to seek; it is
 /// exposed to assistive technology as a slider.
-class EventTimeline extends StatelessWidget {
+///
+/// A jump of more than one frame (a LESS row, IC / KFmax, a tap on a chart)
+/// makes the playhead glide to its new place so the eye can follow it; the
+/// controller has already seeked once, so nothing in between is drawn.
+/// Playback, single-frame steps and dragging move it instantly, so it never
+/// trails the pointer or the picture.
+class EventTimeline extends StatefulWidget {
   const EventTimeline({super.key, required this.controller, this.events, this.lowConfidence = const []});
 
   final PlaybackController controller;
@@ -322,10 +358,55 @@ class EventTimeline extends StatelessWidget {
   /// not colour alone.
   final List<(int, int)> lowConfidence;
 
+  static const playheadKey = ValueKey('playhead');
+
+  @override
+  State<EventTimeline> createState() => _EventTimelineState();
+}
+
+class _EventTimelineState extends State<EventTimeline> {
+  late int _prev;
+  bool _dragging = false;
+  bool _glide = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Read now, not lazily: a lazy read inside _onFrame would see the new frame.
+    _prev = widget.controller.frame;
+    widget.controller.addListener(_onFrame);
+  }
+
+  @override
+  void didUpdateWidget(EventTimeline old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller) {
+      old.controller.removeListener(_onFrame);
+      widget.controller.addListener(_onFrame);
+      _prev = widget.controller.frame;
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onFrame);
+    super.dispose();
+  }
+
+  // Runs before the rebuild the same change triggers, so build sees the
+  // decision for this move.
+  void _onFrame() {
+    final c = widget.controller;
+    final next = !c.playing && !_dragging && (c.frame - _prev).abs() > 1;
+    _prev = c.frame;
+    if (next != _glide) setState(() => _glide = next);
+  }
+
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final c = controller;
+    final c = widget.controller;
+    final lowConfidence = widget.lowConfidence;
     return LayoutBuilder(
       builder: (context, box) {
         final w = box.maxWidth;
@@ -336,7 +417,8 @@ class EventTimeline extends StatelessWidget {
             ..seek((dx / w * (c.length - 1)).round());
         }
 
-        final e = events;
+        final e = widget.events;
+        final at = c.length <= 1 ? 0.0 : c.frame / (c.length - 1);
         return Semantics(
           slider: true,
           label: S.landingPhase,
@@ -356,6 +438,9 @@ class EventTimeline extends StatelessWidget {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTapDown: (d) => seekAt(d.localPosition.dx),
+            onHorizontalDragStart: (_) => _dragging = true,
+            onHorizontalDragEnd: (_) => _dragging = false,
+            onHorizontalDragCancel: () => _dragging = false,
             onHorizontalDragUpdate: (d) => seekAt(d.localPosition.dx.clamp(0, w)),
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
@@ -376,15 +461,24 @@ class EventTimeline extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // Played part of the track: full width, scaled from the left
+                    // (transform only, so a glide never relayouts the stack).
                     Positioned(
                       left: 0,
                       top: 24,
-                      child: Container(
-                        width: x(c.frame),
-                        height: 4,
-                        decoration: BoxDecoration(
-                          color: p.markNeutral,
-                          borderRadius: BorderRadius.circular(Radii.mark),
+                      child: _Glide(
+                        to: at,
+                        glide: _glide,
+                        builder: (t) => Transform(
+                          transform: Matrix4.diagonal3Values(t, 1, 1),
+                          child: Container(
+                            width: w,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: p.markNeutral,
+                              borderRadius: BorderRadius.circular(Radii.mark),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -426,14 +520,22 @@ class EventTimeline extends StatelessWidget {
                         ),
                       ],
                     Positioned(
-                      left: x(c.frame) - 5,
+                      left: -5,
                       top: 21,
-                      child: Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: p.accentText,
-                          borderRadius: BorderRadius.circular(Radii.mark),
+                      child: _Glide(
+                        to: at,
+                        glide: _glide,
+                        builder: (t) => Transform.translate(
+                          offset: Offset(t * w, 0),
+                          child: Container(
+                            key: EventTimeline.playheadKey,
+                            width: 10,
+                            height: 10,
+                            decoration: BoxDecoration(
+                              color: p.accentText,
+                              borderRadius: BorderRadius.circular(Radii.mark),
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -446,6 +548,24 @@ class EventTimeline extends StatelessWidget {
       },
     );
   }
+}
+
+/// Animates the playhead's 0..1 position: a [Motion.base] glide when [glide]
+/// is set, otherwise straight to [to].
+class _Glide extends StatelessWidget {
+  const _Glide({required this.to, required this.glide, required this.builder});
+
+  final double to;
+  final bool glide;
+  final Widget Function(double t) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: to),
+    duration: glide ? context.motion(Motion.base) : Duration.zero,
+    curve: Motion.emphasized,
+    builder: (_, t, _) => builder(t),
+  );
 }
 
 /// Diagonal hatching with a solid outline: reads as "missing data" without

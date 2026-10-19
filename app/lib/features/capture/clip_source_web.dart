@@ -89,6 +89,7 @@ class _WebClipSource implements ClipSource {
     await done.future.timeout(const Duration(seconds: 5), onTimeout: () {});
     final ok = video.videoWidth > 0;
     final duration = video.duration;
+    final firstFrame = ok ? await _firstFrame(video) : null;
     web.URL.revokeObjectURL(url);
     // The codec from the MP4/MOV header (moov only, read with slice(): the
     // file stays in memory), so HEVC and AV1 get their fix before the run.
@@ -108,7 +109,40 @@ class _WebClipSource implements ClipSource {
       fps: fps,
       codec: codec,
       source: file,
+      firstFrame: firstFrame,
     );
+  }
+
+  /// Draws the clip's first frame, 160 px wide, to an off-screen canvas and
+  /// returns it as JPEG bytes. The canvas reads the same local blob: URL, so
+  /// nothing leaves the tab. Null if the frame doesn't decode within the
+  /// timeout (e.g. a codec this browser can't play): the card then shows its
+  /// icon, and the codec check reports the problem as before.
+  Future<Uint8List?> _firstFrame(web.HTMLVideoElement video) async {
+    final seeked = Completer<void>();
+    void finish(web.Event _) {
+      if (!seeked.isCompleted) seeked.complete();
+    }
+
+    video
+      ..addEventListener('seeked', finish.toJS)
+      ..addEventListener('error', finish.toJS)
+      ..preload = 'auto'
+      // Not 0: seeking to the current position fires no 'seeked' event.
+      ..currentTime = 0.001;
+    await seeked.future.timeout(const Duration(seconds: 2), onTimeout: () {});
+    // HAVE_CURRENT_DATA: a frame is available to draw.
+    if (video.readyState < 2) return null;
+    const width = 160;
+    final height = (width * video.videoHeight / video.videoWidth).round();
+    final canvas = web.HTMLCanvasElement()
+      ..width = width
+      ..height = height;
+    (canvas.getContext('2d')! as web.CanvasRenderingContext2D).drawImage(video, 0, 0, width, height);
+    final blob = Completer<web.Blob?>();
+    canvas.toBlob(((web.Blob? b) => blob.complete(b)).toJS, 'image/jpeg', 0.8.toJS);
+    final b = await blob.future;
+    return b == null ? null : (await b.arrayBuffer().toDart).toDart.asUint8List();
   }
 
   @override

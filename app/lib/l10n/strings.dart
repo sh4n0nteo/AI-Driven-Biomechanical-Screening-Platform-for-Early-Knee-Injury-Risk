@@ -404,6 +404,10 @@ abstract final class S {
   static const processingPreview = 'Pose preview';
   static const processingPreviewNote = 'Synthetic skeleton (demo data)';
   static const cancelScreening = 'Cancel screening';
+  static const startupFailedTitle = 'The screening tool could not start';
+  static const startupFailedBody =
+      'A file bundled with the app failed its check, so nothing will run. '
+      'Rebuild the app from the repository; the problem is below.';
   static const noRunTitle = 'No screening is running';
   static const noRunBody = 'Start a screening from the New screening page.';
   static const stageFailedQuality = 'Landmarks fell below the confidence gate';

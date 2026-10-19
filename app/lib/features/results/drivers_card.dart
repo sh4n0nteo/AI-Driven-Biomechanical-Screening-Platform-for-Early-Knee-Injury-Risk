@@ -40,16 +40,20 @@ class _DriversCardState extends State<DriversCard> {
               builder: (context) {
                 final a = shown[i];
                 final (value, unit) = attributionValue(a);
-                return AttributionRow(
-                  rank: i + 1,
-                  sentence: attributionSentence(a),
-                  value: value,
-                  unit: unit,
-                  attribution: a.value,
-                  maxAbsAttribution: maxAbs,
-                  onTap: () => widget.controller
-                    ..pause()
-                    ..seek(attributionFrame(a, widget.events)),
+                return RevealIn(
+                  start: Motion.stagger * (3 + i),
+                  length: Motion.fast,
+                  child: AttributionRow(
+                    rank: i + 1,
+                    sentence: attributionSentence(a),
+                    value: value,
+                    unit: unit,
+                    attribution: a.value,
+                    maxAbsAttribution: maxAbs,
+                    onTap: () => widget.controller
+                      ..pause()
+                      ..seek(attributionFrame(a, widget.events)),
+                  ),
                 );
               },
             ),
