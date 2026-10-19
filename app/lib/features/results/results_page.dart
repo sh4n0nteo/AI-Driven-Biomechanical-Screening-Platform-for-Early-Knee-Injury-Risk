@@ -88,8 +88,8 @@ class _ResultsViewState extends State<_ResultsView> {
     Widget player = ResultPlayer(result: r, controller: _playback, focusItem: _focusItem);
     final quality = QualityCard(result: r);
 
-    Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1}) {
-      if (width < 1000) {
+    Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1, double sideBySideFrom = 1000}) {
+      if (width < sideBySideFrom) {
         return Column(
           children: [
             a,
@@ -114,28 +114,39 @@ class _ResultsViewState extends State<_ResultsView> {
     verdict = enter(0, verdict);
     player = enter(1, player);
 
-    final wide = width >= Layout.expanded;
+    // The window width includes the nav rail, so at a 1280 px projector the
+    // content is about 1000 px. Below the max content width the score card
+    // gets half, not a third: it is the result, and must read from the back
+    // of a room. (The Report action sits in the top bar, D-030 Phase 3.)
+    final wide = width >= Layout.contentMaxWidth;
     return ShellPage(
       child: Reveal(
         enabled: widget.reveal,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: AppButton(
-                label: S.reportOpen,
-                leadingIcon: AppIcons.report,
-                onPressed: () => context.go(Routes.reportFor(r.id)),
+            // On a phone the top bar has no room for it (see AppShell).
+            if (width < Layout.compact) ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: AppButton(
+                  label: S.reportOpen,
+                  leadingIcon: AppIcons.report,
+                  onPressed: () => context.go(Routes.reportFor(r.id)),
+                ),
               ),
-            ),
-            const SizedBox(height: Space.x3),
+              const SizedBox(height: Space.x3),
+            ],
             pair(verdict, player, flexB: wide ? 2 : 1),
             if (explanation != null && events != null) ...[
               const SizedBox(height: Space.x4),
               // Single view has no estimate, so nothing moved it: no drivers.
+              // Side by side only when a checklist row fits on one line
+              // (LessItemRow wraps below 460 px); otherwise stacked, so the
+              // 17-row checklist doesn't leave a void beside 5 drivers.
               if (r.score.hasEstimate)
                 pair(
+                  sideBySideFrom: Layout.contentMaxWidth,
                   enter(2, DriversCard(explanation: explanation, events: events, controller: _playback)),
                   enter(
                     3,

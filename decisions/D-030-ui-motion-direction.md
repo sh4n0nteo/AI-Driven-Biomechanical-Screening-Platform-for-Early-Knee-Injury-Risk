@@ -49,6 +49,15 @@ Only `app/lib/design_system/`, `app/lib/app/` and `app/lib/features/` are touche
    beside the orange flagged ring that read as a pass/fail traffic light, which the
    README colour policy and D-018 reject. Changed 2026-10-19 at the owner's review.
 
+7. **Results layout at projector size (Phase 3).** The demo is 1280×720. The window width
+   includes the 232 px nav rail, so the score card and player split 1:1 below the max
+   content width (1440 px) and 1:2 above; "What moved the estimate" and the LESS
+   checklist sit side by side only from 1440 px (a checklist row wraps below 460 px),
+   stacked otherwise. The Report action moved from its own row into the top bar beside
+   the trial title (tablet and up; on a phone it stays at the top of the page). The
+   whole result (score, range, state, explanation, disclaimer) now fits above the fold
+   at 720 px.
+
 ## Considered and rejected
 - **Traffic-light palette (low / moderate / high in green / amber / red).** Rejected.
   The app has one risk colour, and "below the cut-off" is neutral (app/README design
