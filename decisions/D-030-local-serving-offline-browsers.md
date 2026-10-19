@@ -237,7 +237,26 @@ worker by Playwright.
 are measured with the same diagnostic (`tool/first_visit_requests.mjs`) and recorded below,
 with cold time to first result re-measured in every browser.
 
-### After
-(filled in after the run)
+### After (2026-10-19; `ml/spikes/2026-10-18-local-serving-offline-browsers/`)
+- **Same diagnostic, release build `b3090ead8f82e07e`: 43.63 MB on the wire in 80 responses;
+  the first result at 27.5 s.**
+  - The `.task` is fetched **once** (by the precache; the page then reads it from the cache).
+  - tasks-vision is fetched once.
+  - `main.dart.js` and `canvaskit/chromium/canvaskit.wasm` are each fetched once, then
+    revalidated with a 304.
+- **`sw.js` is still requested after the load event** (1,543 ms; load at 1,482 ms).
+- **Hand-off guard:** one first-visit tab is claimed; two at once are both refused.
+- **Update flow still never mixes builds.** Offline still passes in Chrome (offline mode, and
+  the server process killed) and Safari.
+- **Cold time to first result, re-measured** at 20 Mbps shaping:
+
+  | Browser | Before | After |
+  |---|---|---|
+  | Chrome | 41.3 s | **26.8 s** |
+  | Edge | not measured | **25.7 s** |
+  | Safari | 43.4 s | **30.5 s** |
+  | Firefox release (1 run) | not measured | **27.5 s** |
+  | Playwright WebKit | 42.5 s | **30.2 s** |
+  | Playwright Firefox | 55.2 s | **36.3 s** |
 
 ## SV sign-off date

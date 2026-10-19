@@ -1,13 +1,13 @@
 {
  "browser": "Safari 26.6.2",
- "build": "ed652c3f569fffa2",
+ "build": "73751737c6d58429",
  "trial": "subject7_DJAsym3",
  "appRequestsRefused": true,
  "state": "inconclusive",
  "estimate": 3.018963575363159,
  "onlineEstimate": 3.018963575363159,
  "delegate": "GPU",
- "wallMs": 11439,
+ "wallMs": 9384,
  "external": 0,
  "notFromWorker": [
   [
