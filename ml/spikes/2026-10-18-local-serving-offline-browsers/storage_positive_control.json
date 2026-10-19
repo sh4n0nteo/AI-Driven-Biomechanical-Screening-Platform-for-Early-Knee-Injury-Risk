@@ -1,0 +1,16 @@
+{
+ "build": "e478f45d5ce16fe4",
+ "cases": {
+  "clean": "ok",
+  "userFileInCache": "flagged: cache entry not in the manifest: upload.mp4",
+  "resultInCache": "flagged: cache entry not in the manifest: result.json",
+  "wrongHash": "flagged: cache entry with another SHA-256: assets/AssetManifest.bin",
+  "otherCache": "flagged: cache landmarks (only aclscreen-e478f45d5ce16fe4 is allowed)",
+  "oldBuildCache": "flagged: cache aclscreen-0000 (only aclscreen-e478f45d5ce16fe4 is allowed)",
+  "localStorage": "flagged: localStorage: 1",
+  "sessionStorage": "flagged: sessionStorage: 1",
+  "indexedDB": "flagged: indexedDB: 1",
+  "opfs": "flagged: opfs: 1",
+  "cookies": "flagged: cookies: 5"
+ }
+}

@@ -1,12 +1,18 @@
-# D-030 UI motion and visual polish: tokens, no animation library, no traffic light, no ring
+# D-031 UI motion and visual polish: tokens, no animation library, no traffic light, no ring
 
-- **ID:** D-030
+- **ID:** D-031 (written as D-030 on branch `ui-motion-polish`; see Numbering)
 - **Date:** 2026-10-19
 - **Status:** ACCEPTED (owner decision 2026-10-19; SV sign-off pending)
 
 Recorded before any code on branch `ui-motion-polish`. It changes how the app moves and is
 laid out, not what it shows: no pipeline, model, rule, threshold or result wording changes.
 Only `app/lib/design_system/`, `app/lib/app/` and `app/lib/features/` are touched.
+
+**Numbering.** This decision was written and committed as D-030 on `ui-motion-polish`
+(commits 7b6986c to d20228b say D-030). Meanwhile PR #3 merged a different D-030 (local
+serving, offline cache and cross-browser evaluation) into the main line. At the merge
+this one was renumbered D-031, with every code and doc reference that this branch added;
+the pushed commit messages were left as they are (no history rewrite).
 
 ## What changed
 1. **Direction: "precision lab instrument".** The existing graphite + one-accent palette,

@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/expected_score.dart';
 
-/// The result reveal (D-030 5): the estimate counts at the precision the line
+/// The result reveal (D-031 5): the estimate counts at the precision the line
 /// shows, and the state never appears before the count and range have landed.
 void main() {
   Future<ScreeningResult> demoA(WidgetTester tester) async {

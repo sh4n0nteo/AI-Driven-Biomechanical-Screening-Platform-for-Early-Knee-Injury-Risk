@@ -1,0 +1,144 @@
+{
+ "browser": "Google Chrome 155.0.8059.80",
+ "build": "b3090ead8f82e07e",
+ "cdpCrossCheck": {
+  "throttle": "CDP 20 Mbps down, 5 Mbps up, 40 ms RTT (page requests only); serve.mjs unthrottled, gzip on",
+  "coldFirstFrameMs": {
+   "median": 1638.6000000238419,
+   "q1": 1628.2999999523163,
+   "q3": 1649.6000000238419,
+   "max": 2751.899999976158,
+   "n": 5
+  },
+  "warmFirstFrameMs": {
+   "median": 134.39999997615814,
+   "q1": 132.89999997615814,
+   "q3": 134.70000004768372,
+   "max": 149.89999997615814,
+   "n": 5
+  },
+  "coldTransferredBytesExModels": {
+   "median": 3304377,
+   "q1": 3304377,
+   "q3": 3304377,
+   "max": 5229309,
+   "n": 5
+  }
+ },
+ "bundle": {
+  "manifestExModels": {
+   "files": 47,
+   "raw": 37107406,
+   "gzip9": 12932825
+  },
+  "chromeLoadedExModels": {
+   "files": 27,
+   "raw": 14828550,
+   "gzip9": 5833428,
+   "paths": [
+    "index.html",
+    "flutter_bootstrap.js",
+    "canvaskit/chromium/canvaskit.js",
+    "main.dart.js",
+    "assets/FontManifest.json",
+    "favicon.png",
+    "assets/assets/fonts/inter/Inter-Medium.ttf",
+    "assets/fonts/MaterialIcons-Regular.otf",
+    "assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+    "assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+    "assets/fonts/fallback/Roboto-Regular.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+    "assets/assets/fonts/inter/Inter-Regular.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+    "assets/assets/fonts/inter/Inter-SemiBold.ttf",
+    "assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+    "assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+    "canvaskit/chromium/canvaskit.wasm",
+    "assets/assets/shared/capture_sync.json",
+    "assets/assets/shared/less_rules.json",
+    "assets/assets/shared/model_v1_eval.json",
+    "assets/assets/shared/pipeline_config.json",
+    "assets/assets/shared/model_v1c_d.json.sha256",
+    "build.json"
+   ]
+  },
+  "models": {
+   "assets/assets/shared/model_v1c_d.json": {
+    "raw": 139576,
+    "gzip9": 18796
+   },
+   "models/pose_landmarker_heavy.task": {
+    "raw": 30664242,
+    "gzip9": 28536750
+   }
+  }
+ },
+ "offline": [
+  {
+   "how": "playwright-offline",
+   "readyBefore": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "shown": "Estimate 2.3, range 0.0 to 5.2, cut-off 5",
+   "d027Estimate": 2.2949182987213135,
+   "estimateMatches": true,
+   "wallMs": 8450,
+   "networkResponses": [],
+   "failedRequests": [],
+   "storage": {
+    "ok": true,
+    "summary": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "problems": [],
+    "cached": 49,
+    "total": 49
+   },
+   "ok": true
+  },
+  {
+   "how": "server-process-killed",
+   "readyBefore": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "shown": "Estimate 2.3, range 0.0 to 5.2, cut-off 5",
+   "d027Estimate": 2.2949182987213135,
+   "estimateMatches": true,
+   "wallMs": 8437,
+   "networkResponses": [],
+   "failedRequests": [],
+   "storage": {
+    "ok": true,
+    "summary": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+    "problems": [],
+    "cached": 49,
+    "total": 49
+   },
+   "ok": true
+  }
+ ],
+ "runs": [
+  {
+   "coldFirstFrameMs": 2751.899999976158,
+   "warmFirstFrameMs": 149.89999997615814,
+   "coldTransferredBytesExModels": 5229309
+  },
+  {
+   "coldFirstFrameMs": 1649.6000000238419,
+   "warmFirstFrameMs": 134.70000004768372,
+   "coldTransferredBytesExModels": 3304377
+  },
+  {
+   "coldFirstFrameMs": 1628.2999999523163,
+   "warmFirstFrameMs": 132.89999997615814,
+   "coldTransferredBytesExModels": 3304377
+  },
+  {
+   "coldFirstFrameMs": 1622.1000000238419,
+   "warmFirstFrameMs": 134.39999997615814,
+   "coldTransferredBytesExModels": 3304377
+  },
+  {
+   "coldFirstFrameMs": 1638.6000000238419,
+   "warmFirstFrameMs": 131.89999997615814,
+   "coldTransferredBytesExModels": 3304377
+  }
+ ]
+}

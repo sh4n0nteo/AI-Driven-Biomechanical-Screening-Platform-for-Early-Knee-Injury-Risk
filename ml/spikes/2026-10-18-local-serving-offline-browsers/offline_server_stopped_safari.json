@@ -1,0 +1,157 @@
+{
+ "browser": "Safari 26.6.2",
+ "build": "73751737c6d58429",
+ "trial": "subject7_DJAsym3",
+ "appRequestsRefused": true,
+ "state": "inconclusive",
+ "estimate": 3.018963575363159,
+ "onlineEstimate": 3.018963575363159,
+ "delegate": "GPU",
+ "wallMs": 9384,
+ "external": 0,
+ "notFromWorker": [
+  [
+   "/manifest.json",
+   "other",
+   0
+  ],
+  [
+   "/flutter_bootstrap.js",
+   "script",
+   0
+  ],
+  [
+   "/canvaskit/canvaskit.wasm",
+   "fetch",
+   0
+  ],
+  [
+   "/canvaskit/canvaskit.js",
+   "script",
+   0
+  ],
+  [
+   "/main.dart.js",
+   "script",
+   0
+  ],
+  [
+   "/assets/FontManifest.json",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/fonts/inter/Inter-Regular.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/fonts/inter/Inter-Medium.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/fonts/inter/Inter-SemiBold.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/fonts/MaterialIcons-Regular.otf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/fonts/fallback/Roboto-Regular.ttf",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/shared/capture_sync.json",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/shared/less_rules.json",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/shared/model_v1_eval.json",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/shared/pipeline_config.json",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/shared/model_v1c_d.json",
+   "fetch",
+   0
+  ],
+  [
+   "/assets/assets/shared/model_v1c_d.json.sha256",
+   "fetch",
+   0
+  ],
+  [
+   "/pose_worker.js",
+   "other",
+   0
+  ],
+  [
+   "/pose_worker.js",
+   "other",
+   0
+  ]
+ ],
+ "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+ "storageOk": true,
+ "ok": true
+}

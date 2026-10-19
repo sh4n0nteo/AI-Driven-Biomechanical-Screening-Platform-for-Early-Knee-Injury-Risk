@@ -1,0 +1,427 @@
+{
+ "browser": "Safari 26.6.2",
+ "trial": "subject7_DJAsym3",
+ "series": [
+  {
+   "run": 1,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 9218,
+   "beforeRss": 395132928,
+   "peakRss": 846708736,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 827932672,
+    "heap": null
+   },
+   "restRss": 827523072,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     786972672
+    ],
+    [
+     "97615",
+     40550400
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 355270656,
+    "peak": 806141952,
+    "growth": 450871296,
+    "after": 787382272,
+    "processes": 2
+   },
+   "appProcessRestRss": 786972672,
+   "storageOk": true
+  },
+  {
+   "run": 2,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 8966,
+   "beforeRss": 828719104,
+   "peakRss": 891240448,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 906985472,
+    "heap": null
+   },
+   "restRss": 671973376,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     633143296
+    ],
+    [
+     "97615",
+     38699008
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 788004864,
+    "peak": 850296832,
+    "growth": 62291968,
+    "after": 867172352,
+    "processes": 2
+   },
+   "appProcessRestRss": 633143296,
+   "storageOk": true
+  },
+  {
+   "run": 3,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 9075,
+   "beforeRss": 500269056,
+   "peakRss": 843153408,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 862240768,
+    "heap": null
+   },
+   "restRss": 827834368,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     789184512
+    ],
+    [
+     "97615",
+     38649856
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 462241792,
+    "peak": 804503552,
+    "growth": 342261760,
+    "after": 823590912,
+    "processes": 2
+   },
+   "appProcessRestRss": 789184512,
+   "storageOk": true
+  },
+  {
+   "run": 4,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 8985,
+   "beforeRss": 674873344,
+   "peakRss": 819265536,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 812400640,
+    "heap": null
+   },
+   "restRss": 812138496,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     773685248
+    ],
+    [
+     "97615",
+     38322176
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 636223488,
+    "peak": 781008896,
+    "growth": 144785408,
+    "after": 774078464,
+    "processes": 2
+   },
+   "appProcessRestRss": 773685248,
+   "storageOk": true
+  },
+  {
+   "run": 5,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 9123,
+   "beforeRss": 570802176,
+   "peakRss": 794820608,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 828882944,
+    "heap": null
+   },
+   "restRss": 828686336,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     790233088
+    ],
+    [
+     "97615",
+     38322176
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 532480000,
+    "peak": 757334016,
+    "growth": 224854016,
+    "after": 790560768,
+    "processes": 2
+   },
+   "appProcessRestRss": 790233088,
+   "storageOk": true
+  },
+  {
+   "run": 6,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 8989,
+   "beforeRss": 763330560,
+   "peakRss": 841056256,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 846970880,
+    "heap": null
+   },
+   "restRss": 846462976,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     808140800
+    ],
+    [
+     "97615",
+     38322176
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 718258176,
+    "peak": 802734080,
+    "growth": 84475904,
+    "after": 808648704,
+    "processes": 2
+   },
+   "appProcessRestRss": 808140800,
+   "storageOk": true
+  },
+  {
+   "run": 7,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 9027,
+   "beforeRss": 846512128,
+   "peakRss": 851804160,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 847577088,
+    "heap": null
+   },
+   "restRss": 846905344,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     808452096
+    ],
+    [
+     "97615",
+     38322176
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 808189952,
+    "peak": 813481984,
+    "growth": 5292032,
+    "after": 809254912,
+    "processes": 2
+   },
+   "appProcessRestRss": 808452096,
+   "storageOk": true
+  },
+  {
+   "run": 8,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 8888,
+   "beforeRss": 848379904,
+   "peakRss": 827916288,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 816037888,
+    "heap": null
+   },
+   "restRss": 820445184,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     782204928
+    ],
+    [
+     "97615",
+     38240256
+    ]
+   ],
+   "appProcess": {
+    "pid": "97615",
+    "before": 38322176,
+    "peak": 38322176,
+    "growth": 0,
+    "after": 38240256,
+    "processes": 2
+   },
+   "appProcessRestRss": 38240256,
+   "storageOk": true
+  },
+  {
+   "run": 9,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 9026,
+   "beforeRss": 791216128,
+   "peakRss": 852492288,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 800178176,
+    "heap": null
+   },
+   "restRss": 688668672,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     650248192
+    ],
+    [
+     "97615",
+     38322176
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 752893952,
+    "peak": 814170112,
+    "growth": 61276160,
+    "after": 761856000,
+    "processes": 2
+   },
+   "appProcessRestRss": 650248192,
+   "storageOk": true
+  },
+  {
+   "run": 10,
+   "state": "inconclusive",
+   "estimate": 3.018963575363159,
+   "delegate": "GPU",
+   "wallMs": 9340,
+   "beforeRss": 610091008,
+   "peakRss": 811827200,
+   "onResult": {
+    "jsHeapBytes": null,
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "rss": 833273856,
+    "heap": null
+   },
+   "restRss": 527171584,
+   "restHeap": null,
+   "jsHeapBytes": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "workers": null,
+   "procs": [
+    [
+     "97604",
+     489766912
+    ],
+    [
+     "97615",
+     37388288
+    ]
+   ],
+   "appProcess": {
+    "pid": "97604",
+    "before": 572604416,
+    "peak": 774422528,
+    "growth": 201818112,
+    "after": 794951680,
+    "processes": 2
+   },
+   "appProcessRestRss": 489766912,
+   "storageOk": true
+  }
+ ],
+ "retries": []
+}

@@ -1,0 +1,78 @@
+{
+ "trial": "subject7_DJAsym3",
+ "browser": "Playwright Firefox build 151.0 (not a Firefox release)",
+ "build": "73751737c6d58429",
+ "shaping": "serve.mjs shaping 20 Mbps shared, 40 ms first byte (not full network emulation)",
+ "runs": [
+  {
+   "firstFrameMs": 4366,
+   "fcpMs": 4463,
+   "firstResultMs": 37583,
+   "offlineReadyMs": 37728,
+   "warmFirstFrameMs": 379,
+   "warmFcpMs": 440,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3608,
+   "fcpMs": 3706,
+   "firstResultMs": 36846,
+   "offlineReadyMs": 36996,
+   "warmFirstFrameMs": 367,
+   "warmFcpMs": 427,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3635,
+   "fcpMs": 3733,
+   "firstResultMs": 33655,
+   "offlineReadyMs": 33847,
+   "warmFirstFrameMs": 639,
+   "warmFcpMs": 41506,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3618,
+   "fcpMs": 3716,
+   "firstResultMs": 36294,
+   "offlineReadyMs": 36454,
+   "warmFirstFrameMs": 383,
+   "warmFcpMs": 445,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 3586,
+   "fcpMs": 3683,
+   "firstResultMs": 34432,
+   "offlineReadyMs": 34592,
+   "warmFirstFrameMs": 394,
+   "warmFcpMs": 458,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  }
+ ]
+}

@@ -1,6 +1,7 @@
 // Automated version of the "record the DevTools network panel" privacy audit.
 //
-// Serves build/web on a local port, loads each route in headless Chromium and
+// Serves build/web with tool/serve.mjs (the app's static host, D-030 1) on a local
+// port, loads each route in headless Chromium and
 // records every request the page makes. Fails (exit 1) if any request goes to
 // another origin. blob: and data: URLs are in-memory reads, not network
 // traffic, and are reported separately.
@@ -14,44 +15,37 @@
 // one real clip through the pose worker (needs ffmpeg), a real two-view upload
 // through the capture page and the real pipeline (D-027), then a failed trial
 // (C). Requests are recorded for the whole session, and at the end the tab's
-// storage must be empty: no IndexedDB database, Cache Storage entry,
-// localStorage / sessionStorage key, OPFS entry or cookie.
+// storage must follow the storage rule (D-030 5, tool/storage_audit.mjs): only
+// the offline cache of this build, holding manifest files with their SHA-256s,
+// and no IndexedDB database, localStorage / sessionStorage key, OPFS entry or cookie.
+// Every same-origin GET must be a manifest file (or sw.js): a file the app loads
+// that the offline cache would miss is a failure.
 //
 // Requires Playwright: `npm i -g playwright` (or set PLAYWRIGHT_MODULE to its
 // path). Uses an already-installed Chromium; it never downloads one.
 import { execFileSync } from 'node:child_process';
-import { createServer } from 'node:http';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { extname, join, normalize } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { startServer } from './serve.mjs';
+import { collectStorage, judgeStorage, manifestPath, readManifest } from './storage_audit.mjs';
 
 const root = fileURLToPath(new URL('../build/web/', import.meta.url));
+const manifest = readManifest(root);
 const args = process.argv.slice(2);
 const routes = args.length ? args : ['/', '/new', '/session', '/methodology', '/design-system'];
 const runFlow = args.length === 0;
 const settleMs = 2500;
 
-const types = {
-  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
-  '.wasm': 'application/wasm', '.ttf': 'font/ttf', '.otf': 'font/otf', '.png': 'image/png',
-  '.frag': 'application/octet-stream', '.bin': 'application/octet-stream', '.symbols': 'text/plain',
+const { server, url } = await startServer({ root, port: 0 });
+const origin = url.replace(/\/$/, '');
+// Same-origin GETs the offline cache would not hold (D-030 3).
+const unlisted = new Set();
+const listed = (r) => {
+  const path = manifestPath(r.url(), `${origin}/`);
+  if (r.method() === 'GET' && path !== 'sw.js' && !(path in manifest.files)) unlisted.add(path);
 };
-
-const server = createServer(async (req, res) => {
-  try {
-    let path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-    let file = join(root, path);
-    if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, 'index.html');
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' });
-    res.end(body);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const origin = `http://127.0.0.1:${server.address().port}`;
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const browser = await chromium.launch({
@@ -67,7 +61,7 @@ for (const route of routes) {
   page.on('request', (r) => {
     const url = r.url();
     if (url.startsWith('blob:') || url.startsWith('data:')) inMemory.push(url.slice(0, 60));
-    else if (url.startsWith(origin)) local.push(url.slice(origin.length));
+    else if (url.startsWith(origin)) local.push(url.slice(origin.length)), listed(r);
     else external.push(url);
   });
   const errors = [];
@@ -99,7 +93,7 @@ if (runFlow) {
   page.on('request', (r) => {
     const url = r.url();
     if (url.startsWith('blob:') || url.startsWith('data:')) inMemory.push(url.slice(0, 60));
-    else if (url.startsWith(origin)) local++;
+    else if (url.startsWith(origin)) local++, listed(r);
     else external.push(url);
   });
   const errors = [];
@@ -213,23 +207,12 @@ if (runFlow) {
     await page.waitForTimeout(1000);
   });
 
-  await step('storage audit: nothing written by the session', async () => {
-    const s = await page.evaluate(async () => {
-      let opfs = 0;
-      try {
-        for await (const _ of (await navigator.storage.getDirectory()).keys()) opfs++;
-      } catch { opfs = -1; }
-      return {
-        indexedDB: (await indexedDB.databases()).length,
-        caches: (await caches.keys()).length,
-        localStorage: localStorage.length,
-        sessionStorage: sessionStorage.length,
-        opfs,
-        cookies: document.cookie.length,
-      };
-    });
-    storage = JSON.stringify(s);
-    if (Object.values(s).some((v) => v > 0)) throw new Error(`storage written: ${storage}`);
+  await step('storage audit: only manifest files in the offline cache, nothing else stored (D-030 5)', async () => {
+    // Wait for the offline cache to finish, so every entry it will ever hold is judged.
+    await page.evaluate(() => navigator.serviceWorker.ready);
+    const s = judgeStorage(await page.evaluate(collectStorage), manifest);
+    storage = s.summary;
+    if (!s.ok) throw new Error(`storage rule broken: ${s.problems.slice(0, 5).join('; ')}`);
   });
 
   console.log('\nuser flow (one tab, whole session)');
@@ -245,7 +228,10 @@ if (runFlow) {
   await ctx.close();
 }
 
+console.log(`\nsame-origin GETs not in the offline manifest: ${unlisted.size}${unlisted.size ? ' ' + JSON.stringify([...unlisted]) : ''}`);
+if (unlisted.size) failed = true;
+
 await browser.close();
 server.close();
-console.log(failed ? '\nFAIL: external requests or page errors detected' : '\nPASS: no request left the origin');
+console.log(failed ? '\nFAIL: external requests, unlisted files, storage or page errors detected' : '\nPASS: no request left the origin');
 process.exit(failed ? 1 : 0);
