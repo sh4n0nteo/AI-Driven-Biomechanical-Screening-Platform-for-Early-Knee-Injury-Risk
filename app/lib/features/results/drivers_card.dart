@@ -40,6 +40,7 @@ class _DriversCardState extends State<DriversCard> {
               builder: (context) {
                 final a = shown[i];
                 final (value, unit) = attributionValue(a);
+                final frame = attributionFrame(a, widget.events);
                 return RevealIn(
                   start: Motion.stagger * (3 + i),
                   length: Motion.fast,
@@ -50,9 +51,11 @@ class _DriversCardState extends State<DriversCard> {
                     unit: unit,
                     attribution: a.value,
                     maxAbsAttribution: maxAbs,
-                    onTap: () => widget.controller
-                      ..pause()
-                      ..seek(attributionFrame(a, widget.events)),
+                    onTap: frame == null
+                        ? null
+                        : () => widget.controller
+                            ..pause()
+                            ..seek(frame),
                   ),
                 );
               },
