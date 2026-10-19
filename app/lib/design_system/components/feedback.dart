@@ -4,6 +4,7 @@ import '../../l10n/strings.dart';
 import '../icons.dart';
 import '../theme.dart';
 import '../tokens.dart';
+import 'reveal.dart';
 import 'surfaces.dart';
 
 enum CalloutTone { neutral, info, systemError }
@@ -139,38 +140,42 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
-    final content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.x6, vertical: Space.x10),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(Radii.card),
-              border: Border.all(color: p.border),
+    // Fades and rises in, so arriving at an empty screen reads as a state,
+    // not a page that failed to render.
+    final content = Appear(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.x6, vertical: Space.x10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: p.surface,
+                borderRadius: BorderRadius.circular(Radii.card),
+                border: Border.all(color: p.border),
+              ),
+              child: Icon(icon, size: 20, color: p.textSecondary),
             ),
-            child: Icon(icon, size: 20, color: p.textSecondary),
-          ),
-          const SizedBox(height: Space.x4),
-          Text(
-            title,
-            style: TypeScale.title.copyWith(color: p.textPrimary),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: Space.x1),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: Text(
-              body,
-              style: TypeScale.body.copyWith(color: p.textSecondary),
+            const SizedBox(height: Space.x4),
+            Text(
+              title,
+              style: TypeScale.title.copyWith(color: p.textPrimary),
               textAlign: TextAlign.center,
             ),
-          ),
-          if (action != null) ...[const SizedBox(height: Space.x5), action!],
-        ],
+            const SizedBox(height: Space.x1),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Text(
+                body,
+                style: TypeScale.body.copyWith(color: p.textSecondary),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            if (action != null) ...[const SizedBox(height: Space.x5), action!],
+          ],
+        ),
       ),
     );
     return Container(
