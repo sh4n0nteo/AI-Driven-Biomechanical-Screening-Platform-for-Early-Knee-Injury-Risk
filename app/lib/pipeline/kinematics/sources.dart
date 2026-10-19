@@ -20,6 +20,7 @@
 /// retires that method.
 library;
 
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import '../pose/browser.dart';
@@ -181,5 +182,16 @@ LandingAngles singleView(Preprocessed frontal, double width, double height, doub
 
 /// Ankle height UP in pixels (= -image y; image y grows DOWN): the impact
 /// detector's input.
+/// Hip-to-ankle distance in pixels per frame (D-032's leg length, same units
+/// as [ankleHeightImage]); pixels are isotropic, so this is a length.
+Float64List legLengthImage(Preprocessed df, String side, double width, double height) {
+  final hip = px(df, bp['hip']![side]!, width, height);
+  final ankle = px(df, bp['ankle']![side]!, width, height);
+  return Float64List.fromList([
+    for (var f = 0; f < hip.length; f++)
+      math.sqrt(math.pow(hip[f][0] - ankle[f][0], 2) + math.pow(hip[f][1] - ankle[f][1], 2)),
+  ]);
+}
+
 Float64List ankleHeightImage(Preprocessed df, String side, double height) =>
     Float64List.fromList([for (final r in df.coords) -r[lmCol(bp['ankle']![side]!, 1)] * height]);

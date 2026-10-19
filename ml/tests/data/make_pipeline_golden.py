@@ -453,7 +453,12 @@ def synthetic_cases(rng) -> dict:
         "gap3": trial(noise=0.0015, f_kw={"undetected": (40, 41, 42)}),
         "gap4": trial(noise=0.0015, f_kw={"low": low([36, 37, 38, 39], [27])}),
         "leading_missing_pts": trial(noise=0.0015, f_kw={"drop": missing}, l_kw={"drop": missing}),
-        "short_clip": trial(n=30, t_drop=0, box=0.1, takeoff=200),
+        # Protocol-height drop (30 cm, D-032) in a short clip: IC = 15 (free fall 0.247 s),
+        # KFmax = 29 by construction; 32 frames so the peak has a later, lower frame and is
+        # not a truncation at the clip's end.
+        "short_clip": trial(n=32, t_drop=0, box=0.30, takeoff=200),
+        # A 10 cm step: below D-032's minimum drop, so no foot has a descent (NO_DESCENT).
+        "low_step": trial(n=30, t_drop=0, box=0.1, takeoff=200),
         "degenerate": trial(mutate=coincident_knee_hip),
         "far_leg_missing": trial(
             noise=0.0015, l_kw={"low": low(range(80), [23, 25, 27, 29, 31], 0.125)}
