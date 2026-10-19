@@ -6,11 +6,67 @@
  "runs": [
   {
    "firstFrameMs": null,
-   "fcpMs": 4541,
-   "firstResultMs": 27455,
-   "offlineReadyMs": 27462,
+   "fcpMs": 4490,
+   "firstResultMs": 27635,
+   "offlineReadyMs": 27644,
    "warmFirstFrameMs": null,
-   "warmFcpMs": 322,
+   "warmFcpMs": 335,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": null,
+   "fcpMs": 3771,
+   "firstResultMs": 26997,
+   "offlineReadyMs": 27005,
+   "warmFirstFrameMs": null,
+   "warmFcpMs": 328,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": null,
+   "fcpMs": 3740,
+   "firstResultMs": 27394,
+   "offlineReadyMs": 27401,
+   "warmFirstFrameMs": null,
+   "warmFcpMs": 340,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": null,
+   "fcpMs": 3754,
+   "firstResultMs": 27303,
+   "offlineReadyMs": 27311,
+   "warmFirstFrameMs": null,
+   "warmFcpMs": 353,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": null,
+   "fcpMs": 3739,
+   "firstResultMs": 27041,
+   "offlineReadyMs": 27049,
+   "warmFirstFrameMs": null,
+   "warmFcpMs": 344,
    "delegate": "GPU",
    "state": "inconclusive",
    "estimate": 2.6442177295684814,
@@ -18,5 +74,6 @@
    "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
    "storageOk": true
   }
- ]
+ ],
+ "retries": []
 }

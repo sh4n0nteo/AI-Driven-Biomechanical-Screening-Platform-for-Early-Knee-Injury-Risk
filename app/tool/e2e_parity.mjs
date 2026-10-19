@@ -443,14 +443,17 @@ async function startFirefoxBidi() {
 // clicks on the semantics tree and the file chooser replaced (see the header).
 async function runUiScripted({ frontal, lateral, side, delegate = opt.delegate, measure = false, cold = false, stopServer = false, keep = null }) {
   const { baseline } = browser;
-  const again = !!keep?.session;
+  const again = !!keep?.session && !keep.session.fresh;
+  if (keep?.session) keep.session.fresh = false;
   const session = keep?.session ?? await browser.newSession();
   if (keep) keep.session = session;
   const run = session.run;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     const url = `${origin}/${delegate ? `?delegate=${delegate}` : ''}#/new`;
-    if (again) await run(() => { location.hash = '#/new'; }); // keep: return in-app, no reload
+    // keep: back to New screening through the app's own navigation (a bare hash change doesn't
+    // route in Safari), no reload.
+    if (again) await run((n) => { const el = [...document.querySelectorAll('[role="button"]')].find((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().startsWith(n)); if (el) el.click(); else location.hash = n === 'Home' ? '#/' : '#/new'; return !!el; }, 'New screening');
     else await session.open(url);
     // A cold first visit (--load) goes straight on, without waiting for the cache.
     if (!cold) await sleep(1500);
@@ -464,7 +467,7 @@ async function runUiScripted({ frontal, lateral, side, delegate = opt.delegate, 
       document.querySelector('flt-semantics-placeholder')?.click();
       return document.querySelectorAll('[role="button"]').length > 0;
     })); await sleep(500)) {
-      if (Date.now() - t0 > 60000) throw new Error('the app did not start within 60 s');
+      if (Date.now() - t0 > 120000) throw new Error(`the app did not start within 120 s: ${JSON.stringify(await run(() => ({ webgl2: !!document.createElement('canvas').getContext('webgl2'), webgl: !!document.createElement('canvas').getContext('webgl'), placeholder: !!document.querySelector('flt-semantics-placeholder'), flutterView: !!document.querySelector('flutter-view, flt-glass-pane'), controlled: !!navigator.serviceWorker?.controller, ua: navigator.userAgent.slice(-40) })))}`);
     }
     // Click a Flutter semantics button by its accessible name (exact, or a prefix), retrying for
     // up to 10 s while the page builds (Playwright's locators wait the same way).
@@ -495,6 +498,7 @@ async function runUiScripted({ frontal, lateral, side, delegate = opt.delegate, 
           dt.items.add(new File([b], name, { type: 'video/mp4' }));
           this.files = dt.files;
           this.dispatchEvent(new Event('change'));
+          window.__taken = (window.__taken ?? 0) + 1; // the harness's own count of clips handed over
         });
       };
     });
@@ -508,11 +512,28 @@ async function runUiScripted({ frontal, lateral, side, delegate = opt.delegate, 
     const choose = async (path, k) => {
       clips.push(path);
       await run((u, n) => window.__files.push([u, n]), `/__clip/${clips.length - 1}`, basename(path));
-      if (!again) await click('Choose file');
-      else await run((i) => [...document.querySelectorAll('[role="button"]')].filter((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === 'Replace')[i].click(), k);
-      await sleep(1500); // fetch + header + <video> metadata
+      const filled = () => run(() => window.__taken ?? 0); // clips actually handed to the app
+      const want = (await filled()) + 1;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (attempt) {
+          clips.push(path);
+          await run((u, n) => window.__files.push([u, n]), `/__clip/${clips.length - 1}`, basename(path));
+        }
+        if (!again) await click('Choose file');
+        else await run((i) => [...document.querySelectorAll('[role="button"]')].filter((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === 'Replace')[i].click(), k);
+        // fetch + header + <video> metadata; then the slot must show the clip (WebDriver uploads are not always taken).
+        let ok = false;
+        for (let t0 = Date.now(); Date.now() - t0 < 10000; await sleep(250)) if ((await filled()) >= want) { ok = true; break; }
+        await sleep(500);
+        if (ok) break;
+        if (attempt) throw new Error(`the clip was not taken for slot ${k}`);
+        await run(() => { window.__files = []; });
+      }
     };
-    if (lateral) {
+    // A kept session's capture page still has its mode and side (and may be scrolled past them).
+    if (again) {
+      // nothing to select
+    } else if (lateral) {
       await click('Two-view', true);
       await click(side === 'left' ? 'Left' : 'Right');
     } else {
@@ -592,6 +613,33 @@ async function runUiScripted({ frontal, lateral, side, delegate = opt.delegate, 
     return { ...out, wallMs, errors: [], storage, swReady, heap: null, rss, load, memBefore: before, memAfter: after, appProcess };
   } finally {
     if (!keep) await session.close();
+  }
+}
+
+// The scripted browsers (WebDriver) sometimes don't take an upload or start the app: one retry
+// of that run, counted in the output. Playwright browsers never retry.
+const retries = [];
+async function attempt(label, fn, keep = null) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (!browser.newSession) throw e;
+    retries.push({ label, error: String(e.message).slice(0, 200) });
+    console.log(`  retry (${label}): ${String(e.message).slice(0, 120)}`);
+    for (let k = 2; ; k++) {
+      // a kept session restarts from a fresh page; its capture page is then empty again
+      if (keep?.session) {
+        await keep.session.open(`${origin}/?retry=${k}#/new`);
+        keep.session.fresh = true;
+      }
+      try {
+        return await fn();
+      } catch (e2) {
+        if (k >= 3) throw e2;
+        retries.push({ label: `${label} (attempt ${k})`, error: String(e2.message).slice(0, 200) });
+        console.log(`  retry (${label}, attempt ${k + 1}): ${String(e2.message).slice(0, 120)}`);
+      }
+    }
   }
 }
 
@@ -717,7 +765,7 @@ if (opt.load) {
   const n = Number(opt.runs);
   const runs = [];
   for (let i = 0; i < n; i++) {
-    const run = await runUi({ ...setup, cold: true });
+    const run = await attempt(`load ${i + 1}`, () => runUi({ ...setup, cold: true }));
     const r = run.hook.result;
     runs.push({ ...run.load, delegate: r?.delegate, state: r?.state, estimate: r?.estimate, external: run.external.length, storage: run.storage.summary, storageOk: run.storage.ok });
     const f = (v) => (v == null ? 'n/a' : `${(v / 1000).toFixed(2)} s`);
@@ -725,7 +773,7 @@ if (opt.load) {
       `offline-ready ${f(run.load.offlineReadyMs)}, warm first frame ${f(run.load.warmFirstFrameMs)}, warm FCP ${f(run.load.warmFcpMs)}; ${r?.delegate} ${r?.state ?? run.hook.phase}, ${run.storage.summary}`);
   }
   const shaping = Number(opt['throttle-mbps']) ? `serve.mjs shaping ${opt['throttle-mbps']} Mbps shared, ${opt['rtt-ms']} ms first byte (not full network emulation)` : 'unthrottled';
-  await writeFile(opt.out ?? join(crossSpike, `load_${opt.browser}.json`), JSON.stringify({ trial: NFR_TRIAL, browser: browserLabel, build: manifest.build, shaping, runs }, null, 1));
+  await writeFile(opt.out ?? join(crossSpike, `load_${opt.browser}.json`), JSON.stringify({ trial: NFR_TRIAL, browser: browserLabel, build: manifest.build, shaping, runs, retries }, null, 1));
 } else if (opt['memory-series']) {
   // CP1 §3.2, clean protocol: a fresh browser, one tab, N consecutive real runs of the NFR trial.
   // After each: back to the start screen (in-app), wait 10 s, record memory and what is alive.
@@ -739,13 +787,13 @@ if (opt.load) {
   });
   const perProcess = () => processes().filter((p) => contentProc?.test(p.command) && !browser.baseline?.has(p.pid));
   for (let i = 0; i < Number(opt.runs); i++) {
-    const run = await runUi({ ...setup, measure: true, keep });
+    const run = await attempt(`series ${i + 1}`, () => runUi({ ...setup, measure: true, keep }), keep);
     const r = run.hook.result;
     const at = keep.page ? keep.page.evaluate.bind(keep.page) : keep.session.run;
     // On the results screen (the runner already waited 3 s after the result when measuring).
     const onResult = { ...(await at(atRest)), rss: run.memAfter?.rss ?? null, heap: run.memAfter?.heap ?? null };
     if (isChromium) onResult.workers = (await (await browser.newBrowserCDPSession()).send('Target.getTargets')).targetInfos.filter((t) => t.type === 'worker').length;
-    await at(() => { location.hash = '#/'; });
+    await at((n) => { const el = [...document.querySelectorAll('[role="button"]')].find((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().startsWith(n)); if (el) el.click(); else location.hash = n === 'Home' ? '#/' : '#/new'; return !!el; }, 'Home'); // the start screen, through the app's navigation
     await new Promise((ok) => setTimeout(ok, 10000));
     const rest = await at(atRest);
     let workers = null;
@@ -758,7 +806,7 @@ if (opt.load) {
     console.log(`${i + 1}/${opt.runs} ${r?.state} ${r?.delegate} wall ${run.wallMs} ms; at rest +10 s: RSS ${(mem.rss / 2 ** 20).toFixed(0)} MiB` +
       `${mem.heap ? `, JS heap ${(mem.heap / 2 ** 20).toFixed(0)} MiB` : ''}, CanvasKit heap ${rest.canvasKitHeapBytes ? (rest.canvasKitHeapBytes / 2 ** 20).toFixed(0) + ' MiB' : 'n/a'}, videos ${rest.videos.length}, workers ${workers ?? 'n/a'}`);
   }
-  await writeFile(opt.out ?? join(crossSpike, `memory_series_${opt.browser}.json`), JSON.stringify({ browser: browserLabel, trial: NFR_TRIAL, series }, null, 1));
+  await writeFile(opt.out ?? join(crossSpike, `memory_series_${opt.browser}.json`), JSON.stringify({ browser: browserLabel, trial: NFR_TRIAL, series, retries }, null, 1));
 } else if (opt['server-stop']) {
   if (!browser.newSession) throw new Error('--server-stop is for safari / firefox-release; Chromium: tool/load_offline.mjs kills the serve.mjs process');
   const setup = setupOf(NFR_TRIAL);
@@ -779,7 +827,7 @@ if (opt.load) {
   const n = Number(opt.runs);
   const runs = [];
   for (let i = 0; i < n; i++) {
-    const run = await runUi({ ...setup, measure: true });
+    const run = await attempt(`nfr ${i + 1}`, () => runUi({ ...setup, measure: true }));
     const r = run.hook.result;
     runs.push({
       wallMs: run.wallMs,
@@ -812,7 +860,7 @@ if (opt.load) {
       `heap ${run.heap ? (run.heap / 2 ** 20).toFixed(0) + ' MiB' : 'n/a'}, rss ${(run.rss / 2 ** 20).toFixed(0)} MiB, ${r?.delegate} ${r?.state ?? run.hook.phase}, ${run.storage.summary}`);
   }
   // D-027's nfr_runs.json stays as committed; NFR runs now go to the D-030 spike.
-  await writeFile(opt.out ?? join(crossSpike, `nfr_${opt.browser}.json`), JSON.stringify({ trial: opt.nfr, browser: browserLabel, runs }, null, 1));
+  await writeFile(opt.out ?? join(crossSpike, `nfr_${opt.browser}.json`), JSON.stringify({ trial: opt.nfr, browser: browserLabel, runs, retries }, null, 1));
 } else {
   const selected = opt.control ? ['subject10_DJ1'] : opt.subset ? SUBSET : trials.filter((t) => t.includes(opt.only));
   const sfx = opt.delegate ? `_${opt.delegate}` : '';
@@ -828,8 +876,8 @@ if (opt.load) {
       results.push({ trial, control: true, delegate: run.hook.result?.delegate, ...c });
       continue;
     }
-    const two = await runUi(setup);
-    const one = await runUi({ frontal: setup.frontal, side: setup.side });
+    const two = await attempt(`${trial} two-view`, () => runUi(setup));
+    const one = await attempt(`${trial} single view`, () => runUi({ frontal: setup.frontal, side: setup.side }));
     if (opt.dump) {
       const h = two.hook.result ?? {};
       await mkdir(opt.dump, { recursive: true });
@@ -870,7 +918,7 @@ if (opt.load) {
     results.push(row);
   }
   const ok = results.filter((r) => !r.control && r.twoView.ok && r.singleView.ok).length;
-  const out = { browser: browserLabel, model_sha256: modelSha, build: manifest.build, trials: results.length, results };
+  const out = { browser: browserLabel, model_sha256: modelSha, build: manifest.build, trials: results.length, results, retries };
   if (isChrome) out.reproduced = ok;
   // Only a full default run may write D-027's files; anything else needs --out or --subset.
   if (!opt.out && !opt.subset && (opt.only || opt.delegate || !isChrome)) throw new Error('give --out for a partial or non-default run');
