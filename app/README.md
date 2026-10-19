@@ -63,12 +63,41 @@ state, light and dark).
 ### Release build
 
 ```bash
-./tool/build_web.sh            # flutter build web --release --no-web-resources-cdn, plus a strict CSP
-python3 -m http.server -d build/web 8080
+./tool/build_web.sh            # flutter build web --release --no-web-resources-cdn, plus a strict CSP and the offline manifest
+node tool/serve.mjs            # the static host: http://127.0.0.1:8080/
 ```
 
 Always build through the script. Plain `flutter build web` loads CanvasKit
 from Google's CDN, which breaks the zero-network rule.
+
+### Local serving and offline (D-030)
+
+The app is a folder of static files, served by `tool/serve.mjs`. It uses Node built-ins only
+and has no backend:
+- it serves build files only, and anything else is a 404;
+- it sends correct MIME types and the build's CSP as a header;
+- it compresses with gzip;
+- it binds 127.0.0.1.
+
+There is no public deployment (D-029).
+
+- **Offline after the first load.**
+  - `web/sw.js` is a hand-written service worker. It pre-caches exactly the build's manifest
+    (`asset_manifest.json`, every file checked against its SHA-256) into one cache per build,
+    and serves from it cache-first.
+  - It never caches anything fetched at runtime, so nothing a user provides or produces is
+    ever cached.
+  - A new build takes over only once every tab of the app is closed, so a page never mixes
+    two builds.
+  - `build_web.sh` registers it in release builds only, so `flutter run` never uses a cache.
+  - Flutter's own `flutter_service_worker.js` is a stub that unregisters itself, and is not
+    used.
+- **Which build is running.** The home footer and Runtime details (Ctrl + .) show "Build
+  `<hash>`" (from `build.json`, served by the worker). Check it before a demo. A
+  `flutter run` build shows "development build".
+- **Phones:** see `ml/spikes/2026-10-18-local-serving-offline-browsers/README.md`.
+  - Android: USB port forwarding (localhost, no certificate).
+  - iPhone: `serve.mjs --https` with a mkcert certificate.
 
 ### Demo trials
 
@@ -106,9 +135,13 @@ frame-exact decoder refuses, so the tab says so and offers upload instead.
 
 ```bash
 flutter analyze                # clean
-flutter test                   # 655 tests (7 more need ACLSCREEN_DATA_ROOT)
-./tool/build_web.sh
+flutter test                   # 658 tests (7 more need ACLSCREEN_DATA_ROOT)
+node tool/serve_check.mjs      # serve.mjs: MIME, CSP header, gzip, static only, shaping
+./tool/build_web.sh            # ends with check_hashes.sh build (the offline manifest)
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tool/network_audit.mjs
+PLAYWRIGHT_MODULE=... node tool/load_offline.mjs            # bundle, CDP load, offline twice (needs ACLSCREEN_DATA_ROOT)
+PLAYWRIGHT_MODULE=... node tool/load_offline.mjs --update   # never a mixed old/new build
+PLAYWRIGHT_MODULE=... node tool/e2e_parity.mjs --subset|--nfr …|--load [--browser chrome|edge|firefox|webkit|safari|firefox-release]
 ```
 
 `tool/network_audit.mjs` serves the release build, loads every route in
@@ -201,7 +234,7 @@ cannot drift apart.
 | 3. Disclaimer on every result | `Disclaimer` in the score card, the failure card and on every report page | Widget tests for each demo trial's state, both failure states and the report pages |
 | 4. State never by colour alone | `RiskStyle` = colour + icon + label + fill/outline; single risk colour; PDF glyphs drawn as vectors | `gallery_test` (one glyph per state; inconclusive drawn unlike the rest); `contrast_test` (WCAG AA for every token pair) |
 | 8. Evaluation numbers are data | `shared/model_v1_eval.json`, bundled like the rule file | `model_eval_parity_test` parses the README each JSON block names (v1c CPU and GPU evaluations) and D-015, checks every number and row count, and checks that the app text states what the numbers say; `source_policy_test` (no probability or confidence band in `lib/`) |
-| 5. Nothing persisted | Session is an in-memory Riverpod notifier; a result keeps no handle to the video file; PDFs are in-memory blobs; banners on Home and Session say so | `source_policy_test` (no `localStorage`, `IndexedDB`, cookies, `shared_preferences`, service worker); `network_audit.mjs` checks the tab's storage is empty after a real run |
+| 5. Nothing persisted | Session is an in-memory Riverpod notifier; a result keeps no handle to the video file; PDFs are in-memory blobs; banners on Home and Session say so. The offline cache holds only hash-checked build files (D-030 5) | `source_policy_test` (no `localStorage`, `IndexedDB`, cookies, `shared_preferences`, Cache Storage or service worker in `lib/`; only `web/sw.js` is exempt); `tool/storage_audit.mjs` after real runs in every audit and harness: only this build's cache holding manifest files with their SHA-256s, nothing else (with a positive control) |
 | 6. "Demo data" pill on demo runs | Reads the run's or result's `provenance.isDemo` (D-027 1) | `real_run_test`: present on a demo result, absent on a real one |
 | 7. All copy in one file | `lib/l10n/strings.dart` | `source_policy_test` (no inline prose in `Text(...)`) |
 
@@ -315,8 +348,11 @@ Each row is **choice → why → rejected alternative**.
 1. **Player.** Draw the video under the skeleton, synced to the decoded frames.
 2. **Webcam.** Needs a WebM / fragmented-MP4 demuxer and a rule for variable frame
    rates: a decision of its own (D-027 2).
-3. **Other devices.** Pose, sync and the NFRs are measured on one Apple M4 in Chrome;
-   other GPUs, Safari and Firefox are untested (`ml/spikes/2026-10-18-app-end-to-end/`).
+3. **Other devices.** Pose, sync and the NFRs are measured on one Apple M4, in Chrome, Edge,
+   Safari, Firefox 158 and Playwright's WebKit (Playwright's Firefox build in an appendix)
+   (`ml/spikes/2026-10-18-local-serving-offline-browsers/`). Outside Chromium, estimates differ
+   and some trials change state (NFR10 not met there; the demo browser is Chrome). Other
+   machines, GPUs and phones are untested.
 4. **Real two-phone recordings.** The sync has no blind test yet (D-024 B).
 5. **Memory.** Results keep landmarks for the player; a long session grows. Cap the
    session if that becomes a problem.

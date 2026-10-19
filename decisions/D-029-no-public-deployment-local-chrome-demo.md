@@ -2,7 +2,9 @@
 
 - **ID:** D-029
 - **Date:** 2026-10-18
-- **Status:** PROPOSED (owner decision 2026-10-18; SV sign-off pending)
+- **Status:** PROPOSED (owner decision 2026-10-18; SV sign-off pending). Its NFR2 and
+  storage-rule wording ("no service worker", nothing in Cache Storage) is superseded by D-030,
+  which restores CP1's service-worker caching; "no public deployment" stands.
 
 ## What changed
 1. **No public deployment.** The app is demoed to the examiners locally, in Google Chrome,

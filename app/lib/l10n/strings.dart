@@ -290,6 +290,9 @@ abstract final class S {
   static const notAvailable = '—';
   static const footerVersion = 'Version';
   static const footerModel = 'Model build';
+  static const buildLabel = 'Build';
+  static const buildDevelopment = 'development build';
+  static const buildChecking = 'checking…';
 
   // ---------------------------------------------------------------------------
   // New screening
