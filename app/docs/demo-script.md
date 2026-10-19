@@ -1,7 +1,7 @@
 # Demo script (local, Chrome)
 
-Four moments, in click order, about 4 minutes. Every moment uses the built-in
-demo trials, so nothing depends on a real clip. Design reasoning: D-030.
+Four moments, in click order, about 5 minutes. Moments 1 to 3 use the built-in demo
+trials; moment 4 is a live upload, with a fallback if it fails. Design reasoning: D-030.
 
 ## Before the room (once, on the demo machine)
 
@@ -12,10 +12,10 @@ demo trials, so nothing depends on a real clip. Design reasoning: D-030.
    ./tool/build_web.sh        # release build + strict CSP
    python3 -m http.server -d build/web 8080
    ```
-   The demo trials run without the pose runtime; a real upload needs it. Never present
-   from `flutter run` (a debug build is several times slower).
-2. A synthetic test-pattern clip for moment 4 (CLAUDE.md: never a participant or
-   dataset clip):
+   The demo trials run without the pose runtime; the live upload (moment 4) needs it.
+   Never present from `flutter run` (a debug build is several times slower).
+2. A synthetic test-pattern clip, the fallback for moment 4 (CLAUDE.md: never a
+   participant or dataset clip for testing):
    ```bash
    ffmpeg -f lavfi -i testsrc2=size=720x1280:rate=60:duration=3 \
           -c:v libx264 -pix_fmt yuv420p ~/Desktop/test-pattern.mp4
@@ -25,7 +25,14 @@ demo trials, so nothing depends on a real clip. Design reasoning: D-030.
 
 - [ ] Laptop on mains power; **macOS Low Power Mode off** (System Settings → Battery).
       With it on, Chrome was capped at 30 frames per second in testing.
+- [ ] **Pose runtime installed and the release build passes:** in `app/`,
+      `./tool/check_hashes.sh vendor && ./tool/check_hashes.sh model` prints no
+      mismatch, and `./tool/build_web.sh` finishes without error. Without the runtime
+      the live upload fails.
 - [ ] **Profile or release build** served locally (above), not `flutter run`.
+- [ ] **Phones for moment 4:** both set to H.264 (iPhone: Settings → Camera → Formats →
+      **Most Compatible**; HEVC is refused) and the same frame rate, 60 fps
+      (Settings → Camera → Record Video → 1080p at 60 fps). AirDrop on.
 - [ ] Chrome: open `http://localhost:8080` in a **fresh Incognito window**, or press
       **Cmd+Shift+R** (hard reload), so the newest build loads.
 - [ ] Projector at 1280×720 or more; Chrome full screen (**Ctrl+Cmd+F**). Check light
@@ -64,10 +71,25 @@ New screening → **C · Low landmark quality**.
   joints, when (the hatched band on the timeline), and how to refilm." Click
   **Show frame 37**.
 
-### 4. Upload (about 30 s)
-New screening → drag `~/Desktop/test-pattern.mp4` over the window.
-- "The drop zone answers the drag; the card shows the clip's first frame, made in
-  this tab. Nothing is uploaded or saved." Point at the validation messages.
+### 4. Live upload: the presenter's own drop jump (about 90 s)
+A helper films the presenter doing one drop vertical jump off the box, on two phones
+at once: one in front, one to the side at hip height, whole body in frame
+(the placement diagram on the New screening page shows where). Keep each clip 1.5 to
+12 s, start and stop both phones around the same jump.
+- AirDrop both clips to the laptop. New screening → **Two-view** → drop the front
+  clip on **Front camera**, the side clip on **Side camera** → choose which side of
+  the presenter the side phone filmed → **Run screening**.
+- "This is the real pipeline on a clip filmed a minute ago: pose, landing events,
+  kinematics, the model and the checklist, all in this tab. Nothing is uploaded or
+  saved." About 8 s on this laptop.
+- If the result is "Unable to assess", that's the honest path from moment 3: read out
+  the reason it gives.
+
+**Fallback if the live run can't happen** (phones, AirDrop or the clip fails
+validation): drag `~/Desktop/test-pattern.mp4` over the window to show the drop zone,
+the first-frame preview and the validation messages, then **don't press Run** (a test
+pattern has no person in it). Say what the live run would have shown and point back
+to the trial A result.
 
 Close with the **Report** button (top bar, on a result): the A4 preview fades in; the
 PDF is built in the browser.
