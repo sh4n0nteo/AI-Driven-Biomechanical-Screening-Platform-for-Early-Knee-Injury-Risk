@@ -103,3 +103,24 @@ class RevealIn extends StatelessWidget {
     );
   }
 }
+
+/// Fades and lifts its child in once, when it first appears (a validation
+/// message, an empty state). Same motion as [RevealIn] without a screen
+/// clock; at rest under reduced motion.
+class Appear extends StatelessWidget {
+  const Appear({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: context.motion(Motion.base),
+    curve: Motion.standard,
+    builder: (_, t, child) => Opacity(
+      opacity: t,
+      child: Transform.translate(offset: Offset(0, (1 - t) * Space.x2), child: child),
+    ),
+    child: child,
+  );
+}
