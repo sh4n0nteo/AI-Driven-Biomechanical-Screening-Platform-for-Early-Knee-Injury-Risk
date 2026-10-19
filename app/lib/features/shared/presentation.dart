@@ -138,16 +138,27 @@ const _columnUnit = {
   'count': FeatureUnit.count,
 };
 
-/// Frame the player jumps to for an attribution.
-int attributionFrame(Attribution a, LandingEvents e) =>
+/// Frame the player jumps to for an attribution; null when there is no frame
+/// to show (see [frameForFeature]).
+int? attributionFrame(Attribution a, LandingEvents e) =>
     a.feature != null ? frameForFeature(a.feature!, e) : (a.frame ?? e.icFrame);
 
 /// Frame a feature is judged at (for "show in player").
-int frameForFeature(FeatureId id, LandingEvents e) => switch (id) {
-  FeatureId.kneeFlexionIcLeft || FeatureId.fppaIcLeft || FeatureId.footAngleIcLeft => e.left.icFrame,
-  FeatureId.kneeFlexionIcRight || FeatureId.fppaIcRight || FeatureId.footAngleIcRight => e.right.icFrame,
-  FeatureId.kneeFlexionPeakLeft || FeatureId.fppaPeakLeft => e.left.kfmaxFrame,
-  FeatureId.kneeFlexionPeakRight || FeatureId.fppaPeakRight => e.right.kfmaxFrame,
+///
+/// A per-leg feature needs that leg's events. With trial-level events
+/// ([LandingEvents.trial]) there are none, and jumping to the trial frame could
+/// show the other leg's contact (D-027 4: nothing approximated), so the result
+/// is null and the row offers no jump. A plain check, not an assert, so it
+/// holds in profile and release builds too.
+int? frameForFeature(FeatureId id, LandingEvents e) => switch (id) {
+  FeatureId.kneeFlexionIcLeft ||
+  FeatureId.fppaIcLeft ||
+  FeatureId.footAngleIcLeft => e.hasSides ? e.left.icFrame : null,
+  FeatureId.kneeFlexionIcRight ||
+  FeatureId.fppaIcRight ||
+  FeatureId.footAngleIcRight => e.hasSides ? e.right.icFrame : null,
+  FeatureId.kneeFlexionPeakLeft || FeatureId.fppaPeakLeft => e.hasSides ? e.left.kfmaxFrame : null,
+  FeatureId.kneeFlexionPeakRight || FeatureId.fppaPeakRight => e.hasSides ? e.right.kfmaxFrame : null,
   FeatureId.kneeFlexionDisplacement ||
   FeatureId.valgusDisplacement ||
   FeatureId.kneeMedialOffsetMax ||
