@@ -28,6 +28,7 @@ class LessItemRow extends StatefulWidget {
     this.ruleTagNote,
     this.frame,
     this.onTap,
+    this.onHover,
     this.selected = false,
   });
 
@@ -45,6 +46,9 @@ class LessItemRow extends StatefulWidget {
   final String? ruleTagNote;
   final int? frame;
   final VoidCallback? onTap;
+
+  /// Pointer hover in and out, e.g. to point at the item's joints elsewhere.
+  final ValueChanged<bool>? onHover;
   final bool selected;
 
   @override
@@ -179,7 +183,10 @@ class _LessItemRowState extends State<LessItemRow> {
     if (interactive) {
       row = FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
-        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowHoverHighlight: (v) {
+          setState(() => _hovered = v);
+          widget.onHover?.call(v);
+        },
         onShowFocusHighlight: (v) => setState(() => _focused = v),
         actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap!())},
         child: GestureDetector(onTap: widget.onTap, child: row),

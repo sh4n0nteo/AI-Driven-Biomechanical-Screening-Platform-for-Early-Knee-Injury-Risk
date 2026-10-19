@@ -44,6 +44,43 @@ double checklistBiasFor(ScreeningResult r) => ModelEval.current.checklistBiasFor
   twoView: r.config == CaptureConfig.twoView,
 );
 
+/// The joints a LESS item is judged on, ringed on the skeleton when the item
+/// is hovered or selected. Display only: which joints to point at, not how
+/// the item is scored (that is the rule file's job).
+Set<PoseLandmark> jointsOf(LessItem item) => switch (item) {
+  LessItem.kneeFlexionIc ||
+  LessItem.medialKneePositionIc ||
+  LessItem.kneeFlexionDisplacement ||
+  LessItem.medialKneeDisplacement => const {PoseLandmark.leftKnee, PoseLandmark.rightKnee},
+  LessItem.hipFlexionIc ||
+  LessItem.hipFlexionDisplacement => const {PoseLandmark.leftHip, PoseLandmark.rightHip},
+  LessItem.trunkFlexionIc || LessItem.lateralTrunkFlexionIc || LessItem.trunkFlexionDisplacement => const {
+    PoseLandmark.leftShoulder,
+    PoseLandmark.rightShoulder,
+    PoseLandmark.leftHip,
+    PoseLandmark.rightHip,
+  },
+  LessItem.anklePlantarFlexionIc ||
+  LessItem.stanceWidthWide ||
+  LessItem.stanceWidthNarrow ||
+  LessItem.footPositionToeOut ||
+  LessItem.footPositionToeIn ||
+  LessItem.symmetricFootContact => const {
+    PoseLandmark.leftAnkle,
+    PoseLandmark.rightAnkle,
+    PoseLandmark.leftFootIndex,
+    PoseLandmark.rightFootIndex,
+  },
+  LessItem.jointDisplacement || LessItem.overallImpression => const {
+    PoseLandmark.leftHip,
+    PoseLandmark.rightHip,
+    PoseLandmark.leftKnee,
+    PoseLandmark.rightKnee,
+    PoseLandmark.leftAnkle,
+    PoseLandmark.rightAnkle,
+  },
+};
+
 LessRowState rowStateOf(LessItemState s) => switch (s) {
   LessItemState.flagged => LessRowState.flagged,
   LessItemState.notFlagged => LessRowState.notFlagged,
