@@ -19,12 +19,17 @@ cd ml && uv run python spikes/2026-10-20-descent-d032/box_height.py --self-check
 cd ml && uv run python spikes/2026-10-20-descent-d032/box_height.py
 ```
 
-**Numbers.** _To be filled from the owner's run (`box_height.csv` next to this file):
-trial-feet used / flagged, drop in mm (median, min, max) per variant (bilateral,
-asymmetric), drop in leg lengths (median, min), the smallest trial-foot._
+**Numbers** (owner's run, 2026-10-20; `box_height.csv`, re-checked from the CSV):
+- 120 trial-feet: 119 used, 1 flagged `NOT_STILL` (subject2 DJAsym4 R), excluded from this
+  measurement only.
+- Drop: median 304 mm (min 287.7, max 312.9); bilateral n = 60 median 304.2 mm, asymmetric
+  n = 59 median 304.0 mm.
+- In leg lengths: median 0.3752, min 0.2916, max 0.4161.
+- Smallest: subject2 DJAsym1 R, 291.0 mm = 0.2916 leg lengths.
+- Pre-committed outlier rule (smallest < 50 % of median): 78 %, no outlier.
 
-**Verdict.** _MIN_DESCENT_DROP_LEG_FRACTION = 0.5 × smallest drop_leg = …, recorded in
-D-032 and `shared/pipeline_config.json`._
+**Verdict.** The protocol's drop is about 30 cm. `MIN_DESCENT_DROP_LEG_FRACTION` =
+0.5 × 0.2916 = **0.1458** leg lengths, recorded in D-032 and `shared/pipeline_config.json`.
 
 ## Step 2: dataset audit, d010 vs d032 (audit.py, after the fix)
 

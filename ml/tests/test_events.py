@@ -12,6 +12,12 @@ from aclscreen.paths import ML_DIR, REPO_ROOT
 
 FPS = 60.0
 GOLDEN = ML_DIR / "tests" / "data" / "app_landing_events_golden.json"
+LEG_M = 0.9  # hip-to-ankle length for the synthetic trajectories below (same units: m)
+
+
+def leg(h) -> np.ndarray:
+    """A constant leg length, one value per frame (D-032 reads it at the descent's start)."""
+    return np.full(len(h), LEG_M)
 
 
 def drop_jump(contact: int = 40, box_m: float = 0.30, rebound_m: float = 0.50, n: int = 160):
@@ -44,16 +50,19 @@ def test_synthetic_drop_has_a_faster_rebound_landing():
 
 @pytest.mark.parametrize("contact", [40, 47])
 def test_cp1_velocity_finds_the_first_contact(contact):
-    assert ev.cp1_velocity(drop_jump(contact), FPS).frame == contact
+    h = drop_jump(contact)
+    assert ev.cp1_velocity(h, FPS, leg(h)).frame == contact
 
 
 @pytest.mark.parametrize("contact", [40, 47])
 def test_impact_finds_the_first_contact(contact):
-    assert ev.impact(drop_jump(contact), FPS).frame == contact
+    h = drop_jump(contact)
+    assert ev.impact(h, FPS, leg(h)).frame == contact
 
 
 def test_descent_window_excludes_the_rebound():
-    d = ev.descent_window(drop_jump(40), FPS)
+    h = drop_jump(40)
+    d = ev.descent_window(h, FPS, leg(h))
     assert d.start == 0 and d.peak_down == 39 and d.end == 41  # v >= 0 from frame 41
 
 
@@ -62,7 +71,7 @@ def test_single_frame_crossing_is_rejected_by_the_hold():
     h[34] = h[33] + 0.02  # a one-frame upward blip mid-fall: v[33] >= 0 for one frame only
     v = ev.central_velocity(h, FPS)
     assert v[33] >= 0 and v[34] < 0 or v[35] < 0
-    assert ev.cp1_velocity(h, FPS).frame == 40
+    assert ev.cp1_velocity(h, FPS, leg(h)).frame == 40
 
 
 def test_app_port_finds_contact_on_image_coordinates():
@@ -73,11 +82,64 @@ def test_app_port_finds_contact_on_image_coordinates():
 
 def test_failures_return_reason_codes():
     flat = np.full(100, 0.3)
-    assert ev.cp1_velocity(flat, FPS) == ev.Event(None, ev.NO_DESCENT)
-    assert ev.impact(np.full(100, np.nan), FPS) == ev.Event(None, ev.NO_DESCENT)
+    assert ev.cp1_velocity(flat, FPS, leg(flat)) == ev.Event(None, ev.NO_DESCENT)
+    nan = np.full(100, np.nan)
+    assert ev.impact(nan, FPS, leg(nan)) == ev.Event(None, ev.NO_DESCENT)
     falling = np.linspace(0.3, 0.0, 30)  # still falling when the clip ends
-    assert ev.cp1_velocity(falling, FPS).reason == ev.NO_DESCENT
+    assert ev.cp1_velocity(falling, FPS, leg(falling)).reason == ev.NO_DESCENT
     assert ev.app_port(np.full(50, 900.0), np.full(50, 900.0), 1280).reason == ev.NO_IC
+
+
+# ---------------------------------------------------------------- D-032: physical drop, no gap
+
+
+def test_jitter_only_foot_on_the_box_has_no_ic():
+    """A foot that never leaves the box: 2 mm jitter on a 0.9 m leg (~0.002 leg lengths)."""
+    h = 0.30 + np.random.default_rng(0).normal(0, 0.002, 160)
+    assert ev.impact(h, FPS, leg(h)) == ev.Event(None, ev.NO_DESCENT)
+    assert ev.cp1_velocity(h, FPS, leg(h)).reason == ev.NO_DESCENT
+    # The pinned D-010 rule (frozen reproductions) takes the jitter for a descent: the bug.
+    assert ev.impact(h, FPS, rule="d010").ok
+
+
+def test_descent_across_an_unfilled_gap_has_no_ic():
+    """Landmarks missing from mid-fall to after contact (an unfilled gap, NaN): no IC."""
+    h = drop_jump(40)
+    h[30:46] = np.nan  # frames 30-45: the second half of the fall and the contact
+    assert ev.impact(h, FPS, leg(h)) == ev.Event(None, ev.DESCENT_GAP)
+    assert ev.cp1_velocity(h, FPS, leg(h)) == ev.Event(None, ev.DESCENT_GAP)
+    assert ev.descent_window(h, FPS, leg(h)) == ev.DESCENT_GAP
+    # D-010 bridged the gap: it accepted a descent window across the missing frames (on
+    # noisy landmarks the impact search then found an IC on the box, 2026-10-19).
+    assert isinstance(ev.descent_window(h, FPS, rule="d010"), ev.Descent)
+
+
+def test_gap_after_the_descent_window_is_not_bridging():
+    """A gap after the window ends (on the ground) leaves the IC alone."""
+    h = drop_jump(40)
+    h[50:56] = np.nan
+    assert ev.impact(h, FPS, leg(h)).frame == 40
+
+
+@pytest.mark.parametrize("contact", [40, 47])
+def test_clean_drop_keeps_its_ic(contact):
+    h = drop_jump(contact)
+    for f in (ev.impact, ev.cp1_velocity):
+        assert f(h, FPS, leg(h)).frame == f(h, FPS, rule="d010").frame == contact
+    assert ev.descent_window(h, FPS, leg(h)) == ev.descent_window(h, FPS, rule="d010")
+
+
+def test_minimum_drop_boundary():
+    """Drop just above / just below MIN_DESCENT_DROP_LEG_FRACTION leg lengths."""
+    need = PIPELINE.min_descent_drop_leg_fraction * LEG_M
+    above, below = drop_jump(40, box_m=need * 1.03), drop_jump(40, box_m=need * 0.97)
+    assert ev.impact(above, FPS, leg(above)).ok
+    assert ev.impact(below, FPS, leg(below)) == ev.Event(None, ev.NO_DESCENT)
+
+
+def test_d032_needs_the_leg_length():
+    with pytest.raises(ValueError, match="leg"):
+        ev.impact(drop_jump(40), FPS)
 
 
 def test_kfmax_window_and_missing_data():

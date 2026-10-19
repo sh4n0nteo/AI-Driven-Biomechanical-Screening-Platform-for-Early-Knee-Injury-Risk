@@ -107,7 +107,8 @@ def baseline_scores(
                 continue
             try:
                 k = from_blazepose(
-                    f_pv, l_pv, t.near_side, w, h, fps, c["view"], c.get("displacement", False)
+                    f_pv, l_pv, t.near_side, w, h, fps, c["view"], c.get("displacement", False),
+                    descent_rule="d010",  # D-032: frozen result, pinned to the D-010 descent
                 )
             except DegenerateGeometryError as e:
                 excluded.append((t.subject_id, t.trial_id, name, "DEGENERATE_GEOMETRY", str(e)))

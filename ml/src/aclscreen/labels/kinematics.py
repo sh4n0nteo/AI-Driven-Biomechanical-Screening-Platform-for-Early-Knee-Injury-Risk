@@ -194,11 +194,27 @@ def from_mocap(
 # ---------------------------------------------------------------- BlazePose (baseline)
 
 
-def blazepose_events(frontal: pd.DataFrame, knee: Mapping[str, NDArray], height: float, fps: float):
-    """Per-foot IC (impact detector on the frontal ankle, D-004 / D-010; no bias correction:
-    its LOSO offset is 0 frames) and per-leg KFmax from the configuration's knee series.
-    Frames on the video's own pts axis; None where a detector fails."""
-    ic = {s: ev.impact(src.ankle_height_image(frontal, s, height), fps).frame for s in SIDES}
+def blazepose_events(
+    frontal: pd.DataFrame,
+    knee: Mapping[str, NDArray],
+    width: float,
+    height: float,
+    fps: float,
+    descent_rule: str = ev.DEFAULT_RULE,
+):
+    """Per-foot IC (impact detector on the frontal ankle, D-004 / D-010, descent per D-032;
+    no bias correction: its LOSO offset is 0 frames) and per-leg KFmax from the
+    configuration's knee series. Frames on the video's own pts axis; None where a detector
+    fails. descent_rule "d010" only for the frozen reproductions (D-032)."""
+    ic = {
+        s: ev.impact(
+            src.ankle_height_image(frontal, s, height),
+            fps,
+            src.leg_length_image(frontal, s, width, height),
+            descent_rule,
+        ).frame
+        for s in SIDES
+    }
     kf = {s: (ev.kfmax(knee[s], ic[s], fps).frame if ic[s] is not None else None) for s in SIDES}
     return ic, kf
 
@@ -212,12 +228,14 @@ def from_blazepose(
     fps: float,
     view: str,
     single_view_displacement: bool = False,
+    descent_rule: str = ev.DEFAULT_RULE,
 ) -> LandingKinematics:
     """Rule-based baseline inputs from per-view-gated, filtered landmarks (D-009).
 
     view = "two_view": frontal-plane measures from the frontal camera, sagittal from the
     lateral camera's near leg (near_side = "left" | "right", from opencap_cameras.csv).
     view = "single_view": frontal camera only, sagittal from world landmarks (D-012); items
+    descent_rule: D-032 by default; "d010" only for the frozen reproductions.
     1-4 masked (D-013) and, unless single_view_displacement (the D-014 §4 SECONDARY
     analysis), items 12, 13, 14 and 16 too (the PRIMARY).
     """
@@ -232,7 +250,9 @@ def from_blazepose(
     else:
         raise ValueError(f"view must be one of {VIEWS}, got {view!r}")
 
-    ic, kf = blazepose_events(frontal, {s: a[f"knee_flexion_{s}"] for s in SIDES}, height, fps)
+    ic, kf = blazepose_events(
+        frontal, {s: a[f"knee_flexion_{s}"] for s in SIDES}, width, height, fps, descent_rule
+    )
     ics = [f for f in ic.values() if f is not None]
     kfs = [f for f in kf.values() if f is not None]
     t_ic = min(ics) if ics else None

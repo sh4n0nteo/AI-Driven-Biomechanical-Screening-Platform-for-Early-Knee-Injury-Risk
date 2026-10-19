@@ -2,9 +2,9 @@
 
 - **ID:** D-032
 - **Date:** 2026-10-20
-- **Status:** PROPOSED (owner decision 2026-10-20; SV sign-off pending). The threshold
-  value is **not chosen yet**: it is set from the box-height measurement (step 1 below)
-  before any detector or evaluation result is looked at.
+- **Status:** PROPOSED (owner decision 2026-10-20; SV sign-off pending). Stays PROPOSED until
+  the dataset audit (step 2) is done. The threshold was set from the box-height measurement
+  (step 1) before any detector or evaluation result was looked at.
 
 Recorded before any code. It changes the event detector (D-010's "descent", used by IC
 candidates (i) and (iii), so by the real pipeline's IC), in Python
@@ -59,13 +59,29 @@ owner 2026-10-20):
 - script: `ml/spikes/2026-10-20-descent-d032/box_height.py` (runs on its own; the owner runs
   it locally, since this session does not read the dataset).
 
-**Results of step 1:** _to be filled from the owner's run: per-dataset median box height
-minus floor (mm), the smallest drop (mm and leg lengths), and the chosen value._
+**Pre-committed outlier rule** (set by the owner before seeing the results): if the smallest
+drop is below 50 % of the median drop (in leg lengths), it is treated as an outlier.
 
-**Value:** `MIN_DESCENT_DROP_LEG_FRACTION` = _0.5 × smallest measured drop in leg lengths,
-to be filled_. In `shared/pipeline_config.json` (source: operational, this decision). Never
-tuned on evaluation folds (rule 8). If the measured drop is about 30 cm (the LESS protocol
-box, Padua et al., 2009), the value is about 0.15.
+**Results of step 1** (owner's run, 2026-10-20; `ml/spikes/2026-10-20-descent-d032/box_height.csv`):
+
+| | Value |
+|---|---|
+| Trial-feet | 120: 119 used, **1 measurement exclusion** (subject2 DJAsym4 R, `NOT_STILL`: not standing still in the first 0.2 s) |
+| Drop, mm | median 304, min 287.7, max 312.9 |
+| Drop by variant | bilateral n = 60, median 304.2 mm; asymmetric n = 59, median 304.0 mm |
+| Drop, leg lengths | median 0.3752, min 0.2916, max 0.4161 |
+| Smallest (leg lengths) | subject2 DJAsym1 R: 291.0 mm = **0.2916** leg lengths |
+| Outlier rule | 0.2916 / 0.3752 = 78 % ≥ 50 %: **no outlier** |
+
+The protocol's drop is about 30 cm, matching the LESS protocol box (Padua et al., 2009).
+The `NOT_STILL` foot is excluded from this measurement only; it is not a pipeline exclusion
+and is not logged in `data/manifests/exclusions.csv` unless the detector itself later
+excludes that trial.
+
+**Value:** `MIN_DESCENT_DROP_LEG_FRACTION` = 0.5 × 0.2916 = **0.1458** leg lengths (no
+rounding; the CSV stores drop_leg to 4 decimals; the script's summary printed 0.146 to 3).
+In `shared/pipeline_config.json` (source: operational, this decision). Never tuned on
+evaluation folds (rule 8).
 
 ## Evidence kept reproducible
 The frozen v1 / v1b / v1c reproductions (`tests/test_v1b.py`, `tests/test_v1c.py`) keep
