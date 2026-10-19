@@ -10,7 +10,7 @@ import '../shared/presentation.dart';
 /// shows its frame. Its total is shown with its measured bias, never as the
 /// result (D-018).
 class LessCard extends StatefulWidget {
-  const LessCard({super.key, required this.less, required this.bias, required this.controller});
+  const LessCard({super.key, required this.less, required this.bias, required this.controller, this.focus});
 
   final LessResult less;
 
@@ -18,12 +18,19 @@ class LessCard extends StatefulWidget {
   final double bias;
   final PlaybackController controller;
 
+  /// The item in focus (hovered, else selected), so the player can ring its
+  /// joints.
+  final ValueNotifier<LessItem?>? focus;
+
   @override
   State<LessCard> createState() => _LessCardState();
 }
 
 class _LessCardState extends State<LessCard> {
   LessItem? _selected;
+  LessItem? _hovered;
+
+  void _sync() => widget.focus?.value = _hovered ?? _selected;
 
   @override
   Widget build(BuildContext context) {
@@ -64,10 +71,19 @@ class _LessCardState extends State<LessCard> {
                   ruleTagNote: S.basisNote(r.item.basis),
                   frame: r.frame == null ? null : r.frame! + 1,
                   selected: _selected == r.item,
+                  onHover: (v) {
+                    if (v) {
+                      _hovered = r.item;
+                    } else if (_hovered == r.item) {
+                      _hovered = null;
+                    }
+                    _sync();
+                  },
                   onTap: r.frame == null
                       ? null
                       : () {
                           setState(() => _selected = r.item);
+                          _sync();
                           widget.controller
                             ..pause()
                             ..seek(r.frame!);

@@ -64,8 +64,12 @@ class _ResultsViewState extends State<_ResultsView> {
     initialFrame: widget.result.events?.icFrame ?? widget.result.quality.spans.firstOrNull?.startFrame ?? 0,
   );
 
+  /// The LESS item in focus, shared by the checklist and the player.
+  final ValueNotifier<LessItem?> _focusItem = ValueNotifier(null);
+
   @override
   void dispose() {
+    _focusItem.dispose();
     _playback.dispose();
     super.dispose();
   }
@@ -81,7 +85,7 @@ class _ResultsViewState extends State<_ResultsView> {
     Widget verdict = r.state == ScoreState.unableToAssess
         ? FailureCard(result: r, controller: _playback)
         : ScoreCard(result: r);
-    Widget player = ResultPlayer(result: r, controller: _playback);
+    Widget player = ResultPlayer(result: r, controller: _playback, focusItem: _focusItem);
     final quality = QualityCard(result: r);
 
     Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1}) {
@@ -135,11 +139,24 @@ class _ResultsViewState extends State<_ResultsView> {
                   enter(2, DriversCard(explanation: explanation, events: events, controller: _playback)),
                   enter(
                     3,
-                    LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
+                    LessCard(
+                      less: explanation.less,
+                      bias: checklistBiasFor(r),
+                      controller: _playback,
+                      focus: _focusItem,
+                    ),
                   ),
                 )
               else
-                enter(2, LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback)),
+                enter(
+                  2,
+                  LessCard(
+                    less: explanation.less,
+                    bias: checklistBiasFor(r),
+                    controller: _playback,
+                    focus: _focusItem,
+                  ),
+                ),
             ],
             if (series != null && events != null) ...[
               const SizedBox(height: Space.x4),

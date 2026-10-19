@@ -47,7 +47,8 @@ class SkeletonPainter extends CustomPainter {
     required this.right,
     required this.floor,
     required this.lowConfidence,
-    this.highlight,
+    this.ring = const {},
+    this.ringColor,
   });
 
   final LandmarkSequence sequence;
@@ -57,8 +58,10 @@ class SkeletonPainter extends CustomPainter {
   final Color floor;
   final Color lowConfidence;
 
-  /// Knees are ringed in this colour when set (e.g. at a flagged event).
-  final Color? highlight;
+  /// Joints ringed in [ringColor]: the knees at a flagged event, or the joints
+  /// of the LESS item in focus. Nothing is ringed when [ringColor] is null.
+  final Set<PoseLandmark> ring;
+  final Color? ringColor;
 
   /// Movement bounds (in image pixels) over the whole clip, cached per
   /// sequence. Fitting these, rather than the full camera frame, keeps the
@@ -174,13 +177,13 @@ class SkeletonPainter extends CustomPainter {
       }
     }
 
-    if (highlight != null) {
-      for (final l in [PoseLandmark.leftKnee, PoseLandmark.rightKnee].where(known)) {
+    if (ringColor case final color?) {
+      for (final l in ring.where(known)) {
         canvas.drawCircle(
           at(l),
           stroke * 3.2,
           Paint()
-            ..color = highlight!
+            ..color = color
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.5,
         );
@@ -190,5 +193,9 @@ class SkeletonPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(SkeletonPainter old) =>
-      old.frame != frame || old.sequence != sequence || old.left != left || old.highlight != highlight;
+      old.frame != frame ||
+      old.sequence != sequence ||
+      old.left != left ||
+      old.ring != ring ||
+      old.ringColor != ringColor;
 }
