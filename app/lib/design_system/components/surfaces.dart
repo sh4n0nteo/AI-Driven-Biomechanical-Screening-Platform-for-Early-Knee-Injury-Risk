@@ -113,16 +113,19 @@ class AppCard extends StatelessWidget {
       ),
     );
 
-    final decorated = _HoverBorder(
-      enabled: onTap != null,
-      builder: (hovered) {
+    final card = _CardInteraction(
+      onTap: onTap,
+      builder: (hovered, focused) {
         final box = AnimatedContainer(
           duration: context.motion(Motion.fast),
-          curve: Motion.curve,
+          curve: Motion.standard,
           decoration: BoxDecoration(
             color: tone == AppCardTone.surface ? p.surface : p.subtle,
             borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: hovered ? p.borderStrong : p.border),
+            // The focus ring replaces the hairline at the same place, so focus
+            // never shifts content (2px ring drawn as a 1px border + 1px outline).
+            border: Border.all(color: focused ? p.focusRing : (hovered ? p.borderStrong : p.border)),
+            boxShadow: focused ? [BoxShadow(color: p.focusRing, spreadRadius: Borders.focusRing - 1)] : null,
           ),
           child: content,
         );
@@ -134,13 +137,10 @@ class AppCard extends StatelessWidget {
       },
     );
 
-    final card = onTap == null
-        ? decorated
-        : Material(
-            type: MaterialType.transparency,
-            child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(Radii.card), child: decorated),
-          );
-    return semanticLabel == null ? card : Semantics(container: true, label: semanticLabel, child: card);
+    // Tab finishes one card before the next. Without the group, reading order
+    // zig-zags between side-by-side cards (attribution row, LESS row, ...).
+    final grouped = FocusTraversalGroup(child: card);
+    return semanticLabel == null ? grouped : Semantics(container: true, label: semanticLabel, child: grouped);
   }
 }
 
@@ -185,26 +185,36 @@ class _CardHeader extends StatelessWidget {
   }
 }
 
-class _HoverBorder extends StatefulWidget {
-  const _HoverBorder({required this.enabled, required this.builder});
+/// Hover and keyboard focus for a tappable card: Tab focuses, Enter/Space
+/// activates, and the builder draws the 2px focus ring like every other
+/// control. A plain card passes through untouched.
+class _CardInteraction extends StatefulWidget {
+  const _CardInteraction({required this.onTap, required this.builder});
 
-  final bool enabled;
-  final Widget Function(bool hovered) builder;
+  final VoidCallback? onTap;
+  final Widget Function(bool hovered, bool focused) builder;
 
   @override
-  State<_HoverBorder> createState() => _HoverBorderState();
+  State<_CardInteraction> createState() => _CardInteractionState();
 }
 
-class _HoverBorderState extends State<_HoverBorder> {
+class _CardInteractionState extends State<_CardInteraction> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled) return widget.builder(false);
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: widget.builder(_hovered),
+    final onTap = widget.onTap;
+    if (onTap == null) return widget.builder(false, false);
+    return FocusableActionDetector(
+      mouseCursor: SystemMouseCursors.click,
+      onShowHoverHighlight: (v) => setState(() => _hovered = v),
+      onShowFocusHighlight: (v) => setState(() => _focused = v),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap())},
+      child: Semantics(
+        button: true,
+        child: GestureDetector(onTap: onTap, child: widget.builder(_hovered, _focused)),
+      ),
     );
   }
 }

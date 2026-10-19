@@ -43,7 +43,7 @@ class _AppChipState extends State<AppChip> {
 
     Widget chip = AnimatedContainer(
       duration: context.motion(Motion.fast),
-      curve: Motion.curve,
+      curve: Motion.standard,
       height: widget.dense ? 20 : 24,
       padding: EdgeInsets.symmetric(horizontal: widget.dense ? Space.x1 + 2 : Space.x2),
       decoration: BoxDecoration(

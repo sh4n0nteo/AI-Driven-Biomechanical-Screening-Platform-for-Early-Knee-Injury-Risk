@@ -207,7 +207,8 @@ class SkeletonBox extends StatefulWidget {
 class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1200),
+    // One breath = two slow steps (out and back).
+    duration: Motion.slow * 2,
   );
 
   @override
@@ -236,7 +237,7 @@ class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStat
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: Color.lerp(p.subtle, p.border, Curves.easeInOut.transform(_c.value)),
+            color: Color.lerp(p.subtle, p.border, Motion.standard.transform(_c.value)),
             borderRadius: BorderRadius.circular(widget.radius),
           ),
         ),
@@ -324,7 +325,7 @@ class _SegmentState extends State<_Segment> {
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: context.motion(Motion.fast),
-            curve: Motion.curve,
+            curve: Motion.standard,
             padding: const EdgeInsets.symmetric(horizontal: Space.x3),
             decoration: BoxDecoration(
               color: widget.selected ? p.surface : Colors.transparent,

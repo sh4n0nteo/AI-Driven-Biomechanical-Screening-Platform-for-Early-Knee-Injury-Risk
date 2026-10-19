@@ -97,7 +97,7 @@ class _HowToReadState extends State<_HowToRead> {
         ),
         AnimatedSize(
           duration: context.motion(Motion.base),
-          curve: Motion.curve,
+          curve: Motion.standard,
           alignment: Alignment.topCenter,
           child: _open
               ? Padding(

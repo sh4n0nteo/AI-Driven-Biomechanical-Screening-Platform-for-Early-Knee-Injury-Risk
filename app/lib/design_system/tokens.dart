@@ -1,6 +1,6 @@
 import 'dart:ui' show Color, FontFeature;
 
-import 'package:flutter/animation.dart' show Curve, Curves;
+import 'package:flutter/animation.dart' show Cubic, Curve, Curves;
 import 'package:flutter/painting.dart' show TextStyle, FontWeight;
 
 /// Design tokens: the only place raw colour, size and timing values live.
@@ -196,11 +196,31 @@ abstract final class Layout {
   static const double controlHeightSmall = 28;
 }
 
-/// Motion: short, ease-out, no bounce. Zeroed when reduced motion is requested.
+/// Motion (D-030): three durations and three curves, no bounce. Every
+/// animation reads these through `context.motion()`, which zeroes them when
+/// reduced motion is requested. Motion explains a change of state; it never
+/// loops for decoration.
 abstract final class Motion {
+  /// Hover, focus, press, small state swaps.
   static const Duration fast = Duration(milliseconds: 150);
-  static const Duration base = Duration(milliseconds: 200);
-  static const Curve curve = Curves.easeOut;
+
+  /// Route transitions, stage changes, expanding panels.
+  static const Duration base = Duration(milliseconds: 250);
+
+  /// The main moves of a reveal; pauses meant to be seen.
+  static const Duration slow = Duration(milliseconds: 500);
+
+  /// Offset between list rows that enter together.
+  static const Duration stagger = Duration(milliseconds: 40);
+
+  /// State changes and enters: fast start, gentle stop.
+  static const Curve standard = Curves.easeOutCubic;
+
+  /// Reveals: a longer, decisive deceleration.
+  static const Curve emphasized = Cubic(0.2, 0, 0, 1);
+
+  /// Leaves: accelerate away.
+  static const Curve exit = Curves.easeInCubic;
 }
 
 /// Type scale 12/13/14/16/20/24/32; weights 400/500/600 only.

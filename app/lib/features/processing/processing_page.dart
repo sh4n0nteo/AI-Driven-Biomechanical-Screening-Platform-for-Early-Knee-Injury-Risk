@@ -16,6 +16,12 @@ import '../../l10n/strings.dart';
 import '../run/run_controller.dart';
 import '../shared/skeleton_painter.dart';
 
+/// How long the finished stepper stays up before the result shows: long
+/// enough to see the last step tick, longer on failure so the failed step and
+/// its reason can be read.
+const Duration _holdDone = Motion.slow;
+final Duration _holdFailed = Motion.slow * 2;
+
 String _stageTitle(PipelineStage s) => switch (s) {
   PipelineStage.validate => S.stageValidate,
   PipelineStage.pose => S.stagePose,
@@ -60,9 +66,9 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
       final result = next.result;
       switch (next.phase) {
         case RunPhase.completed when result != null:
-          _goToResult(result, const Duration(milliseconds: 450));
+          _goToResult(result, _holdDone);
         case RunPhase.failed when result != null:
-          _goToResult(result, const Duration(milliseconds: 1100));
+          _goToResult(result, _holdFailed);
         case RunPhase.cancelled:
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) context.go(Routes.newScreening);
@@ -78,7 +84,7 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
     if (done != null &&
         _leave == null &&
         (run!.phase == RunPhase.completed || run.phase == RunPhase.failed)) {
-      _goToResult(done, Duration(milliseconds: run.phase == RunPhase.completed ? 450 : 1100));
+      _goToResult(done, run.phase == RunPhase.completed ? _holdDone : _holdFailed);
     }
 
     if (run == null) {
