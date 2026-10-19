@@ -134,7 +134,8 @@ def test_reference_outputs(tmp_path):
 
 
 def test_shipped_artefact():
-    """shared/model_v1c_d.json (D-026 d): hash file, MODELS.md, dictionary order, metadata, xgboost."""
+    """shared/model_v1c_d.json (D-026 d): hash file, MODELS.md, dictionary order, metadata,
+    xgboost."""
     digest = hashlib.sha256(export.MODEL_PATH.read_bytes()).hexdigest()
     assert export.SHA_PATH.read_text() == f"{digest}  {export.MODEL_PATH.name}\n"
     assert digest in (REPO_ROOT / "models" / "MODELS.md").read_text()
