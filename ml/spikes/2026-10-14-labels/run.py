@@ -39,6 +39,10 @@ EXCL = mk.SENSITIVITY_EXCLUDE
 STAGE = "labels_baseline"
 MRL = mk.PREFIX  # mocap-rule LESS columns (D-015)
 # Baseline configurations (D-014 §4, §3). "ref" = which mocap scores they are compared with.
+# D-032: the labels spike's baseline (checklist and D-014 §7 inclusion) was computed with the
+# D-010 descent. Pinned so it reproduces; the D-032 audit sets this to "d032".
+DESCENT_RULE = "d010"
+
 CONFIGS = {
     "two_view": {"view": "two_view", "ref": "mocap"},
     "two_view_vs_near_leg_mocap": {"view": "two_view", "ref": "mocap_near_leg"},
@@ -108,7 +112,7 @@ def baseline_scores(
             try:
                 k = from_blazepose(
                     f_pv, l_pv, t.near_side, w, h, fps, c["view"], c.get("displacement", False),
-                    descent_rule="d010",  # D-032: frozen result, pinned to the D-010 descent
+                    descent_rule=DESCENT_RULE,
                 )
             except DegenerateGeometryError as e:
                 excluded.append((t.subject_id, t.trial_id, name, "DEGENERATE_GEOMETRY", str(e)))

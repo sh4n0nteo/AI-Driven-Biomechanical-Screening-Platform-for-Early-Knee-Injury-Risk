@@ -31,9 +31,35 @@ cd ml && uv run python spikes/2026-10-20-descent-d032/box_height.py
 **Verdict.** The protocol's drop is about 30 cm. `MIN_DESCENT_DROP_LEG_FRACTION` =
 0.5 × 0.2916 = **0.1458** leg lengths, recorded in D-032 and `shared/pipeline_config.json`.
 
-## Step 2: dataset audit, d010 vs d032 (audit.py, after the fix)
+## Step 2: dataset audit, d010 vs d032 (audit.py)
 
-_Written after step 1 and the detector change: IC/KFmax and outcome changes per trial,
-new exclusions (`data/manifests/exclusions.csv`), labels (expected unchanged, D-001),
-feature rows, and the rule-based baseline and the model re-run under d032, old and new
-numbers side by side._
+**Question.** What does the D-032 descent change on the 54 OpenCap video trials: events,
+outcomes (scored vs excluded), labels, feature rows, and the evaluation of the rule-based
+baselines and the models?
+
+**Method.** The frozen pipeline (labels spike `baseline_scores`, `build_features.build` and
+`attach`, `run_models`'s model dictionaries, folds and permutation test) runs twice, the only
+difference being the descent rule (`DESCENT_RULE` = "d010", then "d032"). Baseline (A0, A,
+A') and models (B-E) are evaluated together under each rule. Matrices go to
+`$ACLSCREEN_DATA_ROOT/processed/d032_audit/<rule>/` (not the repo, not the frozen matrices);
+results to `audit/`. The d010 re-run is checked against the committed results.
+
+```bash
+cd ml
+uv run python spikes/2026-10-20-descent-d032/audit.py --self-check
+uv run pytest -m data tests/test_v1b.py tests/test_v1c.py      # frozen reproductions (d010 pin)
+uv run python spikes/2026-10-20-descent-d032/audit.py           # writes audit/, prints summary
+uv run python spikes/2026-10-20-descent-d032/audit.py --write-exclusions   # after review
+```
+
+Outputs in `audit/`: `events.csv` (per source x trial x config, d010 and d032 side by side,
+`changed`), `outcome_changes.csv`, `summary.json` (counts, new exclusion reasons, the
+labels check, matrix changes, `reproduces_committed_d010`), `results_d010_vs_d032.csv`
+(every metric, both rules, mean ± SD) and `results_key.csv` (MAE, RMSE, ICC, Bland-Altman,
+κ ≥ 5 for A0, A, A', D), and per rule and source `results.csv`, `paired.csv`,
+`permutation.json`.
+
+**Numbers.** _From the owner's run._
+
+**Verdict.** _After the run: both numbers are reported (rule 8); nothing shipped changes
+without a further decision._
