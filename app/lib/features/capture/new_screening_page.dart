@@ -341,7 +341,11 @@ class _ClipSlot extends StatelessWidget {
     final c = clip;
 
     if (c == null) {
-      final zone = Container(
+      // Drag-over state animates in (fill, border, a small lift of the icon)
+      // so the zone visibly answers the file being dragged across the window.
+      final zone = AnimatedContainer(
+        duration: context.motion(Motion.fast),
+        curve: Motion.standard,
         padding: const EdgeInsets.symmetric(horizontal: Space.x5, vertical: Space.x6),
         decoration: BoxDecoration(
           color: highlighted ? p.subtle : p.surface,
@@ -356,7 +360,12 @@ class _ClipSlot extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(AppIcons.upload, size: 20, color: highlighted ? p.accentText : p.textSecondary),
+                AnimatedSlide(
+                  offset: highlighted ? const Offset(0, -0.2) : Offset.zero,
+                  duration: context.motion(Motion.fast),
+                  curve: Motion.standard,
+                  child: Icon(AppIcons.upload, size: 20, color: highlighted ? p.accentText : p.textSecondary),
+                ),
                 const SizedBox(width: Space.x3),
                 Flexible(
                   child: Column(
@@ -376,15 +385,24 @@ class _ClipSlot extends StatelessWidget {
           ],
         ),
       );
-      return CustomPaint(
-        foregroundPainter: DashedBorderPainter(
-          color: highlighted ? p.accentText : p.markNeutral,
-          radius: Radii.card,
-          dash: 5,
-          gap: 4,
-          strokeWidth: highlighted ? 2 : 1,
+      return _Swap(
+        child: TweenAnimationBuilder<double>(
+          key: const ValueKey('empty'),
+          tween: Tween(end: highlighted ? 1 : 0),
+          duration: context.motion(Motion.fast),
+          curve: Motion.standard,
+          builder: (context, t, zone) => CustomPaint(
+            foregroundPainter: DashedBorderPainter(
+              color: Color.lerp(p.markNeutral, p.accentText, t)!,
+              radius: Radii.card,
+              dash: 5,
+              gap: 4,
+              strokeWidth: 1 + t,
+            ),
+            child: zone,
+          ),
+          child: zone,
         ),
-        child: zone,
       );
     }
 
@@ -392,48 +410,83 @@ class _ClipSlot extends StatelessWidget {
     final duration = c.durationSeconds == null
         ? S.readingMetadata
         : S.secondsShort(c.durationSeconds!.toStringAsFixed(1));
-    return AppCard(
-      padding: const EdgeInsets.all(Space.x4),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Icon(AppIcons.film, size: 20, color: p.textSecondary),
-              const SizedBox(width: Space.x3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SectionLabel(title),
-                    const SizedBox(height: 2),
-                    Text(
-                      c.name,
-                      style: TypeScale.bodyStrong.copyWith(color: p.textPrimary),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    Text(
-                      S.clipSummary(duration, S.megabytes(size)) +
-                          (c.width == null ? '' : ' · ${c.width} × ${c.height}'),
-                      style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
-                    ),
-                  ],
+    return _Swap(
+      child: AppCard(
+        key: ValueKey(c),
+        padding: const EdgeInsets.all(Space.x4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                // Fixed box: the card is the same height with or without a frame.
+                SizedBox(
+                  width: 64,
+                  height: 40,
+                  child: c.firstFrame == null
+                      ? Center(child: Icon(AppIcons.film, size: 20, color: p.textSecondary))
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(Radii.control),
+                          child: Image.memory(c.firstFrame!, fit: BoxFit.cover, excludeFromSemantics: true),
+                        ),
                 ),
-              ),
-              AppButton.ghost(label: S.replaceFile, size: AppButtonSize.small, onPressed: onPick),
-              AppIconButton(
-                icon: AppIcons.trash,
-                tooltip: S.removeFile,
-                onPressed: onRemove,
-                size: AppButtonSize.small,
-              ),
+                const SizedBox(width: Space.x3),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SectionLabel(title),
+                      const SizedBox(height: 2),
+                      Text(
+                        c.name,
+                        style: TypeScale.bodyStrong.copyWith(color: p.textPrimary),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Text(
+                        S.clipSummary(duration, S.megabytes(size)) +
+                            (c.width == null ? '' : ' · ${c.width} × ${c.height}'),
+                        style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
+                      ),
+                    ],
+                  ),
+                ),
+                AppButton.ghost(label: S.replaceFile, size: AppButtonSize.small, onPressed: onPick),
+                AppIconButton(
+                  icon: AppIcons.trash,
+                  tooltip: S.removeFile,
+                  onPressed: onRemove,
+                  size: AppButtonSize.small,
+                ),
+              ],
+            ),
+            for (final issue in issues) ...[
+              const SizedBox(height: Space.x2),
+              Appear(key: ValueKey(issue.code), child: _IssueLine(issue)),
             ],
-          ),
-          for (final issue in issues) ...[const SizedBox(height: Space.x2), _IssueLine(issue)],
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+/// Cross-fades a slot between "drop a file" and the picked clip.
+class _Swap extends StatelessWidget {
+  const _Swap({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: context.motion(Motion.fast),
+    switchInCurve: Motion.standard,
+    switchOutCurve: Motion.exit,
+    // Passthrough keeps the slot full width (the default Stack loosens the
+    // constraints and the drop zone would shrink to its content).
+    layoutBuilder: (current, previous) =>
+        Stack(alignment: Alignment.topCenter, fit: StackFit.passthrough, children: [...previous, ?current]),
+    child: child,
+  );
 }
 
 class _Preflight extends StatelessWidget {
