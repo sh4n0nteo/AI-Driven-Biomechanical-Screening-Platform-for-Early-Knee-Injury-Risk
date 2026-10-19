@@ -1,0 +1,78 @@
+{
+ "trial": "subject7_DJAsym3",
+ "browser": "Playwright WebKit 26.5 (not Safari)",
+ "build": "73751737c6d58429",
+ "shaping": "serve.mjs shaping 20 Mbps shared, 40 ms first byte (not full network emulation)",
+ "runs": [
+  {
+   "firstFrameMs": 5886,
+   "fcpMs": 5947,
+   "firstResultMs": 30766,
+   "offlineReadyMs": 30871,
+   "warmFirstFrameMs": 132,
+   "warmFcpMs": 171,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.447052001953125,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS -1, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 5262,
+   "fcpMs": 5317,
+   "firstResultMs": 30240,
+   "offlineReadyMs": 30354,
+   "warmFirstFrameMs": 132,
+   "warmFcpMs": 171,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.447052001953125,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS -1, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 5267,
+   "fcpMs": 5323,
+   "firstResultMs": 30078,
+   "offlineReadyMs": 30193,
+   "warmFirstFrameMs": 132,
+   "warmFcpMs": 171,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.447052001953125,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS -1, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 5242,
+   "fcpMs": 5298,
+   "firstResultMs": 30151,
+   "offlineReadyMs": 30262,
+   "warmFirstFrameMs": 131,
+   "warmFcpMs": 170,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.447052001953125,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS -1, cookies 0",
+   "storageOk": true
+  },
+  {
+   "firstFrameMs": 5261,
+   "fcpMs": 5318,
+   "firstResultMs": 30094,
+   "offlineReadyMs": 30209,
+   "warmFirstFrameMs": 133,
+   "warmFcpMs": 173,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "estimate": 2.447052001953125,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS -1, cookies 0",
+   "storageOk": true
+  }
+ ]
+}

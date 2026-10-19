@@ -40,6 +40,8 @@ void publish(RunState state) {
         if (t != null) ...{
           'syncLag': t.syncLag,
           'syncTrackLags': t.syncTrackLags,
+          // The trial's landing events, for locating a cross-browser difference (D-030 NFR10).
+          'events': r.events == null ? null : {'ic': r.events!.icFrame, 'kfmax': r.events!.kfmaxFrame},
           'portItems': {for (final e in (t.items ?? const <int, int?>{}).entries) '${e.key}': e.value},
           'featureRow': {for (final e in (t.featureRow ?? const <String, double>{}).entries) e.key: _n(e.value)},
           'leaves': t.leaves,

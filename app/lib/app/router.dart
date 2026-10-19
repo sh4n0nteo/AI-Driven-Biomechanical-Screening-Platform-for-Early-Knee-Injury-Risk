@@ -16,7 +16,7 @@ import 'shell.dart';
 
 export 'routes.dart';
 
-/// Screens change with a fade-through (D-030): the outgoing screen fades out
+/// Screens change with a fade-through (D-031): the outgoing screen fades out
 /// over the first 40% of Motion.base, then the incoming one fades in and
 /// rises 8px. Flutter keeps the old page under the new one until the
 /// transition ends, and shell pages are transparent, so without the fade-out
@@ -52,7 +52,7 @@ Page<void> _page(GoRouterState state, Widget child) => CustomTransitionPage(
 const double _handover = 0.4;
 
 /// A run handing over to its result: the results screen reveals itself
-/// (D-030), so the route adds nothing and the two never stack.
+/// (D-031), so the route adds nothing and the two never stack.
 Page<void> _handOff(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
 
 GoRouter buildRouter() => GoRouter(

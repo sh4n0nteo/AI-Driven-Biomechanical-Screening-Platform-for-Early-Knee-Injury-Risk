@@ -196,7 +196,7 @@ abstract final class Layout {
   static const double controlHeightSmall = 28;
 }
 
-/// Motion (D-030): three durations and three curves, no bounce. Every
+/// Motion (D-031): three durations and three curves, no bounce. Every
 /// animation reads these through `context.motion()`, which zeroes them when
 /// reduced motion is requested. Motion explains a change of state; it never
 /// loops for decoration.

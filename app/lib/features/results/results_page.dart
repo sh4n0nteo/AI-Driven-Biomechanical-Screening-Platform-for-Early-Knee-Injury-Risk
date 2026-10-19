@@ -23,7 +23,7 @@ class ResultsPage extends ConsumerWidget {
 
   final String id;
 
-  /// True when a run has just handed over: play the result reveal (D-030).
+  /// True when a run has just handed over: play the result reveal (D-031).
   /// Opening a result from the session list shows it at rest.
   final bool reveal;
 
@@ -117,7 +117,7 @@ class _ResultsViewState extends State<_ResultsView> {
     // The window width includes the nav rail, so at a 1280 px projector the
     // content is about 1000 px. Below the max content width the score card
     // gets half, not a third: it is the result, and must read from the back
-    // of a room. (The Report action sits in the top bar, D-030 Phase 3.)
+    // of a room. (The Report action sits in the top bar, D-031 Phase 3.)
     final wide = width >= Layout.contentMaxWidth;
     return ShellPage(
       child: Reveal(

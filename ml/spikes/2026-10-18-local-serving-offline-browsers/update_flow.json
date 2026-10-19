@@ -1,0 +1,31 @@
+{
+ "builds": {
+  "A": "b3090ead8f82e07e",
+  "B": "73751737c6d58429"
+ },
+ "steps": [
+  [
+   "A cached, A served",
+   "A",
+   [
+    "aclscreen-b3090ead8f82e07e"
+   ]
+  ],
+  [
+   "B deployed, same tab reloaded (B waiting)",
+   "A",
+   [
+    "aclscreen-b3090ead8f82e07e",
+    "aclscreen-73751737c6d58429"
+   ]
+  ],
+  [
+   "every tab closed, new tab",
+   "B",
+   [
+    "aclscreen-73751737c6d58429"
+   ]
+  ]
+ ],
+ "ok": true
+}

@@ -34,7 +34,7 @@ Future<void> main() async {
     await _installBundledFiles();
   } catch (e) {
     // The app still refuses to run on a bad bundled file; it says so instead
-    // of leaving the tab blank (D-030 error states).
+    // of leaving the tab blank (D-031 error states).
     runApp(StartupFailure(error: e));
     return;
   }

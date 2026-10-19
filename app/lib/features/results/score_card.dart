@@ -62,7 +62,7 @@ class ScoreCard extends StatelessWidget {
   }
 }
 
-// Reveal order inside the score card (D-030 5): the point travels and the
+// Reveal order inside the score card (D-031 5): the point travels and the
 // estimate counts up, then the range grows out of the point, then the state.
 const Duration _countFor = Motion.slow;
 const Duration _rangeFor = Motion.base;

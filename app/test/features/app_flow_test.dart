@@ -49,7 +49,7 @@ Future<void> _pumpApp(
   await tester.pump();
 }
 
-/// Lets a route transition finish (D-030): the incoming screen is offstage for
+/// Lets a route transition finish (D-031): the incoming screen is offstage for
 /// its first frame, fades in over Motion.base, and the outgoing one is removed
 /// on a later frame that advances time (a zero-length pump is not enough).
 Future<void> _settleRoute(WidgetTester tester) async {
@@ -78,7 +78,7 @@ double _routeOpacity(WidgetTester tester, Finder page) => tester
     .fold(1.0, (a, f) => a * f.opacity.value);
 
 void main() {
-  testWidgets('screens fade through, but a run hands over to Results with no route fade (D-030)', (
+  testWidgets('screens fade through, but a run hands over to Results with no route fade (D-031)', (
     tester,
   ) async {
     await _pumpApp(tester);

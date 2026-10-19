@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A bundled file that fails its check stops the app; the tab says why
-/// instead of staying blank (D-030 error states).
+/// instead of staying blank (D-031 error states).
 void main() {
   for (final size in const [Size(1280, 720), Size(390, 800)]) {
     testWidgets('startup failure names the problem at ${size.width.toInt()} px', (tester) async {

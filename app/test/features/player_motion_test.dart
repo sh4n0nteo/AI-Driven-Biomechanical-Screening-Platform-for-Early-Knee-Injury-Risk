@@ -11,7 +11,7 @@ import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Player motion (D-030): a jump seeks once and the playhead glides; steps
+/// Player motion (D-031): a jump seeks once and the playhead glides; steps
 /// and playback move it instantly; a LESS item in focus rings its joints.
 void main() {
   late ScreeningResult r;

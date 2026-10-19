@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 import '../tokens.dart';
 
-/// One-shot entrance choreography for a screen (D-030).
+/// One-shot entrance choreography for a screen (D-031).
 ///
 /// A [Reveal] owns one controller that runs once over [total]. Each part of
 /// the screen animates over its own slice of that timeline ([RevealIn], or

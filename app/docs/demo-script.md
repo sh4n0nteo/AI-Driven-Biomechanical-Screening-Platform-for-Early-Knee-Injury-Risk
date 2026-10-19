@@ -1,7 +1,7 @@
 # Demo script (local, Chrome)
 
 Four moments, in click order, about 5 minutes. Moments 1 to 3 use the built-in demo
-trials; moment 4 is a live upload, with a fallback if it fails. Design reasoning: D-030.
+trials; moment 4 is a live upload, with a fallback if it fails. Design reasoning: D-031.
 
 ## Before the room (once, on the demo machine)
 
@@ -10,7 +10,7 @@ trials; moment 4 is a live upload, with a fallback if it fails. Design reasoning
    cd app
    ./tool/fetch_vendor.sh     # once per checkout: the pose runtime (D-019); needs network
    ./tool/build_web.sh        # release build + strict CSP
-   python3 -m http.server -d build/web 8080
+   node tool/serve.mjs        # the static host (D-030): http://127.0.0.1:8080/
    ```
    The demo trials run without the pose runtime; the live upload (moment 4) needs it.
    Never present from `flutter run` (a debug build is several times slower).
@@ -33,8 +33,10 @@ trials; moment 4 is a live upload, with a fallback if it fails. Design reasoning
 - [ ] **Phones for moment 4:** both set to H.264 (iPhone: Settings → Camera → Formats →
       **Most Compatible**; HEVC is refused) and the same frame rate, 60 fps
       (Settings → Camera → Record Video → 1080p at 60 fps). AirDrop on.
-- [ ] Chrome: open `http://localhost:8080` in a **fresh Incognito window**, or press
-      **Cmd+Shift+R** (hard reload), so the newest build loads.
+- [ ] Chrome: open `http://127.0.0.1:8080/` in a **fresh Incognito window**, or press
+      **Cmd+Shift+R** (hard reload), so the newest build loads. The app keeps an offline
+      copy of itself (D-030 service worker), so after a rebuild an ordinary reload can
+      still show the previous build; Incognito always starts clean.
 - [ ] Projector at 1280×720 or more; Chrome full screen (**Ctrl+Cmd+F**). Check light
       vs dark in the room; light usually survives a washed-out projector better
       (theme button, top right).

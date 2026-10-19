@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// WCAG 2.1.1: everything that responds to a click also responds to the
 /// keyboard. Attribution rows (seek to frame) and tappable cards were
-/// pointer-only before D-030.
+/// pointer-only before D-031.
 void main() {
   Future<void> pump(WidgetTester tester, Widget child) => tester.pumpWidget(
     MaterialApp(
@@ -44,7 +44,7 @@ void main() {
     });
     expect(ring, findsNothing);
     await tabThenEnter(tester);
-    // Before D-030 the card's InkWell took focus but drew only a faint overlay.
+    // Before D-031 the card's InkWell took focus but drew only a faint overlay.
     expect(ring, findsOneWidget);
     expect(taps, 1);
   });
