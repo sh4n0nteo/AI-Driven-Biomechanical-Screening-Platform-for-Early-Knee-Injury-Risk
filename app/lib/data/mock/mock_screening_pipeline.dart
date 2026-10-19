@@ -127,6 +127,12 @@ class MockScreeningPipeline implements ScreeningPipeline {
     // M4: kinematics and features.
     yield* stage(PipelineStage.kinematics);
     final features = extractFeatures(pose, kinematics, events);
+    if (features == null) {
+      // Trial-level events only: no per-leg features (see extractFeatures).
+      quality = quality.withReason(QualityReasonCode.landingNotDetected);
+      yield PipelineFailed(PipelineStage.kinematics, result: unable(quality, kinematics: kinematics));
+      return;
+    }
     yield StageCompleted(PipelineStage.kinematics, stageMs[PipelineStage.kinematics]!);
 
     // M5: score.

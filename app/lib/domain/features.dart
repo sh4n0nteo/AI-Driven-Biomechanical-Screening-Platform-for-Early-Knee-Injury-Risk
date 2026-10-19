@@ -100,7 +100,14 @@ class FeatureVector {
 
 /// Extracts features at IC and KFmax. Sagittal features are omitted in
 /// single-view capture, except knee flexion, which is estimated.
-FeatureVector extractFeatures(PoseData pose, KinematicSeries k, LandingEvents e) {
+///
+/// Needs per-leg events (each leg's IC and KFmax). Trial-level events
+/// ([LandingEvents.trial], the real pipeline's, D-027) have none, and per-leg
+/// features can't be placed without approximating (D-027 4), so the result is
+/// null and the caller reports the trial as unable to assess. A plain check,
+/// not an assert: asserts are stripped from profile and release builds.
+FeatureVector? extractFeatures(PoseData pose, KinematicSeries k, LandingEvents e) {
+  if (!e.hasSides) return null;
   final frontal = pose.frontal;
   final sagittal = pose.sagittal;
   final ic = e.icFrame;

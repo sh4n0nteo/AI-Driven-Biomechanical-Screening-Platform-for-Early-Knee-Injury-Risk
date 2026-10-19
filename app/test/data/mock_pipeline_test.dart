@@ -28,7 +28,7 @@ LessResult _less(DvjParams p) {
   final pose = generateDvj(p).pose;
   final k = KinematicSeries.fromPose(pose);
   final e = detectLandingEvents(pose, k)!;
-  return scoreLess(extractFeatures(pose, k, e), e);
+  return scoreLess(extractFeatures(pose, k, e)!, e);
 }
 
 /// A stiff, upright, narrow landing (trial A's movement before D-018 re-tuned
