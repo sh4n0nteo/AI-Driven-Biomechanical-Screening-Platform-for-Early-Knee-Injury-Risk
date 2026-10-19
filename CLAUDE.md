@@ -41,6 +41,10 @@ code changes. If a request would break a rule below, stop and say so.
 - Constants come only from shared/*.json via aclscreen/config.py (Python) or the app's
   loaders (Dart). Never hard-code a threshold.
 - Never copy data into the repo. Paths come from aclscreen/paths.py.
+- UI testing (browser checks, screenshots, upload flows) uses generated test-pattern clips
+  only, e.g. `ffmpeg -f lavfi -i testsrc2=size=720x1280:rate=60:duration=3 -c:v libx264
+  -pix_fmt yuv420p pattern.mp4`, made in a temp folder outside the repo. Never participant
+  or dataset clips, public OpenCap ones included, and never copy one anywhere for testing.
 - Every excluded subject/trial/frame is logged with a reason code to
   data/manifests/exclusions.csv. Attrition is a reported result.
 - Degenerate geometry raises DegenerateGeometryError, never returns NaN.
