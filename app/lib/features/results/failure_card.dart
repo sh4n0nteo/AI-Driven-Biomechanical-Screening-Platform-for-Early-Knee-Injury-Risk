@@ -83,10 +83,16 @@ class FailureCard extends ConsumerWidget {
           const SizedBox(height: Space.x4),
           Semantics(
             header: true,
-            child: Text(title, style: TypeScale.title.copyWith(color: p.textPrimary)),
+            child: Text(
+              title,
+              style: TypeScale.title.copyWith(color: p.textPrimary),
+            ),
           ),
           const SizedBox(height: Space.x2),
-          Text(body, style: TypeScale.body.copyWith(color: p.textSecondary)),
+          Text(
+            body,
+            style: TypeScale.body.copyWith(color: p.textSecondary),
+          ),
           const SizedBox(height: Space.x5),
           Divider(color: p.border),
           const SizedBox(height: Space.x4),
