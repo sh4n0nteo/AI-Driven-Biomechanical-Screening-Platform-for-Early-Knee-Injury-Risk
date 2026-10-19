@@ -2,7 +2,7 @@
 
 - **ID:** D-030
 - **Date:** 2026-10-19
-- **Status:** PROPOSED (owner decision 2026-10-19; SV sign-off pending)
+- **Status:** ACCEPTED (owner decision 2026-10-19; SV sign-off pending)
 
 Recorded before any code on branch `ui-motion-polish`. It changes how the app moves and is
 laid out, not what it shows: no pipeline, model, rule, threshold or result wording changes.

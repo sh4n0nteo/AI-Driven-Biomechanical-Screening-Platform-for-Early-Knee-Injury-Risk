@@ -39,20 +39,28 @@ class ProcessingPage extends ConsumerStatefulWidget {
 }
 
 class _ProcessingPageState extends ConsumerState<ProcessingPage> {
+  Timer? _fade;
   Timer? _leave;
+  bool _leaving = false;
 
   @override
   void dispose() {
+    _fade?.cancel();
     _leave?.cancel();
     super.dispose();
   }
 
-  /// Pause briefly on the finished stepper so the last step is seen, then
-  /// show the result.
+  /// Pause on the finished stepper so the last step is seen, fade this screen
+  /// out over the end of that pause, then hand over to the result, which
+  /// reveals itself (the route adds no transition, so nothing stacks).
   void _goToResult(ScreeningResult r, Duration after) {
+    _fade?.cancel();
     _leave?.cancel();
+    _fade = Timer(after - context.motion(Motion.base), () {
+      if (mounted) setState(() => _leaving = true);
+    });
     _leave = Timer(after, () {
-      if (mounted) context.go(Routes.resultsFor(r.id));
+      if (mounted) context.go(Routes.resultsFor(r.id), extra: Routes.fromRun);
     });
   }
 
@@ -175,28 +183,33 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
 
     final wide = MediaQuery.sizeOf(context).width >= Layout.compact;
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(S.processingTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
-          const SizedBox(height: Space.x1),
-          Text(S.processingSubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
-          const SizedBox(height: Space.x8),
-          if (wide)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 3, child: stepperCard),
-                const SizedBox(width: Space.x6),
-                Expanded(flex: 2, child: preview),
-              ],
-            )
-          else ...[
-            stepperCard,
-            const SizedBox(height: Space.x4),
-            preview,
+      child: AnimatedOpacity(
+        opacity: _leaving ? 0 : 1,
+        duration: context.motion(Motion.base),
+        curve: Motion.exit,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(S.processingTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
+            const SizedBox(height: Space.x1),
+            Text(S.processingSubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
+            const SizedBox(height: Space.x8),
+            if (wide)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 3, child: stepperCard),
+                  const SizedBox(width: Space.x6),
+                  Expanded(flex: 2, child: preview),
+                ],
+              )
+            else ...[
+              stepperCard,
+              const SizedBox(height: Space.x4),
+              preview,
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
