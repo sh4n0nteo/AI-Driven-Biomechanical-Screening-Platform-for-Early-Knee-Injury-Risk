@@ -3,6 +3,8 @@
 /// <video> metadata); the stub keeps the Dart VM (tests) compiling.
 library;
 
+import 'dart:typed_data';
+
 import 'clip_source_stub.dart' if (dart.library.js_interop) 'clip_source_web.dart' as impl;
 
 /// A clip the user chose, with whatever metadata the browser could read.
@@ -18,6 +20,7 @@ class PickedClip {
     this.fps,
     this.codec,
     this.source,
+    this.firstFrame,
   });
 
   final String name;
@@ -37,6 +40,12 @@ class PickedClip {
   /// The browser's handle to the bytes (a File), held in memory only. The
   /// real pipeline decodes frames from it (D-019); nothing is stored or sent.
   final Object? source;
+
+  /// A small JPEG of the clip's first frame, shown on the capture card so the
+  /// user can see they picked the right clip. Made in this tab from the
+  /// in-memory file; never stored or sent. Null if the browser could not
+  /// decode a frame in time.
+  final Uint8List? firstFrame;
 }
 
 abstract interface class ClipSource {

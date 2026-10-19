@@ -321,6 +321,17 @@ class _TopBar extends ConsumerWidget {
                     ],
                   ),
           ),
+          // The results page's main action, beside the trial it belongs to.
+          // Too narrow on a phone: there the results page shows it instead.
+          if (result != null && !compact && !location.endsWith('/report')) ...[
+            AppButton(
+              label: S.reportOpen,
+              leadingIcon: AppIcons.report,
+              size: AppButtonSize.small,
+              onPressed: () => context.go(Routes.reportFor(result.id)),
+            ),
+            const SizedBox(width: Space.x3),
+          ],
           if (isDemo) ...[const DemoDataPill(), const SizedBox(width: Space.x3)],
           if (!compact) ...[const OnDeviceBadge(), const SizedBox(width: Space.x3)],
           AppIconButton(

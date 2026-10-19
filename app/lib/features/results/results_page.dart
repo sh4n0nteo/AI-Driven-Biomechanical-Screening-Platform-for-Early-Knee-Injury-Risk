@@ -19,9 +19,13 @@ import 'quality_card.dart';
 import 'score_card.dart';
 
 class ResultsPage extends ConsumerWidget {
-  const ResultsPage({super.key, required this.id});
+  const ResultsPage({super.key, required this.id, this.reveal = false});
 
   final String id;
+
+  /// True when a run has just handed over: play the result reveal (D-031).
+  /// Opening a result from the session list shows it at rest.
+  final bool reveal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,14 +42,15 @@ class ResultsPage extends ConsumerWidget {
         ),
       );
     }
-    return _ResultsView(key: ValueKey(result.id), result: result);
+    return _ResultsView(key: ValueKey(result.id), result: result, reveal: reveal);
   }
 }
 
 class _ResultsView extends StatefulWidget {
-  const _ResultsView({super.key, required this.result});
+  const _ResultsView({super.key, required this.result, required this.reveal});
 
   final ScreeningResult result;
+  final bool reveal;
 
   @override
   State<_ResultsView> createState() => _ResultsViewState();
@@ -59,8 +64,12 @@ class _ResultsViewState extends State<_ResultsView> {
     initialFrame: widget.result.events?.icFrame ?? widget.result.quality.spans.firstOrNull?.startFrame ?? 0,
   );
 
+  /// The LESS item in focus, shared by the checklist and the player.
+  final ValueNotifier<LessItem?> _focusItem = ValueNotifier(null);
+
   @override
   void dispose() {
+    _focusItem.dispose();
     _playback.dispose();
     super.dispose();
   }
@@ -73,14 +82,14 @@ class _ResultsViewState extends State<_ResultsView> {
     final events = r.events;
     final series = r.kinematics;
 
-    final verdict = r.state == ScoreState.unableToAssess
+    Widget verdict = r.state == ScoreState.unableToAssess
         ? FailureCard(result: r, controller: _playback)
         : ScoreCard(result: r);
-    final player = ResultPlayer(result: r, controller: _playback);
+    Widget player = ResultPlayer(result: r, controller: _playback, focusItem: _focusItem);
     final quality = QualityCard(result: r);
 
-    Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1}) {
-      if (width < 1000) {
+    Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1, double sideBySideFrom = 1000}) {
+      if (width < sideBySideFrom) {
         return Column(
           children: [
             a,
@@ -99,39 +108,75 @@ class _ResultsViewState extends State<_ResultsView> {
       );
     }
 
-    final wide = width >= Layout.expanded;
+    // Cards enter in reading order, one stagger step apart. The score card's
+    // own sequence (count, range, state) runs inside the first slot.
+    Widget enter(int slot, Widget child) => RevealIn(start: Motion.stagger * slot, child: child);
+    verdict = enter(0, verdict);
+    player = enter(1, player);
+
+    // The window width includes the nav rail, so at a 1280 px projector the
+    // content is about 1000 px. Below the max content width the score card
+    // gets half, not a third: it is the result, and must read from the back
+    // of a room. (The Report action sits in the top bar, D-031 Phase 3.)
+    final wide = width >= Layout.contentMaxWidth;
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: AppButton(
-              label: S.reportOpen,
-              leadingIcon: AppIcons.report,
-              onPressed: () => context.go(Routes.reportFor(r.id)),
-            ),
-          ),
-          const SizedBox(height: Space.x3),
-          pair(verdict, player, flexB: wide ? 2 : 1),
-          if (explanation != null && events != null) ...[
+      child: Reveal(
+        enabled: widget.reveal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // On a phone the top bar has no room for it (see AppShell).
+            if (width < Layout.compact) ...[
+              Align(
+                alignment: Alignment.centerRight,
+                child: AppButton(
+                  label: S.reportOpen,
+                  leadingIcon: AppIcons.report,
+                  onPressed: () => context.go(Routes.reportFor(r.id)),
+                ),
+              ),
+              const SizedBox(height: Space.x3),
+            ],
+            pair(verdict, player, flexB: wide ? 2 : 1),
+            if (explanation != null && events != null) ...[
+              const SizedBox(height: Space.x4),
+              // Single view has no estimate, so nothing moved it: no drivers.
+              // Side by side only when a checklist row fits on one line
+              // (LessItemRow wraps below 460 px); otherwise stacked, so the
+              // 17-row checklist doesn't leave a void beside 5 drivers.
+              if (r.score.hasEstimate)
+                pair(
+                  sideBySideFrom: Layout.contentMaxWidth,
+                  enter(2, DriversCard(explanation: explanation, events: events, controller: _playback)),
+                  enter(
+                    3,
+                    LessCard(
+                      less: explanation.less,
+                      bias: checklistBiasFor(r),
+                      controller: _playback,
+                      focus: _focusItem,
+                    ),
+                  ),
+                )
+              else
+                enter(
+                  2,
+                  LessCard(
+                    less: explanation.less,
+                    bias: checklistBiasFor(r),
+                    controller: _playback,
+                    focus: _focusItem,
+                  ),
+                ),
+            ],
+            if (series != null && events != null) ...[
+              const SizedBox(height: Space.x4),
+              enter(4, CurvesCard(series: series, events: events, controller: _playback)),
+            ],
             const SizedBox(height: Space.x4),
-            // Single view has no estimate, so nothing moved it: no drivers.
-            if (r.score.hasEstimate)
-              pair(
-                DriversCard(explanation: explanation, events: events, controller: _playback),
-                LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
-              )
-            else
-              LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
+            enter(5, quality),
           ],
-          if (series != null && events != null) ...[
-            const SizedBox(height: Space.x4),
-            CurvesCard(series: series, events: events, controller: _playback),
-          ],
-          const SizedBox(height: Space.x4),
-          quality,
-        ],
+        ),
       ),
     );
   }

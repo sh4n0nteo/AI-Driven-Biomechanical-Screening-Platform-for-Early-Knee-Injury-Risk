@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import '../design_system/design_system.dart';
 import '../features/capture/new_screening_page.dart';
 import '../features/design_system_gallery/gallery_page.dart';
 import '../features/dev/pose_dev_page.dart';
@@ -15,8 +16,44 @@ import 'shell.dart';
 
 export 'routes.dart';
 
-/// Screens swap with a short fade; no slide, no bounce.
-Page<void> _page(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
+/// Screens change with a fade-through (D-031): the outgoing screen fades out
+/// over the first 40% of Motion.base, then the incoming one fades in and
+/// rises 8px. Flutter keeps the old page under the new one until the
+/// transition ends, and shell pages are transparent, so without the fade-out
+/// the two would show through each other. Transform and opacity only; under
+/// reduced motion there is no transition at all.
+Page<void> _page(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: Motion.base,
+  reverseTransitionDuration: Duration.zero,
+  transitionsBuilder: (context, animation, secondaryAnimation, child) {
+    if (context.reduceMotion) return child;
+    final enter = animation.drive(CurveTween(curve: const Interval(_handover, 1, curve: Motion.standard)));
+    final leave = secondaryAnimation.drive(
+      CurveTween(curve: const Interval(0, _handover, curve: Motion.exit)),
+    );
+    return FadeTransition(
+      opacity: ReverseAnimation(leave),
+      child: FadeTransition(
+        opacity: enter,
+        child: AnimatedBuilder(
+          animation: enter,
+          builder: (_, child) =>
+              Transform.translate(offset: Offset(0, (1 - enter.value) * Space.x2), child: child),
+          child: child,
+        ),
+      ),
+    );
+  },
+);
+
+/// Where in a route transition the old screen is gone and the new one starts.
+const double _handover = 0.4;
+
+/// A run handing over to its result: the results screen reveals itself
+/// (D-031), so the route adds nothing and the two never stack.
+Page<void> _handOff(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
 
 GoRouter buildRouter() => GoRouter(
   initialLocation: Routes.home,
@@ -30,7 +67,11 @@ GoRouter buildRouter() => GoRouter(
         GoRoute(path: Routes.processing, pageBuilder: (_, s) => _page(s, const ProcessingPage())),
         GoRoute(
           path: '${Routes.results}/:id',
-          pageBuilder: (_, s) => _page(s, ResultsPage(id: s.pathParameters['id']!)),
+          pageBuilder: (_, s) {
+            final fromRun = s.extra == Routes.fromRun;
+            final page = ResultsPage(id: s.pathParameters['id']!, reveal: fromRun);
+            return fromRun ? _handOff(s, page) : _page(s, page);
+          },
         ),
         GoRoute(
           path: '${Routes.results}/:id/report',

@@ -103,7 +103,10 @@ class _StepRow extends StatelessWidget {
             const SizedBox(width: Space.x3),
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(bottom: isLast ? 0 : Space.x4),
+                // The bar slot below is always reserved (8px), so this padding
+                // is 8px, not 16: rows keep their height and nothing below a
+                // step moves when it starts or finishes.
+                padding: EdgeInsets.only(bottom: isLast ? 0 : Space.x2),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -127,14 +130,19 @@ class _StepRow extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (s.status == StepStatus.active) ...[
-                      const SizedBox(height: Space.x1 + 2),
-                      ClipRRect(
+                    const SizedBox(height: Space.x1 + 2),
+                    // Shown while active; on completion it fills to the end,
+                    // then fades, so the step visibly finishes before it rests.
+                    AnimatedOpacity(
+                      opacity: s.status == StepStatus.active ? 1 : 0,
+                      duration: context.motion(Motion.base),
+                      curve: Motion.standard,
+                      child: ClipRRect(
                         borderRadius: BorderRadius.circular(Radii.mark),
                         child: TweenAnimationBuilder<double>(
-                          tween: Tween(end: s.progress),
+                          tween: Tween(end: s.status == StepStatus.done ? 1 : s.progress),
                           duration: context.motion(Motion.base),
-                          curve: Motion.curve,
+                          curve: Motion.standard,
                           builder: (_, v, _) => LinearProgressIndicator(
                             value: v,
                             minHeight: 2,
@@ -143,7 +151,7 @@ class _StepRow extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ],
+                    ),
                     if (s.detail != null) ...[
                       const SizedBox(height: Space.x1),
                       Text(s.detail!, style: TypeScale.caption.copyWith(color: p.textSecondary)),
@@ -168,48 +176,62 @@ class _StepGlyph extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    // A status change swaps the glyph with a short fade and scale, so a step
+    // ticking over reads as an event rather than a flicker.
     return SizedBox(
       width: 24,
       height: 24,
-      child: switch (status) {
-        StepStatus.pending => Center(
-          child: Container(
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: p.borderStrong),
+      child: AnimatedSwitcher(
+        duration: context.motion(Motion.fast),
+        switchInCurve: Motion.standard,
+        switchOutCurve: Motion.exit,
+        transitionBuilder: (child, a) => FadeTransition(
+          opacity: a,
+          child: ScaleTransition(scale: Tween(begin: 0.6, end: 1.0).animate(a), child: child),
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(status),
+          child: switch (status) {
+            StepStatus.pending => Center(
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: p.borderStrong),
+                ),
+              ),
             ),
-          ),
-        ),
-        StepStatus.active => TweenAnimationBuilder<double>(
-          tween: Tween(end: progress),
-          duration: context.motion(Motion.base),
-          curve: Motion.curve,
-          builder: (_, v, _) => CustomPaint(
-            painter: _RingPainter(progress: v, track: p.border, color: p.accentText),
-          ),
-        ),
-        StepStatus.done => Center(
-          child: Container(
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(shape: BoxShape.circle, color: p.ink),
-            child: Icon(AppIcons.check, size: 12, color: p.surface),
-          ),
-        ),
-        StepStatus.failed => Center(
-          child: Container(
-            width: 18,
-            height: 18,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: p.errorFg),
+            StepStatus.active => TweenAnimationBuilder<double>(
+              tween: Tween(end: progress),
+              duration: context.motion(Motion.base),
+              curve: Motion.standard,
+              builder: (_, v, _) => CustomPaint(
+                painter: _RingPainter(progress: v, track: p.border, color: p.accentText),
+              ),
             ),
-            child: Icon(AppIcons.close, size: 12, color: p.errorFg),
-          ),
+            StepStatus.done => Center(
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(shape: BoxShape.circle, color: p.ink),
+                child: Icon(AppIcons.check, size: 12, color: p.surface),
+              ),
+            ),
+            StepStatus.failed => Center(
+              child: Container(
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: p.errorFg),
+                ),
+                child: Icon(AppIcons.close, size: 12, color: p.errorFg),
+              ),
+            ),
+          },
         ),
-      },
+      ),
     );
   }
 }

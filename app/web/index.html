@@ -20,10 +20,30 @@
     /* Matches the bg token so there is no white flash before the first frame. */
     html, body { margin: 0; height: 100%; background: #F7F7F5; }
     @media (prefers-color-scheme: dark) { html, body { background: #121212; } }
+
+    /* Boot state (D-031): shown until Flutter paints its first frame over it,
+       so the tab is never blank while the engine loads. No progress figure:
+       the browser reports none. Values copied from lib/design_system/tokens.dart
+       (CSS cannot read them): textSecondary, border, accentText;
+       Motion.slow x 2 with Motion.emphasized. Static under reduced motion. */
+    #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center;
+            justify-content: center; gap: 12px; color: #525252;
+            font: 500 13px/18px system-ui, -apple-system, "Segoe UI", sans-serif; }
+    #boot i { position: relative; width: 120px; height: 2px; overflow: hidden; background: #E4E4E1; }
+    #boot i::after { content: ""; position: absolute; inset: 0; width: 40%; background: #4A6400;
+                     animation: boot 1s cubic-bezier(0.2, 0, 0, 1) infinite; }
+    @keyframes boot { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+    @media (prefers-color-scheme: dark) {
+      #boot { color: #A3A3A3; }
+      #boot i { background: #2C2C2C; }
+      #boot i::after { background: #C5F23A; }
+    }
+    @media (prefers-reduced-motion: reduce) { #boot i::after { animation: none; width: 100%; } }
   </style>
 </head>
 <body>
   <noscript>This screening tool runs entirely in the browser and needs JavaScript.</noscript>
+  <div id="boot" role="status"><i></i>Loading the screening tool</div>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
