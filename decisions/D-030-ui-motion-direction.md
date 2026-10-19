@@ -13,8 +13,9 @@ Only `app/lib/design_system/`, `app/lib/app/` and `app/lib/features/` are touche
    sharp radii and mono labels stay. Motion is used to explain a change of state (a stage
    finishing, a result arriving, a jump to a frame), not to decorate.
 2. **Motion tokens** in `app/lib/design_system/tokens.dart`, used by every animation; no
-   other duration or curve literal in `lib/` (the only exceptions are runtime timeouts
-   and video frame timing, which are not motion):
+   other duration or curve literal in `lib/`. The exceptions are not motion: runtime
+   timeouts, video frame timing, and tooltip hover delays (how long before a tooltip
+   opens, not how it moves):
 
    | Token | Value | Use |
    |---|---|---|

@@ -153,7 +153,7 @@ class _LessItemRowState extends State<LessItemRow> {
 
     Widget row = AnimatedContainer(
       duration: context.motion(Motion.fast),
-      curve: Motion.curve,
+      curve: Motion.standard,
       constraints: const BoxConstraints(minHeight: 40),
       padding: const EdgeInsets.symmetric(horizontal: Space.x2, vertical: Space.x2),
       decoration: BoxDecoration(

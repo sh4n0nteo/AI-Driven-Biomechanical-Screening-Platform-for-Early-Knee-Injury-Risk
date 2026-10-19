@@ -134,7 +134,7 @@ class _StepRow extends StatelessWidget {
                         child: TweenAnimationBuilder<double>(
                           tween: Tween(end: s.progress),
                           duration: context.motion(Motion.base),
-                          curve: Motion.curve,
+                          curve: Motion.standard,
                           builder: (_, v, _) => LinearProgressIndicator(
                             value: v,
                             minHeight: 2,
@@ -185,7 +185,7 @@ class _StepGlyph extends StatelessWidget {
         StepStatus.active => TweenAnimationBuilder<double>(
           tween: Tween(end: progress),
           duration: context.motion(Motion.base),
-          curve: Motion.curve,
+          curve: Motion.standard,
           builder: (_, v, _) => CustomPaint(
             painter: _RingPainter(progress: v, track: p.border, color: p.accentText),
           ),

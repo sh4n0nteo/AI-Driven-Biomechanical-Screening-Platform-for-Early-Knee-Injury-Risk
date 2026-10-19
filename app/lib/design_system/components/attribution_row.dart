@@ -46,6 +46,7 @@ class AttributionRow extends StatefulWidget {
 
 class _AttributionRowState extends State<AttributionRow> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
@@ -152,18 +153,30 @@ class _AttributionRowState extends State<AttributionRow> {
           '$direction, $signed.',
       excludeSemantics: true,
       button: widget.onTap != null,
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        cursor: widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+      // Keyboard reachable like the LESS rows: Tab focuses, Enter/Space seeks.
+      child: FocusableActionDetector(
+        enabled: widget.onTap != null,
+        mouseCursor: widget.onTap != null ? SystemMouseCursors.click : MouseCursor.defer,
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap?.call())},
         child: GestureDetector(
           onTap: widget.onTap,
           child: AnimatedContainer(
             duration: context.motion(Motion.fast),
-            padding: const EdgeInsets.symmetric(horizontal: Space.x2, vertical: Space.x3 - 2),
+            curve: Motion.standard,
+            // Minus the ring width, so the always-present border adds no size.
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.x2 - Borders.focusRing,
+              vertical: Space.x3 - 2 - Borders.focusRing,
+            ),
             decoration: BoxDecoration(
               color: _hovered ? p.subtle : Colors.transparent,
               borderRadius: BorderRadius.circular(Radii.control),
+              border: Border.all(
+                color: _focused ? p.focusRing : Colors.transparent,
+                width: Borders.focusRing,
+              ),
             ),
             child: row,
           ),

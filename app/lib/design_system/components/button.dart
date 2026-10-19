@@ -142,6 +142,7 @@ class AppButton extends StatelessWidget {
       builder: (controller) =>
           TextButton(onPressed: onPressed, style: style, statesController: controller, child: child),
     );
+    if (onPressed != null) button = _PressScale(child: button);
     if (expand) button = SizedBox(width: double.infinity, child: button);
     if (tooltip != null) button = Tooltip(message: tooltip, child: button);
     return button;
@@ -259,34 +260,76 @@ class AppIconButton extends StatelessWidget {
     final dim = size == AppButtonSize.small ? Layout.controlHeightSmall : Layout.controlHeight;
     return Tooltip(
       message: tooltip,
-      child: IconButton(
-        onPressed: onPressed,
-        icon: Icon(icon),
-        iconSize: size == AppButtonSize.small ? 16 : 18,
-        constraints: BoxConstraints.tightFor(width: dim, height: dim),
-        padding: EdgeInsets.zero,
-        style: ButtonStyle(
-          shape: const WidgetStatePropertyAll(
-            RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(Radii.control))),
-          ),
-          overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-          backgroundColor: WidgetStateProperty.resolveWith((s) {
-            if (selected) return p.subtle;
-            if (s.contains(WidgetState.hovered)) return p.subtle;
-            return Colors.transparent;
-          }),
-          foregroundColor: WidgetStateProperty.resolveWith((s) {
-            if (s.contains(WidgetState.disabled)) return p.textTertiary;
-            if (selected) return p.accentText;
-            if (s.contains(WidgetState.hovered)) return p.textPrimary;
-            return p.textSecondary;
-          }),
-          side: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.focused)
-                ? BorderSide(color: p.focusRing, width: Borders.focusRing)
-                : BorderSide.none,
+      child: _PressScale(
+        enabled: onPressed != null,
+        child: IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon),
+          iconSize: size == AppButtonSize.small ? 16 : 18,
+          constraints: BoxConstraints.tightFor(width: dim, height: dim),
+          padding: EdgeInsets.zero,
+          style: ButtonStyle(
+            shape: const WidgetStatePropertyAll(
+              RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(Radii.control))),
+            ),
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            backgroundColor: WidgetStateProperty.resolveWith((s) {
+              if (selected) return p.subtle;
+              if (s.contains(WidgetState.hovered)) return p.subtle;
+              return Colors.transparent;
+            }),
+            foregroundColor: WidgetStateProperty.resolveWith((s) {
+              if (s.contains(WidgetState.disabled)) return p.textTertiary;
+              if (selected) return p.accentText;
+              if (s.contains(WidgetState.hovered)) return p.textPrimary;
+              return p.textSecondary;
+            }),
+            side: WidgetStateProperty.resolveWith(
+              (s) => s.contains(WidgetState.focused)
+                  ? BorderSide(color: p.focusRing, width: Borders.focusRing)
+                  : BorderSide.none,
+            ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Press feedback: the control sinks slightly while a pointer is down.
+/// Transform only, so it never moves layout; off under reduced motion.
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.child, this.enabled = true});
+
+  final Widget child;
+  final bool enabled;
+
+  /// Small enough to read as "pressed", not as a zoom.
+  static const double pressed = 0.97;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (v != _down) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    return Listener(
+      onPointerDown: (_) => _set(true),
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(
+        scale: _down ? _PressScale.pressed : 1,
+        duration: context.motion(Motion.fast),
+        curve: Motion.standard,
+        child: widget.child,
       ),
     );
   }
