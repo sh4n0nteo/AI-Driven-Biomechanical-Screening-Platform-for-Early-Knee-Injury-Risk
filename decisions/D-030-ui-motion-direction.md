@@ -1,0 +1,66 @@
+# D-030 UI motion and visual polish: tokens, no animation library, no traffic light, no ring
+
+- **ID:** D-030
+- **Date:** 2026-10-19
+- **Status:** PROPOSED (owner decision 2026-10-19; SV sign-off pending)
+
+Recorded before any code on branch `ui-motion-polish`. It changes how the app moves and is
+laid out, not what it shows: no pipeline, model, rule, threshold or result wording changes.
+Only `app/lib/design_system/`, `app/lib/app/` and `app/lib/features/` are touched.
+
+## What changed
+1. **Direction: "precision lab instrument".** The existing graphite + one-accent palette,
+   sharp radii and mono labels stay. Motion is used to explain a change of state (a stage
+   finishing, a result arriving, a jump to a frame), not to decorate.
+2. **Motion tokens** in `app/lib/design_system/tokens.dart`, used by every animation; no
+   other duration or curve literal in `lib/` (the only exceptions are runtime timeouts
+   and video frame timing, which are not motion):
+
+   | Token | Value | Use |
+   |---|---|---|
+   | `Motion.fast` | 150 ms | hover, focus, press, small state swaps |
+   | `Motion.base` | 250 ms | route transitions, stage changes, expanding panels |
+   | `Motion.slow` | 500 ms | the result reveal's main moves; the processing hand-off pause |
+   | `Motion.stagger` | 40 ms | offset between list rows that enter together |
+   | `Motion.standard` | ease-out cubic | state changes, enters |
+   | `Motion.emphasized` | `Cubic(0.2, 0, 0, 1)` | reveals (score scale, count-up) |
+   | `Motion.exit` | ease-in cubic | leaves |
+
+3. **Reduced motion.** When the OS asks for reduced motion
+   (`MediaQuery.disableAnimations`), every token duration is zero via `context.motion()`:
+   no movement, no fades, count-ups show the final value. Only transform and opacity are
+   animated (`FadeTransition` / `SlideTransition` / `Transform`); painted figures sit in a
+   `RepaintBoundary`.
+4. **No animation library.** Flutter Web paints to a canvas, so CSS transitions and the
+   View Transitions API do not apply; Flutter's own implicit and explicit animations are
+   the platform-native tool. `flutter_animate` was considered and rejected: it is syntax
+   over `AnimationController`, which the SDK already has, and every dependency widens the
+   privacy audit (`app/pubspec.yaml`).
+5. **Result reveal order.** Scale point and range grow in, the estimate counts up to the
+   precision the scale shows (one decimal), and only after the count has landed does the
+   state badge appear, so no intermediate number is shown next to a state it would not
+   produce.
+
+## Considered and rejected
+- **Traffic-light palette (low / moderate / high in green / amber / red).** Rejected.
+  The app has one risk colour, and "below the cut-off" is neutral (app/README design
+  decisions). Green would read as "safe", which a screen cannot claim. Bands would also
+  re-introduce the graded verdict D-018 removed. The model's 95 % limits of agreement span
+  about ±2.4 points, and it never estimated ≥ 5. So the honest outputs are
+  the five D-018 states, not risk levels.
+- **Score ring / radial gauge that fills.** Rejected. A ring reads as "percent of
+  something full" and hides the two things the result actually is: an estimate with a
+  range, and its relation to the cut-off. The existing linear 0–19 scale with whisker and
+  cut-off line is animated instead.
+- **Shared-element (Hero) route transitions.** Deferred. They need a `HeroController` on
+  the `ShellRoute` and add little over a fade-slide for a linear flow.
+- **Animated scrubbing to a LESS item's frame.** Rejected. The playhead indicator glides;
+  the video seeks once to the target frame. Scrubbing through frames would decode
+  intermediate frames for no information.
+
+## Thesis sections to update
+- Ch3 UI design (motion and visual system).
+- Ch4 implementation (UI layer).
+
+## SV sign-off date
+Pending.
