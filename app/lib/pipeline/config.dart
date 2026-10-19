@@ -65,6 +65,9 @@ class PipelineConfig {
   List<int> get gateLandmarksLateralRightNear => _ints('GATE_LANDMARKS_LATERAL_RIGHT_NEAR');
   double get icDescentMidpointFraction => _num('IC_DESCENT_MIDPOINT_FRACTION');
 
+  /// D-032: minimum ankle drop of a descent, in leg lengths.
+  double get minDescentDropLegFraction => _num('MIN_DESCENT_DROP_LEG_FRACTION');
+
   /// Order of each pass: the effective order is split across the passes.
   int get butterworthDesignOrder => butterworthEffectiveOrder ~/ filtfiltPasses;
 

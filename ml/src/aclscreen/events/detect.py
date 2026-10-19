@@ -25,7 +25,17 @@ v(t) = [h(t + dt) - h(t - dt)] / (2 dt) (CP1's central difference); undefined (N
 first and last frame and next to missing data. NaN comparisons are False, so a crossing or
 a hold is never accepted across missing data.
 
-Failures return a typed reason code instead of a frame: NO_DESCENT, NO_IC,
+D-032 adds two conditions to the descent (rule "d032", the default):
+- a minimum drop: the ankle must fall at least MIN_DESCENT_DROP_LEG_FRACTION leg lengths from
+  its starting to its lowest height, else NO_DESCENT (a foot that stays on the box: jitter is
+  not a descent). `leg` is that leg's hip-to-ankle length per frame, in the same units as h;
+  it is read at the descent's first valid frame;
+- no gap bridging: any missing frame (an unfilled gap, NaN) from the first valid frame to the
+  window's end gives DESCENT_GAP, since the fall or the contact was not seen.
+Rule "d010" is the previous descent, pinned for the frozen v1 / v1b / v1c reproductions; it
+needs no `leg`.
+
+Failures return a typed reason code instead of a frame: NO_DESCENT, DESCENT_GAP, NO_IC,
 NO_KFMAX_IN_WINDOW.
 """
 
@@ -39,9 +49,12 @@ from numpy.typing import ArrayLike, NDArray
 from aclscreen.config import PIPELINE
 
 NO_DESCENT = "NO_DESCENT"
+DESCENT_GAP = "DESCENT_GAP"
 NO_IC = "NO_IC"
 NO_KFMAX_IN_WINDOW = "NO_KFMAX_IN_WINDOW"
 CANDIDATES = ("cp1_velocity", "app_port", "impact")
+DESCENT_RULES = ("d010", "d032")
+DEFAULT_RULE = "d032"
 
 
 @dataclass(frozen=True)
@@ -70,8 +83,14 @@ def central_velocity(h: ArrayLike, fps: float) -> NDArray[np.float64]:
     return v
 
 
-def descent_window(h: ArrayLike, fps: float) -> Descent | str:
-    """The drop's descent window (D-010), or NO_DESCENT."""
+def descent_window(
+    h: ArrayLike, fps: float, leg: ArrayLike | None = None, rule: str = DEFAULT_RULE
+) -> Descent | str:
+    """The drop's descent window (D-010, plus D-032 under rule "d032"), or a reason code."""
+    if rule not in DESCENT_RULES:
+        raise ValueError(f"rule must be one of {DESCENT_RULES}, got {rule!r}")
+    if rule == "d032" and leg is None:
+        raise ValueError("rule d032 needs the leg length per frame (D-032)")
     h = np.asarray(h, dtype=np.float64)
     finite = np.flatnonzero(np.isfinite(h))
     if not finite.size:
@@ -80,6 +99,10 @@ def descent_window(h: ArrayLike, fps: float) -> Descent | str:
     h0, low = h[start], np.nanmin(h)
     if not h0 > low:
         return NO_DESCENT
+    if rule == "d032":
+        leg_len = float(np.asarray(leg, dtype=np.float64)[start])
+        if not (h0 - low >= PIPELINE.min_descent_drop_leg_fraction * leg_len):  # NaN: fails
+            return NO_DESCENT
     mid_level = h0 - PIPELINE.ic_descent_midpoint_fraction * (h0 - low)
     below = np.flatnonzero(h <= mid_level)
     if not below.size:
@@ -90,16 +113,20 @@ def descent_window(h: ArrayLike, fps: float) -> Descent | str:
     if not up.size:
         return NO_DESCENT
     end = mid + int(up[0])
+    if rule == "d032" and not np.isfinite(h[start : end + 1]).all():
+        return DESCENT_GAP
     seg = v[start : end + 1]
     if not np.isfinite(seg).any():
         return NO_DESCENT
     return Descent(start, mid, start + int(np.nanargmin(seg)), end)
 
 
-def cp1_velocity(h: ArrayLike, fps: float) -> Event:
-    """Candidate (i), CP1 3.4.2 as operationalised in D-010."""
+def cp1_velocity(
+    h: ArrayLike, fps: float, leg: ArrayLike | None = None, rule: str = DEFAULT_RULE
+) -> Event:
+    """Candidate (i), CP1 3.4.2 as operationalised in D-010 (descent: D-032 by default)."""
     h = np.asarray(h, dtype=np.float64)
-    d = descent_window(h, fps)
+    d = descent_window(h, fps, leg, rule)
     if isinstance(d, str):
         return Event(None, d)
     v = central_velocity(h, fps)
@@ -115,10 +142,12 @@ def cp1_velocity(h: ArrayLike, fps: float) -> Event:
     return Event(None, NO_IC)
 
 
-def impact(h: ArrayLike, fps: float) -> Event:
+def impact(
+    h: ArrayLike, fps: float, leg: ArrayLike | None = None, rule: str = DEFAULT_RULE
+) -> Event:
     """Candidate (iii): peak upward acceleration within [peak_down, end] of the descent."""
     h = np.asarray(h, dtype=np.float64)
-    d = descent_window(h, fps)
+    d = descent_window(h, fps, leg, rule)
     if isinstance(d, str):
         return Event(None, d)
     a = central_velocity(central_velocity(h, fps), fps)
@@ -196,12 +225,14 @@ def kfmax(flexion: ArrayLike, ic: int, fps: float) -> Event:
 
 
 def detect(candidate: str, fps: float, **series) -> Event:
-    """Dispatch by candidate name. cp1_velocity / impact take `height` (UP positive);
-    app_port takes heel_y_px, foot_index_y_px, image_height (image y DOWN)."""
+    """Dispatch by candidate name. cp1_velocity / impact take `height` (UP positive), `leg`
+    and `rule` (D-032); app_port takes heel_y_px, foot_index_y_px, image_height (image y
+    DOWN)."""
+    rule = series.get("rule", DEFAULT_RULE)
     if candidate == "cp1_velocity":
-        return cp1_velocity(series["height"], fps)
+        return cp1_velocity(series["height"], fps, series.get("leg"), rule)
     if candidate == "impact":
-        return impact(series["height"], fps)
+        return impact(series["height"], fps, series.get("leg"), rule)
     if candidate == "app_port":
         return app_port(series["heel_y_px"], series["foot_index_y_px"], series["image_height"])
     raise ValueError(f"Unknown candidate {candidate!r}; one of {CANDIDATES}")

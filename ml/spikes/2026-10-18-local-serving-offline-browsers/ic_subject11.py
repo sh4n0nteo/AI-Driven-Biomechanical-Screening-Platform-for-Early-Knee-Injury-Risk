@@ -63,8 +63,8 @@ def signals(browser):
         h = -p.coords[:, i * 3 + 1]  # image heights, UP positive
         v = central_velocity(h, FPS)
         a = central_velocity(v, FPS)
-        w = descent_window(h, FPS)
-        ic = impact(h, FPS).frame
+        w = descent_window(h, FPS, rule="d010")  # D-032: frozen result, pinned to the D-010 descent
+        ic = impact(h, FPS, rule="d010").frame  # D-032: frozen result, pinned to the D-010 descent
         peaks = []
         if not isinstance(w, str):
             for k in range(max(w.peak_down, 1), min(w.end, len(a) - 2) + 1):

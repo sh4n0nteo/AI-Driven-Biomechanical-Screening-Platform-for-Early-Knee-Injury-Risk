@@ -491,8 +491,9 @@ def dump_view(view, f_pv, l_pv, f_gaps, l_gaps, near, width, height, fps) -> dic
     events = {}
     for s in SIDES:
         h = src.ankle_height_image(f_pv, s, height)
-        d = ev.descent_window(h, fps)
-        imp = ev.impact(h, fps)
+        leg = src.leg_length_image(f_pv, s, width, height)
+        d = ev.descent_window(h, fps, leg)
+        imp = ev.impact(h, fps, leg)
         kf = ev.kfmax(a[f"knee_flexion_{s}"], imp.frame, fps) if imp.ok else None
         events[s] = {
             "descent": d if isinstance(d, str) else [d.start, d.midpoint, d.peak_down, d.end],
