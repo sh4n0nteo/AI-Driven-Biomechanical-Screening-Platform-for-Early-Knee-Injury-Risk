@@ -53,7 +53,10 @@ const { values: opt } = parseArgs({
     against: { type: 'string' }, // Chrome subset result, for the other browsers
     nfr: { type: 'string' },
     'server-stop': { type: 'boolean', default: false }, // offline with the server stopped (D-030 8)
-    load: { type: 'boolean', default: false }, // cold / first result / warm, NFR trial (D-030 8)
+    load: { type: 'boolean', default: false },
+    'memory-series': { type: 'boolean', default: false }, // one tab, consecutive runs (CP1 §3.2)
+    delegate: { type: 'string' }, // 'cpu': measurement only (D-020's GPU default stands)
+    dump: { type: 'string' }, // directory: the raw hook payload of each two-view run // cold / first result / warm, NFR trial (D-030 8)
     'throttle-mbps': { type: 'string', default: '0' }, // serve.mjs shaping (D-030 8)
     'rtt-ms': { type: 'string', default: '0' },
     runs: { type: 'string', default: '10' },
@@ -143,6 +146,8 @@ const browserLabel = {
 // Injected before the run: long tasks where the browser has the API (NFR4), and a 10 ms
 // heartbeat whose longest gap beyond its period bounds the longest main-thread block.
 const probes = () => {
+  if (window.__probes) return;
+  window.__probes = true;
   window.__longTasks = [];
   if (PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
     new PerformanceObserver((list) => {
@@ -205,30 +210,42 @@ async function runUi(args) {
   return browser.newSession ? runUiScripted(args) : runUiPlaywright(args);
 }
 
-async function runUiPlaywright({ frontal, lateral, side, delegate, measure = false, cold = false }) {
+async function runUiPlaywright({ frontal, lateral, side, delegate = opt.delegate, measure = false, cold = false, keep = null }) {
   const baseline = new Set(); // see contentProc
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
-  const page = await context.newPage();
-  await page.addInitScript(probes);
-  const external = [];
-  page.on('request', (r) => {
-    const u = r.url();
-    if (!u.startsWith(origin) && !u.startsWith('blob:') && !u.startsWith('data:')) external.push(u);
-  });
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  const query = delegate ? `?delegate=${delegate}` : '';
-  // A cold first visit (--load) goes straight on, without waiting for the network or the cache.
-  await page.goto(`${origin}/${query}#/new`, { waitUntil: cold ? 'commit' : 'networkidle' });
-  const swReady = cold ? null : await page.evaluate(offlineReady);
-  if (cold) await page.waitForFunction(() => document.querySelector('flt-semantics-placeholder'), null, { timeout: 120000, polling: 50 });
-  await page.waitForTimeout(800);
-  await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
-  await page.waitForTimeout(500);
+  // keep (--memory-series): one tab for every run; later runs return to New screening in-app.
+  const again = !!keep?.page;
+  const context = keep?.context ?? await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = keep?.page ?? await context.newPage();
+  const external = keep?.external ?? [];
+  const errors = keep?.errors ?? [];
+  let swReady = true;
+  if (!again) {
+    await page.addInitScript(probes);
+    page.on('request', (r) => {
+      const u = r.url();
+      if (!u.startsWith(origin) && !u.startsWith('blob:') && !u.startsWith('data:')) external.push(u);
+    });
+    page.on('pageerror', (e) => errors.push(e.message));
+    const query = delegate ? `?delegate=${delegate}` : '';
+    // A cold first visit (--load) goes straight on, without waiting for the network or the cache.
+    await page.goto(`${origin}/${query}#/new`, { waitUntil: cold ? 'commit' : 'networkidle' });
+    swReady = cold ? null : await page.evaluate(offlineReady);
+    if (cold) await page.waitForFunction(() => document.querySelector('flt-semantics-placeholder'), null, { timeout: 120000, polling: 50 });
+    await page.waitForTimeout(800);
+    await page.evaluate(() => document.querySelector('flt-semantics-placeholder')?.click());
+    await page.waitForTimeout(500);
+  } else {
+    await page.evaluate(() => { location.hash = '#/new'; });
+    await page.waitForTimeout(1500);
+    // The capture page keeps the last clips; choose() then uses each slot's Replace button.
+  }
+  if (keep) Object.assign(keep, { context, page, external, errors });
 
   const button = (name) => page.getByRole('button', { name, exact: true }).first();
-  const choose = async (path) => {
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), button('Choose file').click()]);
+  // slot k (0 frontal, 1 lateral): Choose file on an empty slot, Replace on a kept one.
+  const choose = async (path, k) => {
+    const target = again ? page.getByRole('button', { name: 'Replace', exact: true }).nth(k) : button('Choose file');
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), target.click()]);
     await chooser.setFiles(path);
     await page.waitForTimeout(700); // header + <video> metadata
   };
@@ -239,8 +256,8 @@ async function runUiPlaywright({ frontal, lateral, side, delegate, measure = fal
     await page.getByRole('button', { name: /^Single-view frontal/ }).first().click();
   }
   await page.waitForTimeout(300);
-  await choose(frontal);
-  if (lateral) await choose(lateral);
+  await choose(frontal, 0);
+  if (lateral) await choose(lateral, 1);
 
   let heap = 0, rss = 0, timer, readMem = null;
   if (measure && isChromium) {
@@ -295,7 +312,8 @@ async function runUiPlaywright({ frontal, lateral, side, delegate, measure = fal
   // The storage rule after a session (non-negotiables 1, 3; D-030 5).
   const storage = judgeStorage(await page.evaluate(collectStorage), manifest);
   await page.waitForTimeout(500);
-  await context.close();
+  if (keep) keep.readMem = readMem;
+  else await context.close();
   return { ...out, wallMs, external, errors, storage, swReady, heap: heap || null, rss, load, memBefore: before, memAfter: after };
 }
 
@@ -423,14 +441,17 @@ async function startFirefoxBidi() {
 
 // The scripted browsers (Safari, Firefox release): the same UI flow as runUiPlaywright, with
 // clicks on the semantics tree and the file chooser replaced (see the header).
-async function runUiScripted({ frontal, lateral, side, delegate, measure = false, cold = false, stopServer = false }) {
+async function runUiScripted({ frontal, lateral, side, delegate = opt.delegate, measure = false, cold = false, stopServer = false, keep = null }) {
   const { baseline } = browser;
-  const session = await browser.newSession();
+  const again = !!keep?.session;
+  const session = keep?.session ?? await browser.newSession();
+  if (keep) keep.session = session;
   const run = session.run;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   try {
     const url = `${origin}/${delegate ? `?delegate=${delegate}` : ''}#/new`;
-    await session.open(url);
+    if (again) await run(() => { location.hash = '#/new'; }); // keep: return in-app, no reload
+    else await session.open(url);
     // A cold first visit (--load) goes straight on, without waiting for the cache.
     if (!cold) await sleep(1500);
     const swReady = cold ? null : await run(offlineReady);
@@ -483,10 +504,12 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       appDown = true;
       server.closeAllConnections(); // no kept-alive connection survives
     }
-    const choose = async (path) => {
+    // slot k (0 frontal, 1 lateral): Choose file on an empty slot, Replace on a kept one.
+    const choose = async (path, k) => {
       clips.push(path);
       await run((u, n) => window.__files.push([u, n]), `/__clip/${clips.length - 1}`, basename(path));
-      await click('Choose file');
+      if (!again) await click('Choose file');
+      else await run((i) => [...document.querySelectorAll('[role="button"]')].filter((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === 'Replace')[i].click(), k);
       await sleep(1500); // fetch + header + <video> metadata
     };
     if (lateral) {
@@ -496,12 +519,23 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       await click('Single-view frontal', true);
     }
     await sleep(300);
-    await choose(frontal);
-    if (lateral) await choose(lateral);
+    await choose(frontal, 0);
+    if (lateral) await choose(lateral, 1);
 
     let rss = 0;
     const before = measure ? { heap: null, rss: newContentRss(baseline) } : null; // CP1 §3.2, as above
-    const timer = measure ? setInterval(() => { try { rss = Math.max(rss, newContentRss(baseline)); } catch {} }, 100) : null;
+    // Per content process too: the app's own process is the one that grows most during the run
+    // (an attribution by behaviour; the process list doesn't name the site).
+    const mine = () => processes().filter((q) => contentProc.test(q.command) && !baseline.has(q.pid));
+    const pidBefore = measure ? new Map(mine().map((q) => [q.pid, q.rss])) : null;
+    const pidPeak = new Map();
+    const timer = measure ? setInterval(() => {
+      try {
+        const ps = mine();
+        rss = Math.max(rss, ps.reduce((a, q) => a + q.rss, 0));
+        for (const q of ps) pidPeak.set(q.pid, Math.max(pidPeak.get(q.pid) ?? 0, q.rss));
+      } catch {}
+    }, 100) : null;
     await run(resetProbes);
     const t0 = Date.now();
     await click('Run screening');
@@ -548,17 +582,25 @@ async function runUiScripted({ frontal, lateral, side, delegate, measure = false
       await sleep(3000);
       after = { heap: null, rss: newContentRss(baseline) };
     }
-    return { ...out, wallMs, errors: [], storage, swReady, heap: null, rss, load, memBefore: before, memAfter: after };
+    let appProcess = null;
+    if (measure) {
+      const growth = [...pidPeak].map(([pid, peak]) => [pid, peak - (pidBefore.get(pid) ?? 0), peak]);
+      growth.sort((x, y) => y[1] - x[1]);
+      const top = growth[0];
+      if (top) appProcess = { pid: top[0], before: pidBefore.get(top[0]) ?? null, peak: top[2], growth: top[1], after: mine().find((q) => q.pid === top[0])?.rss ?? null, processes: growth.length };
+    }
+    return { ...out, wallMs, errors: [], storage, swReady, heap: null, rss, load, memBefore: before, memAfter: after, appProcess };
   } finally {
-    await session.close();
+    if (!keep) await session.close();
   }
 }
 
 // ---------------------------------------------------------------- comparison
 const close = (a, b, tol) => (a == null || b == null ? a == b : Math.abs(a - b) <= tol);
 
+// Against the stored landmarks of the delegate this run uses: gpu (D-026) or cpu (D-020).
 function poseDiff(published, clipId, shift = 0) {
-  const stored = readJson(join(root, 'interim/browser_landmarks/gpu', `${clipId}.json`)).result;
+  const stored = readJson(join(root, 'interim/browser_landmarks', opt.delegate === 'cpu' ? 'cpu' : 'gpu', `${clipId}.json`)).result;
   let max = 0;
   for (let j = 0; j < stored.frames.length; j++) {
     if (!stored.detected[j]) continue;
@@ -684,6 +726,39 @@ if (opt.load) {
   }
   const shaping = Number(opt['throttle-mbps']) ? `serve.mjs shaping ${opt['throttle-mbps']} Mbps shared, ${opt['rtt-ms']} ms first byte (not full network emulation)` : 'unthrottled';
   await writeFile(opt.out ?? join(crossSpike, `load_${opt.browser}.json`), JSON.stringify({ trial: NFR_TRIAL, browser: browserLabel, build: manifest.build, shaping, runs }, null, 1));
+} else if (opt['memory-series']) {
+  // CP1 §3.2, clean protocol: a fresh browser, one tab, N consecutive real runs of the NFR trial.
+  // After each: back to the start screen (in-app), wait 10 s, record memory and what is alive.
+  const setup = setupOf(NFR_TRIAL);
+  const keep = {};
+  const series = [];
+  const atRest = () => ({
+    videos: [...document.querySelectorAll('video')].map((v) => ({ src: (v.currentSrc || v.src || '').slice(0, 5), readyState: v.readyState, w: v.videoWidth })),
+    canvasKitHeapBytes: window.flutterCanvasKit?.HEAPU8?.buffer?.byteLength ?? null,
+    jsHeapBytes: performance.memory?.usedJSHeapSize ?? null,
+  });
+  const perProcess = () => processes().filter((p) => contentProc?.test(p.command) && !browser.baseline?.has(p.pid));
+  for (let i = 0; i < Number(opt.runs); i++) {
+    const run = await runUi({ ...setup, measure: true, keep });
+    const r = run.hook.result;
+    const at = keep.page ? keep.page.evaluate.bind(keep.page) : keep.session.run;
+    // On the results screen (the runner already waited 3 s after the result when measuring).
+    const onResult = { ...(await at(atRest)), rss: run.memAfter?.rss ?? null, heap: run.memAfter?.heap ?? null };
+    if (isChromium) onResult.workers = (await (await browser.newBrowserCDPSession()).send('Target.getTargets')).targetInfos.filter((t) => t.type === 'worker').length;
+    await at(() => { location.hash = '#/'; });
+    await new Promise((ok) => setTimeout(ok, 10000));
+    const rest = await at(atRest);
+    let workers = null;
+    if (isChromium) workers = (await (await browser.newBrowserCDPSession()).send('Target.getTargets')).targetInfos.filter((t) => t.type === 'worker').length;
+    const mem = keep.readMem ? await keep.readMem() : { rss: newContentRss(browser.baseline ?? new Set()), heap: null };
+    const procs = isChromium ? null : perProcess().map((p) => [p.pid, p.rss]);
+    series.push({ run: i + 1, state: r?.state, estimate: r?.estimate, delegate: r?.delegate, wallMs: run.wallMs, beforeRss: run.memBefore?.rss ?? null, peakRss: run.rss,
+      onResult, restRss: mem.rss, restHeap: mem.heap, ...rest, workers, procs, appProcess: run.appProcess ?? null,
+      appProcessRestRss: run.appProcess ? (procs?.find(([pid]) => pid === run.appProcess.pid)?.[1] ?? null) : null, storageOk: run.storage.ok });
+    console.log(`${i + 1}/${opt.runs} ${r?.state} ${r?.delegate} wall ${run.wallMs} ms; at rest +10 s: RSS ${(mem.rss / 2 ** 20).toFixed(0)} MiB` +
+      `${mem.heap ? `, JS heap ${(mem.heap / 2 ** 20).toFixed(0)} MiB` : ''}, CanvasKit heap ${rest.canvasKitHeapBytes ? (rest.canvasKitHeapBytes / 2 ** 20).toFixed(0) + ' MiB' : 'n/a'}, videos ${rest.videos.length}, workers ${workers ?? 'n/a'}`);
+  }
+  await writeFile(opt.out ?? join(crossSpike, `memory_series_${opt.browser}.json`), JSON.stringify({ browser: browserLabel, trial: NFR_TRIAL, series }, null, 1));
 } else if (opt['server-stop']) {
   if (!browser.newSession) throw new Error('--server-stop is for safari / firefox-release; Chromium: tool/load_offline.mjs kills the serve.mjs process');
   const setup = setupOf(NFR_TRIAL);
@@ -720,6 +795,7 @@ if (opt.load) {
       heapBeforeBytes: run.memBefore?.heap ?? null,
       heapAfterBytes: run.memAfter?.heap ?? null,
       fallback: r?.fallback,
+      appProcess: run.appProcess ?? null,
       external: run.external.length,
       storage: run.storage.summary,
       storageOk: run.storage.ok,
@@ -739,7 +815,8 @@ if (opt.load) {
   await writeFile(opt.out ?? join(crossSpike, `nfr_${opt.browser}.json`), JSON.stringify({ trial: opt.nfr, browser: browserLabel, runs }, null, 1));
 } else {
   const selected = opt.control ? ['subject10_DJ1'] : opt.subset ? SUBSET : trials.filter((t) => t.includes(opt.only));
-  const chrome = isChrome ? null : new Map(readJson(opt.against ?? join(crossSpike, 'parity_chrome.json')).results.map((r) => [r.trial, r]));
+  const sfx = opt.delegate ? `_${opt.delegate}` : '';
+  const chrome = isChrome ? null : new Map(readJson(opt.against ?? join(crossSpike, `parity_chrome${sfx}.json`)).results.map((r) => [r.trial, r]));
   const results = [];
   for (const [k, trial] of selected.entries()) {
     const setup = setupOf(trial);
@@ -753,6 +830,14 @@ if (opt.load) {
     }
     const two = await runUi(setup);
     const one = await runUi({ frontal: setup.frontal, side: setup.side });
+    if (opt.dump) {
+      const h = two.hook.result ?? {};
+      await mkdir(opt.dump, { recursive: true });
+      await writeFile(join(opt.dump, `${opt.browser}${opt.delegate ? `_${opt.delegate}` : ''}_${trial}.json`), JSON.stringify({
+        browser: browserLabel, trial, setup, delegate: h.delegate, state: h.state, estimate: h.estimate, events: h.events,
+        syncLag: h.syncLag, frames: h.frames, poseFrontal: h.poseFrontal, poseSagittal: h.poseSagittal,
+      }));
+    }
     const r = two.hook.result ?? {};
     const row = {
       trial,
@@ -787,7 +872,9 @@ if (opt.load) {
   const ok = results.filter((r) => !r.control && r.twoView.ok && r.singleView.ok).length;
   const out = { browser: browserLabel, model_sha256: modelSha, build: manifest.build, trials: results.length, results };
   if (isChrome) out.reproduced = ok;
-  const file = opt.out ?? (opt.subset ? join(crossSpike, `parity_${opt.browser}.json`) : join(spike, opt.control ? 'e2e_control.json' : 'e2e_results.json'));
+  // Only a full default run may write D-027's files; anything else needs --out or --subset.
+  if (!opt.out && !opt.subset && (opt.only || opt.delegate || !isChrome)) throw new Error('give --out for a partial or non-default run');
+  const file = opt.out ?? (opt.subset ? join(crossSpike, `parity_${opt.browser}${opt.delegate ? `_${opt.delegate}` : ''}.json`) : join(spike, opt.control ? 'e2e_control.json' : 'e2e_results.json'));
   await writeFile(file, JSON.stringify(out, null, 1));
   if (isChrome && !opt.control) console.log(`\nthe deployed app reproduces the offline chain on ${ok} / ${results.length} trials`);
 }
