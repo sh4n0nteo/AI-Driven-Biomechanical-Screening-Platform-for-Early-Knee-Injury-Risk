@@ -1,0 +1,1522 @@
+{
+ "navStartMs": 1223,
+ "loadEventEndMsFromNav": 1514.6000000238419,
+ "resultAtMs": 43808,
+ "perPath": {
+  "/": {
+   "requests": 2,
+   "bytes": 1436
+  },
+  "/flutter_bootstrap.js": {
+   "requests": 2,
+   "bytes": 10882
+  },
+  "/canvaskit/chromium/canvaskit.js": {
+   "requests": 2,
+   "bytes": 54888
+  },
+  "/main.dart.js": {
+   "requests": 2,
+   "bytes": 2349802
+  },
+  "/assets/FontManifest.json": {
+   "requests": 2,
+   "bytes": 650
+  },
+  "/favicon.png": {
+   "requests": 4,
+   "bytes": 3668
+  },
+  "/sw.js": {
+   "requests": 2,
+   "bytes": 7862
+  },
+  "/assets/fonts/MaterialIcons-Regular.otf": {
+   "requests": 2,
+   "bytes": 7484
+  },
+  "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf": {
+   "requests": 2,
+   "bytes": 259498
+  },
+  "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf": {
+   "requests": 2,
+   "bytes": 262620
+  },
+  "/assets/assets/fonts/inter/Inter-Regular.ttf": {
+   "requests": 2,
+   "bytes": 401080
+  },
+  "/canvaskit/chromium/canvaskit.wasm": {
+   "requests": 2,
+   "bytes": 4160954
+  },
+  "/assets/assets/fonts/inter/Inter-Medium.ttf": {
+   "requests": 2,
+   "bytes": 410922
+  },
+  "/assets/assets/fonts/inter/Inter-SemiBold.ttf": {
+   "requests": 2,
+   "bytes": 412592
+  },
+  "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf": {
+   "requests": 2,
+   "bytes": 12730
+  },
+  "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf": {
+   "requests": 2,
+   "bytes": 446514
+  },
+  "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf": {
+   "requests": 2,
+   "bytes": 469368
+  },
+  "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf": {
+   "requests": 2,
+   "bytes": 449192
+  },
+  "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf": {
+   "requests": 2,
+   "bytes": 448256
+  },
+  "/assets/AssetManifest.bin": {
+   "requests": 1,
+   "bytes": 380
+  },
+  "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf": {
+   "requests": 2,
+   "bytes": 471274
+  },
+  "/assets/AssetManifest.bin.json": {
+   "requests": 1,
+   "bytes": 804
+  },
+  "/assets/fonts/fallback/Roboto-Regular.ttf": {
+   "requests": 2,
+   "bytes": 183092
+  },
+  "/assets/packages/lucide_icons_flutter/assets/lucide.ttf": {
+   "requests": 2,
+   "bytes": 835770
+  },
+  "/assets/assets/shared/capture_sync.json": {
+   "requests": 2,
+   "bytes": 2398
+  },
+  "/assets/NOTICES": {
+   "requests": 1,
+   "bytes": 99557
+  },
+  "/assets/assets/shared/less_rules.json": {
+   "requests": 2,
+   "bytes": 2432
+  },
+  "/assets/assets/shared/model_v1_eval.json": {
+   "requests": 2,
+   "bytes": 2812
+  },
+  "/assets/assets/shared/pipeline_config.json": {
+   "requests": 2,
+   "bytes": 7468
+  },
+  "/assets/assets/shared/model_v1c_d.json": {
+   "requests": 2,
+   "bytes": 37592
+  },
+  "/assets/assets/shared/model_v1c_d.json.sha256": {
+   "requests": 2,
+   "bytes": 186
+  },
+  "/assets/packages/material_ui/shaders/ink_sparkle.frag": {
+   "requests": 1,
+   "bytes": 2011
+  },
+  "/assets/shaders/ink_sparkle.frag": {
+   "requests": 1,
+   "bytes": 2011
+  },
+  "/assets/shaders/stretch_effect.frag": {
+   "requests": 1,
+   "bytes": 1346
+  },
+  "/build.json": {
+   "requests": 1,
+   "bytes": 49
+  },
+  "/canvaskit/canvaskit.js": {
+   "requests": 1,
+   "bytes": 27648
+  },
+  "/flutter.js": {
+   "requests": 1,
+   "bytes": 4630
+  },
+  "/icons/Icon-192.png": {
+   "requests": 1,
+   "bytes": 5292
+  },
+  "/icons/Icon-512.png": {
+   "requests": 1,
+   "bytes": 8252
+  },
+  "/icons/Icon-maskable-192.png": {
+   "requests": 1,
+   "bytes": 5594
+  },
+  "/icons/Icon-maskable-512.png": {
+   "requests": 1,
+   "bytes": 20998
+  },
+  "/pose_worker.js": {
+   "requests": 2,
+   "bytes": 4044
+  },
+  "/vendor/tasks-vision/vision_bundle.mjs": {
+   "requests": 2,
+   "bytes": 90512
+  },
+  "/vendor/tasks-vision/wasm/vision_wasm_module_internal.js": {
+   "requests": 2,
+   "bytes": 162344
+  },
+  "/manifest.json": {
+   "requests": 1,
+   "bytes": 337
+  },
+  "/vendor/VENDOR.md": {
+   "requests": 1,
+   "bytes": 802
+  },
+  "/canvaskit/canvaskit.wasm": {
+   "requests": 1,
+   "bytes": 2941805
+  },
+  "/version.json": {
+   "requests": 1,
+   "bytes": 92
+  },
+  "/vendor/tasks-vision/wasm/vision_wasm_module_internal.wasm": {
+   "requests": 2,
+   "bytes": 7708604
+  },
+  "/models/pose_landmarker_heavy.task": {
+   "requests": 2,
+   "bytes": 61328484
+  }
+ },
+ "server": [
+  {
+   "path": "/",
+   "start": 1241,
+   "end": 1287,
+   "bytes": 718,
+   "dest": "document",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/flutter_bootstrap.js",
+   "start": 1309,
+   "end": 1354,
+   "bytes": 5441,
+   "dest": "script",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/canvaskit/chromium/canvaskit.js",
+   "start": 1373,
+   "end": 1611,
+   "bytes": 27444,
+   "dest": "script",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/main.dart.js",
+   "start": 1376,
+   "end": 2587,
+   "bytes": 1174901,
+   "dest": "script",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/FontManifest.json",
+   "start": 2748,
+   "end": 2796,
+   "bytes": 325,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/favicon.png",
+   "start": 2754,
+   "end": 2802,
+   "bytes": 917,
+   "dest": "image",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/sw.js",
+   "start": 2760,
+   "end": 2815,
+   "bytes": 3931,
+   "dest": "serviceworker",
+   "sw": "script",
+   "cc": "max-age=0"
+  },
+  {
+   "path": "/assets/fonts/MaterialIcons-Regular.otf",
+   "start": 2801,
+   "end": 2849,
+   "bytes": 3742,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+   "start": 2829,
+   "end": 3191,
+   "bytes": 129749,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+   "start": 2850,
+   "end": 3237,
+   "bytes": 131310,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/inter/Inter-Regular.ttf",
+   "start": 2801,
+   "end": 3258,
+   "bytes": 200540,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/canvaskit/chromium/canvaskit.wasm",
+   "start": 1372,
+   "end": 3277,
+   "bytes": 2080477,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/inter/Inter-Medium.ttf",
+   "start": 2802,
+   "end": 3293,
+   "bytes": 205461,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/inter/Inter-SemiBold.ttf",
+   "start": 2803,
+   "end": 3311,
+   "bytes": 206296,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+   "start": 3278,
+   "end": 3339,
+   "bytes": 6365,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+   "start": 3237,
+   "end": 3757,
+   "bytes": 223257,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+   "start": 3258,
+   "end": 3825,
+   "bytes": 234684,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+   "start": 3293,
+   "end": 3855,
+   "bytes": 224596,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+   "start": 3311,
+   "end": 3880,
+   "bytes": 224128,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/AssetManifest.bin",
+   "start": 3826,
+   "end": 3894,
+   "bytes": 380,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+   "start": 3340,
+   "end": 3925,
+   "bytes": 235637,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/AssetManifest.bin.json",
+   "start": 3856,
+   "end": 3925,
+   "bytes": 804,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/FontManifest.json",
+   "start": 3881,
+   "end": 3938,
+   "bytes": 325,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/fonts/fallback/Roboto-Regular.ttf",
+   "start": 3758,
+   "end": 3949,
+   "bytes": 91546,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+   "start": 3193,
+   "end": 3966,
+   "bytes": 417885,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/shared/capture_sync.json",
+   "start": 4001,
+   "end": 4058,
+   "bytes": 1199,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/NOTICES",
+   "start": 3897,
+   "end": 4078,
+   "bytes": 99557,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/less_rules.json",
+   "start": 4060,
+   "end": 4112,
+   "bytes": 1216,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/shared/model_v1_eval.json",
+   "start": 4117,
+   "end": 4178,
+   "bytes": 1406,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/inter/Inter-Medium.ttf",
+   "start": 3927,
+   "end": 4180,
+   "bytes": 205461,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/fonts/inter/Inter-Regular.ttf",
+   "start": 3939,
+   "end": 4196,
+   "bytes": 200540,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/pipeline_config.json",
+   "start": 4182,
+   "end": 4237,
+   "bytes": 3734,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/fonts/inter/Inter-SemiBold.ttf",
+   "start": 4080,
+   "end": 4299,
+   "bytes": 206296,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/model_v1c_d.json",
+   "start": 4241,
+   "end": 4320,
+   "bytes": 18796,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/shared/capture_sync.json",
+   "start": 4300,
+   "end": 4354,
+   "bytes": 1199,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+   "start": 4181,
+   "end": 4360,
+   "bytes": 131310,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+   "start": 4197,
+   "end": 4365,
+   "bytes": 129749,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/model_v1c_d.json.sha256",
+   "start": 4323,
+   "end": 4366,
+   "bytes": 93,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/assets/assets/shared/less_rules.json",
+   "start": 4356,
+   "end": 4399,
+   "bytes": 1216,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/model_v1_eval.json",
+   "start": 4361,
+   "end": 4412,
+   "bytes": 1406,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/model_v1c_d.json",
+   "start": 4368,
+   "end": 4431,
+   "bytes": 18796,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/model_v1c_d.json.sha256",
+   "start": 4400,
+   "end": 4443,
+   "bytes": 93,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/assets/shared/pipeline_config.json",
+   "start": 4413,
+   "end": 4456,
+   "bytes": 3734,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/fonts/MaterialIcons-Regular.otf",
+   "start": 4432,
+   "end": 4475,
+   "bytes": 3742,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/fonts/fallback/Roboto-Regular.ttf",
+   "start": 4443,
+   "end": 4554,
+   "bytes": 91546,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+   "start": 4555,
+   "end": 4608,
+   "bytes": 6365,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+   "start": 4457,
+   "end": 4711,
+   "bytes": 223257,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+   "start": 4476,
+   "end": 4739,
+   "bytes": 234684,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+   "start": 4609,
+   "end": 4869,
+   "bytes": 224596,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+   "start": 4711,
+   "end": 4978,
+   "bytes": 224128,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+   "start": 4739,
+   "end": 5027,
+   "bytes": 235637,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/material_ui/shaders/ink_sparkle.frag",
+   "start": 4978,
+   "end": 5028,
+   "bytes": 2011,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/shaders/ink_sparkle.frag",
+   "start": 5028,
+   "end": 5074,
+   "bytes": 2011,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/shaders/stretch_effect.frag",
+   "start": 5030,
+   "end": 5074,
+   "bytes": 1346,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/build.json",
+   "start": 5075,
+   "end": 5124,
+   "bytes": 49,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/canvaskit/canvaskit.js",
+   "start": 5076,
+   "end": 5299,
+   "bytes": 27648,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+   "start": 4870,
+   "end": 5323,
+   "bytes": 417885,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/canvaskit/chromium/canvaskit.js",
+   "start": 5299,
+   "end": 5363,
+   "bytes": 27444,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/favicon.png",
+   "start": 5364,
+   "end": 5416,
+   "bytes": 917,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/flutter.js",
+   "start": 5417,
+   "end": 5471,
+   "bytes": 4630,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/flutter_bootstrap.js",
+   "start": 5472,
+   "end": 5524,
+   "bytes": 5441,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/icons/Icon-192.png",
+   "start": 5525,
+   "end": 5579,
+   "bytes": 5292,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/icons/Icon-512.png",
+   "start": 5580,
+   "end": 5635,
+   "bytes": 8252,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/icons/Icon-maskable-192.png",
+   "start": 5636,
+   "end": 5689,
+   "bytes": 5594,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/icons/Icon-maskable-512.png",
+   "start": 5690,
+   "end": 5764,
+   "bytes": 20998,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/",
+   "start": 5765,
+   "end": 5817,
+   "bytes": 718,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/favicon.png",
+   "start": 6241,
+   "end": 6299,
+   "bytes": 917,
+   "dest": "image",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/pose_worker.js",
+   "start": 6248,
+   "end": 6306,
+   "bytes": 2022,
+   "dest": "worker",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/vendor/tasks-vision/vision_bundle.mjs",
+   "start": 6309,
+   "end": 6429,
+   "bytes": 45256,
+   "dest": "worker",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.js",
+   "start": 6436,
+   "end": 6613,
+   "bytes": 81172,
+   "dest": "script",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/main.dart.js",
+   "start": 5820,
+   "end": 7727,
+   "bytes": 1174901,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/manifest.json",
+   "start": 7729,
+   "end": 7787,
+   "bytes": 337,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/canvaskit/chromium/canvaskit.wasm",
+   "start": 5324,
+   "end": 8160,
+   "bytes": 2080477,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/pose_worker.js",
+   "start": 8163,
+   "end": 8225,
+   "bytes": 2022,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/vendor/VENDOR.md",
+   "start": 8226,
+   "end": 8285,
+   "bytes": 802,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/vendor/tasks-vision/vision_bundle.mjs",
+   "start": 8286,
+   "end": 8401,
+   "bytes": 45256,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.js",
+   "start": 8402,
+   "end": 8571,
+   "bytes": 81172,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/canvaskit/canvaskit.wasm",
+   "start": 5126,
+   "end": 9420,
+   "bytes": 2941805,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/version.json",
+   "start": 9424,
+   "end": 9479,
+   "bytes": 92,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.wasm",
+   "start": 6630,
+   "end": 12063,
+   "bytes": 3854302,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.wasm",
+   "start": 8573,
+   "end": 13401,
+   "bytes": 3854302,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/models/pose_landmarker_heavy.task",
+   "start": 7788,
+   "end": 34416,
+   "bytes": 30664242,
+   "dest": "empty",
+   "sw": null,
+   "cc": "no-cache"
+  },
+  {
+   "path": "/models/pose_landmarker_heavy.task",
+   "start": 12115,
+   "end": 35832,
+   "bytes": 30664242,
+   "dest": "empty",
+   "sw": null,
+   "cc": null
+  },
+  {
+   "path": "/sw.js",
+   "start": 40680,
+   "end": 40724,
+   "bytes": 3931,
+   "dest": "serviceworker",
+   "sw": "script",
+   "cc": "max-age=0"
+  },
+  {
+   "path": "/favicon.png",
+   "start": 43808,
+   "end": 43852,
+   "bytes": 917,
+   "dest": "image",
+   "sw": null,
+   "cc": null
+  }
+ ],
+ "playwright": [
+  {
+   "url": "/",
+   "by": "page",
+   "body": 718,
+   "t": 1310
+  },
+  {
+   "url": "/flutter_bootstrap.js",
+   "by": "page",
+   "body": 5441,
+   "t": 1357
+  },
+  {
+   "url": "/canvaskit/chromium/canvaskit.js",
+   "by": "page",
+   "body": 27444,
+   "t": 1613
+  },
+  {
+   "url": "/main.dart.js",
+   "by": "page",
+   "body": 1174901,
+   "t": 2646
+  },
+  {
+   "url": "/assets/FontManifest.json",
+   "by": "page",
+   "body": 325,
+   "t": 2803
+  },
+  {
+   "url": "/favicon.png",
+   "by": "page",
+   "body": 917,
+   "t": 2842
+  },
+  {
+   "url": "/sw.js",
+   "by": "service worker",
+   "body": 0,
+   "t": 2843
+  },
+  {
+   "url": "/assets/fonts/MaterialIcons-Regular.otf",
+   "by": "page",
+   "body": 3742,
+   "t": 2855
+  },
+  {
+   "url": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+   "by": "page",
+   "body": 129749,
+   "t": 3194
+  },
+  {
+   "url": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+   "by": "page",
+   "body": 131310,
+   "t": 3238
+  },
+  {
+   "url": "/assets/assets/fonts/inter/Inter-Regular.ttf",
+   "by": "page",
+   "body": 200540,
+   "t": 3268
+  },
+  {
+   "url": "/canvaskit/chromium/canvaskit.wasm",
+   "by": "page",
+   "body": 2080477,
+   "t": 3305
+  },
+  {
+   "url": "/assets/assets/fonts/inter/Inter-Medium.ttf",
+   "by": "page",
+   "body": 205461,
+   "t": 3309
+  },
+  {
+   "url": "/assets/assets/fonts/inter/Inter-SemiBold.ttf",
+   "by": "page",
+   "body": 206296,
+   "t": 3312
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+   "by": "page",
+   "body": 6365,
+   "t": 3340
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+   "by": "page",
+   "body": 223257,
+   "t": 3775
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+   "by": "page",
+   "body": 234684,
+   "t": 3830
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+   "by": "page",
+   "body": 224596,
+   "t": 3859
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+   "by": "page",
+   "body": 224128,
+   "t": 3884
+  },
+  {
+   "url": "/assets/AssetManifest.bin",
+   "by": "service worker",
+   "body": 380,
+   "t": 3899
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+   "by": "page",
+   "body": 235637,
+   "t": 3928
+  },
+  {
+   "url": "/assets/AssetManifest.bin.json",
+   "by": "service worker",
+   "body": 804,
+   "t": 3928
+  },
+  {
+   "url": "/assets/FontManifest.json",
+   "by": "service worker",
+   "body": 325,
+   "t": 3940
+  },
+  {
+   "url": "/assets/fonts/fallback/Roboto-Regular.ttf",
+   "by": "page",
+   "body": 91546,
+   "t": 3951
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+   "by": "page",
+   "body": 417885,
+   "t": 3970
+  },
+  {
+   "url": "/assets/assets/shared/capture_sync.json",
+   "by": "page",
+   "body": 1199,
+   "t": 4060
+  },
+  {
+   "url": "/assets/NOTICES",
+   "by": "service worker",
+   "body": 99557,
+   "t": 4082
+  },
+  {
+   "url": "/assets/assets/shared/less_rules.json",
+   "by": "page",
+   "body": 1216,
+   "t": 4114
+  },
+  {
+   "url": "/assets/assets/shared/model_v1_eval.json",
+   "by": "page",
+   "body": 1406,
+   "t": 4180
+  },
+  {
+   "url": "/assets/assets/fonts/inter/Inter-Medium.ttf",
+   "by": "service worker",
+   "body": 205461,
+   "t": 4184
+  },
+  {
+   "url": "/assets/assets/fonts/inter/Inter-Regular.ttf",
+   "by": "service worker",
+   "body": 200540,
+   "t": 4199
+  },
+  {
+   "url": "/assets/assets/shared/pipeline_config.json",
+   "by": "page",
+   "body": 3734,
+   "t": 4242
+  },
+  {
+   "url": "/assets/assets/fonts/inter/Inter-SemiBold.ttf",
+   "by": "service worker",
+   "body": 206296,
+   "t": 4302
+  },
+  {
+   "url": "/assets/assets/shared/model_v1c_d.json",
+   "by": "page",
+   "body": 18796,
+   "t": 4322
+  },
+  {
+   "url": "/assets/assets/shared/capture_sync.json",
+   "by": "service worker",
+   "body": 1199,
+   "t": 4357
+  },
+  {
+   "url": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Medium.ttf",
+   "by": "service worker",
+   "body": 131310,
+   "t": 4364
+  },
+  {
+   "url": "/assets/assets/fonts/jetbrains_mono/JetBrainsMono-Regular.ttf",
+   "by": "service worker",
+   "body": 129749,
+   "t": 4371
+  },
+  {
+   "url": "/assets/assets/shared/model_v1c_d.json.sha256",
+   "by": "page",
+   "body": 93,
+   "t": 4372
+  },
+  {
+   "url": "/assets/assets/shared/less_rules.json",
+   "by": "service worker",
+   "body": 1216,
+   "t": 4401
+  },
+  {
+   "url": "/assets/assets/shared/model_v1_eval.json",
+   "by": "service worker",
+   "body": 1406,
+   "t": 4414
+  },
+  {
+   "url": "/assets/assets/shared/model_v1c_d.json",
+   "by": "service worker",
+   "body": 18796,
+   "t": 4432
+  },
+  {
+   "url": "/assets/assets/shared/model_v1c_d.json.sha256",
+   "by": "service worker",
+   "body": 93,
+   "t": 4444
+  },
+  {
+   "url": "/assets/assets/shared/pipeline_config.json",
+   "by": "service worker",
+   "body": 3734,
+   "t": 4457
+  },
+  {
+   "url": "/assets/fonts/MaterialIcons-Regular.otf",
+   "by": "service worker",
+   "body": 3742,
+   "t": 4477
+  },
+  {
+   "url": "/assets/fonts/fallback/Roboto-Regular.ttf",
+   "by": "service worker",
+   "body": 91546,
+   "t": 4556
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w300.ttf",
+   "by": "service worker",
+   "body": 6365,
+   "t": 4611
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w100.ttf",
+   "by": "service worker",
+   "body": 223257,
+   "t": 4712
+  },
+  {
+   "url": "blob:/3badcfa0-4a04-443f-811b-9f68707827d8",
+   "by": "page",
+   "body": -129,
+   "t": 4735
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w200.ttf",
+   "by": "service worker",
+   "body": 234684,
+   "t": 4740
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w400.ttf",
+   "by": "service worker",
+   "body": 224596,
+   "t": 4871
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w500.ttf",
+   "by": "service worker",
+   "body": 224128,
+   "t": 4979
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/build_font/LucideVariable-w600.ttf",
+   "by": "service worker",
+   "body": 235637,
+   "t": 5029
+  },
+  {
+   "url": "/assets/packages/material_ui/shaders/ink_sparkle.frag",
+   "by": "service worker",
+   "body": 2011,
+   "t": 5030
+  },
+  {
+   "url": "/assets/shaders/ink_sparkle.frag",
+   "by": "service worker",
+   "body": 2011,
+   "t": 5077
+  },
+  {
+   "url": "/assets/shaders/stretch_effect.frag",
+   "by": "service worker",
+   "body": 1346,
+   "t": 5077
+  },
+  {
+   "url": "/build.json",
+   "by": "service worker",
+   "body": 49,
+   "t": 5127
+  },
+  {
+   "url": "/canvaskit/canvaskit.js",
+   "by": "service worker",
+   "body": 27648,
+   "t": 5300
+  },
+  {
+   "url": "/assets/packages/lucide_icons_flutter/assets/lucide.ttf",
+   "by": "service worker",
+   "body": 417885,
+   "t": 5324
+  },
+  {
+   "url": "/canvaskit/chromium/canvaskit.js",
+   "by": "service worker",
+   "body": 27444,
+   "t": 5364
+  },
+  {
+   "url": "/favicon.png",
+   "by": "service worker",
+   "body": 917,
+   "t": 5418
+  },
+  {
+   "url": "blob:/3672d19e-a073-400c-a5d4-d4815210748c",
+   "by": "page",
+   "body": -129,
+   "t": 5445
+  },
+  {
+   "url": "/flutter.js",
+   "by": "service worker",
+   "body": 4630,
+   "t": 5473
+  },
+  {
+   "url": "/flutter_bootstrap.js",
+   "by": "service worker",
+   "body": 5441,
+   "t": 5526
+  },
+  {
+   "url": "/icons/Icon-192.png",
+   "by": "service worker",
+   "body": 5292,
+   "t": 5580
+  },
+  {
+   "url": "/icons/Icon-512.png",
+   "by": "service worker",
+   "body": 8252,
+   "t": 5637
+  },
+  {
+   "url": "/icons/Icon-maskable-192.png",
+   "by": "service worker",
+   "body": 5594,
+   "t": 5690
+  },
+  {
+   "url": "/icons/Icon-maskable-512.png",
+   "by": "service worker",
+   "body": 20998,
+   "t": 5766
+  },
+  {
+   "url": "/",
+   "by": "service worker",
+   "body": 718,
+   "t": 5820
+  },
+  {
+   "url": "/favicon.png",
+   "by": "page",
+   "body": 917,
+   "t": 6300
+  },
+  {
+   "url": "/pose_worker.js",
+   "by": "page",
+   "body": 0,
+   "t": 6310
+  },
+  {
+   "url": "/vendor/tasks-vision/vision_bundle.mjs",
+   "by": "page",
+   "body": 45256,
+   "t": 6434
+  },
+  {
+   "url": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.js",
+   "by": "page",
+   "body": 81172,
+   "t": 6620
+  },
+  {
+   "url": "/main.dart.js",
+   "by": "service worker",
+   "body": 1174901,
+   "t": 7734
+  },
+  {
+   "url": "/manifest.json",
+   "by": "service worker",
+   "body": 337,
+   "t": 7789
+  },
+  {
+   "url": "/canvaskit/chromium/canvaskit.wasm",
+   "by": "service worker",
+   "body": 2080477,
+   "t": 8174
+  },
+  {
+   "url": "/pose_worker.js",
+   "by": "service worker",
+   "body": 2022,
+   "t": 8227
+  },
+  {
+   "url": "/vendor/VENDOR.md",
+   "by": "service worker",
+   "body": 802,
+   "t": 8286
+  },
+  {
+   "url": "/vendor/tasks-vision/vision_bundle.mjs",
+   "by": "service worker",
+   "body": 45256,
+   "t": 8403
+  },
+  {
+   "url": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.js",
+   "by": "service worker",
+   "body": 81172,
+   "t": 8574
+  },
+  {
+   "url": "/canvaskit/canvaskit.wasm",
+   "by": "service worker",
+   "body": 2941805,
+   "t": 9434
+  },
+  {
+   "url": "/version.json",
+   "by": "service worker",
+   "body": 92,
+   "t": 9481
+  },
+  {
+   "url": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.wasm",
+   "by": "page",
+   "body": 3854302,
+   "t": 12116
+  },
+  {
+   "url": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.wasm",
+   "by": "service worker",
+   "body": 3854302,
+   "t": 13420
+  },
+  {
+   "url": "/models/pose_landmarker_heavy.task",
+   "by": "service worker",
+   "body": 30664242,
+   "t": 34433
+  },
+  {
+   "url": "/models/pose_landmarker_heavy.task",
+   "by": "page",
+   "body": 30664242,
+   "t": 35849
+  },
+  {
+   "url": "/pose_worker.js",
+   "by": "page",
+   "body": -560,
+   "t": 39591
+  },
+  {
+   "url": "/vendor/tasks-vision/vision_bundle.mjs",
+   "by": "page",
+   "body": -561,
+   "t": 39594
+  },
+  {
+   "url": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.js",
+   "by": "page",
+   "body": -561,
+   "t": 39598
+  },
+  {
+   "url": "/vendor/tasks-vision/wasm/vision_wasm_module_internal.wasm",
+   "by": "page",
+   "body": -564,
+   "t": 39640
+  },
+  {
+   "url": "/models/pose_landmarker_heavy.task",
+   "by": "page",
+   "body": -549,
+   "t": 39651
+  },
+  {
+   "url": "/favicon.png",
+   "by": "page",
+   "body": 917,
+   "t": 43853
+  }
+ ]
+}
