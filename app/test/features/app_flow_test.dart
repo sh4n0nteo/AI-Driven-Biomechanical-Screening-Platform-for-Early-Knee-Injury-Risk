@@ -5,7 +5,10 @@ import 'package:acl_screening/app/session.dart';
 import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
+import 'package:acl_screening/features/capture/new_screening_page.dart';
 import 'package:acl_screening/features/results/failure_card.dart';
+import 'package:acl_screening/features/results/results_page.dart';
+import 'package:acl_screening/features/session/session_page.dart';
 import 'package:acl_screening/features/runtime/runtime_drawer.dart';
 import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter/material.dart';
@@ -46,10 +49,19 @@ Future<void> _pumpApp(
   await tester.pump();
 }
 
+/// Lets a route transition finish (D-030): the incoming screen is offstage for
+/// its first frame, fades in over Motion.base, and the outgoing one is removed
+/// on a later frame that advances time (a zero-length pump is not enough).
+Future<void> _settleRoute(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(Motion.base);
+  await tester.pump(Motion.fast);
+}
+
 /// Home -> New screening -> demo trial -> processing -> results.
 Future<void> _runDemo(WidgetTester tester, String buttonLabel) async {
   await tester.tap(find.text(S.startScreening).first);
-  await tester.pump();
+  await _settleRoute(tester);
   await tester.tap(find.text(buttonLabel));
   // Let the instant pipeline stream through, then the processing screen's
   // short pause before it shows the result.
@@ -60,7 +72,38 @@ Future<void> _runDemo(WidgetTester tester, String buttonLabel) async {
   await tester.pump();
 }
 
+/// The product of every route-level fade above [page] (1 = no route fade).
+double _routeOpacity(WidgetTester tester, Finder page) => tester
+    .widgetList<FadeTransition>(find.ancestor(of: page, matching: find.byType(FadeTransition)))
+    .fold(1.0, (a, f) => a * f.opacity.value);
+
 void main() {
+  testWidgets('screens fade through, but a run hands over to Results with no route fade (D-030)', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text(S.startScreening).first);
+    await tester.pump();
+    await tester.pump(Motion.base * 0.8);
+    expect(_routeOpacity(tester, find.byType(NewScreeningPage)), lessThan(1), reason: 'mid-fade');
+    await _settleRoute(tester);
+    expect(_routeOpacity(tester, find.byType(NewScreeningPage)), 1);
+
+    await tester.tap(find.text(S.demoTrialA));
+    var frames = 0;
+    while (find.byType(ResultsPage).evaluate().isEmpty && frames++ < 100) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // First frame of Results: the route adds no fade; the reveal is its own.
+    expect(_routeOpacity(tester, find.byType(ResultsPage)), 1);
+
+    final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
+    router.go(Routes.session);
+    await tester.pump();
+    await tester.pump(Motion.base * 0.8);
+    expect(_routeOpacity(tester, find.byType(SessionPage)), lessThan(1), reason: 'mid-fade');
+  });
+
   testWidgets('home shows the designed empty state and privacy statement; no demo pill without a demo run', (
     tester,
   ) async {
@@ -272,15 +315,14 @@ void main() {
     await _runDemo(tester, S.demoTrialA);
     final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
     router.go('/new');
-    await tester.pump();
+    await _settleRoute(tester);
     await tester.tap(find.text(S.demoTrialD));
     for (var i = 0; i < 30; i++) {
       await tester.pump(const Duration(milliseconds: 50));
     }
     await tester.pump(const Duration(milliseconds: 1200));
     router.go('/session');
-    await tester.pump();
-    await tester.pump();
+    await _settleRoute(tester);
     expect(tester.takeException(), isNull);
     expect(find.text(S.sessionNotSaved), findsOneWidget);
     expect(find.text('S001'), findsOneWidget);
@@ -357,8 +399,7 @@ void main() {
         await _pumpApp(tester, size: size);
         await _runDemo(tester, trial);
         await tester.tap(find.text(S.reportOpen));
-        await tester.pump();
-        await tester.pump();
+        await _settleRoute(tester);
         expect(tester.takeException(), isNull);
         expect(find.text(S.reportDownload), findsOneWidget);
         expect(find.text(S.reportPrint), findsOneWidget);
@@ -399,7 +440,7 @@ void main() {
   testWidgets('webcam tab says recording is off (D-027 2) and offers upload instead', (tester) async {
     await _pumpApp(tester);
     await tester.tap(find.text(S.startScreening).first);
-    await tester.pump();
+    await _settleRoute(tester);
     await tester.tap(find.text(S.tabWebcam));
     await tester.pump();
     expect(tester.takeException(), isNull);
@@ -417,7 +458,7 @@ void main() {
       await _runDemo(tester, S.demoTrialA);
       final router = tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter;
       router.go(Routes.newScreening);
-      await tester.pump();
+      await _settleRoute(tester);
       await tester.tap(find.text(S.demoTrialC));
       for (var i = 0; i < 30; i++) {
         await tester.pump(const Duration(milliseconds: 50));
