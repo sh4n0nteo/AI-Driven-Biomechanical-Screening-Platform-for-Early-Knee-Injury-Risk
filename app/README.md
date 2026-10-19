@@ -349,7 +349,7 @@ Each row is **choice → why → rejected alternative**.
 2. **Webcam.** Needs a WebM / fragmented-MP4 demuxer and a rule for variable frame
    rates: a decision of its own (D-027 2).
 3. **Other devices.** Pose, sync and the NFRs are measured on one Apple M4, in Chrome, Edge,
-   Safari, Firefox 158 (one gate run) and Playwright's Firefox and WebKit
+   Safari, Firefox 158 and Playwright's WebKit (Playwright's Firefox build in an appendix)
    (`ml/spikes/2026-10-18-local-serving-offline-browsers/`). Outside Chromium, estimates differ
    and some trials change state (NFR10 not met there; the demo browser is Chrome). Other
    machines, GPUs and phones are untested.

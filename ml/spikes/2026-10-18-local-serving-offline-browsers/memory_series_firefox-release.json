@@ -1,0 +1,666 @@
+{
+ "browser": "Firefox 158.0 (release, WebDriver BiDi)",
+ "trial": "subject7_DJAsym3",
+ "series": [
+  {
+   "run": 1,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9040,
+   "beforeRss": 1606270976,
+   "peakRss": 2112176128,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1935720448,
+    "heap": null
+   },
+   "restRss": 1709293568,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     196476928
+    ],
+    [
+     "31059",
+     174620672
+    ],
+    [
+     "31101",
+     207552512
+    ],
+    [
+     "31123",
+     470990848
+    ],
+    [
+     "31134",
+     175013888
+    ],
+    [
+     "31147",
+     162119680
+    ],
+    [
+     "31148",
+     161382400
+    ],
+    [
+     "31230",
+     161136640
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 358645760,
+    "peak": 861896704,
+    "growth": 503250944,
+    "after": 697581568,
+    "processes": 8
+   },
+   "appProcessRestRss": 470990848,
+   "storageOk": true
+  },
+  {
+   "run": 2,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9069,
+   "beforeRss": 1568014336,
+   "peakRss": 1813921792,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1600176128,
+    "heap": null
+   },
+   "restRss": 1459027968,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     171393024
+    ],
+    [
+     "31059",
+     162398208
+    ],
+    [
+     "31101",
+     170311680
+    ],
+    [
+     "31123",
+     332021760
+    ],
+    [
+     "31134",
+     162332672
+    ],
+    [
+     "31147",
+     153600000
+    ],
+    [
+     "31148",
+     153632768
+    ],
+    [
+     "31230",
+     153337856
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 409288704,
+    "peak": 670547968,
+    "growth": 261259264,
+    "after": 462585856,
+    "processes": 8
+   },
+   "appProcessRestRss": 332021760,
+   "storageOk": true
+  },
+  {
+   "run": 3,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9339,
+   "beforeRss": 1502396416,
+   "peakRss": 1814560768,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1657995264,
+    "heap": null
+   },
+   "restRss": 1516716032,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     181305344
+    ],
+    [
+     "31059",
+     166166528
+    ],
+    [
+     "31101",
+     180125696
+    ],
+    [
+     "31123",
+     363642880
+    ],
+    [
+     "31134",
+     166035456
+    ],
+    [
+     "31147",
+     153223168
+    ],
+    [
+     "31148",
+     153223168
+    ],
+    [
+     "31230",
+     152993792
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 358793216,
+    "peak": 666615808,
+    "growth": 307822592,
+    "after": 487735296,
+    "processes": 8
+   },
+   "appProcessRestRss": 363642880,
+   "storageOk": true
+  },
+  {
+   "run": 4,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9198,
+   "beforeRss": 1458094080,
+   "peakRss": 1800830976,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1670791168,
+    "heap": null
+   },
+   "restRss": 1542160384,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     172523520
+    ],
+    [
+     "31059",
+     163086336
+    ],
+    [
+     "31101",
+     170934272
+    ],
+    [
+     "31123",
+     411549696
+    ],
+    [
+     "31134",
+     163856384
+    ],
+    [
+     "31147",
+     153485312
+    ],
+    [
+     "31148",
+     153468928
+    ],
+    [
+     "31230",
+     153255936
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 346685440,
+    "peak": 669417472,
+    "growth": 322732032,
+    "after": 538411008,
+    "processes": 8
+   },
+   "appProcessRestRss": 411549696,
+   "storageOk": true
+  },
+  {
+   "run": 5,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9023,
+   "beforeRss": 1492729856,
+   "peakRss": 1838907392,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1672757248,
+    "heap": null
+   },
+   "restRss": 1566900224,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     175308800
+    ],
+    [
+     "31059",
+     165412864
+    ],
+    [
+     "31101",
+     176619520
+    ],
+    [
+     "31123",
+     423084032
+    ],
+    [
+     "31134",
+     167542784
+    ],
+    [
+     "31147",
+     153059328
+    ],
+    [
+     "31148",
+     153042944
+    ],
+    [
+     "31230",
+     152829952
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 363921408,
+    "peak": 695042048,
+    "growth": 331120640,
+    "after": 528711680,
+    "processes": 8
+   },
+   "appProcessRestRss": 423084032,
+   "storageOk": true
+  },
+  {
+   "run": 6,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9046,
+   "beforeRss": 1554300928,
+   "peakRss": 1837416448,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1679835136,
+    "heap": null
+   },
+   "restRss": 1595097088,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     176177152
+    ],
+    [
+     "31059",
+     165724160
+    ],
+    [
+     "31101",
+     176947200
+    ],
+    [
+     "31123",
+     449036288
+    ],
+    [
+     "31134",
+     168198144
+    ],
+    [
+     "31147",
+     153075712
+    ],
+    [
+     "31148",
+     153075712
+    ],
+    [
+     "31230",
+     152862720
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 409616384,
+    "peak": 692928512,
+    "growth": 283312128,
+    "after": 534069248,
+    "processes": 8
+   },
+   "appProcessRestRss": 449036288,
+   "storageOk": true
+  },
+  {
+   "run": 7,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 8970,
+   "beforeRss": 1556168704,
+   "peakRss": 1789067264,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1664942080,
+    "heap": null
+   },
+   "restRss": 1590525952,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     175816704
+    ],
+    [
+     "31059",
+     162988032
+    ],
+    [
+     "31101",
+     170622976
+    ],
+    [
+     "31123",
+     452640768
+    ],
+    [
+     "31134",
+     168378368
+    ],
+    [
+     "31147",
+     153452544
+    ],
+    [
+     "31148",
+     153419776
+    ],
+    [
+     "31230",
+     153206784
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 423133184,
+    "peak": 669925376,
+    "growth": 246792192,
+    "after": 528416768,
+    "processes": 8
+   },
+   "appProcessRestRss": 452640768,
+   "storageOk": true
+  },
+  {
+   "run": 8,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 8913,
+   "beforeRss": 1576353792,
+   "peakRss": 1847705600,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1680867328,
+    "heap": null
+   },
+   "restRss": 1632124928,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     177373184
+    ],
+    [
+     "31059",
+     162299904
+    ],
+    [
+     "31101",
+     169918464
+    ],
+    [
+     "31123",
+     493944832
+    ],
+    [
+     "31134",
+     168427520
+    ],
+    [
+     "31147",
+     153468928
+    ],
+    [
+     "31148",
+     153452544
+    ],
+    [
+     "31230",
+     153239552
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 437092352,
+    "peak": 710344704,
+    "growth": 273252352,
+    "after": 542883840,
+    "processes": 8
+   },
+   "appProcessRestRss": 493944832,
+   "storageOk": true
+  },
+  {
+   "run": 9,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9763,
+   "beforeRss": 1564835840,
+   "peakRss": 1811513344,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1668841472,
+    "heap": null
+   },
+   "restRss": 1561509888,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     175194112
+    ],
+    [
+     "31059",
+     162349056
+    ],
+    [
+     "31101",
+     169918464
+    ],
+    [
+     "31123",
+     425476096
+    ],
+    [
+     "31134",
+     168411136
+    ],
+    [
+     "31147",
+     153485312
+    ],
+    [
+     "31148",
+     153436160
+    ],
+    [
+     "31230",
+     153239552
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 429834240,
+    "peak": 682098688,
+    "growth": 252264448,
+    "after": 538394624,
+    "processes": 8
+   },
+   "appProcessRestRss": 425476096,
+   "storageOk": true
+  },
+  {
+   "run": 10,
+   "state": "inconclusive",
+   "estimate": 2.6442177295684814,
+   "delegate": "GPU",
+   "wallMs": 9743,
+   "beforeRss": 1548337152,
+   "peakRss": 1781825536,
+   "onResult": {
+    "videos": [],
+    "canvasKitHeapBytes": 33554432,
+    "jsHeapBytes": null,
+    "rss": 1654571008,
+    "heap": null
+   },
+   "restRss": 1570619392,
+   "restHeap": null,
+   "videos": [],
+   "canvasKitHeapBytes": 33554432,
+   "jsHeapBytes": null,
+   "workers": null,
+   "procs": [
+    [
+     "31026",
+     171556864
+    ],
+    [
+     "31059",
+     161792000
+    ],
+    [
+     "31101",
+     169394176
+    ],
+    [
+     "31123",
+     441974784
+    ],
+    [
+     "31134",
+     166969344
+    ],
+    [
+     "31147",
+     153059328
+    ],
+    [
+     "31148",
+     153042944
+    ],
+    [
+     "31230",
+     152829952
+    ]
+   ],
+   "appProcess": {
+    "pid": "31123",
+    "before": 412516352,
+    "peak": 669990912,
+    "growth": 257474560,
+    "after": 526614528,
+    "processes": 8
+   },
+   "appProcessRestRss": 441974784,
+   "storageOk": true
+  }
+ ]
+}

@@ -259,4 +259,40 @@ with cold time to first result re-measured in every browser.
   | Playwright WebKit | 42.5 s | **30.2 s** |
   | Playwright Firefox | 55.2 s | **36.3 s** |
 
+## Addendum 2 (2026-10-19, before merging): Firefox release, memory protocol, NFR10, CPU
+Measurement and documentation only; no app behaviour changed. Results:
+`ml/spikes/2026-10-18-local-serving-offline-browsers/README.md`.
+
+1. **Firefox is the release (158.0) on the full suite.** Playwright's Firefox build moves to an
+   appendix labelled "not a Firefox release".
+   - On GPU, Firefox 158 gives exactly the same estimates as Playwright's build on all 10
+     trials.
+   - NFR3: 9.3 s median.
+   - NFR4: heartbeat median 40 ms, but intermittent gaps of about 1 s (1 of 10 reported runs,
+     the first-ever run, and one aborted run), so NFR4 is not met in the worst case.
+   - Memory: the app's content process is attributed by its growth during the run, because
+     about:processes and about:memory need privileged access that WebDriver BiDi doesn't give.
+     Its peak is 0.72–0.87 GB per run.
+2. **Memory returns to baseline (CP1 §3.2),** measured with one tab and 10 consecutive runs,
+   returning to the start screen and waiting 10 s after each.
+   - It returns in Chrome, Edge and Safari, with no growth.
+   - Firefox stays within its pre-run range, with a drift over runs 2–8 that 10 runs can't
+     resolve.
+   - No `<video>` element and no worker is alive after a result, so the decoded-video
+     hypothesis is ruled out.
+   - The results screen holds about 25–30 MiB of JS heap, released when leaving it.
+   - The JS heap at rest grows by about 1 MiB per run: the in-memory session, by design. Not a
+     leak; no fix proposed.
+3. **NFR10: not met** as the same outcome everywhere.
+   - The three subject5_DJ1 refusals fail safe, at the landmark-gap gate.
+   - subject11_DJ1 in WebKit is the one reassuring flip. Its initial contact moves from frame
+     71 to 82, because the descent window starts later (two near-equal velocity dips). Chrome's
+     trace has a second acceleration peak at 82 (89.5 % of the winner), on the force-plate
+     contact (82.6). The lab label is 1, so the reassuring call is correct on this trial.
+4. **CPU pose, measured only (D-020's GPU default stands):**
+   - Chrome and Edge are bit-identical to each other and to the stored D-020 CPU landmarks.
+   - Safari and Firefox are not: same state on 8 / 10, largest deltas 0.449 and 0.894, and
+     every flip goes towards "inconclusive".
+   - CPU costs 2.9–4.3× the GPU time, so NFR3 is missed on CPU everywhere.
+
 ## SV sign-off date
