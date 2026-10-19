@@ -1,0 +1,37 @@
+{
+ "trial": "subject7_DJAsym3",
+ "browser": "Firefox 158.0 (release, WebDriver BiDi)",
+ "runs": [
+  {
+   "wallMs": 8906,
+   "pipelineMs": 8737,
+   "stageMs": {
+    "validate": 0,
+    "pose": 8703,
+    "events": 25,
+    "kinematics": 8,
+    "score": 1,
+    "explain": 0
+   },
+   "longestTaskMs": null,
+   "longTasks": null,
+   "heartbeatMaxGapMs": 41,
+   "peakJsHeapBytes": null,
+   "peakRendererRssBytes": 2136621056,
+   "rssBeforeBytes": 1579401216,
+   "rssAfterBytes": 2026618880,
+   "heapBeforeBytes": null,
+   "heapAfterBytes": null,
+   "fallback": null,
+   "external": 0,
+   "storage": "cache 49/49 manifest files (offline-ready); IndexedDB 0, localStorage 0, sessionStorage 0, OPFS 0, cookies 0",
+   "storageOk": true,
+   "offlineCacheReady": true,
+   "delegate": "GPU",
+   "state": "inconclusive",
+   "code": null,
+   "estimate": 2.6442177295684814,
+   "frames": 180
+  }
+ ]
+}

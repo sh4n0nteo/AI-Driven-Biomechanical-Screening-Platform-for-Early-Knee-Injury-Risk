@@ -348,11 +348,11 @@ Each row is **choice → why → rejected alternative**.
 1. **Player.** Draw the video under the skeleton, synced to the decoded frames.
 2. **Webcam.** Needs a WebM / fragmented-MP4 demuxer and a rule for variable frame
    rates: a decision of its own (D-027 2).
-3. **Other devices.** Pose, sync and the NFRs are measured on one Apple M4, in Chrome,
-   Safari and Playwright's Firefox and WebKit
-   (`ml/spikes/2026-10-18-local-serving-offline-browsers/`). Edge and a Firefox release
-   are not measured yet (the commands are in that README). Other machines, GPUs and phones
-   are untested.
+3. **Other devices.** Pose, sync and the NFRs are measured on one Apple M4, in Chrome, Edge,
+   Safari, Firefox 158 (one gate run) and Playwright's Firefox and WebKit
+   (`ml/spikes/2026-10-18-local-serving-offline-browsers/`). Outside Chromium, estimates differ
+   and some trials change state (NFR10 not met there; the demo browser is Chrome). Other
+   machines, GPUs and phones are untested.
 4. **Real two-phone recordings.** The sync has no blind test yet (D-024 B).
 5. **Memory.** Results keep landmarks for the player; a long session grows. Cap the
    session if that becomes a problem.
