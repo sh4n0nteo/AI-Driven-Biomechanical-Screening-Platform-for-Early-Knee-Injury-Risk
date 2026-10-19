@@ -88,11 +88,21 @@ void main() {
         .whereType<SkeletonPainter>()
         .single;
 
-    final item = r.explanation!.less.items.firstWhere((i) => i.frame != null).item;
-    await tester.tap(find.text(S.lessItems[item.number - 1]));
-    await tester.pump(Motion.fast);
-    expect(focus.value, item);
-    expect(painter().ring, jointsOf(item));
-    expect(painter().ringColor, isNotNull);
+    // One flagged and one not-flagged item: only the flagged one gets colour.
+    final less = r.explanation!.less.items.where((i) => i.frame != null);
+    for (final row in [
+      less.firstWhere((i) => i.state == LessItemState.flagged),
+      less.firstWhere((i) => i.state == LessItemState.notFlagged),
+    ]) {
+      final item = row.item;
+      await tester.ensureVisible(find.text(S.lessItems[item.number - 1]));
+      await tester.tap(find.text(S.lessItems[item.number - 1]));
+      await tester.pump(); // the ring's fade-in starts on this frame
+      await tester.pump(Motion.fast);
+      expect(focus.value, item);
+      expect(painter().ring, jointsOf(item));
+      final want = row.state == LessItemState.flagged ? AppPalette.light.elevated : AppPalette.light.ink;
+      expect(painter().ringColor, want, reason: '${row.state}: no accent green beside the risk colour');
+    }
   });
 }

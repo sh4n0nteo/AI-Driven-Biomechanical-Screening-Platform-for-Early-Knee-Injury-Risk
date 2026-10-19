@@ -42,6 +42,13 @@ Only `app/lib/design_system/`, `app/lib/app/` and `app/lib/features/` are touche
    state badge appear, so no intermediate number is shown next to a state it would not
    produce.
 
+6. **Joint highlight on the skeleton.** Hovering or selecting a LESS row rings the joints
+   the item is judged on. A flagged item's ring uses the one risk colour; any other item's
+   ring is neutral ink (graphite in the light theme, near-white in the dark), never the
+   accent. The first version ringed non-flagged items in the accent (volt / olive green);
+   beside the orange flagged ring that read as a pass/fail traffic light, which the
+   README colour policy and D-018 reject. Changed 2026-10-19 at the owner's review.
+
 ## Considered and rejected
 - **Traffic-light palette (low / moderate / high in green / amber / red).** Rejected.
   The app has one risk colour, and "below the cut-off" is neutral (app/README design

@@ -174,14 +174,13 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
                               valueListenable: widget.focusItem ?? _noFocus,
                               builder: (context, item, _) {
                                 // The item in focus wins; otherwise the knees at a
-                                // flagged event. Risk colour only for a flagged
-                                // item, accent (selection) for any other.
+                                // flagged event. Only a flagged item gets colour (the
+                                // risk colour); any other item is ringed in neutral ink,
+                                // so flagged and not flagged never read as red / green.
                                 final (ring, color) = item != null
                                     ? (
                                         jointsOf(item),
-                                        less?.of(item).state == LessItemState.flagged
-                                            ? p.elevated
-                                            : p.accentText,
+                                        less?.of(item).state == LessItemState.flagged ? p.elevated : p.ink,
                                       )
                                     : atFlaggedEvent
                                     ? (_knees, p.elevated)
