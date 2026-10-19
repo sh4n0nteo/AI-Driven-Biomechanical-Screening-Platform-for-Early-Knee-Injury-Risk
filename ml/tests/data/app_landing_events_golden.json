@@ -1,7 +1,7 @@
 {
  "$comment": "Golden vectors for aclscreen.events.detect.app_port: inputs hand-made (normalised image y, DOWN; null = NaN), outputs produced by the REAL Dart detectLandingEvents run on them (scratch copy of app/, flutter test). Regenerate if landing_events.dart changes (its SHA-256 is recorded).",
  "dart_source": "app/lib/domain/landing_events.dart",
- "dart_source_sha256": "ff00bf5275adb009ac99331a172031e48c28da1254d77cbed79d3e1a747ddb48",
+ "dart_source_sha256": "2b05a18ad227009ee1db80cce4294b2cbc81253fb8a8c1e7c9cc0f4f656bd8d1",
  "flutter": "Flutter 3.47.7 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git",
  "fps": 60.0,
  "image_width": 720,
