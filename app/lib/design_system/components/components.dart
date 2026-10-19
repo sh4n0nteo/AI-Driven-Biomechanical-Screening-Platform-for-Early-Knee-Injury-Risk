@@ -8,6 +8,7 @@ export 'chip.dart';
 export 'feedback.dart';
 export 'less_item_row.dart';
 export 'measure.dart';
+export 'reveal.dart';
 export 'risk.dart';
 export 'score_scale.dart';
 export 'stepper.dart';

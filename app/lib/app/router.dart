@@ -30,7 +30,8 @@ GoRouter buildRouter() => GoRouter(
         GoRoute(path: Routes.processing, pageBuilder: (_, s) => _page(s, const ProcessingPage())),
         GoRoute(
           path: '${Routes.results}/:id',
-          pageBuilder: (_, s) => _page(s, ResultsPage(id: s.pathParameters['id']!)),
+          pageBuilder: (_, s) =>
+              _page(s, ResultsPage(id: s.pathParameters['id']!, reveal: s.extra == Routes.fromRun)),
         ),
         GoRoute(
           path: '${Routes.results}/:id/report',

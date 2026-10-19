@@ -19,9 +19,13 @@ import 'quality_card.dart';
 import 'score_card.dart';
 
 class ResultsPage extends ConsumerWidget {
-  const ResultsPage({super.key, required this.id});
+  const ResultsPage({super.key, required this.id, this.reveal = false});
 
   final String id;
+
+  /// True when a run has just handed over: play the result reveal (D-030).
+  /// Opening a result from the session list shows it at rest.
+  final bool reveal;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,14 +42,15 @@ class ResultsPage extends ConsumerWidget {
         ),
       );
     }
-    return _ResultsView(key: ValueKey(result.id), result: result);
+    return _ResultsView(key: ValueKey(result.id), result: result, reveal: reveal);
   }
 }
 
 class _ResultsView extends StatefulWidget {
-  const _ResultsView({super.key, required this.result});
+  const _ResultsView({super.key, required this.result, required this.reveal});
 
   final ScreeningResult result;
+  final bool reveal;
 
   @override
   State<_ResultsView> createState() => _ResultsViewState();
@@ -73,10 +78,10 @@ class _ResultsViewState extends State<_ResultsView> {
     final events = r.events;
     final series = r.kinematics;
 
-    final verdict = r.state == ScoreState.unableToAssess
+    Widget verdict = r.state == ScoreState.unableToAssess
         ? FailureCard(result: r, controller: _playback)
         : ScoreCard(result: r);
-    final player = ResultPlayer(result: r, controller: _playback);
+    Widget player = ResultPlayer(result: r, controller: _playback);
     final quality = QualityCard(result: r);
 
     Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1}) {
@@ -99,39 +104,51 @@ class _ResultsViewState extends State<_ResultsView> {
       );
     }
 
+    // Cards enter in reading order, one stagger step apart. The score card's
+    // own sequence (count, range, state) runs inside the first slot.
+    Widget enter(int slot, Widget child) => RevealIn(start: Motion.stagger * slot, child: child);
+    verdict = enter(0, verdict);
+    player = enter(1, player);
+
     final wide = width >= Layout.expanded;
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Align(
-            alignment: Alignment.centerRight,
-            child: AppButton(
-              label: S.reportOpen,
-              leadingIcon: AppIcons.report,
-              onPressed: () => context.go(Routes.reportFor(r.id)),
+      child: Reveal(
+        enabled: widget.reveal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: AppButton(
+                label: S.reportOpen,
+                leadingIcon: AppIcons.report,
+                onPressed: () => context.go(Routes.reportFor(r.id)),
+              ),
             ),
-          ),
-          const SizedBox(height: Space.x3),
-          pair(verdict, player, flexB: wide ? 2 : 1),
-          if (explanation != null && events != null) ...[
+            const SizedBox(height: Space.x3),
+            pair(verdict, player, flexB: wide ? 2 : 1),
+            if (explanation != null && events != null) ...[
+              const SizedBox(height: Space.x4),
+              // Single view has no estimate, so nothing moved it: no drivers.
+              if (r.score.hasEstimate)
+                pair(
+                  enter(2, DriversCard(explanation: explanation, events: events, controller: _playback)),
+                  enter(
+                    3,
+                    LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
+                  ),
+                )
+              else
+                enter(2, LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback)),
+            ],
+            if (series != null && events != null) ...[
+              const SizedBox(height: Space.x4),
+              enter(4, CurvesCard(series: series, events: events, controller: _playback)),
+            ],
             const SizedBox(height: Space.x4),
-            // Single view has no estimate, so nothing moved it: no drivers.
-            if (r.score.hasEstimate)
-              pair(
-                DriversCard(explanation: explanation, events: events, controller: _playback),
-                LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
-              )
-            else
-              LessCard(less: explanation.less, bias: checklistBiasFor(r), controller: _playback),
+            enter(5, quality),
           ],
-          if (series != null && events != null) ...[
-            const SizedBox(height: Space.x4),
-            CurvesCard(series: series, events: events, controller: _playback),
-          ],
-          const SizedBox(height: Space.x4),
-          quality,
-        ],
+        ),
       ),
     );
   }
