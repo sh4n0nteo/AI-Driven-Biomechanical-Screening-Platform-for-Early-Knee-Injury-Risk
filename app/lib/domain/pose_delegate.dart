@@ -1,7 +1,8 @@
-/// Which MediaPipe inference backend runs pose (D-019, D-020 addendum): GPU
-/// by default, WASM-CPU where WebGL2 is unavailable, GPU initialisation
-/// fails, or CPU is asked for. The delegate that ran selects the range the
-/// result shows, because each was evaluated separately.
+/// Which MediaPipe inference backend runs pose (D-019; D-026 c as applied in
+/// D-032): WASM-CPU by default, GPU only when the page address asks for it,
+/// falling back to CPU where WebGL2 is unavailable or GPU initialisation fails.
+/// The delegate that ran selects the range the result shows, because each was
+/// evaluated separately.
 library;
 
 enum PoseDelegate {
@@ -17,11 +18,8 @@ enum PoseDelegate {
   String get key => wire.toLowerCase();
 }
 
-/// Why the CPU fallback was used instead of the default GPU delegate.
+/// Why CPU ran when GPU was asked for.
 enum DelegateFallback {
-  /// `?delegate=cpu` in the page URL (for checks and screenshots).
-  requested,
-
   /// The browser offers no WebGL2 to a worker.
   webgl2Unavailable,
 
@@ -46,13 +44,12 @@ class DelegateChoice {
   int get hashCode => Object.hash(delegate, fallback);
 }
 
-/// The delegate to try first. [webgl2Available] is null when unknown (the
-/// GPU start-up then decides); [override] is the page URL's `delegate`
-/// parameter. Asking for GPU never forces it where WebGL2 is missing.
+/// The delegate to try first: CPU, unless [override] (the page URL's
+/// `delegate` parameter) asks for GPU. [webgl2Available] is null when unknown
+/// (the GPU start-up then decides). Asking for GPU never forces it where
+/// WebGL2 is missing.
 DelegateChoice chooseDelegate({required bool? webgl2Available, String? override}) {
-  if (override?.toLowerCase() == PoseDelegate.cpu.key) {
-    return const DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.requested);
-  }
+  if (override?.toLowerCase() != PoseDelegate.gpu.key) return const DelegateChoice(PoseDelegate.cpu);
   if (webgl2Available == false) {
     return const DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.webgl2Unavailable);
   }

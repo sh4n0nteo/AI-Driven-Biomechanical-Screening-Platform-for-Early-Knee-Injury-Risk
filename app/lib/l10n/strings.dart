@@ -373,7 +373,6 @@ abstract final class S {
     final d = p.delegate;
     final base = switch (d.fallback) {
       null => d.delegate == PoseDelegate.gpu ? 'GPU (WebGL2)' : 'CPU (WASM)',
-      DelegateFallback.requested => 'CPU (WASM, requested in the page address)',
       DelegateFallback.webgl2Unavailable => 'CPU (WASM fallback: no WebGL2 in this browser)',
       DelegateFallback.gpuInitFailed => 'CPU (WASM fallback: the GPU model failed to start)',
     };
@@ -385,7 +384,6 @@ abstract final class S {
   static String poseDelegateCaption(Provenance p) => [
     switch (p.delegate.fallback) {
       null => p.delegate.delegate == PoseDelegate.gpu ? 'WebGL2' : 'WASM',
-      DelegateFallback.requested => 'WASM, requested in the page address',
       DelegateFallback.webgl2Unavailable => 'WASM fallback: no WebGL2',
       DelegateFallback.gpuInitFailed => 'WASM fallback: GPU failed to start',
     },
@@ -567,9 +565,8 @@ abstract final class S {
     'Place the camera at about hip height, level, facing the athlete.',
     "Don't stand too close: the whole jump should fit in the frame.",
   ];
-  static String failCode(String code, String? detail) => detail == null || detail.isEmpty
-      ? 'Reason code $code'
-      : 'Reason code $code \u00B7 $detail';
+  static String failCode(String code, String? detail) =>
+      detail == null || detail.isEmpty ? 'Reason code $code' : 'Reason code $code \u00B7 $detail';
   static const timelineLowConfidence = 'Low confidence';
 
   static String jointGroup(JointGroup g) => switch (g) {
@@ -700,7 +697,8 @@ abstract final class S {
   static const unitPoints = 'pts';
   static const notMeasuredShort = 'not measured';
   static const noValue = '\u2014';
-  static const playerNoLandmarks = 'No body landmarks: the run stopped before the pose model produced a frame.';
+  static const playerNoLandmarks =
+      'No body landmarks: the run stopped before the pose model produced a frame.';
 
   // ---------------------------------------------------------------------------
   // Accessibility labels
@@ -858,11 +856,12 @@ abstract final class S {
   static String methodRange(ModelEval e) {
     String between(AgreementLimits l) =>
         '${l.upper.toStringAsFixed(2)} below and ${(-l.lower).toStringAsFixed(2)} above the estimate';
-    final gpu = e.limitsFor(PoseDelegate.gpu);
     final cpu = e.limitsFor(PoseDelegate.cpu);
+    final gpu = e.limitsFor(PoseDelegate.gpu);
     return "The range shown with each estimate is ${e.displayName}'s 95 % limits of agreement with lab motion "
-        'capture, measured separately for each pose delegate. On GPU landmarks the lab value was between '
-        '${between(gpu)} for about 95 % of test jumps; on CPU landmarks (the fallback) between ${between(cpu)}. '
+        'capture, measured separately for each pose delegate. On CPU landmarks (the default) the lab value was '
+        'between ${between(cpu)} for about 95 % of test jumps; on GPU landmarks (only when asked for in the page '
+        'address) between ${between(gpu)}. '
         'Each result uses the limits of the delegate that produced it. The result compares the whole range, '
         'not the estimate, with the cut-off.';
   }
@@ -873,7 +872,7 @@ abstract final class S {
     _significanceLine(e),
     'The range spans about ±${e.limitsFor(e.defaultDelegate).halfWidth.toStringAsFixed(1)} points around the '
         'estimate.',
-    _delegateLine(e),
+    ?_delegateLine(e),
     // Provenance of the training landmarks (D-020, D-026), not a result.
     'The model was trained on landmarks from this app running in a browser on one Apple M4 computer '
         "(CPU delegate), with the two cameras lined up by the app's own sync, the same way the app lines "
@@ -918,13 +917,15 @@ abstract final class S {
   }
 
   /// The default delegate's agreement against the training delegate's, on the
-  /// same rows (D-026 c).
-  static String _delegateLine(ModelEval e) {
-    final gpu = e.models[LadderModel.d]!;
-    final lower = gpu.iccMean < e.cpuOnSameRowsIccD ? 'lower' : 'not lower';
+  /// same rows (D-026 c); none when the default is the training delegate.
+  static String? _delegateLine(ModelEval e) {
+    final (cpuIcc, cpuMae) = (e.cpuOnSameRowsIccD, e.cpuOnSameRowsMaeD);
+    if (cpuIcc == null || cpuMae == null) return null;
+    final d = e.models[LadderModel.d]!;
+    final lower = d.iccMean < cpuIcc ? 'lower' : 'not lower';
     return 'Agreement on ${e.defaultDelegate.wire} landmarks is $lower than on the CPU landmarks the model was '
-        'trained on: on the same ${e.modelsRows} jumps, ICC ${_n2(gpu.iccMean)} against '
-        '${_n2(e.cpuOnSameRowsIccD)}, average error ${_n2(gpu.maeMean)} against ${_n2(e.cpuOnSameRowsMaeD)}.';
+        'trained on: on the same ${e.modelsRows} jumps, ICC ${_n2(d.iccMean)} against '
+        '${_n2(cpuIcc)}, average error ${_n2(d.maeMean)} against ${_n2(cpuMae)}.';
   }
 
   static const methodChecklistLabel = 'LESS checklist';
@@ -1079,5 +1080,6 @@ abstract final class S {
   static String methodDataEvaluationValue(String version, String commit) =>
       '$version, results commit $commit';
   static const methodDataDemo = 'Demo trials';
-  static const methodDataDemoValue = 'The built-in demo trials A to E: synthetic landmarks and a demo model, labelled as demo data. Uploads run the real pipeline.';
+  static const methodDataDemoValue =
+      'The built-in demo trials A to E: synthetic landmarks and a demo model, labelled as demo data. Uploads run the real pipeline.';
 }
