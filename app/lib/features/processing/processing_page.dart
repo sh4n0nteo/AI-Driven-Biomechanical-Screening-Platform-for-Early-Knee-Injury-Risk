@@ -15,6 +15,7 @@ import '../../pipeline/real_pipeline.dart' show PipelineFault;
 import '../../l10n/strings.dart';
 import '../run/run_controller.dart';
 import '../shared/skeleton_painter.dart';
+import 'run_time.dart';
 
 /// How long the finished stepper stays up before the result shows: long
 /// enough to see the last step tick, longer on failure so the failed step and
@@ -41,13 +42,48 @@ class ProcessingPage extends ConsumerStatefulWidget {
 class _ProcessingPageState extends ConsumerState<ProcessingPage> {
   Timer? _fade;
   Timer? _leave;
+  Timer? _clock;
   bool _leaving = false;
 
   @override
   void dispose() {
     _fade?.cancel();
     _leave?.cancel();
+    _clock?.cancel();
     super.dispose();
+  }
+
+  /// Ticks the elapsed time once a second while a real run is running.
+  void _syncClock(RunState? run) {
+    final ticking = run != null && !run.input.isDemo && run.phase == RunPhase.running;
+    if (ticking && _clock == null) {
+      _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted) setState(() {});
+      });
+    } else if (!ticking) {
+      _clock?.cancel();
+      _clock = null;
+    }
+  }
+
+  /// "About 25 s for two clips on this device · Elapsed 12 s": frames × the ms/frame this
+  /// run has measured so far (D-032). Real runs only: a demo trial runs no pose model.
+  String? _timeLine(RunState run) {
+    if (run.input.isDemo) return null;
+    final now = DateTime.now();
+    final pose = run.stages[PipelineStage.pose]!;
+    final since = pose.since;
+    final expected = since == null
+        ? null
+        : expectedRunTime(
+            beforePose: since.difference(run.startedAt),
+            poseElapsed: now.difference(since),
+            poseFraction: pose.fraction,
+            poseMs: pose.status == StepStatus.done ? pose.ms : null,
+          );
+    final clips = run.config == CaptureConfig.twoView ? 2 : 1;
+    return '${expected == null ? S.measuringSpeed : S.expectedTime(roundedSeconds(expected), clips)}'
+        ' · ${S.elapsedTime(now.difference(run.startedAt).inSeconds)}';
   }
 
   /// Pause on the finished stepper so the last step is seen, fade this screen
@@ -68,6 +104,7 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final run = ref.watch(runControllerProvider);
+    _syncClock(run);
 
     ref.listen(runControllerProvider, (prev, next) {
       if (next == null || prev?.phase == next.phase) return;
@@ -129,6 +166,7 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
     ];
 
     final error = run.error;
+    final timeLine = _timeLine(run);
     final stepperCard = AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -155,7 +193,23 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
                 ),
               ],
             )
-          else
+          else ...[
+            if (timeLine != null) ...[
+              Row(
+                children: [
+                  Icon(AppIcons.timer, size: 16, color: p.textSecondary),
+                  const SizedBox(width: Space.x2),
+                  Expanded(
+                    child: Text(
+                      timeLine,
+                      key: const Key('processing-time'),
+                      style: TypeScale.small.copyWith(color: p.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.x3),
+            ],
             Row(
               children: [
                 Icon(AppIcons.cpu, size: 16, color: p.textSecondary),
@@ -171,6 +225,7 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
                   ),
               ],
             ),
+          ],
         ],
       ),
     );
