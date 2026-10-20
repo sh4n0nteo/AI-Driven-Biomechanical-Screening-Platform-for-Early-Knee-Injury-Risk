@@ -226,5 +226,24 @@ node tool/compare_dumps.mjs /tmp/d032_seq /tmp/d032_par            # must print 
 (With `--delegate cpu`, `e2e_parity.mjs`'s own pass/fail compares against the GPU reference
 rows after pose, so only its pose stages and the dump comparison apply here.)
 
+**Owner's timing run (2026-10-20/21) and the rule applied.**
+- **Rule (owner, set before reading the numbers):** keep parallel pose only if real two-view
+  wall time is at least 20 % shorter than sequential; otherwise revert `96f9410`.
+- **Run:** `e2e_parity.mjs --delegate cpu --nfr subject7_DJAsym3 --runs 10`, Chrome
+  155.0.8059.85, Apple M4, CPU, release e2e build. Every run used CPU and gave the same state
+  (below the cut-off).
+
+  | Two-view, Run to Results | median | min | max |
+  |---|---|---|---|
+  | sequential (`a97cec8` pipeline) | 27,385 ms | 27,311 | 27,873 |
+  | parallel (`96f9410`) | 14,247 ms | 14,180 | 14,305 |
+
+- **Result: 48.0 % shorter (1.92× faster). The rule passes: parallel pose stays.** On a
+  real clip the two workers each spend about 13 s in inference, which overlaps; on the
+  test pattern there was nothing to overlap.
+- NFR3 is unchanged by this (it is per clip), and the CP1 per-frame target is still not met.
+- **Still required before merging:** the 54-trial identity check above (`compare_dumps.mjs`
+  must print 54 / 54 byte-identical).
+
 ## SV sign-off date
 Pending.
