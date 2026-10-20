@@ -121,6 +121,11 @@ String? compareTrial(
     _compareEvents(d, w, g['events']! as Map<String, Object?>, t.frontal, r.angles!, width, height, cfg);
     mark('$view: events');
     _compareKinematics(d, w, g['kinematics']! as Map<String, Object?>, r.kinematics!);
+    // The per-foot IC reason the app reads (D-033) is the detector's, as Python gives it.
+    for (final s in sides) {
+      final e = (g['events']! as Map<String, Object?>)[s]! as Map<String, Object?>;
+      d.exact('events', '$w $s ic_reason (kinematics)', e['ic_reason'], r.kinematics!.icReason[s]);
+    }
     mark('$view: kinematics');
     final scores = r.scores!;
     d.exact('rules', '$w scores', g['scores'], {for (final e in scores.entries) '${e.key}': e.value});
