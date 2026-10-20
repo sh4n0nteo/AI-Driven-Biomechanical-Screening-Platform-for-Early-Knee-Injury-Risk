@@ -2,7 +2,11 @@
 // one clip at a time): every result field but the timings, landmarks included, must be
 // byte-identical once serialised. Prints each differing trial and its first differing key.
 //
-//   node tool/compare_dumps.mjs <dump folder A> <dump folder B>
+//   node tool/compare_dumps.mjs <dump folder A: sequential build> <dump folder B: parallel build>
+//
+// Positive control: every dump in A must come from an ACLSCREEN_SEQUENTIAL_POSE=true build and
+// every dump in B from a normal one (the e2e hook records which), so two identical builds can't
+// give a vacuous PASS.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -17,7 +21,11 @@ for (const f of files) {
     diff.push(`${f}: missing in ${b}`);
     continue;
   }
-  const [ra, rb] = [a, b].map((d) => JSON.parse(readFileSync(join(d, f), 'utf8')).result);
+  const [da, db] = [a, b].map((d) => JSON.parse(readFileSync(join(d, f), 'utf8')));
+  if (da.sequentialPose !== true || db.sequentialPose !== false) {
+    throw new Error(`${f}: A must be the sequential build and B the parallel one (sequentialPose ${da.sequentialPose} / ${db.sequentialPose})`);
+  }
+  const [ra, rb] = [da.result, db.result];
   if (ra === undefined || rb === undefined) throw new Error(`${f}: no "result" (dumped before D-032?)`);
   if (JSON.stringify(ra) === JSON.stringify(rb)) {
     same++;

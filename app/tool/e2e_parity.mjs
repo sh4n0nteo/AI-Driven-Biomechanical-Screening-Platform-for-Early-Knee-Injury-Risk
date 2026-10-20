@@ -35,7 +35,7 @@
 // Local only: exits 0 with "skipped" when ACLSCREEN_DATA_ROOT (env or ml/.env) is unset.
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
@@ -61,6 +61,9 @@ const { values: opt } = parseArgs({
     'rtt-ms': { type: 'string', default: '0' },
     runs: { type: 'string', default: '10' },
     out: { type: 'string' },
+    // Dry run on generated clips (D-032): <dir>/<name>/frontal.mp4 + lateral.mp4 per pair. The same
+    // UI flow, dump and --out rule as the trial run, no dataset and no reference comparison.
+    synthetic: { type: 'string' },
   },
 });
 const BROWSERS = ['chrome', 'edge', 'firefox', 'firefox-release', 'webkit', 'safari'];
@@ -71,7 +74,7 @@ const isChromium = isChrome || opt.browser === 'edge'; // CDP: heap, renderer RS
 const spike = join(repo, 'ml/spikes/2026-10-18-app-end-to-end');
 const crossSpike = join(repo, 'ml/spikes/2026-10-18-local-serving-offline-browsers');
 const root = dataRoot();
-if (!root || !existsSync(root)) {
+if (!opt.synthetic && (!root || !existsSync(root))) {
   console.log('skipped: ACLSCREEN_DATA_ROOT not set');
   process.exit(0);
 }
@@ -79,23 +82,36 @@ if (!root || !existsSync(root)) {
 // ---------------------------------------------------------------- reference data
 const model = readJson(join(repo, 'shared/model_v1c_d.json'));
 const featureNames = model.learner.feature_names;
-const ref = readJson(join(root, 'processed/model_parity_v1c/browser_gpu.json.gz'));
 const modelSha = readFileSync(join(repo, 'shared/model_v1c_d.json.sha256'), 'utf8').split(' ')[0];
-if (ref.model_sha256 !== modelSha) throw new Error('reference made with another model file');
-const refRows = new Map(ref.rows.map((r) => [`${r.subject_id}_${r.trial_id}|${r.view}`, r]));
-const exclusions = new Map(
-  csv(join(repo, 'data/manifests/exclusions.csv'))
-    .filter((e) => e.stage === 'features_v1c_gpu' && e.camera === 'two_view')
-    .map((e) => [`${e.subject}_${e.trial}`, e.reason_code]),
-);
-const lags = new Map(
-  csv(join(repo, 'ml/spikes/2026-10-18-model-v1c-aligned/sync_lags.csv'))
-    .filter((r) => r.source === 'browser_gpu')
-    .map((r) => [r.trial, r]),
-);
-const setupOf = trialSetup(root);
-const trials = [...new Set(ref.rows.map((r) => `${r.subject_id}_${r.trial_id}`))].sort();
-if (trials.length !== 54) throw new Error(`expected 54 trials in the reference, got ${trials.length}`);
+let refRows, exclusions, lags, setupOf, trials;
+if (opt.synthetic) {
+  trials = readdirSync(opt.synthetic, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  if (trials.length === 0) throw new Error(`--synthetic: no clip pairs in ${opt.synthetic}`);
+  setupOf = (name) => ({
+    frontal: join(opt.synthetic, name, 'frontal.mp4'),
+    lateral: join(opt.synthetic, name, 'lateral.mp4'),
+    frontalId: `${name}_frontal`,
+    lateralId: `${name}_lateral`,
+    side: 'right',
+  });
+} else {
+  const ref = readJson(join(root, 'processed/model_parity_v1c/browser_gpu.json.gz'));
+  if (ref.model_sha256 !== modelSha) throw new Error('reference made with another model file');
+  refRows = new Map(ref.rows.map((r) => [`${r.subject_id}_${r.trial_id}|${r.view}`, r]));
+  exclusions = new Map(
+    csv(join(repo, 'data/manifests/exclusions.csv'))
+      .filter((e) => e.stage === 'features_v1c_gpu' && e.camera === 'two_view')
+      .map((e) => [`${e.subject}_${e.trial}`, e.reason_code]),
+  );
+  lags = new Map(
+    csv(join(repo, 'ml/spikes/2026-10-18-model-v1c-aligned/sync_lags.csv'))
+      .filter((r) => r.source === 'browser_gpu')
+      .map((r) => [r.trial, r]),
+  );
+  setupOf = trialSetup(root);
+  trials = [...new Set(ref.rows.map((r) => `${r.subject_id}_${r.trial_id}`))].sort();
+  if (trials.length !== 54) throw new Error(`expected 54 trials in the reference, got ${trials.length}`);
+}
 
 // ---------------------------------------------------------------- server + browser
 const web = join(app, 'build/web_e2e');
@@ -886,7 +902,7 @@ if (opt.load) {
       const { stageMs: _t2, ...twoResult } = h;
       const { stageMs: _t1, ...oneResult } = one.hook.result ?? {};
       await writeFile(join(opt.dump, `${opt.browser}${opt.delegate ? `_${opt.delegate}` : ''}_${trial}.json`), JSON.stringify({
-        browser: browserLabel, trial, setup, delegate: h.delegate, state: h.state, estimate: h.estimate, events: h.events,
+        browser: browserLabel, trial, setup, sequentialPose: two.hook.sequentialPose, delegate: h.delegate, state: h.state, estimate: h.estimate, events: h.events,
         syncLag: h.syncLag, frames: h.frames, poseFrontal: h.poseFrontal, poseSagittal: h.poseSagittal,
         result: { twoView: twoResult, singleView: oneResult },
       }));
@@ -907,7 +923,10 @@ if (opt.load) {
       offlineCacheReady: [two.swReady, one.swReady],
       wallMs: [two.wallMs, one.wallMs],
     };
-    if (isChrome) {
+    if (opt.synthetic) {
+      // No reference for generated clips: the dump and compare_dumps.mjs are the check.
+      console.log(`${String(k + 1).padStart(2)}/${selected.length} ${trial}: dumped [${r.state ?? two.hook.phase}${r.code ? ' ' + r.code : ''}], sequentialPose ${two.hook.sequentialPose}, single view ${one.hook.result?.state ?? one.hook.phase}, external ${row.external}, storage ${row.storageOk ? 'ok' : 'BROKEN'}`);
+    } else if (isChrome) {
       const c2 = compareTwoView(trial, setup, two);
       const c1 = compareSingle(trial, one);
       Object.assign(row.twoView, c2);
@@ -926,10 +945,10 @@ if (opt.load) {
   const out = { browser: browserLabel, model_sha256: modelSha, build: manifest.build, trials: results.length, results, retries };
   if (isChrome) out.reproduced = ok;
   // Only a full default run may write D-027's files; anything else needs --out or --subset.
-  if (!opt.out && !opt.subset && (opt.only || opt.delegate || !isChrome)) throw new Error('give --out for a partial or non-default run');
+  if (!opt.out && !opt.subset && (opt.only || opt.delegate || opt.synthetic || !isChrome)) throw new Error('give --out for a partial or non-default run');
   const file = opt.out ?? (opt.subset ? join(crossSpike, `parity_${opt.browser}${opt.delegate ? `_${opt.delegate}` : ''}.json`) : join(spike, opt.control ? 'e2e_control.json' : 'e2e_results.json'));
   await writeFile(file, JSON.stringify(out, null, 1));
-  if (isChrome && !opt.control) console.log(`\nthe deployed app reproduces the offline chain on ${ok} / ${results.length} trials`);
+  if (isChrome && !opt.control && !opt.synthetic) console.log(`\nthe deployed app reproduces the offline chain on ${ok} / ${results.length} trials`);
 }
 
 await browser.close();
