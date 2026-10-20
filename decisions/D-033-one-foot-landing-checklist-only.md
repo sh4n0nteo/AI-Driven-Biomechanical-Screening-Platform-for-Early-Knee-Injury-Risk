@@ -2,8 +2,8 @@
 
 - **ID:** D-033
 - **Date:** 2026-10-20
-- **Status:** PROPOSED (owner decisions 2026-10-20: the item table and the wording rules
-  below; SV sign-off pending)
+- **Status:** ACCEPTED (owner decisions 2026-10-20: the item table and the wording rules;
+  2026-10-21: the far_leg_no_ic two-view outcome below; SV sign-off pending)
 - **Amends:** D-027 (per-foot `NO_DESCENT` / `NO_IC` / `NO_KFMAX_IN_WINDOW` are not
   failures; the trial continues with the other foot). Applies D-018's "checklist only"
   state to a new case.
@@ -62,10 +62,23 @@ Recorded before any code.
 - App tests: the adapter's item masking and tags, the notice, no count in any text, the
   "drop too small" reason.
 - Goldens, outputs stated before they're generated:
-  - `far_leg_no_ic`: both feet `DESCENT_GAP`, `NO_EVENTS`, unable to assess, in both views;
+  - `far_leg_no_ic`: both feet `DESCENT_GAP`, `NO_EVENTS`, unable to assess, in both views
+    (wrong for the app's two-view path: see Outcome);
   - `one_foot_on_box`: left foot `NO_DESCENT` (realistic jitter now fails the drop
     threshold), right foot IC 30, checklist only with the masking above.
   If the code gives anything else, it's reported, not adjusted.
+
+## Outcome (2026-10-20/21)
+- **`one_foot_on_box`:** left foot `NO_DESCENT`, right foot IC 30 (KFmax 44), checklist only
+  with the masking above, in both views. As stated.
+- **`far_leg_no_ic`:** the port gives `DESCENT_GAP` on both feet and `NO_EVENTS` in both
+  views, and the app's single view gives that too. As stated.
+  **The two-view expectation was wrong.** Losing frontal frames 14–34 (the frame-level gate)
+  leaves the app's two-view sync, which Python doesn't have and which runs before events, too
+  few tracks: unable to assess, `SYNC_TOO_FEW_TRACKS`. The owner accepted this as the expected
+  two-view result (2026-10-21); the golden and the code are unchanged, and the test asserts it.
+- **`low_step`** (D-032): every foot `NO_DESCENT` gives "The drop was too small to detect a
+  landing" with the 30 cm fix. Single view; the 30-frame clip is too short for the two-view sync.
 
 ## What it invalidates
 - D-027's "the trial continues with the other foot" for scoring: it continues, as

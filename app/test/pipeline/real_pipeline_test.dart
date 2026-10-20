@@ -98,6 +98,16 @@ void main() {
         expect(r.provenance.isDemo, isFalse);
         expect(r.provenance.modelSha256, booster.modelSha256);
         expect(r.input.frontal!.source, isNull, reason: 'a result keeps no byte handle (D-027 6)');
+        // far_leg_no_ic (D-033): the frontal frames 14-34 are lost, so the app's two-view sync
+        // (which Python doesn't have) has too few tracks and fails before events. The port's
+        // NO_EVENTS (DESCENT_GAP both feet) is what single view gives (owner, 2026-10-21).
+        if (name == 'far_leg_no_ic') {
+          expect(r.state, ScoreState.unableToAssess);
+          expect(r.quality.reasons, [QualityReasonCode.syncUnresolved]);
+          expect(r.quality.code, 'SYNC_TOO_FEW_TRACKS');
+          expect(tv['inclusion'], 'NO_EVENTS', reason: "the port's own two-view outcome");
+          return;
+        }
         if (tooShortToSync) {
           expect(r.state, ScoreState.unableToAssess);
           expect(r.quality.reasons, [QualityReasonCode.syncUnresolved]);
