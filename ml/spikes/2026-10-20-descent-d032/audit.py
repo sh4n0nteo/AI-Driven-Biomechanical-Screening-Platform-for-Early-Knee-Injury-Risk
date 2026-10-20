@@ -138,6 +138,11 @@ def self_check() -> None:
             }
         ]
     )
+    # The summary must be JSON: outcome counts are grouped by (source, change).
+    two = pd.concat([oc, oc.assign(source="t")])
+    counts = outcome_counts(two)
+    assert counts == {"s / scored -> excluded": 1, "t / scored -> excluded": 1}, counts
+    json.dumps({"outcome_changes": counts})
     s = results_side_by_side(r, r.assign(mean=1.2))
     assert abs(float(s.delta_mean.iloc[0]) - 0.2) < 1e-12
     print("self-check OK: event diff, outcome change, side-by-side results")
@@ -353,6 +358,158 @@ def write_exclusions(new: pd.DataFrame) -> None:
     pd.concat([ex_, rows]).to_csv(path, index=False)
 
 
+GPU_SOURCES = ("browser_gpu_aligned", "browser_gpu")  # v1c GPU two_view; v1b GPU single view
+GPU_METRICS = ("mae", "icc_2_1", "ba_bias", "ba_lo", "ba_hi")
+
+
+def outcome_counts(changes: pd.DataFrame) -> dict[str, int]:
+    """ "source / change" -> trial-configs (JSON needs string keys, not (source, change))."""
+    if not len(changes):
+        return {}
+    return {
+        f"{s} / {c}": int(n) for (s, c), n in changes.groupby(["source", "change"]).size().items()
+    }
+
+
+def reproduces(source: str, rm, d010: pd.DataFrame) -> bool:
+    committed = pd.read_csv(rm.OUT[source] / "results.csv")
+    chk = committed.merge(d010, on=["view", "model", "subset", "metric"], suffixes=("_c", "_n"))
+    return bool(len(chk) == len(committed) and np.allclose(chk.mean_c, chk.mean_n, equal_nan=True))
+
+
+def matrices_from_disk(rule: str, source: str, bf) -> dict[str, pd.DataFrame]:
+    from aclscreen import paths
+
+    tag = bf.SOURCES[source]["tag"]
+    d = paths.PROCESSED / "d032_audit" / rule
+    return {
+        v: pd.read_parquet(d / f"features_{tag}_{v}.parquet")
+        for v in bf.VIEWS
+        if (d / f"features_{tag}_{v}.parquet").exists()
+    }
+
+
+def gpu_evaluate(rule: str, rm) -> pd.DataFrame:
+    """The v1c GPU evaluation (run_gpu_v1c.py: models trained on the CPU features, tested on
+    the same trials' GPU features, same partitions, the committed D-026 thresholds) on the
+    audit's matrices under `rule`. Not run_gpu_v1c.main(), which writes into the committed
+    gpu/ folder. Writes audit/<rule>/gpu/{gpu_results.csv, gpu_paired.csv, rule.json}."""
+    from aclscreen import paths
+    from aclscreen.eval import cv
+
+    gv = _module(SPIKES / "2026-10-18-model-v1c-aligned" / "run_gpu_v1c.py", "run_gpu_v1c_audit")
+    mm = _module(SPIKES / "2026-10-15-model-v1b-browser" / "run_mismatch.py", "run_mismatch_audit")
+    rm.paths = SimpleNamespace(PROCESSED=paths.PROCESSED / "d032_audit" / rule)
+    out = OUT / rule / "gpu"
+    out.mkdir(parents=True, exist_ok=True)
+    partitions = json.loads((rm.HERE / "partitions.json").read_text())
+    thresholds = json.loads((gv.OUT / "thresholds.json").read_text())
+    cpu_all, cpu, _ = gv.row_sets(rm)
+    views = {
+        "two_view": {k: rm.TWO_VIEW[k] for k in ("A0", "A", "A'", "C", "D", "E")},
+        "single_view": {k: rm.SINGLE_VIEW[k] for k in ("A0", "A", "A'", "C", "D")},
+    }
+    rows, paired = [], []
+    for view, models in views.items():
+        gpu_all = pd.read_parquet(rm.paths.PROCESSED / f"features_v1c_gpu_{view}.parquet")
+        if view == "two_view":
+            train, ref = cpu_all, cpu
+        else:
+            train = ref = rm.load(view, gv.CPU)
+        keys = list(zip(ref.subject_id, ref.trial_id, strict=True))
+        gpu = gpu_all.set_index(["subject_id", "trial_id"]).loc[keys].reset_index()[ref.columns]
+        for name, test in (("cpu", ref), ("gpu", gpu)):
+            per_repeat = mm.evaluate_cross(models, train, test, partitions)
+            rows.append(cv.summarise(per_repeat).assign(features=name, view=view))
+            paired += [
+                {**cv.paired(per_repeat, a, b), "features": name, "view": view}
+                for a, b in (("D", "A0"), ("D", "A'"))
+            ]
+    res, pair = pd.concat(rows), pd.DataFrame(paired)
+    res.to_csv(out / "gpu_results.csv", index=False)
+    pair.to_csv(out / "gpu_paired.csv", index=False)
+    tv = pair[(pair.view == "two_view") & (pair.features == "gpu")]
+    d_a0 = tv[(tv.a == "D") & (tv.b == "A0")].iloc[0]
+    gpu_mae = gv.mean(res, "gpu", "D", "mae")["mean"]
+    wins = round(d_a0.a_wins_share * d_a0.n_repeats)
+    rule_out = {
+        "mae_gpu": gpu_mae,
+        "mae_max": thresholds["mae_max"],
+        "condition_1_mae": bool(gpu_mae <= thresholds["mae_max"]),
+        "d_beats_a0_wins": int(wins),
+        "condition_2_wins": bool(wins >= thresholds["min_wins"]),
+    }
+    rule_out["gpu_stays_default"] = rule_out["condition_1_mae"] and rule_out["condition_2_wins"]
+    (out / "rule.json").write_text(json.dumps(rule_out, indent=1))
+    return res
+
+
+def gpu_summary() -> dict | str:
+    """d010 vs d032 GPU numbers, reproduction of the committed GPU run, the D-026 rule."""
+    files = {r: OUT / r / "gpu" / "gpu_results.csv" for r in RULES}
+    if not all(f.exists() for f in files.values()):
+        return "not run (audit.py --gpu-only, then --summary-only)"
+    committed = pd.read_csv(SPIKES / "2026-10-18-model-v1c-aligned" / "gpu" / "gpu_results.csv")
+    res = {r: pd.read_csv(f) for r, f in files.items()}
+    keys = ["features", "view", "model", "subset", "metric"]
+    chk = committed.merge(res["d010"], on=keys, suffixes=("_c", "_n"))
+    side = res["d010"].merge(res["d032"], on=keys, suffixes=("_d010", "_d032"))
+    side["delta_mean"] = side.mean_d032 - side.mean_d010
+    side.to_csv(OUT / "gpu_results_d010_vs_d032.csv", index=False)
+    key = side[
+        side.subset.eq("all")
+        & side.metric.isin(GPU_METRICS)
+        & side.model.isin(KEY_MODELS)
+        & side.features.eq("gpu")
+    ]
+    cols = ["view", "model", "metric", "mean_d010", "sd_d010", "mean_d032", "sd_d032", "delta_mean"]
+    return {
+        "reproduces_committed_d010": bool(
+            len(chk) == len(committed) and np.allclose(chk.mean_c, chk.mean_n, equal_nan=True)
+        ),
+        "metric_rows_changed": int((side.delta_mean.abs() > 0).sum()),
+        "max_abs_delta_mean": float(side.delta_mean.abs().max()),
+        "rule_d010": json.loads((OUT / "d010" / "gpu" / "rule.json").read_text()),
+        "rule_d032": json.loads((OUT / "d032" / "gpu" / "rule.json").read_text()),
+        "key_gpu_metrics": key[cols].round(4).to_dict("records"),
+    }
+
+
+def summarise(events, changes, mats, reproduced, exclusions_written: bool) -> dict:
+    newly = changes[changes.change == "scored -> excluded"]
+    reasons = newly.inclusion_d032.value_counts()
+    return {
+        "sources": sorted(events.source.unique()),
+        "trial_configs": len(events),
+        "events_changed": int(events.changed.sum()),
+        "outcome_changes": outcome_counts(changes),
+        "new_exclusion_reasons": {str(k): int(v) for k, v in reasons.items()},
+        "labels": labels_unchanged(),
+        "exclusions_written": exclusions_written,
+        "matrices": {s: matrix_changes(m["d010"], m["d032"]) for s, m in mats.items()},
+        "reproduces_committed_d010": reproduced,
+        "gpu_v1c": gpu_summary(),
+    }
+
+
+def finish(summary: dict, key: pd.DataFrame) -> None:
+    (OUT / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
+    print(json.dumps(summary, indent=2, default=str))
+    with pd.option_context("display.width", 200, "display.max_rows", 200):
+        print(key.round(3).to_string(index=False))
+    print(f"-> {OUT}")
+
+
+def gpu_only(args) -> None:
+    lab, bf, rm = load_spikes()
+    for rule in RULES:
+        for source in GPU_SOURCES:
+            matrices(rule, source, lab, bf)
+        gpu_evaluate(rule, rm)
+    set_rule("d010", lab, bf)
+    print(f"GPU matrices and evaluation done -> {OUT}/<rule>/gpu; now run --summary-only")
+
+
 def main(args) -> None:
     lab, bf, rm = load_spikes()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -364,63 +521,63 @@ def main(args) -> None:
     events.to_csv(OUT / "events.csv", index=False)
     changes = outcome_changes(events)
     changes.to_csv(OUT / "outcome_changes.csv", index=False)
-    newly_excluded = changes[changes.change == "scored -> excluded"]
     if args.write_exclusions:
-        write_exclusions(newly_excluded)
+        write_exclusions(changes[changes.change == "scored -> excluded"])
 
-    summary = {
-        "sources": sources,
-        "trial_configs": len(events),
-        "events_changed": int(events.changed.sum()),
-        "outcome_changes": changes.groupby(["source", "change"])
-        .size()
-        .astype(int)
-        .rename(lambda x: " / ".join(x))
-        .to_dict()
-        if len(changes)
-        else {},
-        "new_exclusion_reasons": newly_excluded.inclusion_d032.value_counts().to_dict(),
-        "labels": labels_unchanged(),
-        "exclusions_written": bool(args.write_exclusions),
-    }
-
-    mats = {}
-    for source in MODEL_SOURCES:
-        mats[source] = {r: matrices(r, source, lab, bf)[0] for r in RULES}
-    summary["matrices"] = {s: matrix_changes(m["d010"], m["d032"]) for s, m in mats.items()}
-
-    comparisons = []
-    summary["reproduces_committed_d010"] = {}
+    mats = {s: {r: matrices(r, s, lab, bf)[0] for r in RULES} for s in MODEL_SOURCES}
+    comparisons, reproduced = [], {}
     for source in MODEL_SOURCES:
         res = {r: evaluate(r, source, rm, args.permutations) for r in RULES}
-        committed = pd.read_csv(rm.OUT[source] / "results.csv")
-        chk = committed.merge(
-            res["d010"], on=["view", "model", "subset", "metric"], suffixes=("_c", "_n")
-        )
-        summary["reproduces_committed_d010"][source] = bool(
-            len(chk) == len(committed) and np.allclose(chk.mean_c, chk.mean_n, equal_nan=True)
-        )
+        reproduced[source] = reproduces(source, rm, res["d010"])
         comparisons.append(results_side_by_side(res["d010"], res["d032"]).assign(source=source))
     side = pd.concat(comparisons)
     side.to_csv(OUT / "results_d010_vs_d032.csv", index=False)
     key = side[side.subset.eq("all") & side.metric.isin(KEY_METRICS) & side.model.isin(KEY_MODELS)]
     key.to_csv(OUT / "results_key.csv", index=False)
 
+    for rule in RULES:
+        for source in GPU_SOURCES:
+            matrices(rule, source, lab, bf)
+        gpu_evaluate(rule, rm)
+    mats.update({s: {r: matrices_from_disk(r, s, bf) for r in RULES} for s in GPU_SOURCES})
+
     set_rule("d010", lab, bf)
-    (OUT / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
-    print(json.dumps(summary, indent=2, default=str))
-    with pd.option_context("display.width", 200, "display.max_rows", 200):
-        print(key.round(3).to_string(index=False))
-    print(f"-> {OUT}")
+    finish(summarise(events, changes, mats, reproduced, bool(args.write_exclusions)), key)
+
+
+def summary_only(args) -> None:
+    """Rebuild summary.json from a completed run's outputs (audit/*.csv, the audit matrices in
+    processed/d032_audit/), without re-running the events or the evaluation."""
+    lab, bf, rm = load_spikes()
+    events = pd.read_csv(OUT / "events.csv")
+    changes = pd.read_csv(OUT / "outcome_changes.csv")
+    if args.write_exclusions:
+        write_exclusions(changes[changes.change == "scored -> excluded"])
+    mats = {s: {r: matrices_from_disk(r, s, bf) for r in RULES} for s in MODEL_SOURCES}
+    for source in GPU_SOURCES:
+        m = {r: matrices_from_disk(r, source, bf) for r in RULES}
+        if all(m.values()):
+            mats[source] = m
+    reproduced = {
+        s: reproduces(s, rm, pd.read_csv(OUT / "d010" / s / "results.csv")) for s in MODEL_SOURCES
+    }
+    key = pd.read_csv(OUT / "results_key.csv")
+    finish(summarise(events, changes, mats, reproduced, bool(args.write_exclusions)), key)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--self-check", action="store_true")
+    p.add_argument("--gpu-only", action="store_true", help="GPU matrices + v1c GPU evaluation")
+    p.add_argument("--summary-only", action="store_true", help="rebuild summary.json from a run")
     p.add_argument("--write-exclusions", action="store_true")
     p.add_argument("--permutations", type=int, default=200)
     a = p.parse_args()
     if a.self_check:
         self_check()
+    elif a.gpu_only:
+        gpu_only(a)
+    elif a.summary_only:
+        summary_only(a)
     else:
         main(a)
