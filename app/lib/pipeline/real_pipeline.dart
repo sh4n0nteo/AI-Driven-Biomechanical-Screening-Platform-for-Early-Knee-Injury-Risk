@@ -157,28 +157,41 @@ class RealScreeningPipeline implements ScreeningPipeline {
     yield done(PipelineStage.validate);
     await yieldToBrowser();
 
-    // M2: pose, frontal then lateral; each run starts a fresh worker.
+    // M2: pose, both clips at once, each on a fresh worker (D-032: same model, frames and
+    // settings as one at a time; only the wall time changes). Outcomes are read frontal
+    // first, so failure precedence and the delegate that applies are as before.
     yield start(PipelineStage.pose);
     final clips = [input.frontal!, if (twoView) input.sagittal!];
+    if (clips.any((c) => c.source == null)) {
+      yield PipelineFailed(
+        PipelineStage.pose,
+        error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'),
+      );
+      return;
+    }
+    // Progress is forwarded live while the runs are pending: the mean of the clips' fractions,
+    // so it only rises (a clip that hasn't reported yet counts as 0).
+    final fractions = List.filled(clips.length, 0.0);
+    final live = StreamController<PipelineEvent>();
+    void progress(int i, int d, int t) {
+      fractions[i] = d / t;
+      live.add(StageProgress(PipelineStage.pose, fractions.reduce((a, b) => a + b) / clips.length));
+    }
+
+    // ponytail: a failed frontal run still waits for the lateral one (no cancel in PoseRunner);
+    // the outcome is the same, only a failure is reported later.
+    final outcomes = [
+      for (final (i, clip) in clips.indexed)
+        _pose(
+          clip.source!,
+          delegate,
+          (d, t) => progress(i, d, t),
+        ).then<Object>((r) => r, onError: (Object e) => e),
+    ];
+    unawaited(Future.wait(outcomes).whenComplete(live.close));
+    yield* live.stream;
     final runs = <PoseRun>[];
-    for (final (i, clip) in clips.indexed) {
-      final source = clip.source;
-      if (source == null) {
-        yield PipelineFailed(
-          PipelineStage.pose,
-          error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'),
-        );
-        return;
-      }
-      // Progress is forwarded live while the run is pending; the run's
-      // outcome (a PoseRun or its PoseFailure) is read once it closes.
-      final live = StreamController<PipelineEvent>();
-      final outcome = _pose(
-        source,
-        delegate,
-        (d, t) => live.add(StageProgress(PipelineStage.pose, (i + d / t) / clips.length)),
-      ).then<Object>((r) => r, onError: (Object e) => e).whenComplete(live.close);
-      yield* live.stream;
+    for (final (i, outcome) in outcomes.indexed) {
       final r = await outcome;
       if (r is PoseFailure) {
         if (r.delegate != null) ran = r.delegate!;

@@ -881,9 +881,14 @@ if (opt.load) {
     if (opt.dump) {
       const h = two.hook.result ?? {};
       await mkdir(opt.dump, { recursive: true });
+      // result: the whole two-view and single-view payloads but their timings, for
+      // tool/compare_dumps.mjs (D-032: parallel pose against one clip at a time).
+      const { stageMs: _t2, ...twoResult } = h;
+      const { stageMs: _t1, ...oneResult } = one.hook.result ?? {};
       await writeFile(join(opt.dump, `${opt.browser}${opt.delegate ? `_${opt.delegate}` : ''}_${trial}.json`), JSON.stringify({
         browser: browserLabel, trial, setup, delegate: h.delegate, state: h.state, estimate: h.estimate, events: h.events,
         syncLag: h.syncLag, frames: h.frames, poseFrontal: h.poseFrontal, poseSagittal: h.poseSagittal,
+        result: { twoView: twoResult, singleView: oneResult },
       }));
     }
     const r = two.hook.result ?? {};
