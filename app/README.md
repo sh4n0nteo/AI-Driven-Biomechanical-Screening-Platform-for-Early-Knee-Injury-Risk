@@ -117,7 +117,10 @@ estimate of at least 7.11, and model v1c never estimated 5 or more. The demo tri
 estimates come from the mock model; their ranges use v1c's real limits.
 
 Uploads (MP4 or MOV, H.264 or VP9) run the real pipeline. Two-view gives the estimate,
-its range and the checklist; single view gives the checklist only. Webcam recording is
+its range and the checklist; single view gives the checklist only. So does a landing where
+only one foot's contact was detected (D-033): no estimate (no one-foot trial was in the
+evaluation), two-foot items not assessed, items scored from one leg labelled with it, no
+error count, and a notice on how to refilm. Webcam recording is
 off (D-027 2): browsers record WebM or a fragmented, variable-frame-rate MP4, which the
 frame-exact decoder refuses, so the tab says so and offers upload instead.
 

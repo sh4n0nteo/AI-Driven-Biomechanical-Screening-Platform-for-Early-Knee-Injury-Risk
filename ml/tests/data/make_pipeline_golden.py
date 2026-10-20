@@ -464,6 +464,15 @@ def synthetic_cases(rng) -> dict:
             noise=0.0015, l_kw={"low": low(range(80), [23, 25, 27, 29, 31], 0.125)}
         ),
         "near_left": trial(near="left", noise=0.0015, offsets={"L": 0, "R": 2}),
+        # D-033 goldens; outputs stated in decisions/D-033 before generating.
+        # The far (left) leg's knee and ankle below the frontal gate from the fall through
+        # contact (frames 14-34): the frame-level gate loses every landmark, the gap is not
+        # filled, so both feet's descents cross it: DESCENT_GAP, DESCENT_GAP -> NO_EVENTS.
+        "far_leg_no_ic": trial(noise=0.0015, f_kw={"low": low(range(14, 35), [25, 27])}),
+        # The left foot never leaves the box (its drop delayed past the clip), with 2 px-scale
+        # jitter: NO_DESCENT. The right foot drops 30 cm from frame 15: IC 30. One foot, so
+        # the app shows checklist only (D-033).
+        "one_foot_on_box": trial(noise=0.0015, offsets={"L": 200, "R": 0}),
     }
 
 

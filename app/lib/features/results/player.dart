@@ -213,7 +213,7 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
                           right: Space.x3,
                           bottom: Space.x3,
                           child: Text(
-                            S.playerSyntheticNote,
+                            r.provenance.isDemo ? S.playerSyntheticNote : S.playerLandmarksNote,
                             style: TypeScale.monoLabel.copyWith(color: p.textSecondary),
                           ),
                         ),

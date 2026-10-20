@@ -26,6 +26,8 @@ class LessItemRow extends StatefulWidget {
     this.estimated = false,
     this.ruleTag,
     this.ruleTagNote,
+    this.legTag,
+    this.notMeasurableLabel,
     this.frame,
     this.onTap,
     this.onHover,
@@ -44,6 +46,12 @@ class LessItemRow extends StatefulWidget {
   /// published criterion; shown as a chip with [ruleTagNote] as its tooltip.
   final String? ruleTag;
   final String? ruleTagNote;
+
+  /// The leg an item was scored from when only one foot landed, e.g. "Right leg only".
+  final String? legTag;
+
+  /// Replaces "Not measurable" when an item wasn't assessed for a stated reason.
+  final String? notMeasurableLabel;
   final int? frame;
   final VoidCallback? onTap;
 
@@ -65,7 +73,11 @@ class _LessItemRowState extends State<LessItemRow> {
     final (IconData icon, Color fg, String label) = switch (widget.state) {
       LessRowState.flagged => (AppIcons.lessFlagged, p.elevated, S.lessFlagged),
       LessRowState.notFlagged => (AppIcons.lessNotFlagged, p.textSecondary, S.lessNotFlagged),
-      LessRowState.notMeasurable => (AppIcons.lessNotMeasurable, p.textSecondary, S.lessNotMeasurable),
+      LessRowState.notMeasurable => (
+        AppIcons.lessNotMeasurable,
+        p.textSecondary,
+        widget.notMeasurableLabel ?? S.lessNotMeasurable,
+      ),
     };
     final measurable = widget.state != LessRowState.notMeasurable;
     final interactive = widget.onTap != null;
@@ -89,6 +101,7 @@ class _LessItemRowState extends State<LessItemRow> {
           style: TypeScale.body.copyWith(color: measurable ? p.textPrimary : p.textSecondary),
         ),
         if (widget.ruleTag case final tag?) AppChip(label: tag, dense: true, tooltip: widget.ruleTagNote),
+        if (widget.legTag case final leg?) AppChip(label: leg, dense: true),
         if (widget.estimated)
           const AppChip(label: S.lessEstimated, dense: true, tooltip: S.lessEstimatedTooltip),
       ],
@@ -178,6 +191,7 @@ class _LessItemRowState extends State<LessItemRow> {
     final semantics = StringBuffer(S.lessItemSemantics(widget.number, widget.name, label));
     if (widget.state == LessRowState.flagged) semantics.write(', ${S.lessPoints(widget.points)}');
     if (widget.ruleTag case final tag?) semantics.write(', $tag');
+    if (widget.legTag case final leg?) semantics.write(', $leg');
     if (widget.estimated) semantics.write(', ${S.lessEstimated}');
 
     if (interactive) {

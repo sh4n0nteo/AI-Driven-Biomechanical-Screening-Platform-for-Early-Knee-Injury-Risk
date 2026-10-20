@@ -7,6 +7,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'capture.dart';
 import 'features.dart';
 import 'kinematics.dart';
 import 'landing_events.dart';
@@ -60,6 +61,27 @@ extension LessItemRules on LessItem {
   List<RuleThreshold> get thresholds => spec.thresholds.values.toList();
 }
 
+/// What an item needs when only one foot's landing was detected (D-033).
+enum FootScope {
+  /// Measured on each leg: scored from the leg that landed, and labelled with it.
+  perFoot,
+
+  /// Needs both feet (bilateral, or a two-leg average), or is built from such items.
+  bothFeet,
+
+  /// A whole-body (trunk) measure at the landed foot's contact.
+  trunk,
+}
+
+extension LessItemFeet on LessItem {
+  /// D-033's owner-approved table.
+  FootScope get footScope => switch (number) {
+    1 || 4 || 5 || 9 || 10 || 15 => FootScope.perFoot,
+    3 || 6 || 14 => FootScope.trunk,
+    _ => FootScope.bothFeet, // 2, 7, 8, 11, 12, 13, and 16, 17 built from them
+  };
+}
+
 enum LessItemState { flagged, notFlagged, notMeasurable }
 
 class LessItemResult {
@@ -70,6 +92,8 @@ class LessItemResult {
     this.basis = MeasurementBasis.measured,
     this.frame,
     this.evidence,
+    this.leg,
+    this.needsBothFeet = false,
   });
 
   final LessItem item;
@@ -84,6 +108,12 @@ class LessItemResult {
 
   /// The feature value behind the decision, when there is one.
   final FeatureValue? evidence;
+
+  /// Scored from this leg only: the other foot's landing wasn't detected (D-033).
+  final ParticipantSide? leg;
+
+  /// Not assessed because it needs both feet and only one landed (D-033).
+  final bool needsBothFeet;
 }
 
 class LessResult {

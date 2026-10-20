@@ -450,11 +450,12 @@ class _LessTable extends StatelessWidget {
       child: Text(s, style: style ?? _t(8.5), textAlign: align),
     );
     Widget state(ReportLessRow r) {
-      final (icon, words, color) = switch (r.state) {
-        LessItemState.flagged => (AppIcons.lessFlagged, S.lessFlagged, _p.elevated),
-        LessItemState.notFlagged => (AppIcons.lessNotFlagged, S.lessNotFlagged, _p.textSecondary),
-        LessItemState.notMeasurable => (AppIcons.lessNotMeasurable, S.lessNotMeasurable, _p.textSecondary),
+      final (icon, color) = switch (r.state) {
+        LessItemState.flagged => (AppIcons.lessFlagged, _p.elevated),
+        LessItemState.notFlagged => (AppIcons.lessNotFlagged, _p.textSecondary),
+        LessItemState.notMeasurable => (AppIcons.lessNotMeasurable, _p.textSecondary),
       };
+      final words = r.words;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 3),
         child: Row(

@@ -78,6 +78,12 @@ New screening → **C · Low landmark quality**.
   **Show frame 37**.
 
 ### 4. Live upload: the presenter's own drop jump (about 90 s)
+**Box:** a box or step about **30 cm** high (the LESS protocol height). Lower than that,
+the drop may be too small to count as a landing (D-032), and the app now correctly says
+"The drop was too small to detect a landing" instead of guessing one. Check both feet
+leave the box and stay in frame: if only one foot's landing is seen, the result is
+checklist only (D-033).
+
 A helper films the presenter doing one drop vertical jump off the box, on two phones
 at once: one in front, one to the side at hip height, whole body in frame
 (the placement diagram on the New screening page shows where). Keep each clip 1.5 to
