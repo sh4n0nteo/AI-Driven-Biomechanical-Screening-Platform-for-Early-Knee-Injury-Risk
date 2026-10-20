@@ -12,8 +12,8 @@ String? delegateOverrideFromUrl([Uri? url]) {
   return u.queryParameters['delegate'] ?? Uri.tryParse(u.fragment)?.queryParameters['delegate'];
 }
 
-/// The pose delegate for this session (D-020 addendum): GPU unless the browser
-/// has no WebGL2 or the URL asks for CPU. Demo runs record it and use its range.
+/// The pose delegate for this session (D-032): CPU unless the URL asks for GPU
+/// and the browser has WebGL2. Demo runs record it and use its range.
 final delegateChoiceProvider = Provider<DelegateChoice>(
   (ref) =>
       chooseDelegate(webgl2Available: readRuntime().webgl2Available, override: delegateOverrideFromUrl()),

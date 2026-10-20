@@ -55,9 +55,9 @@ void main() {
     expect(delegateOverrideFromUrl(Uri.parse('http://x/#/results/S001')), isNull);
   });
 
-  test('the pipeline records the session delegate (GPU outside a browser: WebGL2 unknown)', () {
+  test('the pipeline records the session delegate (CPU by default, D-032)', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    expect(container.read(delegateChoiceProvider), const DelegateChoice.gpu());
+    expect(container.read(delegateChoiceProvider), const DelegateChoice(PoseDelegate.cpu));
   });
 }

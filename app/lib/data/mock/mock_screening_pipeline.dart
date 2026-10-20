@@ -17,7 +17,7 @@ class MockScreeningPipeline implements ScreeningPipeline {
     Future<void> Function(Duration)? delay,
     DateTime Function()? clock,
     this.progressSteps = 12,
-    this.delegate = const DelegateChoice.gpu(),
+    this.delegate = const DelegateChoice(PoseDelegate.cpu),
   }) : _delay = delay ?? Future<void>.delayed,
        _clock = clock ?? DateTime.now;
 
