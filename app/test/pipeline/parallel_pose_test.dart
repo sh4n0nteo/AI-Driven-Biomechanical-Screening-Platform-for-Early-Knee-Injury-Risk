@@ -61,6 +61,7 @@ Future<(List<PipelineEvent>, String)> run(
   Map<String, Object?> input,
   PoseRunner pose, {
   bool twoView = true,
+  bool sequentialPose = false,
 }) async {
   final events =
       await RealScreeningPipeline(
@@ -68,6 +69,7 @@ Future<(List<PipelineEvent>, String)> run(
             delegate: const DelegateChoice(PoseDelegate.cpu),
             pose: pose,
             clock: () => DateTime.utc(2026, 10, 20),
+            sequentialPose: sequentialPose,
           )
           .run(
             inputOf(input, twoView: twoView),
@@ -134,6 +136,31 @@ void main() {
     final (_, seq) = await run(input, oneAtATime(replay(input), []), twoView: false);
     final (_, par) = await run(input, concurrent(replay(input), []), twoView: false);
     expect(par, seq);
+  });
+
+  group('the ACLSCREEN_SEQUENTIAL_POSE build flag (D-032 identity check)', () {
+    test('is off in normal builds and tests', () => expect(sequentialPoseBuild, isFalse));
+
+    for (final name in names) {
+      test('$name: runs the clips one after the other, with the parallel result', () async {
+        final input = inputOfCase(name);
+        // A runner that would overlap the calls if the pipeline let it.
+        final (seqFlight, parFlight) = (<int>[], <int>[]);
+        final (_, seq) = await run(input, concurrent(replay(input), seqFlight), sequentialPose: true);
+        final (_, par) = await run(input, concurrent(replay(input), parFlight));
+        expect(seqFlight, [1, 1], reason: 'the lateral clip started after the frontal one ended');
+        expect(parFlight, [1, 2]);
+        expect(seq, par);
+      });
+    }
+
+    test('a failed frontal clip still gives the frontal failure, sequentially', () async {
+      final input = inputOfCase(names.first);
+      final fail = {'frontal': PoseFailureReason.decodeError, 'lateral': PoseFailureReason.noPose};
+      final (_, seq) = await run(input, concurrent(failing(input, fail), []), sequentialPose: true);
+      final (_, par) = await run(input, concurrent(failing(input, fail), []));
+      expect(seq, par);
+    });
   });
 
   test('positive control: the comparison sees a lateral clip that differs', () async {
