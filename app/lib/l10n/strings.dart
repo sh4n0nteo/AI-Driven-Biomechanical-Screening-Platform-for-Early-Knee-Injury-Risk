@@ -38,6 +38,12 @@ abstract final class S {
   static const sessionNotSaved = 'Nothing is saved. Closing this tab clears the session.';
   static const runningOnDevice = 'Running on this device';
 
+  // Expected time (D-032): measured during this run on this device.
+  static const measuringSpeed = 'Measuring the speed on this device';
+  static String expectedTime(int seconds, int clips) =>
+      'About $seconds s for ${clips == 2 ? 'two clips' : 'one clip'} on this device';
+  static String elapsedTime(int seconds) => 'Elapsed $seconds s';
+
   /// FR12. Shown on every result screen.
   static const disclaimerTitle = 'Screening aid, not a clinical assessment';
   static const disclaimerBody =

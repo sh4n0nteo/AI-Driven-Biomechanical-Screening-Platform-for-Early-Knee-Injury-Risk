@@ -159,5 +159,72 @@ and new (d032) numbers side by side. Nothing shipped (`model_v1c_d.json`,
   test-pattern clip (no person, so the landmark model barely runs; 2 runs each, Chrome, M4):
   CPU 3.19 / 3.14 s, GPU 2.76 / 2.74 s; it understates the gap and isn't the speed result.
 
+## Known deviations from the CP1 spec (owner decision 2026-10-20: CPU stays the default)
+The owner kept CPU as the default delegate, as D-026 c says, knowing its speed. Two speed
+requirements of the spec of record are **not met** on the default path:
+
+1. **CP1 pose inference < 40 ms/frame (BlazePose Heavy): not met.** WASM-CPU takes
+   **73.0 ms/frame** (median, IQR 72.8–76.1; 108 clips, Apple M4, Chrome), 1.8× the target.
+   GPU met it (15.9 ms/frame).
+2. **NFR3, a 3 s clip end to end in ≤ 15 s: not met in every case.** CPU's median is 13.4 s,
+   but it was **over 15 s in up to 5 of 108 clips** (0 of 108 in a repeat run: it sits at the
+   limit). A two-view screening has two clips. Parallel pose (below) changes the two-view
+   wall time, not the per-frame cost.
+
+**Why accuracy was put first.** The landmarks the model was trained on are browser-CPU
+landmarks (D-020: GPU is not a training source, and it was further from Python on every
+parity measure). The rule for using GPU anyway was fixed before any GPU number existed
+(D-020 addendum, re-applied in D-026 c), and it says speed alone doesn't change the default.
+Under d032, GPU costs the model more agreement than the rule allows (D's MAE 1.1049 > 1.10),
+so the app runs the delegate the model was trained and evaluated on, and is slower than the
+spec asks. `?delegate=gpu` remains for checks and shows the GPU limits.
+
+## Parallel pose for two-view (recorded before the code)
+The real pipeline ran pose on the frontal clip, then the lateral clip, one fresh worker each.
+Both now start at once, still one fresh worker per clip, with the same model, frames and
+settings, and their outcomes are handled in the old order (frontal first). So failure
+precedence and the delegate whose limits apply are unchanged. The only change is that the
+two workers overlap in time. Requirement: byte-identical landmarks and results.
+- **App test (VM):** every pipeline golden through a runner forced to one clip at a time and
+  through one with both in flight (lateral finishing first). The result payloads, the same
+  JSON the browser harness reads, must be equal byte for byte, and a positive control shows the
+  comparison catches a changed landmark.
+- **Browser, real clips (owner; dataset clips aren't used in this session):** the e2e harness
+  on CPU, `--dump`, on the sequential commit and on the parallel one, payloads compared.
+- No lighter pose model; nothing else changes.
+
+**Results so far (2026-10-20).**
+- App test: all 12 pipeline goldens give byte-identical payloads one-at-a-time and in
+  parallel (both runs confirmed in flight together), and so do the failure cases (both fail,
+  frontal wins; only one fails). The positive control (a different lateral clip) is caught.
+- Timing, release build, Chrome, M4, CPU, two-view, generated test-pattern clips (3 s,
+  720 × 1280, 60 fps), Run to Results: sequential **3,246 / 3,135 ms**, parallel
+  **3,513 / 3,372 ms**. **No gain, about 7 % slower.** This clip can't show the effect
+  that matters: with no person in it the landmark model barely runs (about 3 s for 360
+  frames in all, against 73 ms of inference per frame on a real clip), so the run is fixed
+  costs (two model loads, decoding) that the two workers share. Real clips are what count, and they
+  can't be used in this session. Until the owner's run below, **parallel pose has no
+  measured benefit.** If it shows none on real clips either, it should be reverted
+  rather than kept.
+
+**Owner's run on real clips (the before/after and the identity check):**
+```bash
+cd app
+export PLAYWRIGHT_MODULE=~/node_modules/playwright/index.mjs
+# before: the last sequential pipeline (a97cec8), everything else as now
+git show a97cec8:app/lib/pipeline/real_pipeline.dart > lib/pipeline/real_pipeline.dart
+OUT=build/web_e2e tool/build_web.sh --dart-define=ACLSCREEN_E2E=true
+node tool/e2e_parity.mjs --delegate cpu --nfr subject7_DJAsym3 --runs 10 --out /tmp/nfr_seq.json
+node tool/e2e_parity.mjs --delegate cpu --dump /tmp/d032_seq        # 54 trials, about 40 min
+git checkout -- lib/pipeline/real_pipeline.dart
+# after: parallel
+OUT=build/web_e2e tool/build_web.sh --dart-define=ACLSCREEN_E2E=true
+node tool/e2e_parity.mjs --delegate cpu --nfr subject7_DJAsym3 --runs 10 --out /tmp/nfr_par.json
+node tool/e2e_parity.mjs --delegate cpu --dump /tmp/d032_par
+node tool/compare_dumps.mjs /tmp/d032_seq /tmp/d032_par            # must print 54 / 54 ... PASS
+```
+(With `--delegate cpu`, `e2e_parity.mjs`'s own pass/fail compares against the GPU reference
+rows after pose, so only its pose stages and the dump comparison apply here.)
+
 ## SV sign-off date
 Pending.
