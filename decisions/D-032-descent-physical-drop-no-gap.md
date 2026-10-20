@@ -207,24 +207,23 @@ two workers overlap in time. Requirement: byte-identical landmarks and results.
   measured benefit.** If it shows none on real clips either, it should be reverted
   rather than kept.
 
-**Owner's run on real clips (the before/after and the identity check):**
+**Owner's run on real clips (the identity check).** The first attempt (2026-10-20/21) didn't
+complete: swapping in `a97cec8`'s `real_pipeline.dart` no longer fits the current code ("Run
+screening" stayed disabled), and `--delegate cpu` needs `--out`. Both builds now come from the
+current code; the sequential one adds `--dart-define=ACLSCREEN_SEQUENTIAL_POSE=true`, which
+runs the two clips through pose one after the other (tested: `parallel_pose_test`, the flag
+group). The e2e hook records which build ran, and `compare_dumps.mjs` refuses to compare
+unless A is the sequential build and B the parallel one. One script does it all and was
+dry-run on two generated clip pairs (`SYNTHETIC=`) before the overnight run:
 ```bash
 cd app
-export PLAYWRIGHT_MODULE=~/node_modules/playwright/index.mjs
-# before: the last sequential pipeline (a97cec8), everything else as now
-git show a97cec8:app/lib/pipeline/real_pipeline.dart > lib/pipeline/real_pipeline.dart
-OUT=build/web_e2e tool/build_web.sh --dart-define=ACLSCREEN_E2E=true
-node tool/e2e_parity.mjs --delegate cpu --nfr subject7_DJAsym3 --runs 10 --out /tmp/nfr_seq.json
-node tool/e2e_parity.mjs --delegate cpu --dump /tmp/d032_seq        # 54 trials, about 40 min
-git checkout -- lib/pipeline/real_pipeline.dart
-# after: parallel
-OUT=build/web_e2e tool/build_web.sh --dart-define=ACLSCREEN_E2E=true
-node tool/e2e_parity.mjs --delegate cpu --nfr subject7_DJAsym3 --runs 10 --out /tmp/nfr_par.json
-node tool/e2e_parity.mjs --delegate cpu --dump /tmp/d032_par
-node tool/compare_dumps.mjs /tmp/d032_seq /tmp/d032_par            # must print 54 / 54 ... PASS
+caffeinate -dims tool/identity_check.sh 2>&1 | tee ~/d032_identity.log   # about 1.5 h
 ```
-(With `--delegate cpu`, `e2e_parity.mjs`'s own pass/fail compares against the GPU reference
-rows after pose, so only its pose stages and the dump comparison apply here.)
+Pass: the last line reads `54 / 54 trials byte-identical -> PASS`. `e2e_parity.mjs`'s own
+MISMATCH lines are expected with `--delegate cpu`: it compares pose against the stored CPU
+landmarks, then everything after pose against GPU-built references (lags, feature rows,
+exclusions). In the first attempt's parallel run no trial mismatched at pose; the first
+mismatch was always a later stage (40 feature row, 10 sync, 1 inclusion, 3 none).
 
 **Owner's timing run (2026-10-20/21) and the rule applied.**
 - **Rule (owner, set before reading the numbers):** keep parallel pose only if real two-view
@@ -243,7 +242,8 @@ rows after pose, so only its pose stages and the dump comparison apply here.)
   test pattern there was nothing to overlap.
 - NFR3 is unchanged by this (it is per clip), and the CP1 per-frame target is still not met.
 - **Still required before merging:** the 54-trial identity check above (`compare_dumps.mjs`
-  must print 54 / 54 byte-identical).
+  must print 54 / 54 byte-identical). The timing run's sequential build swapped in
+  `a97cec8`'s pipeline file; it ran, but later runs use the flag.
 
 ## SV sign-off date
 Pending.
