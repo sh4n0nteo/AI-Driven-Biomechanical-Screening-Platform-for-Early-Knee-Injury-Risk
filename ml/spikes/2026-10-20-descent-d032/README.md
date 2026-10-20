@@ -48,9 +48,20 @@ results to `audit/`. The d010 re-run is checked against the committed results.
 cd ml
 uv run python spikes/2026-10-20-descent-d032/audit.py --self-check
 uv run pytest -m data tests/test_v1b.py tests/test_v1c.py      # frozen reproductions (d010 pin)
-uv run python spikes/2026-10-20-descent-d032/audit.py           # writes audit/, prints summary
-uv run python spikes/2026-10-20-descent-d032/audit.py --write-exclusions   # after review
+uv run python spikes/2026-10-20-descent-d032/audit.py           # everything: events, matrices,
+                                                                # v1 + v1c CPU and v1c GPU evaluation
+# or, after a run that already wrote events and the CPU evaluation:
+uv run python spikes/2026-10-20-descent-d032/audit.py --gpu-only       # GPU matrices + v1c GPU eval
+uv run python spikes/2026-10-20-descent-d032/audit.py --summary-only   # summary.json from the outputs
+# after review of audit/outcome_changes.csv:
+uv run python spikes/2026-10-20-descent-d032/audit.py --summary-only --write-exclusions
 ```
+
+The v1c GPU evaluation (`run_gpu_v1c.py`'s method: models trained on CPU features, tested on
+the same trials' GPU features, the committed D-026 thresholds) gives the GPU limits the app
+shows by default, so it is part of the audit: `gpu_results_d010_vs_d032.csv`, and in
+`summary.json` the reproduction check and the D-026 rule ("GPU stays default") under both
+rules.
 
 Outputs in `audit/`: `events.csv` (per source x trial x config, d010 and d032 side by side,
 `changed`), `outcome_changes.csv`, `summary.json` (counts, new exclusion reasons, the
