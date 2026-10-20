@@ -2,9 +2,9 @@
 
 - **ID:** D-032
 - **Date:** 2026-10-20
-- **Status:** PROPOSED (owner decision 2026-10-20; SV sign-off pending). Stays PROPOSED until
-  the dataset audit (step 2) is done. The threshold was set from the box-height measurement
-  (step 1) before any detector or evaluation result was looked at.
+- **Status:** ACCEPTED (owner decision 2026-10-20, after the dataset audit; SV sign-off
+  pending). The threshold was set from the box-height measurement (step 1) before any
+  detector or evaluation result was looked at.
 
 Recorded before any code. It changes the event detector (D-010's "descent", used by IC
 candidates (i) and (iii), so by the real pipeline's IC), in Python
@@ -95,11 +95,69 @@ and new (d032) numbers side by side. Nothing shipped (`model_v1c_d.json`,
 - D-010's descent definition: two more conditions (minimum drop, no gap).
 - D-021 #8 in practice: a foot that stays on the box now gets `NO_DESCENT` instead of a
   jitter IC, so the one-foot path (D-027) is reached; how it is reported is D-033.
-- Possibly the v1c feature rows and evaluation numbers (step 2 reports both).
+- The v1c GPU evaluation numbers and, through D-026 c, the default delegate (outcome below).
+  The v1 and v1c CPU numbers are unchanged.
 
 ## Thesis sections to update
 - Ch3 §3.4.2 (IC operationalisation), Ch3 exclusion codes table (`DESCENT_GAP`).
-- Ch4 (if step 2 changes any number: old and new).
+- Ch4: the GPU evaluation, old (d010) and new (d032), and the delegate rule's new outcome;
+  the CPU and v1 numbers are unchanged.
+- Ch5 limitations: CPU default fails CP1's 40 ms/frame target.
+
+## Outcome (2026-10-20, step 2: dataset audit; `ml/spikes/2026-10-20-descent-d032/audit/`)
+- **Events.** 1,296 trial × configuration × landmark-source rows (54 trials; Python, browser
+  CPU and GPU, aligned and not). 8 change, all one trial, **subject5_DJ1, on the GPU
+  landmarks only** (`browser_gpu`, `browser_gpu_aligned`, 4 configurations each): d010 gave
+  IC 94 / 96 and scored it; d032 gives `DESCENT_GAP` on both feet (an unfilled gap inside the
+  fall), so `NO_EVENTS`. Logged in `data/manifests/exclusions.csv` (stage `d032_<source>`).
+  No other trial, and no Python or CPU row, changes.
+- **Labels:** recomputed from mocap, 0 of 60 trials differ (the labels never used the video
+  detector).
+- **Python (v1) and browser CPU (v1c, the shipped model's source):** feature matrices
+  identical, and every evaluation number identical under d010 and d032, for the rule-based
+  baselines (A0, A, A′) and the models (B to E). v1c two-view D: MAE 1.03 ± 0.05 vs A0
+  1.16 ± 0.02, D beats A0 in 20 / 20, permutation p = 0.035, limits −0.33 [−2.76, +2.11].
+  v1: D 1.01 ± 0.05 vs A0 1.14 ± 0.02, p = 0.015. The d010 re-runs reproduce the committed
+  results exactly.
+- **v1c GPU evaluation (D-026 c method, unchanged; `gpu/README.md` there):**
+
+  | Two-view, GPU features, 46 rows | d010 (pre-fix) | d032 |
+  |---|---|---|
+  | D MAE | 1.0958 ± 0.0514 | 1.1049 ± 0.0492 |
+  | D ICC(2,1) | 0.14 ± 0.08 | 0.12 ± 0.07 |
+  | D limits (bias [95 % LoA]) | −0.33 [−2.95, +2.29] | −0.34 [−3.00, +2.32] |
+  | D beats A0 | 19 / 20 | 19 / 20 |
+  | A′ MAE / ICC | 1.49 ± 0.13 / 0.39 ± 0.04 | 1.59 ± 0.13 / 0.22 ± 0.03 |
+  | A MAE / ICC | 2.26 / 0.23 | 2.33 / 0.11 |
+  | checklist bias, two-view / single view | +2.13 / −0.19 | +1.93 / −0.28 |
+
+  - **Why the GPU numbers move.** The pre-registered GPU rows are the CPU-included trials
+    whose GPU sync resolves (D-026 c), so subject5_DJ1 stays in them. Under d032 its GPU
+    feature row is that of an excluded trial: checklist total 0 (9 under d010) and no
+    kinematic feature, against a reference LESS of 6. The rule-based baselines read its
+    checklist total as 0:
+    A′ two-view ICC falls 0.39 → 0.22 and A 0.23 → 0.11. Model D is robust to it: +0.009 MAE,
+    within one SD (0.05). The trial is not lost from the rows; it is scored from an empty
+    row, as subject2_DJ3 was in the committed run. The method is pre-registered and is not
+    changed after the result (rule 8). The app on GPU would refuse this trial.
+- **D-026 c rule under d032:** condition 1 **fails**, D's GPU MAE 1.1049 > 1.10, by 0.005,
+  well inside one resampling SD (0.049); condition 2 holds (19 / 20). As pre-committed, the
+  rule is applied as written: **CPU becomes the default delegate** (D-026 amendment
+  2026-10-20). CPU meets both conditions under d032 on its own rows: D MAE 1.03 ≤ 1.10, and
+  D beats A0 in 20 / 20.
+- **What ships changes (by D-026 c, not by a new choice):** `shared/model_v1_eval.json` takes
+  its default, ladder, cohort and single-view numbers from the CPU evaluation (48 rows), and
+  the app's range is the CPU limits (two-view −2.76 to +2.11; single view shows no estimate,
+  D-018). GPU runs only when the page address asks for it (`?delegate=gpu`), with the d032
+  GPU limits above. The d010 GPU values (−0.33 [−2.95, +2.29], bias +2.13 / −0.19) are kept
+  here as pre-fix numbers only. `model_v1c_d.json` doesn't change.
+- **Speed (the cost of the switch).** Measured before, on this machine, on 108 real clips
+  (`2026-10-15-browser-pose-parity`): pose inference CPU 73.0 ms/frame vs GPU 15.9 ms/frame
+  (4.6×); a 3 s clip end to end 13.4 s vs 3.4 s (median). CPU **fails CP1's < 40 ms/frame
+  target** and sits at NFR3's 15 s (over it in up to 5 / 108 clips). The detector doesn't
+  change pose inference, so these numbers hold. A release-build check on a generated
+  test-pattern clip (no person, so the landmark model barely runs; 2 runs each, Chrome, M4):
+  CPU 3.19 / 3.14 s, GPU 2.76 / 2.74 s; it understates the gap and isn't the speed result.
 
 ## SV sign-off date
 Pending.
