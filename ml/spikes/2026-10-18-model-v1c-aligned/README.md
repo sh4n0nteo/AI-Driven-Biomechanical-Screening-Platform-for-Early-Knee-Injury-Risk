@@ -367,3 +367,10 @@ GPU and Python attrition are in `gpu/README.md` and `python/matrix_report.json`.
   - 4 of v1c's 48 two-view rows are at ≥ 5, and none is estimated there;
   - one of the 5 positives, subject8_DJAsym3, can't be aligned and is unable to assess in the
     app.
+
+## Addendum 2026-10-20: the app's default-delegate source (D-032)
+Under the d032 event detector the GPU delegate fails the D-026 c rule (D's GPU MAE 1.1049 >
+1.10; `../2026-10-20-descent-d032/gpu/README.md`), so CPU is the app's default delegate and
+`shared/model_v1_eval.json` takes its cohort, ladder, single-view and significance numbers from
+this README. Cohort: 9 subjects, the 48 two-view rows above. d032 changes none of this README's
+numbers: every CPU result row is identical under d010 and d032 (`../2026-10-20-descent-d032/`).
