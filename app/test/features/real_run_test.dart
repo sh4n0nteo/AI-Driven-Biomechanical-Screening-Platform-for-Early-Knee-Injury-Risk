@@ -28,6 +28,8 @@ import '../pipeline/real_pipeline_test.dart' show inputOf, replay;
 void main() {
   final clean = readJson('$goldenDir/clean_bilateral.json.gz')['input']! as Map<String, Object?>;
   final short = readJson('$goldenDir/short_clip.json.gz')['input']! as Map<String, Object?>;
+  final oneFoot = readJson('$goldenDir/one_foot_on_box.json.gz')['input']! as Map<String, Object?>;
+  final lowStep = readJson('$goldenDir/low_step.json.gz')['input']! as Map<String, Object?>;
 
   Future<ProviderContainer> pump(WidgetTester tester, PoseRunner pose) async {
     tester.view.physicalSize = const Size(1440, 2600);
@@ -91,6 +93,48 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull, reason: route);
     }
+  });
+
+  testWidgets('an upload\'s skeleton is captioned as its own landmarks, never as demo data', (tester) async {
+    final c = await pump(tester, replay(clean));
+    await start(tester, c, inputOf(clean, twoView: true), CaptureConfig.twoView);
+    expect(find.text(S.playerLandmarksNote), findsOneWidget);
+    expect(find.text(S.playerSyntheticNote), findsNothing);
+  });
+
+  testWidgets(
+    'one foot landed (D-033): the notice with its tip, leg tags, two-foot items not assessed, no count',
+    (tester) async {
+      final c = await pump(tester, replay(oneFoot));
+      await start(tester, c, inputOf(oneFoot, twoView: true), CaptureConfig.twoView);
+      expect(tester.takeException(), isNull);
+      final r = c.read(sessionProvider).single;
+      expect((r.state, r.oneFootLanding), (ScoreState.checklistOnly, ParticipantSide.right));
+      expect(find.byKey(const ValueKey('one-foot-notice')), findsOneWidget);
+      expect(find.text(S.oneFootTitle(ParticipantSide.right)), findsOneWidget);
+      expect(find.textContaining('Make sure both feet stay in frame'), findsOneWidget);
+      expect(find.text(S.stateOneFootBody), findsOneWidget);
+      expect(find.text(S.lessNeedsBothFeet), findsNWidgets(8));
+      expect(find.text(S.lessLegOnly(ParticipantSide.right)), findsWidgets);
+      // No total or partial error count anywhere on the screen.
+      final count = RegExp(r'\b\d+\s+errors?\b', caseSensitive: false);
+      final texts = [
+        for (final t in tester.widgetList<Text>(find.byType(Text))) t.data ?? t.textSpan?.toPlainText() ?? '',
+      ];
+      expect(texts.where(count.hasMatch), isEmpty);
+      expect(find.byType(ScoreScale), findsNothing);
+    },
+  );
+
+  testWidgets('no foot dropped far enough: the failure card says so and how to fix it (D-033 6)', (
+    tester,
+  ) async {
+    final c = await pump(tester, replay(lowStep));
+    // Single view: the 30-frame golden is too short for the two-view sync, which runs first.
+    await start(tester, c, inputOf(lowStep, twoView: false), CaptureConfig.singleViewFrontal);
+    expect(tester.takeException(), isNull);
+    expect(find.text(S.failDropTitle), findsOneWidget);
+    expect(find.textContaining('Use a box about 30 cm high'), findsOneWidget);
   });
 
   testWidgets('a demo trial runs the mock and is labelled demo data', (tester) async {

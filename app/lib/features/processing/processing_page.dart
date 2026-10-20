@@ -149,6 +149,7 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> {
     String? detailFor(PipelineStage stage) {
       if (run.failedStage != stage) return null;
       final reasons = run.result?.quality.reasons ?? const [];
+      if (reasons.contains(QualityReasonCode.dropTooSmall)) return S.failDropTitle;
       if (reasons.contains(QualityReasonCode.landingNotDetected)) return S.stageFailedLanding;
       if (reasons.contains(QualityReasonCode.lowLandmarkConfidence)) return S.stageFailedQuality;
       return null;

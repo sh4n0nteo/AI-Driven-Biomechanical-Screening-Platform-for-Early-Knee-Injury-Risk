@@ -77,6 +77,9 @@ void main() {
     expect(m.state, ScoreState.checklistOnly);
     expect(m.resultLabel, S.stateChecklistOnly);
     expect(m.facts.map((f) => f.$1), isNot(contains(S.reportEstimate)));
+    // Every fact has a label: the partial-checklist line used to have none.
+    expect(m.facts.map((f) => f.$1), contains(S.reportMeasurableItems));
+    expect(m.facts.where((f) => f.$1.isEmpty), isEmpty);
     expect(m.drivers, isEmpty);
     expect(
       m.notes,

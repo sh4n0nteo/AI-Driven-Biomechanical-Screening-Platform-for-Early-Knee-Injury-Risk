@@ -38,7 +38,7 @@ class ScoreCard extends StatelessWidget {
               children: [
                 VerdictBadge(tone: toneOf(r.state), size: VerdictBadgeSize.large),
                 const SizedBox(height: Space.x4),
-                Text(stateBody(r.state), style: TypeScale.body.copyWith(color: p.textPrimary)),
+                Text(stateBodyFor(r), style: TypeScale.body.copyWith(color: p.textPrimary)),
               ],
             ),
           ),
@@ -52,12 +52,44 @@ class ScoreCard extends StatelessWidget {
             const SizedBox(height: Space.x3),
             const Callout(body: S.singleViewNote),
           ],
+          if (r.oneFootLanding case final landed?) ...[
+            const SizedBox(height: Space.x3),
+            OneFootNotice(landed: landed),
+          ],
           const SizedBox(height: Space.x5),
           _HowToRead(delegate: r.provenance.delegate.delegate),
           const SizedBox(height: Space.x3),
           const Disclaimer(),
         ],
       ),
+    );
+  }
+}
+
+/// Only one foot's landing was detected (D-033): what that means, then how to refilm, in
+/// the failure card's order.
+class OneFootNotice extends StatelessWidget {
+  const OneFootNotice({super.key, required this.landed});
+
+  final ParticipantSide landed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Column(
+      key: const ValueKey('one-foot-notice'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Callout(tone: CalloutTone.info, title: S.oneFootTitle(landed), body: S.oneFootBody),
+        const SizedBox(height: Space.x3),
+        const SectionLabel(S.failHowToRecord),
+        const SizedBox(height: Space.x2),
+        for (final (i, tip) in S.oneFootTips.indexed)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : Space.x1),
+            child: Text('${i + 1}. $tip', style: TypeScale.small.copyWith(color: p.textPrimary)),
+          ),
+      ],
     );
   }
 }

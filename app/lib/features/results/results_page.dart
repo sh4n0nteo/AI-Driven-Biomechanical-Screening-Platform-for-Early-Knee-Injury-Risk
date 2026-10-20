@@ -155,6 +155,7 @@ class _ResultsViewState extends State<_ResultsView> {
                       bias: checklistBiasFor(r),
                       controller: _playback,
                       focus: _focusItem,
+                      oneFoot: r.oneFootLanding != null,
                     ),
                   ),
                 )
@@ -166,6 +167,7 @@ class _ResultsViewState extends State<_ResultsView> {
                     bias: checklistBiasFor(r),
                     controller: _playback,
                     focus: _focusItem,
+                    oneFoot: r.oneFootLanding != null,
                   ),
                 ),
             ],

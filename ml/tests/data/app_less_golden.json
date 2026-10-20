@@ -2,7 +2,7 @@
  "$comment": "Golden vectors for aclscreen.labels.less_rules: inputs hand-made LandingKinematics fields, outputs from the REAL Dart scoreLess (scratch copy of app/, flutter test, harness ml/tests/dart/less_golden_test.dart). Regenerate with ml/tests/data/make_app_less_golden.py if any file in 'sha256' changes.",
  "flutter": "Flutter 3.47.7 \u2022 channel stable \u2022 https://github.com/flutter/flutter.git",
  "sha256": {
-  "app/lib/domain/less.dart": "a1a90c75bf039a60c1ea86a292028222f493c482e3dcadf70571876cdbebf6ec",
+  "app/lib/domain/less.dart": "f1981c79ab5dd02585fc67e2fc89c4729b71fd0139e92ceb04bf699e45969da5",
   "app/lib/domain/less_rules.dart": "36f52df455584bad78765f36be322cf3917972e21a0868f096f908259d8bc194",
   "app/lib/domain/features.dart": "249114c3ba784e0a79aa81bc0c8f263bd147d47e7d65f6a704d2f3a5dfbc6857",
   "shared/less_rules.json": "fa0c949ab4f8e22f0b4305622a63c8e9aff2ef2da393337a3ec8cabdd50c537a",

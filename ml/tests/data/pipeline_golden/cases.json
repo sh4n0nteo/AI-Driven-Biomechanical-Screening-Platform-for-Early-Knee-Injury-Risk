@@ -1,1 +1,1 @@
-["asymmetric", "clean_bilateral", "degenerate", "far_leg_missing", "gap1", "gap3", "gap4", "leading_missing_pts", "low_step", "near_left", "noisy", "short_clip"]
+["asymmetric", "clean_bilateral", "degenerate", "far_leg_missing", "far_leg_no_ic", "gap1", "gap3", "gap4", "leading_missing_pts", "low_step", "near_left", "noisy", "one_foot_on_box", "short_clip"]

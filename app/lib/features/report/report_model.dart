@@ -37,6 +37,7 @@ class ReportLessRow {
     required this.points,
     required this.status,
     required this.estimated,
+    required this.words,
   });
 
   final int number;
@@ -45,6 +46,9 @@ class ReportLessRow {
   final int points;
   final String status;
   final bool estimated;
+
+  /// The result column's words (lessRowWords: the state, why not assessed, the leg).
+  final String words;
 }
 
 class ReportFailure {
@@ -87,6 +91,8 @@ class ReportModel {
     final maxAbs = ranked.isEmpty ? 1.0 : ranked.first.value.abs();
     final q = r.quality;
     final noLanding = q.reasons.contains(QualityReasonCode.landingNotDetected);
+    final tooLow = q.reasons.contains(QualityReasonCode.dropTooSmall);
+    final oneFoot = r.oneFootLanding;
     String secs(int frame) => (frame / q.fps).toStringAsFixed(2);
 
     return ReportModel(
@@ -97,16 +103,26 @@ class ReportModel {
       state: r.state,
       resultLabel: stateLabel(r.state),
       resultBody: r.state == ScoreState.unableToAssess
-          ? (noLanding ? S.failLandingBody : S.failQualityBody)
-          : stateBody(r.state),
+          ? (tooLow ? S.failDropBody : (noLanding ? S.failLandingBody : S.failQualityBody))
+          : stateBodyFor(r),
       facts: [
         if (r.score.hasEstimate) (S.reportEstimate, scoreText(r.score)),
         (S.captureLabel, S.captureName(r.config)),
-        if (less != null) (S.reportChecklist, S.checklistErrors(less.score)),
-        if (less != null && less.isPartial) ('', S.lessMeasurableLine(less.measurableCount)),
+        // One foot (D-033): the flagged items, never a total.
+        if (less != null)
+          (
+            S.reportChecklist,
+            oneFoot != null ? S.lessFlaggedItems(flaggedNumbers(less)) : S.checklistErrors(less.score),
+          ),
+        if (less != null && less.isPartial)
+          (S.reportMeasurableItems, S.lessMeasurableLine(less.measurableCount)),
       ],
       notes: [
-        if (less != null) S.checklistBias(checklistBiasFor(r)),
+        if (oneFoot != null) ...[
+          '${S.oneFootTitle(oneFoot)}. ${S.oneFootBody}',
+          '${S.failHowToRecord}: ${S.oneFootTips.join(' ')}',
+        ],
+        if (less != null && oneFoot == null) S.checklistBias(checklistBiasFor(r)),
         if (less != null) S.lessCutoffCitation,
         if (r.config == CaptureConfig.singleViewFrontal && less != null) S.singleViewNote,
       ],
@@ -133,15 +149,16 @@ class ReportModel {
               points: row.points,
               status: S.tagLabel(row.item.source),
               estimated: row.basis == MeasurementBasis.estimated && row.state != LessItemState.notMeasurable,
+              words: lessRowWords(row),
             ),
       ],
       failure: r.state != ScoreState.unableToAssess
           ? null
           : ReportFailure(
-              title: noLanding ? S.failLandingTitle : S.failQualityTitle,
-              body: noLanding ? S.failLandingBody : S.failQualityBody,
-              detailTitle: noLanding ? S.failWhatChecked : S.failWhatFailed,
-              details: noLanding
+              title: tooLow ? S.failDropTitle : (noLanding ? S.failLandingTitle : S.failQualityTitle),
+              body: tooLow ? S.failDropBody : (noLanding ? S.failLandingBody : S.failQualityBody),
+              detailTitle: noLanding || tooLow ? S.failWhatChecked : S.failWhatFailed,
+              details: noLanding || tooLow
                   ? S.failLandingChecks
                   : [
                       for (final s in q.spans)
@@ -149,7 +166,7 @@ class ReportModel {
                             '${S.failSpanFrames(s.startFrame + 1, s.endFrame + 1, secs(s.startFrame), secs(s.endFrame))}. '
                             '${S.failSpanConfidence((s.minConfidence * 100).round(), (landmarkConfidenceGate * 100).round())}.',
                     ],
-              tips: noLanding ? S.failLandingTips : S.failQualityTips,
+              tips: tooLow ? S.failDropTips : (noLanding ? S.failLandingTips : S.failQualityTips),
             ),
       quality: [
         (S.framesAnalysed, S.framesOf(q.framesAnalysed, q.framesTotal)),
