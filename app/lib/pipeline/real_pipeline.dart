@@ -66,14 +66,22 @@ class PipelineFault {
   String toString() => '$code: $detail';
 }
 
+/// D-032's identity check only: a build with `--dart-define=ACLSCREEN_SEQUENTIAL_POSE=true`
+/// runs the two-view clips through pose one after the other; everything else is this code.
+const sequentialPoseBuild = bool.fromEnvironment('ACLSCREEN_SEQUENTIAL_POSE');
+
 class RealScreeningPipeline implements ScreeningPipeline {
   RealScreeningPipeline({
     required this.assets,
     required this.delegate,
     PoseRunner? pose,
     DateTime Function()? clock,
+    this.sequentialPose = sequentialPoseBuild,
   }) : _pose = pose ?? _browserPose(assets.pipeline),
        _clock = clock ?? DateTime.now;
+
+  /// Pose the clips one after the other instead of at once ([sequentialPoseBuild]).
+  final bool sequentialPose;
 
   final RealPipelineAssets assets;
 
@@ -180,14 +188,16 @@ class RealScreeningPipeline implements ScreeningPipeline {
 
     // ponytail: a failed frontal run still waits for the lateral one (no cancel in PoseRunner);
     // the outcome is the same, only a failure is reported later.
-    final outcomes = [
-      for (final (i, clip) in clips.indexed)
-        _pose(
-          clip.source!,
-          delegate,
-          (d, t) => progress(i, d, t),
-        ).then<Object>((r) => r, onError: (Object e) => e),
-    ];
+    final outcomes = <Future<Object>>[];
+    for (final (i, clip) in clips.indexed) {
+      Future<Object> run() => _pose(
+        clip.source!,
+        delegate,
+        (d, t) => progress(i, d, t),
+      ).then<Object>((r) => r, onError: (Object e) => e);
+      // Sequential (identity-check builds only): the lateral clip starts when the frontal one ends.
+      outcomes.add(sequentialPose && i > 0 ? outcomes[i - 1].then((_) => run()) : run());
+    }
     unawaited(Future.wait(outcomes).whenComplete(live.close));
     yield* live.stream;
     final runs = <PoseRun>[];
