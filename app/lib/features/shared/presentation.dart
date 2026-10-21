@@ -31,6 +31,27 @@ String stateBody(ScoreState s) => switch (s) {
   ScoreState.unableToAssess => S.verdictInsufficientBody,
 };
 
+/// [stateBody] for this result: a one-foot landing (D-033) is checklist only for its own reason.
+String stateBodyFor(ScreeningResult r) =>
+    r.oneFootLanding != null && r.state == ScoreState.checklistOnly ? S.stateOneFootBody : stateBody(r.state);
+
+/// What a checklist row says: its state, or why it wasn't assessed (D-033), with the leg it
+/// was scored from.
+String lessRowWords(LessItemResult r) {
+  final words = switch (r.state) {
+    LessItemState.flagged => S.lessFlagged,
+    LessItemState.notFlagged => S.lessNotFlagged,
+    LessItemState.notMeasurable => r.needsBothFeet ? S.lessNeedsBothFeet : S.lessNotMeasurable,
+  };
+  return r.leg == null ? words : '$words (${S.lessLegOnly(r.leg!).toLowerCase()})';
+}
+
+/// The checklist's flagged item numbers, for where no total may be shown (D-033).
+List<int> flaggedNumbers(LessResult less) => [
+  for (final r in less.items)
+    if (r.state == LessItemState.flagged) r.item.number,
+];
+
 /// A score on the LESS scale, one decimal.
 String points(double v) => v.toStringAsFixed(1);
 

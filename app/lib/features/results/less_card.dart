@@ -10,9 +10,20 @@ import '../shared/presentation.dart';
 /// shows its frame. Its total is shown with its measured bias, never as the
 /// result (D-018).
 class LessCard extends StatefulWidget {
-  const LessCard({super.key, required this.less, required this.bias, required this.controller, this.focus});
+  const LessCard({
+    super.key,
+    required this.less,
+    required this.bias,
+    required this.controller,
+    this.focus,
+    this.oneFoot = false,
+  });
 
   final LessResult less;
+
+  /// Only one foot landed (D-033): no total and no bias line (both are about the total),
+  /// just the flagged items.
+  final bool oneFoot;
 
   /// The checklist's bias against mocap-rule LESS on test data, this view.
   final double bias;
@@ -37,19 +48,22 @@ class _LessCardState extends State<LessCard> {
     final less = widget.less;
     return AppCard(
       title: S.lessChecklist,
-      subtitle: less.isPartial
+      subtitle: widget.oneFoot
+          ? S.lessFlaggedItems(flaggedNumbers(less))
+          : less.isPartial
           ? '${S.checklistErrors(less.score)} · ${S.lessMeasurableLine(less.measurableCount)}'
           : S.checklistErrors(less.score),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: Space.x2, right: Space.x2, bottom: Space.x1),
-            child: Text(
-              S.checklistBias(widget.bias),
-              style: TypeScale.small.copyWith(color: context.palette.textSecondary),
+          if (!widget.oneFoot)
+            Padding(
+              padding: const EdgeInsets.only(left: Space.x2, right: Space.x2, bottom: Space.x1),
+              child: Text(
+                S.checklistBias(widget.bias),
+                style: TypeScale.small.copyWith(color: context.palette.textSecondary),
+              ),
             ),
-          ),
           for (final group in LessGroup.values) ...[
             Padding(
               padding: const EdgeInsets.only(top: Space.x3, bottom: Space.x1, left: Space.x2),
@@ -69,6 +83,8 @@ class _LessCardState extends State<LessCard> {
                   estimated: r.basis == MeasurementBasis.estimated && r.state != LessItemState.notMeasurable,
                   ruleTag: r.item.source == LessItemSource.published ? null : S.tagLabel(r.item.source),
                   ruleTagNote: S.basisNote(r.item.basis),
+                  legTag: r.leg == null ? null : S.lessLegOnly(r.leg!),
+                  notMeasurableLabel: r.needsBothFeet ? S.lessNeedsBothFeet : null,
                   frame: r.frame == null ? null : r.frame! + 1,
                   selected: _selected == r.item,
                   onHover: (v) {

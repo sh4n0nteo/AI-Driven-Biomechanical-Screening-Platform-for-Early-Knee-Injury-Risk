@@ -382,11 +382,12 @@ pw.Widget _lessTable(ReportModel m, ReportFonts f, _Text text, pw.TextStyle labe
     child: pw.Text(s, style: style ?? text(8.5), textAlign: align),
   );
   pw.Widget state(ReportLessRow r) {
-    final (glyph, words, color) = switch (r.state) {
-      LessItemState.flagged => (_GlyphKind.alert, S.lessFlagged, _c(_palette.elevated)),
-      LessItemState.notFlagged => (_GlyphKind.check, S.lessNotFlagged, muted),
-      LessItemState.notMeasurable => (_GlyphKind.minus, S.lessNotMeasurable, muted),
+    final (glyph, color) = switch (r.state) {
+      LessItemState.flagged => (_GlyphKind.alert, _c(_palette.elevated)),
+      LessItemState.notFlagged => (_GlyphKind.check, muted),
+      LessItemState.notMeasurable => (_GlyphKind.minus, muted),
     };
+    final words = r.words;
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(vertical: 4, horizontal: 3),
       child: pw.Row(

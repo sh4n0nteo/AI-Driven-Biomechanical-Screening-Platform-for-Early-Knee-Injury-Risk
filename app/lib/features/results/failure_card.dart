@@ -26,7 +26,8 @@ class FailureCard extends ConsumerWidget {
     final p = context.palette;
     final q = result.quality;
     final reason = q.reasons.lastOrNull ?? QualityReasonCode.lowLandmarkConfidence;
-    final noLanding = reason == QualityReasonCode.landingNotDetected;
+    final noLanding =
+        reason == QualityReasonCode.landingNotDetected || reason == QualityReasonCode.dropTooSmall;
     final spans = reason == QualityReasonCode.lowLandmarkConfidence;
     final (title, body, tips) = switch (reason) {
       QualityReasonCode.lowLandmarkConfidence => (S.failQualityTitle, S.failQualityBody, S.failQualityTips),
@@ -40,6 +41,7 @@ class FailureCard extends ConsumerWidget {
         S.failSyncTips,
       ),
       QualityReasonCode.degenerateGeometry => (S.failGeometryTitle, S.failGeometryBody, S.failGeometryTips),
+      QualityReasonCode.dropTooSmall => (S.failDropTitle, S.failDropBody, S.failDropTips),
     };
 
     Widget numbered(List<String> lines) => Column(
@@ -83,16 +85,10 @@ class FailureCard extends ConsumerWidget {
           const SizedBox(height: Space.x4),
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: TypeScale.title.copyWith(color: p.textPrimary),
-            ),
+            child: Text(title, style: TypeScale.title.copyWith(color: p.textPrimary)),
           ),
           const SizedBox(height: Space.x2),
-          Text(
-            body,
-            style: TypeScale.body.copyWith(color: p.textSecondary),
-          ),
+          Text(body, style: TypeScale.body.copyWith(color: p.textSecondary)),
           const SizedBox(height: Space.x5),
           Divider(color: p.border),
           const SizedBox(height: Space.x4),

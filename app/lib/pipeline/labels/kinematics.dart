@@ -51,6 +51,7 @@ class LandingKinematics {
     required this.footProgressionMax,
     required this.footProgressionMin,
     this.maskedItems = const {},
+    this.icReason = const {},
   });
 
   /// Always "blazepose" in the app.
@@ -75,6 +76,10 @@ class LandingKinematics {
 
   /// Items forced MISSING (D-013, D-014).
   final Set<int> maskedItems;
+
+  /// Per foot, why the IC detector gave no frame (NO_DESCENT, DESCENT_GAP, NO_IC); null
+  /// where it found one. The app's user-facing reasons only (D-033); not a Python field.
+  final Map<String, String?> icReason;
 
   /// |IC_R - IC_L| in ms (LESS item 11); null without both feet. Rounded to
   /// 1 µs like Python's round(x, 3) (a numerical guard, never a tolerance).
@@ -102,8 +107,9 @@ double nanMax(List<double> xs) => xs.where((v) => !v.isNaN).reduce((a, b) => b >
 double nanMin(List<double> xs) => xs.where((v) => !v.isNaN).reduce((a, b) => b < a ? b : a);
 
 /// Per-foot IC (impact, no bias correction: its LOSO offset is 0 frames) and
-/// per-leg KFmax from the view's knee series; null where a detector fails.
-(Map<String, int?>, Map<String, int?>) blazeposeEvents(
+/// per-leg KFmax from the view's knee series; null where a detector fails, with the
+/// IC detector's reason.
+(Map<String, int?>, Map<String, int?>, Map<String, String?>) blazeposeEvents(
   Preprocessed frontal,
   Map<String, Float64List> knee,
   double width,
@@ -111,19 +117,18 @@ double nanMin(List<double> xs) => xs.where((v) => !v.isNaN).reduce((a, b) => b <
   double fps,
   PipelineConfig cfg,
 ) {
-  final ic = {
+  final impact = {
     for (final s in g.sides)
-      s: ev
-          .impact(
-            src.ankleHeightImage(frontal, s, height),
-            fps,
-            cfg,
-            leg: src.legLengthImage(frontal, s, width, height),
-          )
-          .frame,
+      s: ev.impact(
+        src.ankleHeightImage(frontal, s, height),
+        fps,
+        cfg,
+        leg: src.legLengthImage(frontal, s, width, height),
+      ),
   };
+  final ic = {for (final s in g.sides) s: impact[s]!.frame};
   final kf = {for (final s in g.sides) s: ic[s] != null ? ev.kfmax(knee[s]!, ic[s]!, fps, cfg).frame : null};
-  return (ic, kf);
+  return (ic, kf, {for (final s in g.sides) s: impact[s]!.reason});
 }
 
 /// Checklist inputs from per-view-gated, filtered landmarks (D-009).
@@ -156,7 +161,7 @@ LandingKinematics fromBlazepose(
     throw ArgumentError('view must be one of $views, got $view');
   }
 
-  final (ic, kf) = blazeposeEvents(
+  final (ic, kf, reasons) = blazeposeEvents(
     frontal,
     {for (final s in g.sides) s: a['knee_flexion_$s']},
     width,
@@ -208,5 +213,6 @@ LandingKinematics fromBlazepose(
     footProgressionMax: {for (final s in g.sides) s: win('foot_rotation_$s', s, nanMax)},
     footProgressionMin: {for (final s in g.sides) s: win('foot_rotation_$s', s, nanMin)},
     maskedItems: masked,
+    icReason: reasons,
   );
 }

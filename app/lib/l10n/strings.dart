@@ -440,6 +440,7 @@ abstract final class S {
   static const playerFront = 'Front';
   static const playerSide = 'Side';
   static const playerSyntheticNote = 'Synthetic skeleton on a neutral backdrop (demo data)';
+  static const playerLandmarksNote = "Skeleton from this video's landmarks, on a neutral backdrop";
   static const play = 'Play';
   static const pause = 'Pause';
   static const stepBack = 'Previous frame';
@@ -524,6 +525,42 @@ abstract final class S {
     'Record one drop vertical jump per clip: step off the box, land, jump straight up.',
     'Keep the camera still and level, at about hip height.',
   ];
+  // No foot dropped far enough (D-032, D-033 6).
+  static const failDropTitle = 'The drop was too small to detect a landing';
+  static const failDropBody =
+      'Neither foot dropped far enough from the box to count as a landing, so no result was produced. '
+      'This is a recording problem, not a finding about the athlete.';
+  static const failDropTips = <String>[
+    'Use a box about 30 cm high (the LESS protocol height).',
+    'Start with both feet on the box, and keep the box and both feet in frame.',
+    'Step off the box, land on both feet, then jump straight up.',
+  ];
+
+  // One foot's landing detected (D-033): checklist only, in the failure card's style.
+  static String oneFootTitle(ParticipantSide landed) =>
+      "Only the ${landed == ParticipantSide.right ? 'right' : 'left'} foot's landing was detected";
+  static const oneFootBody =
+      "Items that need both feet aren't assessed, and no score is estimated. "
+      'Items scored from one leg say which.';
+  static const oneFootTips = <String>[
+    "Make sure both feet stay in frame and aren't hidden behind the box.",
+    'Film again with the camera far enough back to see the box and both feet throughout.',
+  ];
+  static const stateOneFootBody =
+      "Only one foot's landing was detected, so no score is estimated. "
+      'The video checklist is shown for the items one leg can show.';
+  static String lessLegOnly(ParticipantSide leg) =>
+      leg == ParticipantSide.right ? 'Right leg only' : 'Left leg only';
+  static const lessNeedsBothFeet = 'Not assessed: needs both feet';
+
+  /// The checklist line when no total may be shown (D-033): the flagged items, by number.
+  static String lessFlaggedItems(List<int> numbers) => switch (numbers.length) {
+    0 => 'No assessed item is flagged',
+    1 => 'Flagged: item ${numbers.single}',
+    _ => 'Flagged: items ${numbers.sublist(0, numbers.length - 1).join(', ')} and ${numbers.last}',
+  };
+  static const reportMeasurableItems = 'Measurable items';
+
   static const failVideoTitle = "This video can't be read";
   static const failVideoBody =
       'The browser could not decode this file frame by frame at one constant frame rate, so no result was '

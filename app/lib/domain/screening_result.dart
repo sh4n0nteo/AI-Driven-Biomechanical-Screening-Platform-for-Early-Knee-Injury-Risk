@@ -42,7 +42,14 @@ class Provenance {
 /// end-to-end parity harness (D-027 8) to locate the first stage that differs.
 /// Never shown; never stored.
 class RunTrace {
-  const RunTrace({this.syncLag, this.syncTrackLags, this.featureRow, this.items, this.rawEstimate, this.leaves});
+  const RunTrace({
+    this.syncLag,
+    this.syncTrackLags,
+    this.featureRow,
+    this.items,
+    this.rawEstimate,
+    this.leaves,
+  });
 
   final int? syncLag;
   final Map<String, int?>? syncTrackLags;
@@ -68,6 +75,7 @@ class ScreeningResult {
     this.features,
     this.explanation,
     this.trace,
+    this.oneFootLanding,
   });
 
   final String id;
@@ -88,6 +96,10 @@ class ScreeningResult {
 
   /// Real runs only (D-027 8).
   final RunTrace? trace;
+
+  /// Set when only this foot's landing was detected: checklist only, two-foot items not
+  /// assessed, no error count (D-033). Null when both feet landed.
+  final ParticipantSide? oneFootLanding;
 
   ScoreState get state => score.state;
 

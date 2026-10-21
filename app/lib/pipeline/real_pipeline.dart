@@ -17,6 +17,7 @@ import 'dart:async';
 
 import '../domain/domain.dart';
 import 'config.dart';
+import 'events/detect.dart' show noDescent;
 import 'features/build.dart';
 import 'kinematics/normalise.dart';
 import 'model/booster.dart';
@@ -278,7 +279,13 @@ class RealScreeningPipeline implements ScreeningPipeline {
     final quality = _quality(rawF, rawL, sync?.lag, fPv, lPv, cfg, nearSide);
     if (!vr.included) {
       final code = vr.error != null ? degenerateGeometry : vr.inclusionReason!;
-      final q = quality.withReason(_inclusionReason(code), code: code, detail: vr.error?.message);
+      // No foot dropped far enough: say so, and how to fix it (D-033 6).
+      final tooLow = code == noEvents && vr.kinematics!.icReason.values.every((r) => r == noDescent);
+      final q = quality.withReason(
+        tooLow ? QualityReasonCode.dropTooSmall : _inclusionReason(code),
+        code: code,
+        detail: tooLow ? noDescent : vr.error?.message,
+      );
       yield PipelineFailed(
         PipelineStage.kinematics,
         result: unable(
@@ -290,6 +297,14 @@ class RealScreeningPipeline implements ScreeningPipeline {
       return;
     }
     final (ic, kfmax) = vr.window!;
+    // Exactly one foot landed: checklist only, two-foot items not assessed (D-033).
+    final landed = [
+      for (final s in const ['L', 'R'])
+        if (vr.kinematics!.icTimeS[s] != null) s,
+    ];
+    final oneFoot = landed.length != 1
+        ? null
+        : (landed.single == 'L' ? ParticipantSide.left : ParticipantSide.right);
     final events = LandingEvents.trial(icFrame: ic, kfmaxFrame: kfmax, fps: rawF.fps);
     final kinematics = KinematicSeries(
       kneeFlexionLeft: vr.angles!['knee_flexion_L'],
@@ -301,16 +316,22 @@ class RealScreeningPipeline implements ScreeningPipeline {
     );
     final less = LessResult([
       for (final item in LessItem.values)
-        _lessItem(item, vr.scores![item.number], item.group == LessGroup.initialContact ? ic : kfmax),
+        _lessItem(
+          item,
+          vr.scores![item.number],
+          item.group == LessGroup.initialContact ? ic : kfmax,
+          oneFoot,
+        ),
     ]);
     yield done(PipelineStage.kinematics);
     await yieldToBrowser();
 
-    // M5: the estimate (two-view only, D-018) and its range for the delegate that ran.
+    // M5: the estimate (two-view with both feet only, D-018, D-033) and its range for the
+    // delegate that ran.
     yield start(PipelineStage.score);
     final ModelEstimate? estimate;
     try {
-      estimate = twoView ? assets.booster.evaluate(vr.featureRow!) : null;
+      estimate = twoView && oneFoot == null ? assets.booster.evaluate(vr.featureRow!) : null;
     } on ModelError catch (e) {
       yield PipelineFailed(PipelineStage.score, error: PipelineFault('MODEL_ERROR', e.message));
       return;
@@ -368,6 +389,7 @@ class RealScreeningPipeline implements ScreeningPipeline {
           rawEstimate: estimate?.rawScore,
           leaves: estimate?.leaves,
         ),
+        oneFootLanding: oneFoot,
       ),
     );
   }
@@ -411,16 +433,31 @@ bool _atIc(String column) {
       column == 'n_measured';
 }
 
-LessItemResult _lessItem(LessItem item, int? points, int frame) => LessItemResult(
-  item: item,
-  state: points == null
-      ? LessItemState.notMeasurable
-      : points > 0
-      ? LessItemState.flagged
-      : LessItemState.notFlagged,
-  points: points ?? 0,
-  frame: frame,
-);
+/// [oneFoot]: only that foot landed (D-033): two-foot items aren't assessed, per-foot
+/// items are scored from that leg and say so, trunk items stand.
+LessItemResult _lessItem(LessItem item, int? points, int frame, ParticipantSide? oneFoot) {
+  final scope = oneFoot == null ? null : item.footScope;
+  if (scope == FootScope.bothFeet) {
+    return LessItemResult(
+      item: item,
+      state: LessItemState.notMeasurable,
+      points: 0,
+      frame: frame,
+      needsBothFeet: true,
+    );
+  }
+  return LessItemResult(
+    item: item,
+    state: points == null
+        ? LessItemState.notMeasurable
+        : points > 0
+        ? LessItemState.flagged
+        : LessItemState.notFlagged,
+    points: points ?? 0,
+    frame: frame,
+    leg: scope == FootScope.perFoot && points != null ? oneFoot : null,
+  );
+}
 
 // ---------------------------------------------------------------- adapter
 

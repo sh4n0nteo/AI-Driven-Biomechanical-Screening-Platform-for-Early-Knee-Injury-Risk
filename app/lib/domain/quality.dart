@@ -49,6 +49,10 @@ enum QualityReasonCode {
 
   /// DEGENERATE_GEOMETRY.
   degenerateGeometry,
+
+  /// NO_EVENTS because no foot dropped far enough to count as a descent (every foot
+  /// NO_DESCENT, D-032): the box or step was too low (D-033).
+  dropTooSmall,
 }
 
 /// A run of consecutive frames where a joint group was below the gate.
