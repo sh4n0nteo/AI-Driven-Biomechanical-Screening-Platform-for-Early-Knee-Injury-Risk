@@ -164,3 +164,17 @@ same machine, same build flags; JSON outside the repo (`~/aclscreen-motion-captu
 - **The curves' band that fades in is the existing illustrative reference band.** A new
   landing-window band would need a legend string (`l10n/`), so none was added.
 - **Reduced motion:** route transitions now take zero time too, so no transition clock runs.
+
+### Outcome, results phase (ff47f0b): passes the fail rule
+Same harness, trial, machine and flags; 10 runs.
+
+| | Baseline | After the results motion |
+|---|---|---|
+| NFR3 wall time, median [max] | 14.54 s [15.08 s] | 14.27 s [14.35 s] |
+| NFR4 longest main-thread task, median [max] | none ≥ 50 ms [52 ms] | 52 ms [**55 ms**] |
+| Heartbeat gap, median [max] | 60 ms [67 ms] | 60 ms [64 ms] |
+| Long tasks (≥ 50 ms) over 10 runs | 4 | 7 |
+| State, external requests, storage | belowCutoff ×10, 0, empty | belowCutoff ×10, 0, empty |
+
+- Worst NFR4 55 ms ≤ 100 ms: the motion stays. **A small worsening is reported:** 8 of 10 runs
+  had one 50–55 ms task, against 4 of 10 at baseline (7 long tasks in all against 4).
