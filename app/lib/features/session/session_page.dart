@@ -40,71 +40,86 @@ class SessionPage extends ConsumerWidget {
       if (ok ?? false) ref.read(sessionProvider.notifier).clear();
     }
 
+    // Blocks enter in reading order each time the page is opened (D-033
+    // addendum); rebuilds don't replay it.
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: Space.x4,
-            runSpacing: Space.x3,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.end,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(S.sessionTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
-                    const SizedBox(height: Space.x1),
-                    Text(S.sessionSubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
-                  ],
-                ),
-              ),
-              if (session.isNotEmpty)
-                AppButton(label: S.clearSession, leadingIcon: AppIcons.trash, onPressed: confirmClear),
-            ],
-          ),
-          const SizedBox(height: Space.x6),
-          const InlineBanner(text: S.sessionNotSaved),
-          const SizedBox(height: Space.x6),
-          if (session.isEmpty)
-            EmptyState(
-              icon: AppIcons.session,
-              title: S.emptySessionTitle,
-              body: S.emptySessionBody,
-              action: AppButton.primary(
-                label: S.startScreening,
-                leadingIcon: AppIcons.newScreening,
-                onPressed: () => context.go(Routes.newScreening),
-              ),
-            )
-          else ...[
-            AppCard(
+      child: Reveal(
+        enabled: true,
+        total: Reveal.pageTotal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RevealIn.slot(
+              0,
               child: Wrap(
-                spacing: Space.x10,
-                runSpacing: Space.x5,
+                spacing: Space.x4,
+                runSpacing: Space.x3,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.end,
                 children: [
-                  Stat(label: S.sessionStatTrials, value: '${session.length}', count: session.length),
-                  for (final (state, label) in [
-                    (ScoreState.belowCutoff, S.sessionStatBelow),
-                    (ScoreState.inconclusive, S.sessionStatInconclusive),
-                    (ScoreState.aboveCutoff, S.sessionStatAbove),
-                    (ScoreState.checklistOnly, S.sessionStatChecklistOnly),
-                    (ScoreState.unableToAssess, S.sessionStatUnable),
-                  ])
-                    Stat(
-                      label: label,
-                      value: '${count((r) => r.state == state)}',
-                      count: count((r) => r.state == state),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 640),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(S.sessionTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
+                        const SizedBox(height: Space.x1),
+                        Text(S.sessionSubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
+                      ],
                     ),
+                  ),
+                  if (session.isNotEmpty)
+                    AppButton(label: S.clearSession, leadingIcon: AppIcons.trash, onPressed: confirmClear),
                 ],
               ),
             ),
-            const SizedBox(height: Space.x4),
-            SessionTable(results: session),
+            const SizedBox(height: Space.x6),
+            const RevealIn.slot(1, child: InlineBanner(text: S.sessionNotSaved)),
+            const SizedBox(height: Space.x6),
+            if (session.isEmpty)
+              RevealIn.slot(
+                2,
+                child: EmptyState(
+                  icon: AppIcons.session,
+                  title: S.emptySessionTitle,
+                  body: S.emptySessionBody,
+                  action: AppButton.primary(
+                    label: S.startScreening,
+                    leadingIcon: AppIcons.newScreening,
+                    onPressed: () => context.go(Routes.newScreening),
+                  ),
+                ),
+              )
+            else ...[
+              RevealIn.slot(
+                2,
+                child: AppCard(
+                  child: Wrap(
+                    spacing: Space.x10,
+                    runSpacing: Space.x5,
+                    children: [
+                      Stat(label: S.sessionStatTrials, value: '${session.length}', count: session.length),
+                      for (final (state, label) in [
+                        (ScoreState.belowCutoff, S.sessionStatBelow),
+                        (ScoreState.inconclusive, S.sessionStatInconclusive),
+                        (ScoreState.aboveCutoff, S.sessionStatAbove),
+                        (ScoreState.checklistOnly, S.sessionStatChecklistOnly),
+                        (ScoreState.unableToAssess, S.sessionStatUnable),
+                      ])
+                        Stat(
+                          label: label,
+                          value: '${count((r) => r.state == state)}',
+                          count: count((r) => r.state == state),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.x4),
+              RevealIn.slot(3, child: SessionTable(results: session)),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }

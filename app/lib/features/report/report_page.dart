@@ -72,62 +72,75 @@ class _ReportViewState extends State<_ReportView> {
   Widget build(BuildContext context) {
     final p = context.palette;
     final r = widget.result;
+    // Blocks enter in reading order each time the page is opened (D-033
+    // addendum); rebuilds don't replay it.
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Wrap(
-            spacing: Space.x3,
-            runSpacing: Space.x3,
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              AppButton.ghost(
-                label: S.reportBack,
-                leadingIcon: AppIcons.chevronLeft,
-                onPressed: () => context.go(Routes.resultsFor(r.id)),
-              ),
-              Wrap(
+      child: Reveal(
+        enabled: true,
+        total: Reveal.pageTotal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RevealIn.slot(
+              0,
+              child: Wrap(
                 spacing: Space.x3,
-                runSpacing: Space.x2,
+                runSpacing: Space.x3,
+                alignment: WrapAlignment.spaceBetween,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  if (_busy) Text(S.reportPreparing, style: TypeScale.small.copyWith(color: p.textSecondary)),
-                  AppButton(
-                    label: S.reportPrint,
-                    leadingIcon: AppIcons.print,
-                    onPressed: _busy
-                        ? null
-                        : () => _run((pdf) async {
-                            final ok = await _output.print(pdf);
-                            if (mounted) setState(() => _printBlocked = !ok);
-                          }),
+                  AppButton.ghost(
+                    label: S.reportBack,
+                    leadingIcon: AppIcons.chevronLeft,
+                    onPressed: () => context.go(Routes.resultsFor(r.id)),
                   ),
-                  AppButton.primary(
-                    label: S.reportDownload,
-                    leadingIcon: AppIcons.download,
-                    onPressed: _busy
-                        ? null
-                        : () => _run((pdf) async => _output.download(pdf, _model.fileName)),
+                  Wrap(
+                    spacing: Space.x3,
+                    runSpacing: Space.x2,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      if (_busy)
+                        Text(S.reportPreparing, style: TypeScale.small.copyWith(color: p.textSecondary)),
+                      AppButton(
+                        label: S.reportPrint,
+                        leadingIcon: AppIcons.print,
+                        onPressed: _busy
+                            ? null
+                            : () => _run((pdf) async {
+                                final ok = await _output.print(pdf);
+                                if (mounted) setState(() => _printBlocked = !ok);
+                              }),
+                      ),
+                      AppButton.primary(
+                        label: S.reportDownload,
+                        leadingIcon: AppIcons.download,
+                        onPressed: _busy
+                            ? null
+                            : () => _run((pdf) async => _output.download(pdf, _model.fileName)),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: Space.x4),
-          if (_printBlocked) ...[
-            const Callout(tone: CalloutTone.systemError, body: S.reportPrintBlocked),
-            const SizedBox(height: Space.x4),
-          ],
-          const InlineBanner(text: S.reportPreviewNote),
-          const SizedBox(height: Space.x6),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: ReportPreview(model: _model),
             ),
-          ),
-        ],
+            const SizedBox(height: Space.x4),
+            if (_printBlocked) ...[
+              const Callout(tone: CalloutTone.systemError, body: S.reportPrintBlocked),
+              const SizedBox(height: Space.x4),
+            ],
+            const RevealIn.slot(1, child: InlineBanner(text: S.reportPreviewNote)),
+            const SizedBox(height: Space.x6),
+            RevealIn.slot(
+              2,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 820),
+                  child: ReportPreview(model: _model),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
