@@ -1,0 +1,121 @@
+# D-033 UI motion v2: perceptible timing, the pipeline made visible, skippable reveals
+
+- **ID:** D-033 (D-032 is the descent decision)
+- **Date:** 2026-10-21
+- **Status:** PROPOSED (owner decision 2026-10-21; SV sign-off pending)
+
+Recorded before any code on branch `worktree-ui-motion-v2`. **It amends D-031; it does not
+replace it.** It changes how the app moves, not what it shows: no pipeline, model, rule,
+threshold or result wording changes. Only `app/lib/design_system/`, `app/lib/app/` and
+`app/lib/features/` are touched.
+
+## Why a second pass
+The first pass is too quiet for its audience, examiners who see it once on a 1280×720
+projector. Measured from the code:
+- `RevealIn` lifts 8 px (`Space.x2`) and the stagger is 40 ms, so six cards enter inside
+  about 200 ms and read as one fade.
+- The processing preview loops a canned synthetic skeleton (demo trial A) whatever was
+  uploaded. On a real run (D-027), that is decoration presented as progress.
+- Charts, driver bars and the LESS rows appear fully drawn; only the score scale animates.
+
+## What D-031 keeps (quoted)
+- "**Traffic-light palette** (low / moderate / high in green / amber / red). Rejected."
+- "**Score ring / radial gauge that fills.** Rejected."
+- "**No animation library.** … `flutter_animate` was considered and rejected."
+- "Only transform and opacity are animated (`FadeTransition` / `SlideTransition` /
+  `Transform`); painted figures sit in a `RepaintBoundary`."
+- "When the OS asks for reduced motion (`MediaQuery.disableAnimations`), every token
+  duration is zero via `context.motion()`: no movement, no fades, count-ups show the final
+  value."
+
+## What is amended
+1. **Duration and stagger values** (D-031 §2): new tokens below.
+2. **"Never loops."** One ongoing motion is allowed, and only while it is bound to real
+   progress: the scan sweep on the processing preview, which runs while "Detect pose" is
+   active and stops when that stage ends. The demo trials' canned skeleton no longer loops on
+   wall-clock time; its frame follows the pose stage's reported progress.
+3. **Hero deferral** stands, now with a reason from the code: there is no shared element worth
+   flying (the stepper is not the score card), and the hand-off is an overlap of the outgoing
+   and incoming screens (below), which needs no `HeroController` on the `ShellRoute`.
+4. **Painted charts** may animate their painter's progress value (draw-on), inside a
+   `RepaintBoundary`. Still one controller per screen: parts take slices of it.
+
+## Tokens (`Motion` in `app/lib/design_system/tokens.dart`)
+| Token | Value | Use | Why |
+|---|---|---|---|
+| `fast` | 150 ms | hover, focus, press | unchanged; feedback must feel immediate |
+| `base` | 250 ms | route, stage change, connector draw | unchanged |
+| `slow` | 500 ms | main moves of a reveal, first-frame fade | unchanged |
+| `long` (new) | 800 ms | chart draw-on, bar growth, band expansion, the ms count-up | a line drawn in under ~0.5 s reads as appearing, not drawing; the draw is the explanation |
+| `stagger` | 70 ms (was 40) | offset between items that enter together | below ~60 ms a stagger reads as one fade |
+| `lift` (new) | 20 px (`Space.x5`, was `Space.x2`) | entrance travel | on a projector, travel under ~16 px is not seen |
+| `standard` / `emphasized` / `exit` | unchanged | | no bounce, spring or overshoot (project spec) |
+
+**Cap.** The whole results choreography finishes within **2.2 s** of its first frame,
+because an examiner is waiting for the answer. A widget test pumps fake time to check it.
+
+## Rules
+1. Every animation reads `Motion` through `context.motion()`. Under reduced motion every screen
+   is at rest on its first frame, with no running ticker (tested).
+2. **Skippable.** During the results reveal and the processing completion hold, any pointer
+   down or key press jumps to the end (the reveal to rest; the hold straight to the result).
+3. **No duration or curve literal in `lib/` outside `tokens.dart`** (a source test). Allowed,
+   because they are not motion:
+   - D-031's list: runtime timeouts (`clip_source_web.dart`, `report_output_web.dart`), video
+     frame timing (`player.dart`), tooltip hover delays (`theme.dart`, `less_item_row.dart`);
+   - runtime timing of the same kind: the mock pipeline's simulated stage times
+     (`data/mock/`), the report's print settle and blob-URL revoke (`report_output_web.dart`);
+   - `lib/pipeline/` (runtime, not UI).
+4. **Route transitions.** Fade-through by default, including every nav-rail jump. A 12 px
+   horizontal slide only within the flow new screening → processing → results → report:
+   forward enters from the right, back from the left (owner choice, 2026-10-21).
+
+## The processing screen (what is truthful)
+- **The pipeline streams no per-frame landmarks to the UI.** `PipelineEvent` carries stage
+  start, progress fraction and completion; landing events and the knee trace exist only in the
+  final `ScreeningResult`. So:
+  - On a real upload the preview shows the user's first frame (the one decoded at upload, now
+    480 px wide instead of 160) with the scan sweep. No skeleton is drawn, because none
+    exists yet. Decoding further frames for the preview was rejected: a second decode on the
+    main thread competes with pose (NFR4) and would keep the File alive past pose (D-027 6).
+  - The canned skeleton stays only for the demo trials, which are mock by design.
+  - **The hook a truthful skeleton needs** (not built; a pipeline change): a `StageProgress`
+    subtype, e.g. `PoseFrame(view, frameIndex, Float32List landmarks)`, emitted where the pose
+    run receives each worker result (`pose_run.dart`, `worker_protocol.dart` already decode
+    them), folded into `RunState` as the latest frame only.
+- **Events and the knee trace animate at completion**, from the result's own numbers, during
+  the hold before the hand-off, not at the moment their stages finish (owner choice,
+  2026-10-21). The hold grows from about 0.5 s to about 1.1 s and is skippable.
+- **Hand-off.** The processing screen fades and slides out (exit curve, `base`); the results
+  reveal starts at 40 % of that exit, so the two overlap rather than cut.
+
+## Performance (narrow exception to the test-clip rule)
+Motion shares the main thread with the pipeline. The existing NFR harness
+(`app/tool/e2e_parity.mjs --nfr subject7_DJAsym3 --runs 10`, D-027 / D-030) is run unchanged
+on its existing OpenCap trial: before any code, after the processing-screen phase and after
+the results phase, on the same machine and build flags. **This is the only use of a dataset
+clip in this work**, by owner decision 2026-10-21: the RULES.md rule (generated test patterns
+only for browser checks) otherwise stands, and no video or screenshot is taken during these
+runs. Screen captures of the motion use demo trial A only. Output stays outside the repo.
+- The harness does not disable animation (no reduced-motion emulation): it measures the app as
+  shown.
+- Its NFR3 wall time ends when the run publishes `completed` (at `PipelineCompleted`), before
+  the completion hold; the hold is not inside NFR3. Its long-task list is read after that, so
+  it partly covers motion during the hold.
+- **Pre-declared fail rule:** a worst-run longest main-thread task over 100 ms (NFR4) after a
+  phase means that phase's motion is cut, and the numbers are reported as a result.
+
+## Considered and rejected
+- **A controller per animated widget.** One clock per screen with slices: one ticker, the
+  order written in one place, and reduced motion or skip set one value.
+- **Clip-rect draw-on for curves.** A rectangular clip reveals by x, so steep segments pop in;
+  `PathMetric.extractPath` advances along arc length.
+- **Faking per-frame pose or stage-time events.** Rejected (rule 8 spirit: report, don't dress
+  up).
+
+## Thesis sections to update
+- Ch3 UI design (motion and visual system).
+- Ch4 implementation (UI layer), with the before/after NFR numbers.
+
+## SV sign-off date
+Pending.
