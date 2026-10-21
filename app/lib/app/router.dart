@@ -26,42 +26,50 @@ export 'routes.dart';
 /// Along a run's flow (new screening, processing, results, report) the two
 /// slide 12 px instead of rising: forward enters from the right, back from the
 /// left (D-033). Every other move, nav-rail jumps included, is a fade-through.
-Page<void> _page(BuildContext context, GoRouterState state, Widget child) {
+///
+/// [ownLeave]: the page fades itself out (the processing screen, which must
+/// keep showing its own exit under the result, D-033).
+Page<void> _page(BuildContext context, GoRouterState state, Widget child, {bool ownLeave = false}) {
   _moveTo(state.uri.path);
-  return _transitionPage(context, state, child);
+  return _transitionPage(context, state, child, ownLeave);
 }
 
-Page<void> _transitionPage(BuildContext context, GoRouterState state, Widget child) => CustomTransitionPage(
-  key: state.pageKey,
-  child: child,
-  // Zero under reduced motion, so no transition clock runs either.
-  transitionDuration: context.motion(Motion.base),
-  reverseTransitionDuration: Duration.zero,
-  transitionsBuilder: (context, animation, secondaryAnimation, child) {
-    if (context.reduceMotion) return child;
-    final enter = animation.drive(CurveTween(curve: const Interval(_handover, 1, curve: Motion.standard)));
-    final leave = secondaryAnimation.drive(
-      CurveTween(curve: const Interval(0, _handover, curve: Motion.exit)),
+Page<void> _transitionPage(BuildContext context, GoRouterState state, Widget child, bool ownLeave) =>
+    CustomTransitionPage(
+      key: state.pageKey,
+      child: child,
+      // Zero under reduced motion, so no transition clock runs either.
+      transitionDuration: context.motion(Motion.base),
+      reverseTransitionDuration: Duration.zero,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        if (context.reduceMotion) return child;
+        final enter = animation.drive(
+          CurveTween(curve: const Interval(routeHandover, 1, curve: Motion.standard)),
+        );
+        final leave = ownLeave
+            ? kAlwaysDismissedAnimation
+            : secondaryAnimation.drive(
+                CurveTween(curve: const Interval(0, routeHandover, curve: Motion.exit)),
+              );
+        // Read when the transition builds: the direction of the latest move, which
+        // is the one both the entering and the leaving page are animating.
+        final dir = _flowStep;
+        Offset at(double inT, double outT) => dir == 0
+            ? Offset(0, (1 - inT) * Space.x2)
+            : Offset(dir * Space.x3 * (1 - inT) - dir * Space.x3 * outT, 0);
+        return FadeTransition(
+          opacity: ReverseAnimation(leave),
+          child: FadeTransition(
+            opacity: enter,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([enter, leave]),
+              builder: (_, child) => Transform.translate(offset: at(enter.value, leave.value), child: child),
+              child: child,
+            ),
+          ),
+        );
+      },
     );
-    // Read when the transition builds: the direction of the latest move, which
-    // is the one both the entering and the leaving page are animating.
-    final dir = _flowStep;
-    Offset at(double inT, double outT) => dir == 0
-        ? Offset(0, (1 - inT) * Space.x2)
-        : Offset(dir * Space.x3 * (1 - inT) - dir * Space.x3 * outT, 0);
-    return FadeTransition(
-      opacity: ReverseAnimation(leave),
-      child: FadeTransition(
-        opacity: enter,
-        child: AnimatedBuilder(
-          animation: Listenable.merge([enter, leave]),
-          builder: (_, child) => Transform.translate(offset: at(enter.value, leave.value), child: child),
-          child: child,
-        ),
-      ),
-    );
-  },
-);
 
 /// A run's flow, in order (D-033); null off it.
 int? _flowIndex(String path) => switch (path) {
@@ -86,12 +94,17 @@ void _moveTo(String path) {
   _lastPath = path;
 }
 
-/// Where in a route transition the old screen is gone and the new one starts.
-const double _handover = 0.4;
-
-/// A run handing over to its result: the results screen reveals itself
-/// (D-031), so the route adds nothing and the two never stack.
-Page<void> _handOff(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
+/// A run handing over to its result (D-033). The result arrives at 40% of the
+/// processing screen's exit and reveals itself; this route adds no motion and
+/// only keeps the processing screen mounted underneath for the rest of its
+/// exit, so the two overlap rather than cut.
+Page<void> _handOff(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: Motion.base * (1 - routeHandover),
+  reverseTransitionDuration: Duration.zero,
+  transitionsBuilder: (_, _, _, child) => child,
+);
 
 GoRouter buildRouter() => GoRouter(
   initialLocation: Routes.home,
@@ -102,7 +115,10 @@ GoRouter buildRouter() => GoRouter(
       routes: [
         GoRoute(path: Routes.home, pageBuilder: (c, s) => _page(c, s, const HomePage())),
         GoRoute(path: Routes.newScreening, pageBuilder: (c, s) => _page(c, s, const NewScreeningPage())),
-        GoRoute(path: Routes.processing, pageBuilder: (c, s) => _page(c, s, const ProcessingPage())),
+        GoRoute(
+          path: Routes.processing,
+          pageBuilder: (c, s) => _page(c, s, const ProcessingPage(), ownLeave: true),
+        ),
         GoRoute(
           path: '${Routes.results}/:id',
           pageBuilder: (c, s) {
