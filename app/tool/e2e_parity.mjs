@@ -223,7 +223,46 @@ const newContentRss = (baseline) =>
 
 /// One run through the real UI. Returns the hook's payload plus what the page did.
 async function runUi(args) {
-  return browser.newSession ? runUiScripted(args) : runUiPlaywright(args);
+  if (browser.newSession) return runUiScripted(args);
+  try {
+    return await runUiPlaywright(args);
+  } catch (e) {
+    await dumpPage(livePage, e);
+    throw e;
+  }
+}
+
+// The page of the Playwright run in progress, so a failed run can be dumped (D-033).
+let livePage = null;
+
+/// When a run fails (a step that timed out, a run that never finished), writes what the page
+/// had, as text, to the temp folder: the route, whether Flutter drew its first frame and turned
+/// semantics on, the hook's phase, the semantics labels and the ARIA tree. Never a screenshot:
+/// a frame of a run can show participant video (non-negotiable 3). Measurement is untouched.
+async function dumpPage(page, error) {
+  if (!page || page.isClosed()) return;
+  const state = await page
+    .evaluate(() => ({
+      url: location.href,
+      firstFrameMs: window.__ff ?? null,
+      semanticsPlaceholder: !!document.querySelector('flt-semantics-placeholder'),
+      semanticsNodes: document.querySelectorAll('flt-semantics').length,
+      hook: window.__aclE2E ? { phase: window.__aclE2E.phase, stage: window.__aclE2E.stage, error: window.__aclE2E.error } : null,
+      labels: [...document.querySelectorAll('flt-semantics')]
+        .map((e) => `${e.getAttribute('role') ?? '-'}: ${e.getAttribute('aria-label') ?? ''}`)
+        .filter((l) => !l.endsWith(': '))
+        .slice(0, 150),
+    }))
+    .catch((e) => ({ evaluateFailed: String(e.message) }));
+  const aria = await page
+    .locator('body')
+    .ariaSnapshot({ timeout: 5000 })
+    .catch((e) => `ariaSnapshot failed: ${e.message}`);
+  const file = join(tmpdir(), `aclscreen-failure-${Date.now()}.txt`);
+  // Playwright's messages carry terminal colour codes; the dump is plain text.
+  const message = String(error.message).replace(/\x1b\[[0-9;]*m/g, '');
+  await writeFile(file, [`error: ${message}`, JSON.stringify(state, null, 1), `ARIA tree:\n${aria}`].join('\n\n'));
+  console.log(`  page dump (text, no screenshot): ${file}`);
 }
 
 async function runUiPlaywright({ frontal, lateral, side, delegate = opt.delegate, measure = false, cold = false, keep = null }) {
@@ -232,6 +271,7 @@ async function runUiPlaywright({ frontal, lateral, side, delegate = opt.delegate
   const again = !!keep?.page;
   const context = keep?.context ?? await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = keep?.page ?? await context.newPage();
+  livePage = page;
   const external = keep?.external ?? [];
   const errors = keep?.errors ?? [];
   let swReady = true;
