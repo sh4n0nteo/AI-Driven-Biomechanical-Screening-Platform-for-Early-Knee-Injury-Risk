@@ -2,6 +2,11 @@
 /// working on any file server without rewrite rules.
 enum ResultsEntry { fromRun }
 
+/// Where in a route transition the old screen is gone and the new one starts
+/// (D-031); also where in the processing screen's exit the result takes over
+/// (D-033).
+const double routeHandover = 0.4;
+
 abstract final class Routes {
   static const home = '/';
   static const newScreening = '/new';
@@ -17,8 +22,9 @@ abstract final class Routes {
   static String resultsFor(String id) => '$results/$id';
 
   /// Passed as `extra` when a run hands over to its result: the results screen
-  /// then plays its reveal and the route adds no transition of its own (D-031),
-  /// so the two never stack. Lost on reload, which is what we want.
+  /// then plays its reveal over the processing screen's exit, and the route
+  /// adds no motion of its own (D-031, D-033). Lost on reload, which is what
+  /// we want.
   static const fromRun = ResultsEntry.fromRun;
   static String reportFor(String id) => '$results/$id/report';
 }

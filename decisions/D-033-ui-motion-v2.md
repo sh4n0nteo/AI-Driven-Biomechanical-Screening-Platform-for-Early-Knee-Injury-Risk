@@ -50,6 +50,7 @@ projector. Measured from the code:
 | `stagger` | 70 ms (was 40) | offset between items that enter together | below ~60 ms a stagger reads as one fade |
 | `lift` (new) | 20 px (`Space.x5`, was `Space.x2`) | entrance travel | on a projector, travel under ~16 px is not seen |
 | `standard` / `emphasized` / `exit` | unchanged | | no bounce, spring or overshoot (project spec) |
+| `sweep` (new) | ease-in-out cubic | the scan sweep's pass | a pass that eases in and out reads as one stroke; still no overshoot |
 
 **Cap.** The whole results choreography finishes within **2.2 s** of its first frame,
 because an examiner is waiting for the answer. A widget test pumps fake time to check it.
@@ -64,7 +65,9 @@ because an examiner is waiting for the answer. A widget test pumps fake time to 
    - D-031's list: runtime timeouts (`clip_source_web.dart`, `report_output_web.dart`), video
      frame timing (`player.dart`), tooltip hover delays (`theme.dart`, `less_item_row.dart`);
    - runtime timing of the same kind: the mock pipeline's simulated stage times
-     (`data/mock/`), the report's print settle and blob-URL revoke (`report_output_web.dart`);
+     (`data/mock/`), the report's print settle and blob-URL revoke (`report_output_web.dart`),
+     the processing screen's once-a-second elapsed tick and expected-time arithmetic (D-032,
+     `processing_page.dart`, `run_time.dart`);
    - `lib/pipeline/` (runtime, not UI).
 4. **Route transitions.** Fade-through by default, including every nav-rail jump. A 12 px
    horizontal slide only within the flow new screening → processing → results → report:
