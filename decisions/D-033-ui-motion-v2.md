@@ -200,3 +200,53 @@ Same harness, trial, machine and flags; 10 runs.
 - **Not separately harness-measured:** none of this runs during the pipeline or in the 3 s
   after it (the hand-off route is unchanged). The final confirmation run (below) measures the
   build with all of it in.
+
+## Bounded bisect of the 244 ms (2026-10-21, owner rule: demo trial A first, then at most one
+## diagnostic and one 20-run confirmation dataset set; if not isolated, keep only the
+## painter-free parts)
+Builds: **V0** = the branch after the global micro-motion (11e846a, no processing motion);
+**V1** = V0 + the full processing-screen motion re-applied (the revert reverted, conflicts
+resolved; saved as a patch outside the repo, `~/aclscreen-motion-captures/bisect/`). Each
+no-dataset session is a fresh headed Chrome launch with the harness's long-task observer and
+heartbeat, read 3 s after the result arrives; long tasks are timed against the click and the
+result's arrival.
+
+| Sessions (10 each) | V0 worst / runs with a long task | V1 worst / runs with a long task |
+|---|---|---|
+| Demo trial A | 62 ms / 9 (all ≈ 75 ms before the result: the results mount) | 54 ms / 6 (same task) |
+| Generated test-pattern upload (single view, ends `NO_POSE`; preview, first-frame decode and sweep all run) | **185 ms** / 1 (session 1, 401 ms after the result), then 0 / 0 on a warm re-run | 0 / 0 |
+
+- **The animation alone does not spike**, so the painters were not pre-warmed (the owner's
+  rule made pre-warming conditional on that).
+- **A cold first-session task exists without any processing motion** (V0's 185 ms, gone when
+  re-run warm). The 244 ms fits that pattern (run 1 of the first set after a new build), but
+  this is inference, not a reproduction.
+- **Diagnostic dataset set (V1, full processing motion, 10 runs, harness unchanged):** worst
+  NFR4 **53 ms**, 4 long tasks (baseline: 4), NFR3 median 14.21 s [max 14.32 s], heartbeat
+  max 68 ms, 0 external requests, empty storage. **The 244 ms did not reproduce.**
+- **Verdict under the owner's rule: not isolated** (never reproduced, so no part of the
+  processing motion could be pinned). Kept: the painter-free parts only, the stepper's
+  connector draw-on and the stage-time count-up (f980f4a). Cut: scan sweep, landing strip,
+  progress-bound demo skeleton, first-frame preview (and the 480 px thumbnail), the
+  overlapping hand-off and its skippable hold. **Consequence:** the processing preview keeps
+  D-031's wall-clock loop of the canned skeleton, which rule 3 of this decision would forbid;
+  it stays because the owner's bisect rule keeps only the painter-free parts.
+- **Reduced motion, stepper:** a state change under zero durations leaves a one-frame ticker
+  tail (the step glyph's switcher, unchanged since D-031) with nothing moving; it is gone on
+  the next frame. The tests state this.
+
+### 20-run confirmation of the final build (f980f4a): not completed
+- Attempt 1 crashed in the harness (Node exit); the log was truncated by the session's own
+  `tail`, so the failing step is unknown. No result file was written.
+- Attempt 2 (full log, `~/aclscreen-motion-captures/nfr/confirm_final_20.log`): run 1
+  completed (NFR3 13.84 s, NFR4 52 ms, heartbeat 62 ms, belowCutoff, 0 external, empty
+  storage); run 2 timed out after 30 s waiting for the capture page's "Two-view" button, before
+  any clip was chosen, and the harness exited.
+- Not reproduced without the dataset: 6 of 6 fresh contexts in one browser on the same build
+  found and clicked "Two-view" with no page errors. The same harness ran 40 of 40 runs on the
+  other builds of this work, including V1, which contains all of the results and global
+  micro-motion code. **No further dataset set was run: the budget is spent; the owner decides.**
+
+### Found on the way (pre-existing, not changed)
+- The nav rail's buttons expose their label twice to assistive technology ("Session\nSession";
+  the same on the shell before this work). A screen-reader defect outside this decision.
