@@ -141,3 +141,26 @@ same machine, same build flags; JSON outside the repo (`~/aclscreen-motion-captu
   (NFR3 < 15 s). That is a finding of the baseline, not of this work.
 - Demo-trial-A screen captures of the cut motion are kept outside the repo
   (`~/aclscreen-motion-captures/phase1/`) for the owner's review.
+
+## The results phase (2026-10-21)
+- **The harness covers the results screen.** In `--nfr` mode on Chrome it waits 3 s after the
+  run publishes `completed` (to sample memory) before reading its long-task list and
+  heartbeat, so NFR4 includes the processing hold, the hand-off and the start of the results
+  reveal. This phase therefore gets the same before/after run and fail rule. Its "before" is
+  the baseline above: the app code at the revert (a283880) is identical to bfe3523.
+- **Two more tokens:** `Motion.barStep` 80 ms (driver bars grow in rank order, a step longer
+  than the stagger so each bar reads alone) and `Motion.revealCap` 2.2 s (the reveal clock's
+  length; `Reveal` asserts every slice ends within it instead of clipping silently).
+- **Order** (`features/results/reveal_plan.dart`, one place): score card 0, player 70,
+  drivers 140, checklist 210, curves 280, quality 350 ms. Bars from 390 ms, 80 ms apart, value
+  counting with the bar; checklist rows in reading order from 350 ms, 70 ms apart, 8 px lift;
+  curves drawn from 530 ms over `long`. Last motion ends near 2.0 s.
+- **Flagged-row sweep uses the one risk colour**, not the volt accent: D-031 §6 rejected volt
+  beside orange on LESS rows as a traffic light. Driver bars stay orange / neutral grey (the
+  brief said teal; the app has no teal, and "colour pair unchanged" keeps grey).
+- **The counter is the existing "Video checklist: N errors" line**, ticking up by each flagged
+  row's points as the cascade passes it; the final line is what screen readers get. No
+  "n of 17 flagged" string exists and `l10n/` is outside this session's scope.
+- **The curves' band that fades in is the existing illustrative reference band.** A new
+  landing-window band would need a legend string (`l10n/`), so none was added.
+- **Reduced motion:** route transitions now take zero time too, so no transition clock runs.

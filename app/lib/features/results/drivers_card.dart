@@ -5,6 +5,7 @@ import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 import '../shared/playback_controller.dart';
 import '../shared/presentation.dart';
+import 'reveal_plan.dart';
 
 /// "What moved the estimate": ranked signed attributions in score points,
 /// top 5 by default.
@@ -41,10 +42,14 @@ class _DriversCardState extends State<DriversCard> {
                 final a = shown[i];
                 final (value, unit) = attributionValue(a);
                 final frame = attributionFrame(a, widget.events);
+                final clock = Reveal.maybeOf(context);
+                final start = RevealPlan.driverBar(i);
                 return RevealIn(
-                  start: Motion.stagger * (3 + i),
+                  start: start,
                   length: Motion.fast,
+                  lift: Space.x2,
                   child: AttributionRow(
+                    grow: clock == null ? null : Reveal.drive(clock, start, Motion.long, Motion.emphasized),
                     rank: i + 1,
                     sentence: attributionSentence(a),
                     value: value,
