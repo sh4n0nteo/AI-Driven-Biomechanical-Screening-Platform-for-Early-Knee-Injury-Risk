@@ -95,12 +95,15 @@ class HomePage extends ConsumerWidget {
               RevealIn.slot(4, child: SessionTable(results: session.take(homeSessionRows).toList())),
               if (session.length > homeSessionRows) ...[
                 const SizedBox(height: Space.x2),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppButton.ghost(
-                    label: S.viewAllTrials(session.length),
-                    trailingIcon: AppIcons.chevronRight,
-                    onPressed: () => context.go(Routes.session),
+                RevealIn.slot(
+                  4,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppButton.ghost(
+                      label: S.viewAllTrials(session.length),
+                      trailingIcon: AppIcons.chevronRight,
+                      onPressed: () => context.go(Routes.session),
+                    ),
                   ),
                 ),
               ],
@@ -108,18 +111,27 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: Space.x3),
             const RevealIn.slot(5, child: InlineBanner(text: S.sessionNotSaved)),
             const SizedBox(height: Space.x12),
-            Divider(color: p.border),
-            const SizedBox(height: Space.x4),
-            Wrap(
-              spacing: Space.x6,
-              runSpacing: Space.x2,
-              children: [
-                _FooterItem(S.footerVersion, appVersion),
-                _FooterItem(S.buildLabel, buildLabelFor(ref.watch(buildIdProvider))),
-                _FooterItem(S.footerModel, pipeline.modelVersion),
-                _FooterItem(S.rulesLabel, rulesVersion),
-                Text(S.researchPrototype, style: TypeScale.caption.copyWith(color: p.textSecondary)),
-              ],
+            // The footer is the seventh block: it enters with the sixth (D-033).
+            RevealIn.slot(
+              6,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Divider(color: p.border),
+                  const SizedBox(height: Space.x4),
+                  Wrap(
+                    spacing: Space.x6,
+                    runSpacing: Space.x2,
+                    children: [
+                      _FooterItem(S.footerVersion, appVersion),
+                      _FooterItem(S.buildLabel, buildLabelFor(ref.watch(buildIdProvider))),
+                      _FooterItem(S.footerModel, pipeline.modelVersion),
+                      _FooterItem(S.rulesLabel, rulesVersion),
+                      Text(S.researchPrototype, style: TypeScale.caption.copyWith(color: p.textSecondary)),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

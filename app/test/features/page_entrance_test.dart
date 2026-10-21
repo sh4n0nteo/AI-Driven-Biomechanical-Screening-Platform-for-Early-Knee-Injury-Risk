@@ -110,6 +110,34 @@ void main() {
     expect(Reveal.pageTotal, lessThanOrEqualTo(const Duration(milliseconds: 700)), reason: 'the 0.7 s cap');
   });
 
+  testWidgets('Home: the footer enters with the sixth block, not before the blocks above it', (tester) async {
+    /// The product of the entrance fades above [f] inside the page (1 = fully
+    /// visible). The route transition's own fade sits above the page and is
+    /// left out, so it can't make a block look as if it were entering.
+    double opacity(Finder f) => tester
+        .widgetList<FadeTransition>(
+          find.ancestor(
+            of: f,
+            matching: find.descendant(of: find.byType(HomePage), matching: find.byType(FadeTransition)),
+          ),
+        )
+        .fold(1.0, (a, t) => a * t.opacity.value);
+    final footer = find.text(S.researchPrototype);
+    final sixth = find.text(S.sessionNotSaved);
+
+    await pumpApp(tester);
+    await goFresh(tester, Routes.home);
+    expect(opacity(footer), lessThan(1), reason: 'not fully visible on the first frame');
+
+    // Half-way through the sixth block's step, the footer is exactly as far in.
+    await tester.pump(Reveal.pageDelay + Motion.stagger * (Reveal.pageSlots - 1) + Motion.base ~/ 2);
+    expect(opacity(footer), inExclusiveRange(0, 1));
+    expect(opacity(footer), closeTo(opacity(sixth), 1e-9));
+
+    await tester.pump(Reveal.pageTotal);
+    expect(opacity(footer), 1, reason: 'fully visible at rest');
+  });
+
   testWidgets('reduced motion: every page at rest on its first frame, no ticker after it', (tester) async {
     await pumpApp(tester, reduce: true);
     await tester.pump();

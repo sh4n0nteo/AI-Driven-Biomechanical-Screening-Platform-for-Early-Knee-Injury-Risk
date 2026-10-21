@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -29,9 +31,10 @@ class Reveal extends StatefulWidget {
   /// The results reveal (D-033 cap). [slice] and [drive] are on this timeline.
   static const Duration resultsTotal = Motion.revealCap;
 
-  /// Page entrances (D-033 addendum): the first [pageSlots] blocks of a page
-  /// enter [Motion.stagger] apart, starting once the route's fade-through
-  /// has handed over ([pageDelay]); the rest are at rest from the first frame.
+  /// Page entrances (D-033 addendum): a page's blocks enter [Motion.stagger]
+  /// apart, starting once the route's fade-through has handed over
+  /// ([pageDelay]). Only [pageSlots] steps exist: every block from the sixth
+  /// on enters with the sixth, so nothing shows before the blocks above it.
   /// Short because pages are revisited: 0.4 x base + 5 staggers + base = 0.7 s.
   static const int pageSlots = 6;
   static final Duration pageDelay = Motion.base * Motion.handover;
@@ -138,7 +141,7 @@ class RevealIn extends StatelessWidget {
 
   /// A page block in entrance slot [slot] (0-based, D-033 addendum): it rises
   /// [Space.x3] from [Reveal.pageDelay] + [slot] staggers. Slots from
-  /// [Reveal.pageSlots] on are at rest from the first frame; they don't wait.
+  /// [Reveal.pageSlots] - 1 on share that last step's timing.
   const RevealIn.slot(int this.slot, {super.key, required this.child})
     : start = null,
       length = Motion.base,
@@ -159,8 +162,10 @@ class RevealIn extends StatelessWidget {
   Widget build(BuildContext context) {
     final clock = Reveal.maybeOf(context);
     final slot = this.slot;
-    if (clock == null || (slot != null && slot >= Reveal.pageSlots)) return child;
-    final from = slot == null ? start! : Reveal.pageDelay + Motion.stagger * slot;
+    if (clock == null) return child;
+    final from = slot == null
+        ? start!
+        : Reveal.pageDelay + Motion.stagger * math.min(slot, Reveal.pageSlots - 1);
     final t = clock.drive(
       CurveTween(curve: Reveal._interval(from, length, Motion.standard, Reveal.totalOf(context))),
     );
