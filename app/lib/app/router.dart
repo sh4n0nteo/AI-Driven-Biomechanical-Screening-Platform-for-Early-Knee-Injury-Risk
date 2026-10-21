@@ -22,25 +22,27 @@ export 'routes.dart';
 /// transition ends, and shell pages are transparent, so without the fade-out
 /// the two would show through each other. Transform and opacity only; under
 /// reduced motion there is no transition at all.
-Page<void> _page(GoRouterState state, Widget child) => CustomTransitionPage(
+///
+/// [ownLeave]: the page fades itself out (the processing screen, which must
+/// keep showing its own exit under the result, D-033).
+Page<void> _page(GoRouterState state, Widget child, {bool ownLeave = false}) => CustomTransitionPage(
   key: state.pageKey,
   child: child,
   transitionDuration: Motion.base,
   reverseTransitionDuration: Duration.zero,
   transitionsBuilder: (context, animation, secondaryAnimation, child) {
     if (context.reduceMotion) return child;
-    final enter = animation.drive(CurveTween(curve: const Interval(_handover, 1, curve: Motion.standard)));
-    final leave = secondaryAnimation.drive(
-      CurveTween(curve: const Interval(0, _handover, curve: Motion.exit)),
-    );
+    final enter = animation.drive(CurveTween(curve: const Interval(routeHandover, 1, curve: Motion.standard)));
+    final leave = ownLeave
+        ? kAlwaysDismissedAnimation
+        : secondaryAnimation.drive(CurveTween(curve: const Interval(0, routeHandover, curve: Motion.exit)));
     return FadeTransition(
       opacity: ReverseAnimation(leave),
       child: FadeTransition(
         opacity: enter,
         child: AnimatedBuilder(
           animation: enter,
-          builder: (_, child) =>
-              Transform.translate(offset: Offset(0, (1 - enter.value) * Space.x2), child: child),
+          builder: (_, child) => Transform.translate(offset: Offset(0, (1 - enter.value) * Space.x2), child: child),
           child: child,
         ),
       ),
@@ -48,12 +50,17 @@ Page<void> _page(GoRouterState state, Widget child) => CustomTransitionPage(
   },
 );
 
-/// Where in a route transition the old screen is gone and the new one starts.
-const double _handover = 0.4;
-
-/// A run handing over to its result: the results screen reveals itself
-/// (D-031), so the route adds nothing and the two never stack.
-Page<void> _handOff(GoRouterState state, Widget child) => NoTransitionPage(key: state.pageKey, child: child);
+/// A run handing over to its result (D-033). The result arrives at 40% of the
+/// processing screen's exit and reveals itself; this route adds no motion and
+/// only keeps the processing screen mounted underneath for the rest of its
+/// exit, so the two overlap rather than cut.
+Page<void> _handOff(GoRouterState state, Widget child) => CustomTransitionPage(
+  key: state.pageKey,
+  child: child,
+  transitionDuration: Motion.base * (1 - routeHandover),
+  reverseTransitionDuration: Duration.zero,
+  transitionsBuilder: (_, _, _, child) => child,
+);
 
 GoRouter buildRouter() => GoRouter(
   initialLocation: Routes.home,
@@ -64,7 +71,7 @@ GoRouter buildRouter() => GoRouter(
       routes: [
         GoRoute(path: Routes.home, pageBuilder: (_, s) => _page(s, const HomePage())),
         GoRoute(path: Routes.newScreening, pageBuilder: (_, s) => _page(s, const NewScreeningPage())),
-        GoRoute(path: Routes.processing, pageBuilder: (_, s) => _page(s, const ProcessingPage())),
+        GoRoute(path: Routes.processing, pageBuilder: (_, s) => _page(s, const ProcessingPage(), ownLeave: true)),
         GoRoute(
           path: '${Routes.results}/:id',
           pageBuilder: (_, s) {

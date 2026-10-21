@@ -41,7 +41,7 @@ class PickedClip {
   /// real pipeline decodes frames from it (D-019); nothing is stored or sent.
   final Object? source;
 
-  /// A small JPEG of the clip's first frame, shown on the capture card so the
+  /// A JPEG of the clip's first frame, shown on the capture card so the
   /// user can see they picked the right clip. Made in this tab from the
   /// in-memory file; never stored or sent. Null if the browser could not
   /// decode a frame in time.

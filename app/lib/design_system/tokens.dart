@@ -196,10 +196,11 @@ abstract final class Layout {
   static const double controlHeightSmall = 28;
 }
 
-/// Motion (D-031): three durations and three curves, no bounce. Every
-/// animation reads these through `context.motion()`, which zeroes them when
-/// reduced motion is requested. Motion explains a change of state; it never
-/// loops for decoration.
+/// Motion (D-031, amended by D-033): four durations and four curves, no
+/// bounce. Every animation reads these through `context.motion()`, which
+/// zeroes them when reduced motion is requested. Motion explains a change of
+/// state; the one ongoing motion is the processing scan sweep, bound to the
+/// pose stage being active.
 abstract final class Motion {
   /// Hover, focus, press, small state swaps.
   static const Duration fast = Duration(milliseconds: 150);
@@ -209,6 +210,10 @@ abstract final class Motion {
 
   /// The main moves of a reveal; pauses meant to be seen.
   static const Duration slow = Duration(milliseconds: 500);
+
+  /// Drawing: a chart or trace drawn on, a bar growing, a count landing.
+  /// Under ~0.5 s a line reads as appearing rather than being drawn (D-033).
+  static const Duration long = Duration(milliseconds: 800);
 
   /// Offset between list rows that enter together.
   static const Duration stagger = Duration(milliseconds: 40);
@@ -221,6 +226,9 @@ abstract final class Motion {
 
   /// Leaves: accelerate away.
   static const Curve exit = Curves.easeInCubic;
+
+  /// The scan sweep's pass: eases in and out, so each pass reads as one stroke.
+  static const Curve sweep = Curves.easeInOutCubic;
 }
 
 /// Type scale 12/13/14/16/20/24/32; weights 400/500/600 only.
