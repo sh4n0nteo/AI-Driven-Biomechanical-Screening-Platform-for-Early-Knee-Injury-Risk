@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 import '../tokens.dart';
+import 'animated_count.dart';
 import 'surfaces.dart';
 
 /// A number with its unit, unit in a lighter weight and secondary colour:
@@ -53,10 +54,15 @@ class Stat extends StatelessWidget {
     this.caption,
     this.size = StatSize.medium,
     this.trailing,
+    this.count,
   });
 
   final String label;
   final String value;
+
+  /// A count that changes while on screen (D-033): shown with [AnimatedCount]
+  /// in place of [value].
+  final int? count;
   final String? unit;
   final String? caption;
   final StatSize size;
@@ -79,7 +85,10 @@ class Stat extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
-              MeasureText(value: value, unit: unit, style: valueStyle),
+              if (count case final n?)
+                AnimatedCount(value: n, format: (v) => '$v', style: valueStyle.tabular)
+              else
+                MeasureText(value: value, unit: unit, style: valueStyle),
               if (trailing != null) ...[const SizedBox(width: Space.x2), trailing!],
             ],
           ),

@@ -7,6 +7,7 @@ import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 import '../shared/playback_controller.dart';
 import '../shared/presentation.dart';
+import 'reveal_plan.dart';
 
 /// Illustrative reference bands (not literature values; labelled as such).
 const (double, double) _kneeBand = (60, 100);
@@ -24,6 +25,11 @@ class CurvesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final clock = Reveal.maybeOf(context);
+    // Both charts draw on together, left to right, once the card is in (D-033).
+    final draw = clock == null
+        ? kAlwaysCompleteAnimation
+        : Reveal.drive(clock, RevealPlan.curvesDraw, Motion.long, Motion.emphasized);
     final n = series.kneeFlexionLeft.length;
     final start = math.max(0, events.icFrame - 6);
     final end = math.min(n - 1, events.kfmaxFrame + 18);
@@ -37,6 +43,7 @@ class CurvesCard extends StatelessWidget {
         events: events,
         band: _kneeBand,
         controller: controller,
+        draw: draw,
         estimated: series.kneeFlexionBasis == MeasurementBasis.estimated,
       ),
       _Chart(
@@ -48,6 +55,7 @@ class CurvesCard extends StatelessWidget {
         events: events,
         band: _fppaBand,
         controller: controller,
+        draw: draw,
       ),
     ];
     return AppCard(
@@ -148,6 +156,7 @@ class _Chart extends StatelessWidget {
     required this.events,
     required this.band,
     required this.controller,
+    required this.draw,
     this.estimated = false,
   });
 
@@ -159,6 +168,9 @@ class _Chart extends StatelessWidget {
   final LandingEvents events;
   final (double, double) band;
   final PlaybackController controller;
+
+  /// 0..1 of the series drawn (the reveal's draw-on); 1 at rest.
+  final Animation<double> draw;
   final bool estimated;
 
   String _pct(int frame) => '${((frame - start) / (end - start) * 100).round()}%';
@@ -227,21 +239,24 @@ class _Chart extends StatelessWidget {
                     onHorizontalDragUpdate: (d) => seek(d.localPosition.dx),
                     child: MouseRegion(
                       cursor: SystemMouseCursors.precise,
-                      child: CustomPaint(
-                        size: Size(c.maxWidth, 220),
-                        painter: _ChartPainter(
-                          left: left,
-                          right: right,
-                          start: start,
-                          end: end,
-                          icFrame: events.icFrame,
-                          kfmaxFrame: events.kfmaxFrame,
-                          cursor: inWindow ? f : null,
-                          band: band,
-                          plotLeft: plotLeft,
-                          palette: p,
-                          labelStyle: TypeScale.caption.tabular.copyWith(color: p.textSecondary),
-                          markerStyle: TypeScale.monoLabel.copyWith(color: p.textSecondary),
+                      child: RepaintBoundary(
+                        child: CustomPaint(
+                          size: Size(c.maxWidth, 220),
+                          painter: _ChartPainter(
+                            draw: draw,
+                            left: left,
+                            right: right,
+                            start: start,
+                            end: end,
+                            icFrame: events.icFrame,
+                            kfmaxFrame: events.kfmaxFrame,
+                            cursor: inWindow ? f : null,
+                            band: band,
+                            plotLeft: plotLeft,
+                            palette: p,
+                            labelStyle: TypeScale.caption.tabular.copyWith(color: p.textSecondary),
+                            markerStyle: TypeScale.monoLabel.copyWith(color: p.textSecondary),
+                          ),
                         ),
                       ),
                     ),
@@ -258,6 +273,7 @@ class _Chart extends StatelessWidget {
 
 class _ChartPainter extends CustomPainter {
   _ChartPainter({
+    required this.draw,
     required this.left,
     required this.right,
     required this.start,
@@ -270,8 +286,9 @@ class _ChartPainter extends CustomPainter {
     required this.palette,
     required this.labelStyle,
     required this.markerStyle,
-  });
+  }) : super(repaint: draw);
 
+  final Animation<double> draw;
   final List<double> left;
   final List<double> right;
   final int start;
@@ -324,10 +341,12 @@ class _ChartPainter extends CustomPainter {
     double x(num frame) => plot.left + (frame - start) / (end - start) * plot.width;
     double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
 
-    // Reference band.
+    final t = draw.value;
+
+    // Reference band: fades in under the lines as they start to draw.
     canvas.drawRect(
       Rect.fromLTRB(plot.left, y(band.$2), plot.right, y(band.$1)),
-      Paint()..color = p.referenceBand,
+      Paint()..color = p.referenceBand.withValues(alpha: (t * 4).clamp(0.0, 1.0)),
     );
 
     // Grid and y labels.
@@ -352,19 +371,44 @@ class _ChartPainter extends CustomPainter {
       _text(canvas, '$pct%', Offset(px, plot.bottom + 13), labelStyle, centre: true);
     }
 
+    // Arc length of a series' drawn path from the window start to [frame],
+    // in pixels, skipping NaN gaps (they draw nothing).
+    double lengthTo(List<double> s, int frame) {
+      var sum = 0.0;
+      for (var f = start + 1; f <= frame; f++) {
+        if (s[f - 1].isFinite && s[f].isFinite) {
+          sum += (Offset(x(f), y(s[f])) - Offset(x(f - 1), y(s[f - 1]))).distance;
+        }
+      }
+      return sum;
+    }
+
+    // The markers pop in as the drawn line reaches them: the series with
+    // more drawn length leads (one leg may be NaN, D-009).
+    final lead = lengthTo(left, end) >= lengthTo(right, end) ? left : right;
+    final leadDrawn = lengthTo(lead, end) * t;
+    final pop = math.max(1.0, lengthTo(lead, end) * 0.04);
+
     // Event markers.
     for (final (frame, label) in [(icFrame, S.markerIc), (kfmaxFrame, S.markerKfmax)]) {
+      final alpha = t >= 1 ? 1.0 : ((leadDrawn - lengthTo(lead, frame)) / pop).clamp(0.0, 1.0);
+      if (alpha == 0) continue;
       final px = x(frame);
       for (var dy = plot.top; dy < plot.bottom; dy += 6) {
         canvas.drawLine(
           Offset(px, dy),
           Offset(px, math.min(dy + 3, plot.bottom)),
           Paint()
-            ..color = p.textSecondary
+            ..color = p.textSecondary.withValues(alpha: alpha)
             ..strokeWidth = 1,
         );
       }
-      _text(canvas, label.toUpperCase(), Offset(px + 4, plot.top - 9), markerStyle);
+      _text(
+        canvas,
+        label.toUpperCase(),
+        Offset(px + 4, plot.top - 9),
+        markerStyle.copyWith(color: markerStyle.color!.withValues(alpha: alpha)),
+      );
     }
 
     // Series: left solid, right dashed (distinguishable without colour).
@@ -389,8 +433,8 @@ class _ChartPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(series(left), stroke..color = p.seriesLeft);
-    final rightPath = series(right);
+    canvas.drawPath(_drawn(series(left), t), stroke..color = p.seriesLeft);
+    final rightPath = _drawn(series(right), t);
     final dashPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
@@ -401,8 +445,8 @@ class _ChartPainter extends CustomPainter {
       }
     }
 
-    // Cursor synced with the player.
-    final c = cursor;
+    // Cursor synced with the player, once the lines are drawn.
+    final c = t < 1 ? null : cursor;
     if (c != null) {
       final px = x(c);
       canvas.drawLine(
@@ -415,6 +459,22 @@ class _ChartPainter extends CustomPainter {
       if (left[c].isFinite) canvas.drawCircle(Offset(px, y(left[c])), 4, Paint()..color = p.seriesLeft);
       if (right[c].isFinite) canvas.drawCircle(Offset(px, y(right[c])), 4, Paint()..color = p.seriesRight);
     }
+  }
+
+  /// The first [t] of [path]'s length, in order across its contours, so a
+  /// series with gaps still draws left to right. By arc length (PathMetric),
+  /// not a clip: a clip reveals by x, so a steep stretch would pop in at once.
+  static Path _drawn(Path path, double t) {
+    if (t >= 1) return path;
+    final out = Path();
+    final metrics = path.computeMetrics().toList();
+    var budget = metrics.fold(0.0, (a, m) => a + m.length) * t;
+    for (final m in metrics) {
+      if (budget <= 0) break;
+      out.addPath(m.extractPath(0, math.min(budget, m.length)), Offset.zero);
+      budget -= m.length;
+    }
+    return out;
   }
 
   static double _niceStep(double raw) {
@@ -433,7 +493,11 @@ class _ChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChartPainter old) =>
-      old.cursor != cursor || old.left != left || old.palette != palette || old.start != start;
+      old.draw != draw ||
+      old.cursor != cursor ||
+      old.left != left ||
+      old.palette != palette ||
+      old.start != start;
 }
 
 double _nanMax(double a, double b) => a.isNaN ? b : math.max(a, b);
