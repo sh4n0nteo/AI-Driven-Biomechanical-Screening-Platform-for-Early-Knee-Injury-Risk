@@ -17,34 +17,50 @@ import '../tokens.dart';
 /// while it runs jumps it to rest (D-033): an examiner who has seen it once
 /// shouldn't have to wait through it again.
 class Reveal extends StatefulWidget {
-  const Reveal({super.key, required this.enabled, required this.child});
+  const Reveal({super.key, required this.enabled, this.total = resultsTotal, required this.child});
 
   final bool enabled;
+
+  /// The whole choreography. A slice that would run past it is a bug in the
+  /// caller's timing, not something to clip silently.
+  final Duration total;
   final Widget child;
 
-  /// The whole choreography (D-033 cap). A slice that would run past it is a
-  /// bug in the caller's timing, not something to clip silently.
-  static const Duration total = Motion.revealCap;
+  /// The results reveal (D-033 cap). [slice] and [drive] are on this timeline.
+  static const Duration resultsTotal = Motion.revealCap;
+
+  /// Page entrances (D-033 addendum): the first [pageSlots] blocks of a page
+  /// enter [Motion.stagger] apart, starting once the route's fade-through
+  /// has handed over ([pageDelay]); the rest are at rest from the first frame.
+  /// Short because pages are revisited: 0.4 x base + 5 staggers + base = 0.7 s.
+  static const int pageSlots = 6;
+  static final Duration pageDelay = Motion.base * Motion.handover;
+  static final Duration pageTotal = pageDelay + Motion.stagger * (pageSlots - 1) + Motion.base;
 
   /// The reveal's clock, or null when there is nothing to animate.
   static Animation<double>? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_RevealScope>()?.animation;
 
-  /// Progress 0..1 of the slice [start, start + length] at timeline value [v],
-  /// shaped by [curve].
-  static double slice(double v, Duration start, Duration length, [Curve curve = Motion.standard]) =>
-      _interval(start, length, curve).transform(v);
+  /// The enclosing reveal's [total] (the results timeline when there is none).
+  static Duration totalOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_RevealScope>()?.total ?? resultsTotal;
 
-  /// The slice [start, start + length] of [clock] as its own 0..1 animation,
-  /// for painters and counters that read a value rather than rebuild.
+  /// Progress 0..1 of the slice [start, start + length] at timeline value [v]
+  /// of the results reveal, shaped by [curve].
+  static double slice(double v, Duration start, Duration length, [Curve curve = Motion.standard]) =>
+      _interval(start, length, curve, resultsTotal).transform(v);
+
+  /// The slice [start, start + length] of the results reveal's [clock] as its
+  /// own 0..1 animation, for painters and counters that read a value rather
+  /// than rebuild.
   static Animation<double> drive(
     Animation<double> clock,
     Duration start,
     Duration length, [
     Curve curve = Motion.standard,
-  ]) => clock.drive(CurveTween(curve: _interval(start, length, curve)));
+  ]) => clock.drive(CurveTween(curve: _interval(start, length, curve, resultsTotal)));
 
-  static Interval _interval(Duration start, Duration length, Curve curve) {
+  static Interval _interval(Duration start, Duration length, Curve curve, Duration total) {
     assert(start + length <= total, 'reveal slice ends at ${start + length}, after the $total cap');
     final t = total.inMicroseconds;
     final b = (start.inMicroseconds / t).clamp(0.0, 1.0);
@@ -57,7 +73,7 @@ class Reveal extends StatefulWidget {
 }
 
 class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: Reveal.total);
+  late final AnimationController _c = AnimationController(vsync: this, duration: widget.total);
   bool _started = false;
 
   @override
@@ -93,17 +109,18 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.translucent,
     onPointerDown: (_) => _skip(),
-    child: _RevealScope(animation: _c, child: widget.child),
+    child: _RevealScope(animation: _c, total: widget.total, child: widget.child),
   );
 }
 
 class _RevealScope extends InheritedWidget {
-  const _RevealScope({required this.animation, required super.child});
+  const _RevealScope({required this.animation, required this.total, required super.child});
 
   final Animation<double> animation;
+  final Duration total;
 
   @override
-  bool updateShouldNotify(_RevealScope old) => old.animation != animation;
+  bool updateShouldNotify(_RevealScope old) => old.animation != animation || old.total != total;
 }
 
 /// Fades its child in, lifts it [lift] into place and settles its scale from
@@ -113,14 +130,23 @@ class _RevealScope extends InheritedWidget {
 class RevealIn extends StatelessWidget {
   const RevealIn({
     super.key,
-    required this.start,
+    required Duration this.start,
     this.length = Motion.base,
     this.lift = Motion.lift,
     required this.child,
-  });
+  }) : slot = null;
+
+  /// A page block in entrance slot [slot] (0-based, D-033 addendum): it rises
+  /// [Space.x3] from [Reveal.pageDelay] + [slot] staggers. Slots from
+  /// [Reveal.pageSlots] on are at rest from the first frame; they don't wait.
+  const RevealIn.slot(int this.slot, {super.key, required this.child})
+    : start = null,
+      length = Motion.base,
+      lift = Space.x3;
 
   /// Position in the list times [Motion.stagger], plus any offset.
-  final Duration start;
+  final Duration? start;
+  final int? slot;
   final Duration length;
 
   /// Entrance travel; rows in a long cascade use a shorter one.
@@ -132,8 +158,12 @@ class RevealIn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final clock = Reveal.maybeOf(context);
-    if (clock == null) return child;
-    final t = clock.drive(CurveTween(curve: Reveal._interval(start, length, Motion.standard)));
+    final slot = this.slot;
+    if (clock == null || (slot != null && slot >= Reveal.pageSlots)) return child;
+    final from = slot == null ? start! : Reveal.pageDelay + Motion.stagger * slot;
+    final t = clock.drive(
+      CurveTween(curve: Reveal._interval(from, length, Motion.standard, Reveal.totalOf(context))),
+    );
     return FadeTransition(
       opacity: t,
       child: AnimatedBuilder(

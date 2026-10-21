@@ -223,6 +223,11 @@ abstract final class Motion {
   /// than [stagger], so each bar reads as its own step.
   static const Duration barStep = Duration(milliseconds: 80);
 
+  /// Where in a route transition the old screen is gone and the new one
+  /// starts (D-031); also where in the processing exit the result takes over,
+  /// and when a page's entrance starts (D-033).
+  static const double handover = 0.4;
+
   /// The results reveal's whole choreography, first frame to rest (D-033):
   /// the examiner is waiting for the answer. Any click or key skips it.
   static const Duration revealCap = Duration(milliseconds: 2200);
