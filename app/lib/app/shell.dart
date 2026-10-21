@@ -287,7 +287,15 @@ class _NavButtonState extends State<_NavButton> {
       actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap())},
       child: GestureDetector(onTap: widget.onTap, child: tile),
     );
-    tile = Semantics(button: true, selected: active, label: widget.item.label, child: tile);
+    // One announcement: the label stands in for the tile's own text, which
+    // would otherwise be read again ("Session Session").
+    tile = Semantics(
+      button: true,
+      selected: active,
+      label: widget.item.label,
+      excludeSemantics: true,
+      child: tile,
+    );
     return widget.wide ? tile : Tooltip(message: widget.item.label, child: tile);
   }
 }
