@@ -135,7 +135,9 @@ def trial_outcome(f_raw, l_raw, t, view: str) -> tuple[str | None, dict]:
     f_pv, f_gaps = pp.preprocess_raw(f_raw, t.fps, PIPELINE.gate_landmarks("frontal", None))
     l_pv, l_gaps = pp.preprocess_raw(l_raw, t.fps, PIPELINE.gate_landmarks("lateral", t.near_side))
     try:
-        k = from_blazepose(f_pv, l_pv, t.near_side, t.width, t.height, t.fps, view)
+        k = from_blazepose(
+            f_pv, l_pv, t.near_side, t.width, t.height, t.fps, view, descent_rule="d010"
+        )  # D-032: frozen result, pinned to the D-010 descent
     except DegenerateGeometryError:
         return "DEGENERATE_GEOMETRY", {}
     ic = {s: None if k.ic_time_s[s] is None else round(k.ic_time_s[s] * t.fps) for s in SIDES}

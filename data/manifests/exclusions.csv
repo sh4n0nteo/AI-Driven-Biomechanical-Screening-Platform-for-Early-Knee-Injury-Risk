@@ -631,3 +631,11 @@ subject8,DJAsym3,two_view,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
 subject8,DJAsym3,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_LAGS_DISAGREE,sync k = 0
 subject9,DJ1,two_view,features_v1c_gpu,SYNC_TOO_FEW_TRACKS,sync k = 0
 subject9,DJ1,two_view_vs_near_leg_mocap,features_v1c_gpu,SYNC_TOO_FEW_TRACKS,sync k = 0
+subject5,DJ1,single_view_primary,d032_browser_gpu,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,single_view_secondary,d032_browser_gpu,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,two_view,d032_browser_gpu,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,two_view_vs_near_leg_mocap,d032_browser_gpu,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,single_view_primary,d032_browser_gpu_aligned,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,single_view_secondary,d032_browser_gpu_aligned,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,two_view,d032_browser_gpu_aligned,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP
+subject5,DJ1,two_view_vs_near_leg_mocap,d032_browser_gpu_aligned,NO_EVENTS,D-032 audit; foot reasons L=DESCENT_GAP R=DESCENT_GAP

@@ -1,7 +1,10 @@
 import 'pose_run.dart';
 
 class BrowserPoseEstimator {
-  const BrowserPoseEstimator({required this.targetShortEdge, this.choice = const DelegateChoice.gpu()});
+  const BrowserPoseEstimator({
+    required this.targetShortEdge,
+    this.choice = const DelegateChoice(PoseDelegate.cpu),
+  });
 
   final int targetShortEdge;
   final DelegateChoice choice;

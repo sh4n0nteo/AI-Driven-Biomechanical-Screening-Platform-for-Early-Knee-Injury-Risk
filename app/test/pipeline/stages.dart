@@ -101,6 +101,7 @@ String? compareTrial(
 
   final views = stages['views']! as Map<String, Object?>;
   final height = (input['height']! as num).toDouble();
+  final width = (input['width']! as num).toDouble();
   for (final view in ['two_view', 'single_view']) {
     final g = views[view]! as Map<String, Object?>;
     final r = t.views[view]!;
@@ -117,7 +118,7 @@ String? compareTrial(
     }
     _compareAngles(d, w, g['angles']! as Map<String, Object?>, r.angles!);
     mark('$view: angles');
-    _compareEvents(d, w, g['events']! as Map<String, Object?>, t.frontal, r.angles!, height, cfg);
+    _compareEvents(d, w, g['events']! as Map<String, Object?>, t.frontal, r.angles!, width, height, cfg);
     mark('$view: events');
     _compareKinematics(d, w, g['kinematics']! as Map<String, Object?>, r.kinematics!);
     mark('$view: kinematics');
@@ -161,20 +162,22 @@ void _compareEvents(
   Map<String, Object?> want,
   Preprocessed frontal,
   LandingAngles a,
+  double width,
   double height,
   PipelineConfig cfg,
 ) {
   for (final s in sides) {
     final e = want[s]! as Map<String, Object?>;
     final h = ankleHeightImage(frontal, s, height);
-    final (desc, reason) = descentWindow(h, a.fps, cfg);
+    final leg = legLengthImage(frontal, s, width, height);
+    final (desc, reason) = descentWindow(h, a.fps, cfg, leg: leg);
     d.exact(
       'events',
       '$w $s descent',
       e['descent'],
       desc == null ? reason : [desc.start, desc.midpoint, desc.peakDown, desc.end],
     );
-    final imp = impact(h, a.fps, cfg);
+    final imp = impact(h, a.fps, cfg, leg: leg);
     d.exact('events', '$w $s ic', [e['ic'], e['ic_reason']], [imp.frame, imp.reason]);
     final kf = imp.ok ? kfmax(a['knee_flexion_$s'], imp.frame!, a.fps, cfg) : null;
     d.exact('events', '$w $s kfmax', [e['kfmax'], e['kfmax_reason']], [kf?.frame, kf?.reason]);

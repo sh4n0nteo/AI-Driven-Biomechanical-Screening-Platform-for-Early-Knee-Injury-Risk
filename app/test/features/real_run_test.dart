@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:acl_screening/app/app.dart';
 import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
@@ -100,8 +102,43 @@ void main() {
     expect(find.byType(DemoDataPill), findsOneWidget);
   });
 
+  testWidgets('processing a recording shows the measured expected time and the elapsed time (D-032)', (
+    tester,
+  ) async {
+    final hold = Completer<void>();
+    final c = await pump(tester, (clip, choice, onProgress) async {
+      await hold.future;
+      return replay(clean)(clip, choice, onProgress);
+    });
+    c.read(runControllerProvider.notifier).start(inputOf(clean, twoView: true), CaptureConfig.twoView);
+    (tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter).go(Routes.processing);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text(S.processingTitle), findsWidgets);
+    // Pose has measured nothing yet: no number is promised.
+    final line = tester.widget<Text>(find.byKey(const Key('processing-time'))).data!;
+    expect(line, startsWith('${S.measuringSpeed} · Elapsed '));
+    hold.complete();
+    await settle(tester);
+    expect(c.read(sessionProvider).single.provenance.isDemo, isFalse);
+  });
+
+  testWidgets('a demo trial shows no expected time: no pose model runs', (tester) async {
+    final c = await pump(tester, replay(clean));
+    c.read(runControllerProvider.notifier).start(const VideoInput.demo('A'), CaptureConfig.twoView);
+    (tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig! as GoRouter).go(Routes.processing);
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(find.text(S.processingTitle), findsWidgets);
+    expect(find.byKey(const Key('processing-time')), findsNothing);
+    await settle(tester);
+  });
+
   testWidgets('a real NO_POSE failure shows the failure card with its reason and code', (tester) async {
-    final c = await pump(tester, replay(clean, failure: const PoseFailure(PoseFailureReason.noPose, 'no pose')));
+    final c = await pump(
+      tester,
+      replay(clean, failure: const PoseFailure(PoseFailureReason.noPose, 'no pose')),
+    );
     await start(tester, c, inputOf(clean, twoView: true), CaptureConfig.twoView);
     expect(tester.takeException(), isNull);
     expect(find.byKey(FailureCard.testKey), findsOneWidget);

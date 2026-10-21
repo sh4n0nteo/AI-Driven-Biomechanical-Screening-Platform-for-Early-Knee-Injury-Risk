@@ -22,7 +22,10 @@ import 'worker_protocol.dart';
 /// while [maxInFlight] frames wait for the worker, so memory doesn't grow with
 /// the clip. Nothing is stored or sent.
 class BrowserPoseEstimator {
-  const BrowserPoseEstimator({required this.targetShortEdge, this.choice = const DelegateChoice.gpu()});
+  const BrowserPoseEstimator({
+    required this.targetShortEdge,
+    this.choice = const DelegateChoice(PoseDelegate.cpu),
+  });
 
   final int targetShortEdge;
 

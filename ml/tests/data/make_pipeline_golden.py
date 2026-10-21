@@ -453,7 +453,12 @@ def synthetic_cases(rng) -> dict:
         "gap3": trial(noise=0.0015, f_kw={"undetected": (40, 41, 42)}),
         "gap4": trial(noise=0.0015, f_kw={"low": low([36, 37, 38, 39], [27])}),
         "leading_missing_pts": trial(noise=0.0015, f_kw={"drop": missing}, l_kw={"drop": missing}),
-        "short_clip": trial(n=30, t_drop=0, box=0.1, takeoff=200),
+        # Protocol-height drop (30 cm, D-032) in a short clip: IC = 15 (free fall 0.247 s),
+        # KFmax = 29 by construction; 32 frames so the peak has a later, lower frame and is
+        # not a truncation at the clip's end.
+        "short_clip": trial(n=32, t_drop=0, box=0.30, takeoff=200),
+        # A 10 cm step: below D-032's minimum drop, so no foot has a descent (NO_DESCENT).
+        "low_step": trial(n=30, t_drop=0, box=0.1, takeoff=200),
         "degenerate": trial(mutate=coincident_knee_hip),
         "far_leg_missing": trial(
             noise=0.0015, l_kw={"low": low(range(80), [23, 25, 27, 29, 31], 0.125)}
@@ -491,8 +496,9 @@ def dump_view(view, f_pv, l_pv, f_gaps, l_gaps, near, width, height, fps) -> dic
     events = {}
     for s in SIDES:
         h = src.ankle_height_image(f_pv, s, height)
-        d = ev.descent_window(h, fps)
-        imp = ev.impact(h, fps)
+        leg = src.leg_length_image(f_pv, s, width, height)
+        d = ev.descent_window(h, fps, leg)
+        imp = ev.impact(h, fps, leg)
         kf = ev.kfmax(a[f"knee_flexion_{s}"], imp.frame, fps) if imp.ok else None
         events[s] = {
             "descent": d if isinstance(d, str) else [d.start, d.midpoint, d.peak_down, d.end],

@@ -52,7 +52,7 @@ void main() {
     expect(m.facts, contains((S.reportChecklist, S.checklistErrors(6))));
     expect(
       m.notes,
-      contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
+      contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: true))),
     );
     expect(m.quality, contains((S.poseDelegateLabel, S.poseDelegateValue(r.provenance))));
     expect(m.notes, contains(S.lessCutoffCitation));
@@ -80,7 +80,7 @@ void main() {
     expect(m.drivers, isEmpty);
     expect(
       m.notes,
-      contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: false))),
+      contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: false))),
     );
     expect(_pages(await buildReportPdf(m, _fonts())), 2);
   });

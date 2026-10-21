@@ -58,6 +58,7 @@ _PIPELINE_FIELDS: dict[str, tuple[str, type]] = {
     "IC_VELOCITY_HOLD_FRAMES": ("ic_velocity_hold_frames", int),
     "IC_REFINE_HALF_WINDOW_FRAMES": ("ic_refine_half_window_frames", int),
     "IC_DESCENT_MIDPOINT_FRACTION": ("ic_descent_midpoint_fraction", float),
+    "MIN_DESCENT_DROP_LEG_FRACTION": ("min_descent_drop_leg_fraction", float),
     "APP_GROUND_TOLERANCE_FRACTION": ("app_ground_tolerance_fraction", float),
     "APP_MIN_DROP_HEIGHT_FRACTION": ("app_min_drop_height_fraction", float),
     "CLOCK_OFFSET_MAX_LAG_FRAMES": ("clock_offset_max_lag_frames", int),
@@ -94,6 +95,7 @@ class PipelineConfig:
     ic_velocity_hold_frames: int
     ic_refine_half_window_frames: int
     ic_descent_midpoint_fraction: float
+    min_descent_drop_leg_fraction: float
     app_ground_tolerance_fraction: float
     app_min_drop_height_fraction: float
     clock_offset_max_lag_frames: int

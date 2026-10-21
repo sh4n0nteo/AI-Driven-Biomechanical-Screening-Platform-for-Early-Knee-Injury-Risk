@@ -173,6 +173,9 @@ void main() {
     });
 
     test('models.cpuOnSameRows: D on CPU vs default-delegate features of the same rows', () {
+      // Only a default other than CPU, the training delegate, has the comparison.
+      expect(eval.cpuOnSameRowsMaeD == null, eval.defaultDelegate == PoseDelegate.cpu);
+      if (eval.cpuOnSameRowsMaeD == null) return;
       final rows = {
         for (final r in table(readme(eval.modelsSource), '### v1c on CPU vs GPU features')) r[0]: r,
       };
@@ -263,15 +266,16 @@ void main() {
     test(
       'default delegate vs training delegate: the text states the same-row numbers and their direction',
       () {
-        final line = S.methodModelLimits(eval).singleWhere((l) => l.startsWith('Agreement on'));
+        final lines = S.methodModelLimits(eval).where((l) => l.startsWith('Agreement on'));
+        final cpuIcc = eval.cpuOnSameRowsIccD;
+        if (cpuIcc == null) {
+          expect(lines, isEmpty, reason: 'the default is the training delegate: nothing to compare');
+          return;
+        }
+        final line = lines.single;
         final d = eval.models[LadderModel.d]!;
-        expect(
-          line,
-          contains(
-            'ICC ${d.iccMean.toStringAsFixed(2)} against ${eval.cpuOnSameRowsIccD.toStringAsFixed(2)}',
-          ),
-        );
-        expect(line, contains(d.iccMean < eval.cpuOnSameRowsIccD ? 'is lower' : 'is not lower'));
+        expect(line, contains('ICC ${d.iccMean.toStringAsFixed(2)} against ${cpuIcc.toStringAsFixed(2)}'));
+        expect(line, contains(d.iccMean < cpuIcc ? 'is lower' : 'is not lower'));
         expect(line, contains('same ${eval.modelsRows} jumps'));
       },
     );
