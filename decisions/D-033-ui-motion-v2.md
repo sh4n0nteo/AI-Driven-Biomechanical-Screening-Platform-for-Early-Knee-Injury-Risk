@@ -176,8 +176,10 @@ Same harness, trial, machine and flags; 10 runs.
 | Long tasks (≥ 50 ms) over 10 runs | 4 | 7 |
 | State, external requests, storage | belowCutoff ×10, 0, empty | belowCutoff ×10, 0, empty |
 
-- Worst NFR4 55 ms ≤ 100 ms: the motion stays. **A small worsening is reported:** 8 of 10 runs
-  had one 50–55 ms task, against 4 of 10 at baseline (7 long tasks in all against 4).
+- Worst NFR4 55 ms ≤ 100 ms: the motion stays. **A small worsening is reported:** 7 of 10 runs
+  had one 50–55 ms task (7 long tasks in all), against 4 of 10 at baseline (4 in all).
+  *Corrected 2026-10-21: an earlier version of this line said "8 of 10", a misreading of
+  truncated harness output; the raw JSON gives 7.*
 
 ## Global micro-motion (2026-10-21)
 - **Nav rail:** one active indicator (fill + accent bar) slides between items by transform;
@@ -250,3 +252,54 @@ result's arrival.
 ### Found on the way (pre-existing, not changed)
 - The nav rail's buttons expose their label twice to assistive technology ("Session\nSession";
   the same on the shell before this work). A screen-reader defect outside this decision.
+
+## Owner follow-up (2026-10-21): restore the pieces that add no new painter
+The owner did not apply the full processing-motion patch. Each piece was classified by
+whether it adds a new `CustomPainter`; those that do not are restored (ec341b4), and no
+motion is gated to demo trials.
+
+| Piece | New CustomPainter? | Now |
+|---|---|---|
+| Stepper connector draw-on (`Transform` scale) | no | kept (f980f4a) |
+| Stage-time count-up (`AnimatedCount`) | no | kept (f980f4a) |
+| Scan sweep (2 px `ColoredBox` moved by `Transform.translate`, only while pose is active) | no | restored |
+| Demo skeleton bound to pose progress (the existing `SkeletonPainter`, not a new one) | no | restored |
+| A recording's first frame in the preview (`Image.memory` fade; 480 px thumbnail; subtitle "Video from this device") | no | restored |
+| Overlapping hand-off and its click/key-skippable hold (transform and opacity, one clock) | no | restored |
+| Landing strip: event markers, window band, knee trace (`_LandingStripPainter`) | **yes** | **out** |
+
+- **The hold is D-031's again** (500 ms completed, 1 s failed): with no strip there is nothing
+  to draw during it. The result arrives at 40 % of the 250 ms exit.
+- **Not gated:** the sweep and the hand-off run on every run. The skeleton shows only on demo
+  trials because a recording has no landmarks in the UI until the pipeline exposes them (the
+  `PoseFrame` hook above); a recording shows its own first frame instead.
+- **Rule 3 holds again:** the canned skeleton no longer loops on wall-clock time; the one
+  ongoing motion is the sweep, bound to the pose stage.
+
+## Separate finding: a cold first-session long task, independent of the motion
+On the build with **no** processing motion (V0), the first fresh-browser session of the
+test-pattern set had a **185 ms** task 401 ms after the result arrived; the nine after it
+had none, and a warm re-run of the same ten had none. So a first session after a build (or
+after a while) can carry a long task that the motion did not cause. From here on, harness
+sets are reported **cold (run 1) and warm (runs 2–n) separately**. The 244 ms that cut the
+processing motion was run 1 of its set: consistent with this, not proven by it.
+
+## The "Two-view" timeout (confirmation attempt 2, run 2): root-cause work
+- **What failed:** after run 1 completed normally, run 2 (a fresh context in the same
+  browser) waited 30 s for the capture page's "Two-view" button and the harness exited. This
+  is before any clip is chosen. Attempt 1's failing step is unknown (log truncated by the
+  session).
+- **Not reproduced without the dataset (0 misses in 36 sessions on the final build):**
+  - 20 fresh contexts in one browser with the harness's own start (network idle, service
+    worker ready, 800 ms, semantics placeholder click, CDP `Performance.enable`): Flutter's
+    first frame landed at ≈ 0.4 s, long before the click; the button was found every time.
+  - 10 consecutive harness-shaped runs with a generated test-pattern clip (Two-view, side
+    Left, two uploads, Run screening, result, close): all completed.
+  - 6 earlier fresh-context checks: all found it.
+- **Phase 3 not implicated:** the capture page's segmented pill, buttons and route slides
+  worked in every one of those sessions, and the harness ran 10 of 10 on the diagnostic build,
+  which contains all of the global micro-motion. No orphaned browser processes were found.
+- **No code bug identified, so no fix.** The one path not replayable without the dataset is a
+  full successful real run immediately before the next context. Not root-caused.
+- **Found while checking:** the nav rail's doubled labels (fixed separately, 7a96268); the
+  harness never clicks the nav rail, so this was not the cause.
