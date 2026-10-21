@@ -19,15 +19,20 @@ class MethodologyPage extends ConsumerWidget {
     final pipeline = ref.watch(pipelineProvider);
     final wide = MediaQuery.sizeOf(context).width >= Layout.compact;
 
-    Widget section(int index, String title, Widget body) => Padding(
-      padding: const EdgeInsets.only(top: Space.x12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionHeading(title, index: index),
-          const SizedBox(height: Space.x4),
-          body,
-        ],
+    // Section n enters in slot n + 1, after the title and subtitle; from
+    // section 5 on they are past the six-slot cap and at rest.
+    Widget section(int index, String title, Widget body) => RevealIn.slot(
+      index + 1,
+      child: Padding(
+        padding: const EdgeInsets.only(top: Space.x12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SectionHeading(title, index: index),
+            const SizedBox(height: Space.x4),
+            body,
+          ],
+        ),
       ),
     );
 
@@ -40,106 +45,121 @@ class MethodologyPage extends ConsumerWidget {
       child: _Bullets(S.methodDoesNot, icon: AppIcons.close),
     );
 
+    // Blocks enter in reading order each time the page is opened (D-033
+    // addendum); rebuilds don't replay it.
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(S.methodologyTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
-          const SizedBox(height: Space.x1),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Text(S.methodologySubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
-          ),
-          section(
-            1,
-            S.methodScopeTitle,
-            wide
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(child: does),
-                      const SizedBox(width: Space.x4),
-                      Expanded(child: doesNot),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      does,
-                      const SizedBox(height: Space.x4),
-                      doesNot,
-                    ],
-                  ),
-          ),
-          section(2, S.methodPipelineTitle, const _Pipeline()),
-          section(
-            3,
-            S.methodPerformanceTitle(ModelEval.current),
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    S.methodPerformanceIntro(ModelEval.current),
-                    style: TypeScale.body.copyWith(color: p.textSecondary),
-                  ),
-                  const SizedBox(height: Space.x3),
-                  _PerformanceTable(eval: ModelEval.current, wide: wide),
-                  const _Divider(),
-                  _Statement(label: S.methodRangeLabel, lines: [S.methodRange(ModelEval.current)]),
-                  const _Divider(),
-                  _Statement(label: S.methodModelLimitsLabel, lines: S.methodModelLimits(ModelEval.current)),
-                  const _Divider(),
-                  _Statement(
-                    label: S.methodChecklistLabel,
-                    lines: [S.lessCutoffCitation, S.methodBaseline, S.methodReferenceLabels],
-                  ),
-                  const _Divider(),
-                  _Statement(
-                    label: S.methodSensitivityLabel,
-                    lines: [S.methodSensitivity(lessSensitivityThresholds)],
-                  ),
-                ],
+      child: Reveal(
+        enabled: true,
+        total: Reveal.pageTotal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RevealIn.slot(
+              0,
+              child: Text(S.methodologyTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
+            ),
+            const SizedBox(height: Space.x1),
+            RevealIn.slot(
+              1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: Text(S.methodologySubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
               ),
             ),
-          ),
-          section(4, S.methodRulesTitle, const _RulesTable()),
-          section(
-            5,
-            S.methodLimitationsTitle,
-            AppCard(
-              child: _Bullets([
-                ...S.methodLimitations,
-                S.methodOverlapNote(LessRules.current.overallImpression),
-                S.methodMedialRedundancyNote,
-              ]),
+            section(
+              1,
+              S.methodScopeTitle,
+              wide
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: does),
+                        const SizedBox(width: Space.x4),
+                        Expanded(child: doesNot),
+                      ],
+                    )
+                  : Column(
+                      children: [
+                        does,
+                        const SizedBox(height: Space.x4),
+                        doesNot,
+                      ],
+                    ),
             ),
-          ),
-          section(
-            6,
-            S.methodDataTitle,
-            AppCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const _KeyValue(S.methodDataReference, S.methodDataReferenceValue),
-                  const _KeyValue(S.methodDataPrevalence, S.methodDataPrevalenceValue),
-                  _KeyValue(
-                    S.methodDataEvaluation,
-                    S.methodDataEvaluationValue(ModelEval.current.version, ModelEval.current.sourceCommit),
-                    mono: true,
-                  ),
-                  const _KeyValue(S.methodDataDemo, S.methodDataDemoValue),
-                  const _Divider(),
-                  const _KeyValue(S.versionLabel, appVersion, mono: true),
-                  _KeyValue(S.modelLabel, pipeline.modelVersion, mono: true),
-                  _KeyValue(S.rulesLabel, rulesVersion, mono: true),
-                ],
+            section(2, S.methodPipelineTitle, const _Pipeline()),
+            section(
+              3,
+              S.methodPerformanceTitle(ModelEval.current),
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      S.methodPerformanceIntro(ModelEval.current),
+                      style: TypeScale.body.copyWith(color: p.textSecondary),
+                    ),
+                    const SizedBox(height: Space.x3),
+                    _PerformanceTable(eval: ModelEval.current, wide: wide),
+                    const _Divider(),
+                    _Statement(label: S.methodRangeLabel, lines: [S.methodRange(ModelEval.current)]),
+                    const _Divider(),
+                    _Statement(
+                      label: S.methodModelLimitsLabel,
+                      lines: S.methodModelLimits(ModelEval.current),
+                    ),
+                    const _Divider(),
+                    _Statement(
+                      label: S.methodChecklistLabel,
+                      lines: [S.lessCutoffCitation, S.methodBaseline, S.methodReferenceLabels],
+                    ),
+                    const _Divider(),
+                    _Statement(
+                      label: S.methodSensitivityLabel,
+                      lines: [S.methodSensitivity(lessSensitivityThresholds)],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: Space.x8),
-          const Disclaimer(),
-        ],
+            section(4, S.methodRulesTitle, const _RulesTable()),
+            section(
+              5,
+              S.methodLimitationsTitle,
+              AppCard(
+                child: _Bullets([
+                  ...S.methodLimitations,
+                  S.methodOverlapNote(LessRules.current.overallImpression),
+                  S.methodMedialRedundancyNote,
+                ]),
+              ),
+            ),
+            section(
+              6,
+              S.methodDataTitle,
+              AppCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const _KeyValue(S.methodDataReference, S.methodDataReferenceValue),
+                    const _KeyValue(S.methodDataPrevalence, S.methodDataPrevalenceValue),
+                    _KeyValue(
+                      S.methodDataEvaluation,
+                      S.methodDataEvaluationValue(ModelEval.current.version, ModelEval.current.sourceCommit),
+                      mono: true,
+                    ),
+                    const _KeyValue(S.methodDataDemo, S.methodDataDemoValue),
+                    const _Divider(),
+                    const _KeyValue(S.versionLabel, appVersion, mono: true),
+                    _KeyValue(S.modelLabel, pipeline.modelVersion, mono: true),
+                    _KeyValue(S.rulesLabel, rulesVersion, mono: true),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: Space.x8),
+            const Disclaimer(),
+          ],
+        ),
       ),
     );
   }

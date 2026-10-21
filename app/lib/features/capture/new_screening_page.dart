@@ -209,29 +209,43 @@ class _NewScreeningPageState extends ConsumerState<NewScreeningPage> {
       ],
     );
 
+    // Blocks enter in reading order each time the page is opened (D-033
+    // addendum); rebuilds don't replay it.
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(S.newTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
-          const SizedBox(height: Space.x1),
-          Text(S.newSubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
-          const SizedBox(height: Space.x8),
-          if (width >= Layout.expanded)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(flex: 2, child: main),
-                const SizedBox(width: Space.x8),
-                Expanded(child: side),
-              ],
-            )
-          else ...[
-            main,
-            const SizedBox(height: Space.x10),
-            side,
+      child: Reveal(
+        enabled: true,
+        total: Reveal.pageTotal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RevealIn.slot(
+              0,
+              child: Text(S.newTitle, style: TypeScale.h1.copyWith(color: p.textPrimary)),
+            ),
+            const SizedBox(height: Space.x1),
+            RevealIn.slot(
+              1,
+              child: Text(S.newSubtitle, style: TypeScale.body.copyWith(color: p.textSecondary)),
+            ),
+            const SizedBox(height: Space.x8),
+            // The entrance only moves and fades these; every control in them is
+            // live from the first frame (tested: a Two-view tap mid-entrance).
+            if (width >= Layout.expanded)
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 2, child: RevealIn.slot(2, child: main)),
+                  const SizedBox(width: Space.x8),
+                  Expanded(child: RevealIn.slot(3, child: side)),
+                ],
+              )
+            else ...[
+              RevealIn.slot(2, child: main),
+              const SizedBox(height: Space.x10),
+              RevealIn.slot(3, child: side),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
