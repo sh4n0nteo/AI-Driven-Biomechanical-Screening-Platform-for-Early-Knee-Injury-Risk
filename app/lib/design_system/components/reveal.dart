@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
@@ -12,15 +13,18 @@ import '../tokens.dart';
 /// place: the start times passed by the callers.
 ///
 /// Without an enclosing enabled [Reveal], or under reduced motion, every part
-/// renders at rest (t = 1) on the first frame.
+/// renders at rest (t = 1) on the first frame. Any pointer down or key press
+/// while it runs jumps it to rest (D-033): an examiner who has seen it once
+/// shouldn't have to wait through it again.
 class Reveal extends StatefulWidget {
   const Reveal({super.key, required this.enabled, required this.child});
 
   final bool enabled;
   final Widget child;
 
-  /// The whole choreography. Slices are clamped into it.
-  static final Duration total = Motion.slow * 2;
+  /// The whole choreography (D-033 cap). A slice that would run past it is a
+  /// bug in the caller's timing, not something to clip silently.
+  static const Duration total = Motion.revealCap;
 
   /// The reveal's clock, or null when there is nothing to animate.
   static Animation<double>? maybeOf(BuildContext context) =>
@@ -31,7 +35,17 @@ class Reveal extends StatefulWidget {
   static double slice(double v, Duration start, Duration length, [Curve curve = Motion.standard]) =>
       _interval(start, length, curve).transform(v);
 
+  /// The slice [start, start + length] of [clock] as its own 0..1 animation,
+  /// for painters and counters that read a value rather than rebuild.
+  static Animation<double> drive(
+    Animation<double> clock,
+    Duration start,
+    Duration length, [
+    Curve curve = Motion.standard,
+  ]) => clock.drive(CurveTween(curve: _interval(start, length, curve)));
+
   static Interval _interval(Duration start, Duration length, Curve curve) {
+    assert(start + length <= total, 'reveal slice ends at ${start + length}, after the $total cap');
     final t = total.inMicroseconds;
     final b = (start.inMicroseconds / t).clamp(0.0, 1.0);
     final e = ((start + length).inMicroseconds / t).clamp(b, 1.0);
@@ -52,20 +66,35 @@ class _RevealState extends State<Reveal> with SingleTickerProviderStateMixin {
     if (_started) return;
     _started = true;
     if (widget.enabled && !context.reduceMotion) {
-      _c.forward();
+      HardwareKeyboard.instance.addHandler(_onKey);
+      _c.forward().whenCompleteOrCancel(() => HardwareKeyboard.instance.removeHandler(_onKey));
     } else {
       _c.value = 1;
     }
   }
 
+  void _skip() {
+    if (_c.isAnimating) _c.value = 1;
+  }
+
+  bool _onKey(KeyEvent e) {
+    if (e is KeyDownEvent) _skip();
+    return false;
+  }
+
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_onKey);
     _c.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => _RevealScope(animation: _c, child: widget.child);
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (_) => _skip(),
+    child: _RevealScope(animation: _c, child: widget.child),
+  );
 }
 
 class _RevealScope extends InheritedWidget {
@@ -77,16 +106,28 @@ class _RevealScope extends InheritedWidget {
   bool updateShouldNotify(_RevealScope old) => old.animation != animation;
 }
 
-/// Fades its child in and lifts it [Space.x2] into place over the slice
-/// starting at [start]. Transform and opacity only, so it never moves layout:
-/// the child's space is reserved from the first frame.
+/// Fades its child in, lifts it [lift] into place and settles its scale from
+/// 0.985 to 1 over the slice starting at [start] (D-033). Transform and
+/// opacity only, so it never moves layout: the child's space is reserved
+/// from the first frame.
 class RevealIn extends StatelessWidget {
-  const RevealIn({super.key, required this.start, this.length = Motion.base, required this.child});
+  const RevealIn({
+    super.key,
+    required this.start,
+    this.length = Motion.base,
+    this.lift = Motion.lift,
+    required this.child,
+  });
 
   /// Position in the list times [Motion.stagger], plus any offset.
   final Duration start;
   final Duration length;
+
+  /// Entrance travel; rows in a long cascade use a shorter one.
+  final double lift;
   final Widget child;
+
+  static const double _fromScale = 0.985;
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +138,10 @@ class RevealIn extends StatelessWidget {
       opacity: t,
       child: AnimatedBuilder(
         animation: t,
-        builder: (_, child) => Transform.translate(offset: Offset(0, (1 - t.value) * Space.x2), child: child),
+        builder: (_, child) => Transform.translate(
+          offset: Offset(0, (1 - t.value) * lift),
+          child: Transform.scale(scale: _fromScale + (1 - _fromScale) * t.value, child: child),
+        ),
         child: child,
       ),
     );

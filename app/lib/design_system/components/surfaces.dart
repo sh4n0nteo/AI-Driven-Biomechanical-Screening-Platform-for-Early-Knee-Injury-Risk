@@ -76,6 +76,7 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.title,
     this.subtitle,
+    this.subtitleView,
     this.trailing,
     this.padding = const EdgeInsets.all(Space.x5),
     this.tone = AppCardTone.surface,
@@ -88,6 +89,10 @@ class AppCard extends StatelessWidget {
   /// Rendered as a small uppercase section label.
   final String? title;
   final String? subtitle;
+
+  /// In place of [subtitle], for a line that changes on its own (a counter),
+  /// so only it rebuilds.
+  final Widget? subtitleView;
   final Widget? trailing;
   final EdgeInsets padding;
   final AppCardTone tone;
@@ -105,7 +110,7 @@ class AppCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (hasHeader) ...[
-            _CardHeader(title: title, subtitle: subtitle, trailing: trailing),
+            _CardHeader(title: title, subtitle: subtitle, subtitleView: subtitleView, trailing: trailing),
             const SizedBox(height: Space.x4),
           ],
           child,
@@ -148,10 +153,11 @@ class AppCard extends StatelessWidget {
 /// drops below the title when the card is too narrow for both.
 /// Must stay intrinsic-safe (no LayoutBuilder): see the comment in build.
 class _CardHeader extends StatelessWidget {
-  const _CardHeader({this.title, this.subtitle, this.trailing});
+  const _CardHeader({this.title, this.subtitle, this.subtitleView, this.trailing});
 
   final String? title;
   final String? subtitle;
+  final Widget? subtitleView;
   final Widget? trailing;
 
   @override
@@ -163,9 +169,12 @@ class _CardHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               SectionLabel(title!),
-              if (subtitle != null) ...[
+              if (subtitleView != null || subtitle != null) ...[
                 const SizedBox(height: Space.x1),
-                Text(subtitle!, style: TypeScale.small.copyWith(color: p.textSecondary)),
+                DefaultTextStyle.merge(
+                  style: TypeScale.small.copyWith(color: p.textSecondary),
+                  child: subtitleView ?? Text(subtitle!),
+                ),
               ],
             ],
           );

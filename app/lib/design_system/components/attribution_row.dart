@@ -25,6 +25,7 @@ class AttributionRow extends StatefulWidget {
     this.unit,
     this.rank,
     this.onTap,
+    this.grow,
   });
 
   /// Describes what was observed, never cause ("Knees moved inward at IC").
@@ -39,6 +40,10 @@ class AttributionRow extends StatefulWidget {
   final double maxAbsAttribution;
   final int? rank;
   final VoidCallback? onTap;
+
+  /// 0..1: the bar grows out from the zero axis and the number counts up with
+  /// it (D-033). Null: drawn at rest. Semantics always read the final value.
+  final Animation<double>? grow;
 
   @override
   State<AttributionRow> createState() => _AttributionRowState();
@@ -56,7 +61,10 @@ class _AttributionRowState extends State<AttributionRow> {
     // neutral mark, so the list never paints anything as reassuring green.
     final dirColor = positive ? p.elevated : p.markNeutral;
     final numberColor = positive ? p.elevated : p.textSecondary;
-    final signed = '${positive ? '+' : '−'}${widget.attribution.abs().toStringAsFixed(2)}';
+    String signedAt(double g) =>
+        '${positive ? '+' : '−'}${(widget.attribution.abs() * g).toStringAsFixed(2)}';
+    final signed = signedAt(1);
+    final grow = widget.grow ?? kAlwaysCompleteAnimation;
     final direction = positive ? S.raisesEstimate : S.lowersEstimate;
     final fraction = widget.maxAbsAttribution == 0
         ? 0.0
@@ -77,6 +85,7 @@ class _AttributionRowState extends State<AttributionRow> {
     );
 
     final bar = _DivergingBar(
+      grow: grow,
       fraction: fraction,
       positive: positive,
       color: dirColor,
@@ -93,7 +102,11 @@ class _AttributionRowState extends State<AttributionRow> {
         children: [
           Icon(positive ? AppIcons.raisesEstimate : AppIcons.lowersEstimate, size: 14, color: numberColor),
           const SizedBox(width: 2),
-          Text(signed, style: TypeScale.smallStrong.tabular.copyWith(color: numberColor)),
+          AnimatedBuilder(
+            animation: grow,
+            builder: (_, _) =>
+                Text(signedAt(grow.value), style: TypeScale.smallStrong.tabular.copyWith(color: numberColor)),
+          ),
         ],
       ),
     );
@@ -188,6 +201,7 @@ class _AttributionRowState extends State<AttributionRow> {
 
 class _DivergingBar extends StatelessWidget {
   const _DivergingBar({
+    required this.grow,
     required this.fraction,
     required this.positive,
     required this.color,
@@ -195,6 +209,7 @@ class _DivergingBar extends StatelessWidget {
     required this.track,
   });
 
+  final Animation<double> grow;
   final double fraction;
   final bool positive;
   final Color color;
@@ -206,6 +221,7 @@ class _DivergingBar extends StatelessWidget {
     height: 16,
     child: CustomPaint(
       painter: _DivergingBarPainter(
+        grow: grow,
         fraction: fraction,
         positive: positive,
         color: color,
@@ -218,13 +234,15 @@ class _DivergingBar extends StatelessWidget {
 
 class _DivergingBarPainter extends CustomPainter {
   _DivergingBarPainter({
+    required this.grow,
     required this.fraction,
     required this.positive,
     required this.color,
     required this.axis,
     required this.track,
-  });
+  }) : super(repaint: grow);
 
+  final Animation<double> grow;
   final double fraction;
   final bool positive;
   final Color color;
@@ -240,7 +258,7 @@ class _DivergingBarPainter extends CustomPainter {
       RRect.fromRectAndRadius(Rect.fromLTWH(0, top, size.width, barH), const Radius.circular(Radii.mark)),
       Paint()..color = track,
     );
-    final len = mid * fraction;
+    final len = mid * fraction * grow.value;
     final rect = positive ? Rect.fromLTWH(mid, top, len, barH) : Rect.fromLTWH(mid - len, top, len, barH);
     canvas.drawRRect(
       RRect.fromRectAndRadius(rect, const Radius.circular(Radii.mark)),
@@ -257,7 +275,7 @@ class _DivergingBarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DivergingBarPainter old) =>
-      old.fraction != fraction || old.positive != positive || old.color != color;
+      old.grow != grow || old.fraction != fraction || old.positive != positive || old.color != color;
 }
 
 /// Legend explaining bar direction; sits above a list of [AttributionRow]s.
