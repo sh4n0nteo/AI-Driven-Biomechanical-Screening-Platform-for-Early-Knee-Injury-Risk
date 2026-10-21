@@ -50,7 +50,6 @@ projector. Measured from the code:
 | `stagger` | 70 ms (was 40) | offset between items that enter together | below ~60 ms a stagger reads as one fade |
 | `lift` (new) | 20 px (`Space.x5`, was `Space.x2`) | entrance travel | on a projector, travel under ~16 px is not seen |
 | `standard` / `emphasized` / `exit` | unchanged | | no bounce, spring or overshoot (project spec) |
-| `sweep` (new) | ease-in-out cubic | the scan sweep's pass | a pass that eases in and out reads as one stroke; still no overshoot |
 
 **Cap.** The whole results choreography finishes within **2.2 s** of its first frame,
 because an examiner is waiting for the answer. A widget test pumps fake time to check it.
@@ -65,9 +64,7 @@ because an examiner is waiting for the answer. A widget test pumps fake time to 
    - D-031's list: runtime timeouts (`clip_source_web.dart`, `report_output_web.dart`), video
      frame timing (`player.dart`), tooltip hover delays (`theme.dart`, `less_item_row.dart`);
    - runtime timing of the same kind: the mock pipeline's simulated stage times
-     (`data/mock/`), the report's print settle and blob-URL revoke (`report_output_web.dart`),
-     the processing screen's once-a-second elapsed tick and expected-time arithmetic (D-032,
-     `processing_page.dart`, `run_time.dart`);
+     (`data/mock/`), the report's print settle and blob-URL revoke (`report_output_web.dart`);
    - `lib/pipeline/` (runtime, not UI).
 4. **Route transitions.** Fade-through by default, including every nav-rail jump. A 12 px
    horizontal slide only within the flow new screening → processing → results → report:
@@ -122,3 +119,25 @@ runs. Screen captures of the motion use demo trial A only. Output stays outside 
 
 ## SV sign-off date
 Pending.
+
+## Outcome, processing-screen phase (2026-10-21): fail rule triggered, motion cut
+NFR harness, `subject7_DJAsym3`, 10 runs each, Chrome headed, CPU delegate (D-032 default),
+same machine, same build flags; JSON outside the repo (`~/aclscreen-motion-captures/nfr/`).
+
+| | Baseline (bfe3523 + D-033 text) | After the processing-screen motion (6f78ddf) |
+|---|---|---|
+| NFR3 wall time, median [max] | 14.54 s [15.08 s] | 14.30 s [14.94 s] |
+| NFR4 longest main-thread task, median [max] | none ≥ 50 ms [52 ms] | none ≥ 50 ms [**244 ms**] |
+| Heartbeat gap, median [max] | 60 ms [67 ms] | 58 ms [244 ms] |
+| Long tasks over 10 runs | 4 | 4 |
+| State, external requests, storage | belowCutoff ×10, 0, empty | belowCutoff ×10, 0, empty |
+
+- **The worst run's longest task was 244 ms** (run 1 of 10; the other nine ≤ 53 ms). Over the
+  pre-declared 100 ms, so the phase's motion is cut: commit 6f78ddf is reverted.
+- **The cause was not isolated.** It is one task in the first run, which would fit one-off
+  shader or paint-path compilation for the new painters, but that is a hypothesis: finding
+  out needs more harness runs on the dataset clip than this decision's narrow exception allows.
+- **NFR3 was already at its limit before any motion:** one baseline run took 15.08 s
+  (NFR3 < 15 s). That is a finding of the baseline, not of this work.
+- Demo-trial-A screen captures of the cut motion are kept outside the repo
+  (`~/aclscreen-motion-captures/phase1/`) for the owner's review.
