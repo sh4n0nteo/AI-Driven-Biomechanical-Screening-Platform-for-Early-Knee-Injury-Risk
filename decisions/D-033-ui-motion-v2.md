@@ -303,3 +303,31 @@ processing motion was run 1 of its set: consistent with this, not proven by it.
   full successful real run immediately before the next context. Not root-caused.
 - **Found while checking:** the nav rail's doubled labels (fixed separately, 7a96268); the
   harness never clicks the nav rail, so this was not the cause.
+
+## 20-run confirmation of the final build (2026-10-21, the last extra dataset set)
+Final build: everything above plus the no-new-painter restore and the nav-label fix
+(7a96268; e2e build ff853834d9d28e22). Harness unchanged, restarted from zero, Chrome headed,
+CPU delegate. **20 of 20 runs completed; no failures, no retries.** Log and JSON outside the
+repo (`~/aclscreen-motion-captures/nfr/confirm2_final_20.*`).
+
+| | Cold (run 1) | Warm (runs 2–20) | Baseline, 10 runs (for reference) |
+|---|---|---|---|
+| NFR3 wall time, median [max] | 14.54 s | 14.65 s [**16.12 s**] | 14.54 s [15.08 s] |
+| Runs at or over 15 s (NFR3 < 15 s) | 0 | **3 of 19** (16.12, 15.23, 15.18 s) | 1 of 10 |
+| Pose stage, median | 14.32 s | 14.46 s | 14.39 s |
+| NFR4 longest main-thread task, worst | none ≥ 50 ms | **54 ms** | 52 ms |
+| Runs with a long task (≥ 50 ms) | 0 | 11 of 19 (one task each) | 4 of 10 |
+| Heartbeat gap, worst | 51 ms | 67 ms | 67 ms |
+| State, external requests, storage | belowCutoff, 0, empty | belowCutoff ×19, 0, empty | belowCutoff ×10, 0, empty |
+
+- **NFR4 passes the pre-declared rule** (worst 54 ms ≤ 100 ms) cold and warm. The final build
+  keeps its motion.
+- **More runs carry one 50–54 ms task** than at baseline (11 of 19 warm against 4 of 10),
+  in line with the results phase (7 of 10). Reported, not a rule breach.
+- **NFR3 is exceeded in 3 of 20 runs (worst 16.12 s).** The excess is inside the pose stage
+  (the worst run's pipeline time was 16.0 s); NFR3's clock stops before the completion hold.
+  The diagnostic build, which also ran the scan sweep during pose, had the fastest pose stage
+  of all sets (median 14.01 s), so there is no evidence here that the motion slows pose; it
+  looks like CPU pose-time variance on this machine, which was already at the limit at
+  baseline (1 of 10 over). That is an inference. NFR3 had no pre-declared fail rule in this
+  decision, so nothing was cut on it; it is reported for the owner and for Ch4.
