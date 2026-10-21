@@ -365,9 +365,13 @@ Not a new decision: the same Reveal clock and RevealIn, extended to the pages th
   it starts after `0.4 × base` (100 ms, when the route's fade-through hands over, so the two do
   not double-fade), staggers at most six blocks, and ends at
   `0.4 × base + 5 × stagger + base` = 100 + 350 + 250 = **700 ms**, derived from tokens.
-  Blocks from the seventh on (below the fold on most pages) are at rest from the first frame;
-  they don't wait. A visible side effect: on Home the footer (seventh block) is drawn at once
-  while the blocks above it are still fading in.
+  There are six steps: every block from the sixth on enters with the sixth, so the total
+  stays 0.7 s and nothing shows before the blocks above it. (The first version drew blocks
+  past the sixth at rest from the first frame, so Home's footer appeared before the blocks
+  above it; changed at the owner's review, 2026-10-21. Home's view-all button, Home's footer
+  and Methodology's closing disclaimer now take slots.) Tested: Home's footer is not fully
+  visible on the first frame (a check that failed on the first version), moves in step with
+  the sixth block, and is fully visible at rest.
 - **When it plays.** Only when the page is navigated to (a new route makes a new page state);
   rebuilds, resizes and provider refreshes don't replay it (tested). A past result opened from
   Session history is unchanged (no reveal). Reduced motion: at rest on the first frame. Any
@@ -380,7 +384,8 @@ Not a new decision: the same Reveal clock and RevealIn, extended to the pages th
   the next one, and it is tappable there.)
 - **Harness check (no dataset clip).** On a release build of this branch, 10 consecutive
   harness-shaped runs with a generated test-pattern clip (Two-view, side Left, two uploads,
-  Run screening, result, close): **10 of 10 completed**. Video of switching through every page
+  Run screening, result, close): **10 of 10 completed**, both on the first version and again
+  after the sixth-step change. Video of switching through every page
   on demo trial A: `~/aclscreen-motion-captures/pages/pages-nav-demo-a.webm`.
 - **Not measured:** no NFR dataset set was run for this (the entrance runs before a run starts
   and after it ends; the harness's 3 s post-completion window stays on the results screen).
