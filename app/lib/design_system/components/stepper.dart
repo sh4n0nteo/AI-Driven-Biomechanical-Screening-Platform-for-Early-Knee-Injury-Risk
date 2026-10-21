@@ -6,7 +6,6 @@ import '../../l10n/strings.dart';
 import '../icons.dart';
 import '../theme.dart';
 import '../tokens.dart';
-import 'animated_count.dart';
 
 enum StepStatus { pending, active, done, failed }
 
@@ -36,15 +35,23 @@ class AppStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [for (var i = 0; i < steps.length; i++) _StepRow(step: steps[i], isLast: i == steps.length - 1)],
+    children: [
+      for (var i = 0; i < steps.length; i++)
+        _StepRow(
+          step: steps[i],
+          isLast: i == steps.length - 1,
+          nextStarted: i < steps.length - 1 && steps[i + 1].status != StepStatus.pending,
+        ),
+    ],
   );
 }
 
 class _StepRow extends StatelessWidget {
-  const _StepRow({required this.step, required this.isLast});
+  const _StepRow({required this.step, required this.isLast, required this.nextStarted});
 
   final StepData step;
   final bool isLast;
+  final bool nextStarted;
 
   @override
   Widget build(BuildContext context) {
@@ -82,25 +89,12 @@ class _StepRow extends StatelessWidget {
               child: Column(
                 children: [
                   _StepGlyph(status: s.status, progress: s.progress),
-                  // The connector draws down from a step to the next as the
-                  // step completes (D-033), so the hand-over is seen.
                   if (!isLast)
                     Expanded(
                       child: Container(
                         width: 1,
                         margin: const EdgeInsets.symmetric(vertical: Space.x1),
-                        color: p.border,
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(end: s.status == StepStatus.done ? 1 : 0),
-                          duration: context.motion(Motion.base),
-                          curve: Motion.standard,
-                          builder: (_, t, child) => Transform(
-                            alignment: Alignment.topCenter,
-                            transform: Matrix4.diagonal3Values(1, t, 1),
-                            child: child,
-                          ),
-                          child: ColoredBox(color: p.textSecondary, child: const SizedBox.expand()),
-                        ),
+                        color: nextStarted ? p.textSecondary : p.border,
                       ),
                     ),
                 ],
@@ -123,25 +117,16 @@ class _StepRow extends StatelessWidget {
                           Expanded(
                             child: Text(
                               s.title,
-                              style: (s.status == StepStatus.active ? TypeScale.bodyStrong : TypeScale.body).copyWith(
-                                color: titleColor,
-                              ),
+                              style: (s.status == StepStatus.active ? TypeScale.bodyStrong : TypeScale.body)
+                                  .copyWith(color: titleColor),
                             ),
                           ),
-                          if (s.status == StepStatus.done && s.elapsedMs != null)
-                            // A finished stage's time counts up to what it measured.
-                            AnimatedCount(
-                              value: s.elapsedMs!,
-                              format: (v) => S.stageMs(v.toInt()),
-                              style: TypeScale.small.tabular.copyWith(color: p.textSecondary),
-                            )
-                          else
-                            Text(
-                              trailing,
-                              style: TypeScale.small.tabular.copyWith(
-                                color: s.status == StepStatus.failed ? p.errorFg : p.textSecondary,
-                              ),
+                          Text(
+                            trailing,
+                            style: TypeScale.small.tabular.copyWith(
+                              color: s.status == StepStatus.failed ? p.errorFg : p.textSecondary,
                             ),
+                          ),
                         ],
                       ),
                     ),

@@ -2,7 +2,6 @@
 /// component files, so the public surface of the design system is explicit.
 library;
 
-export 'animated_count.dart';
 export 'attribution_row.dart';
 export 'button.dart';
 export 'chip.dart';

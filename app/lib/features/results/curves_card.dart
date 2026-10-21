@@ -12,11 +12,6 @@ import '../shared/presentation.dart';
 const (double, double) _kneeBand = (60, 100);
 const (double, double) _fppaBand = (-5, 8);
 
-/// The frames the landing-phase charts show: a little before IC to a while
-/// after KFmax, within the [n] frames of the series.
-(int, int) landingWindow(LandingEvents events, int n) =>
-    (math.max(0, events.icFrame - 6), math.min(n - 1, events.kfmaxFrame + 18));
-
 /// Knee flexion and FPPA over the landing phase, with IC/KFmax markers.
 /// The cursor follows the player, and tapping or dragging the chart moves
 /// the player: one shared playhead.
@@ -29,7 +24,9 @@ class CurvesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (start, end) = landingWindow(events, series.kneeFlexionLeft.length);
+    final n = series.kneeFlexionLeft.length;
+    final start = math.max(0, events.icFrame - 6);
+    final end = math.min(n - 1, events.kfmaxFrame + 18);
     final charts = [
       _Chart(
         title: S.curveKnee,
@@ -291,7 +288,14 @@ class _ChartPainter extends CustomPainter {
   static const double _top = 18;
   static const double _bottom = 22;
 
-  void _text(Canvas canvas, String s, Offset at, TextStyle style, {bool alignRight = false, bool centre = false}) {
+  void _text(
+    Canvas canvas,
+    String s,
+    Offset at,
+    TextStyle style, {
+    bool alignRight = false,
+    bool centre = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(text: s, style: style),
       textDirection: TextDirection.ltr,
@@ -321,7 +325,10 @@ class _ChartPainter extends CustomPainter {
     double y(double v) => plot.bottom - (v - lo) / (hi - lo) * plot.height;
 
     // Reference band.
-    canvas.drawRect(Rect.fromLTRB(plot.left, y(band.$2), plot.right, y(band.$1)), Paint()..color = p.referenceBand);
+    canvas.drawRect(
+      Rect.fromLTRB(plot.left, y(band.$2), plot.right, y(band.$1)),
+      Paint()..color = p.referenceBand,
+    );
 
     // Grid and y labels.
     final grid = Paint()
@@ -329,7 +336,13 @@ class _ChartPainter extends CustomPainter {
       ..strokeWidth = 1;
     for (var v = lo; v <= hi + 1e-9; v += step) {
       canvas.drawLine(Offset(plot.left, y(v)), Offset(plot.right, y(v)), grid);
-      _text(canvas, '${v.round()}${S.unitDegrees}', Offset(plot.left - 6, y(v)), labelStyle, alignRight: true);
+      _text(
+        canvas,
+        '${v.round()}${S.unitDegrees}',
+        Offset(plot.left - 6, y(v)),
+        labelStyle,
+        alignRight: true,
+      );
     }
 
     // X ticks as % of the landing phase.
