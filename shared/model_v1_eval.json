@@ -1,13 +1,13 @@
 {
-  "$comment": "Model v1c evaluation numbers for the app (D-018, D-026). v1c = v1b's frozen protocol on two-view rows whose lateral camera is aligned by the app's own sync (D-023), per delegate; trained on aligned browser-CPU landmarks. GPU stays the default delegate by the re-applied D-020 addendum rule (D-026 c), so the ladder, cohort and single-view numbers come from the GPU-feature evaluation (two_view: the CPU-included rows whose GPU sync resolves, 46), and each delegate's range and checklist bias from its own evaluation (CPU: the 48 CPU-included rows). Significance was measured on CPU features only. Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated. Installed as shared/model_v1_eval.json by the app session (D-027 7), with row counts added: rows per block, models.cpuOnSameRows (D on CPU features of the same GPU rows) and significance.maeD / maeA0 / rows (the CPU-feature numbers the p-value was measured with); model_eval_parity_test checks each against its README.",
+  "$comment": "Model v1c evaluation numbers for the app (D-018, D-026, D-032). v1c = v1b's frozen protocol on two-view rows whose lateral camera is aligned by the app's own sync (D-023), per delegate; trained on aligned browser-CPU landmarks. Under the d032 event detector the GPU delegate fails the D-026 c rule (D's GPU MAE 1.1049 > 1.10), so CPU is the default delegate (D-032): the ladder, cohort and single-view numbers come from the CPU evaluation (two_view: the 48 CPU-included rows), which d032 leaves unchanged. GPU runs only when the page address asks for it; its range and checklist bias come from the v1c GPU evaluation re-run under d032 (the same 46 rows). Significance was measured on CPU features. Agreement is with mocap-rule LESS (D-015). Mean +- SD over 20 stratified subject-wise resamplings (D-017), two_view unless stated.",
   "version": "model-v1c",
   "source_commit": "89ff7cf",
   "cutoff": 5,
-  "default": "gpu",
+  "default": "cpu",
   "cohort": {
     "source": {
-      "path": "ml/spikes/2026-10-18-model-v1c-aligned/gpu/README.md",
-      "readme_sha256": "0e97878d58a2a006f82090f965104c624d4b1196cb65d4aed05574cf8fb2c46d"
+      "path": "ml/spikes/2026-10-18-model-v1c-aligned/README.md",
+      "readme_sha256": "fe26a36d69175e676f89518dafe97ea68ea34b6d2f1ee9dbdada930803263c57"
     },
     "subjects": 9,
     "resamplings": 20,
@@ -17,64 +17,59 @@
   },
   "models": {
     "source": {
-      "path": "ml/spikes/2026-10-18-model-v1c-aligned/gpu/README.md",
-      "readme_sha256": "0e97878d58a2a006f82090f965104c624d4b1196cb65d4aed05574cf8fb2c46d"
+      "path": "ml/spikes/2026-10-18-model-v1c-aligned/README.md",
+      "readme_sha256": "fe26a36d69175e676f89518dafe97ea68ea34b6d2f1ee9dbdada930803263c57"
     },
     "A0": {
-      "maeMean": 1.17,
+      "maeMean": 1.16,
       "maeSd": 0.02,
-      "iccMean": -0.06,
+      "iccMean": -0.05,
       "iccSd": 0.03
     },
     "A": {
-      "maeMean": 2.26,
+      "maeMean": 2.12,
       "maeSd": 0.0,
-      "iccMean": 0.23,
+      "iccMean": 0.26,
       "iccSd": 0.0
     },
     "Aprime": {
-      "maeMean": 1.49,
-      "maeSd": 0.13,
-      "iccMean": 0.39,
+      "maeMean": 1.36,
+      "maeSd": 0.14,
+      "iccMean": 0.43,
       "iccSd": 0.04
     },
     "D": {
-      "maeMean": 1.1,
+      "maeMean": 1.03,
       "maeSd": 0.05,
-      "iccMean": 0.14,
+      "iccMean": 0.25,
       "iccSd": 0.08
     },
-    "rows": 46,
-    "cpuOnSameRows": {
-      "$comment": "Model D on CPU features of the same rows as this block (the GPU rule's reference, D-026 c).",
-      "maeMean": 1.05,
-      "iccMean": 0.24
-    }
+    "rows": 48
   },
   "delegates": {
     "gpu": {
       "source": {
-        "path": "ml/spikes/2026-10-18-model-v1c-aligned/gpu/README.md",
-        "readme_sha256": "0e97878d58a2a006f82090f965104c624d4b1196cb65d4aed05574cf8fb2c46d"
+        "path": "ml/spikes/2026-10-20-descent-d032/gpu/README.md",
+        "readme_sha256": "2c50bb47de75b7571fd0f78be2040b874913f9000e7e70ddc1a4b7d4b6562316"
       },
       "limitsOfAgreement": {
         "model": "D",
         "difference": "estimate - reference",
-        "bias": -0.33,
-        "lower": -2.95,
-        "upper": 2.29
+        "bias": -0.34,
+        "lower": -3.0,
+        "upper": 2.32
       },
       "checklistBias": {
         "$comment": "Model A (video checklist on this delegate's landmarks), checklist - reference. Positive = over-count.",
-        "twoView": 2.13,
-        "singleView": -0.19
+        "twoView": 1.93,
+        "singleView": -0.28
       },
       "rows": 46
     },
     "cpu": {
       "source": {
         "path": "ml/spikes/2026-10-18-model-v1c-aligned/README.md",
-        "readme_sha256": "6fe445ac31a290c3eb27011a4b08a842db7c54a4422f2d38dd518a0afc4f2d98"
+        "readme_sha256": "fe26a36d69175e676f89518dafe97ea68ea34b6d2f1ee9dbdada930803263c57"
       },
       "limitsOfAgreement": {
         "model": "D",
@@ -93,18 +88,18 @@
   },
   "singleView": {
     "source": {
-      "path": "ml/spikes/2026-10-18-model-v1c-aligned/gpu/README.md",
-      "readme_sha256": "0e97878d58a2a006f82090f965104c624d4b1196cb65d4aed05574cf8fb2c46d"
+      "path": "ml/spikes/2026-10-18-model-v1c-aligned/README.md",
+      "readme_sha256": "fe26a36d69175e676f89518dafe97ea68ea34b6d2f1ee9dbdada930803263c57"
     },
     "estimateShown": false,
-    "maeD": 1.2,
+    "maeD": 1.18,
     "maeA0": 1.11,
     "rows": 54
   },
   "significance": {
     "source": {
       "path": "ml/spikes/2026-10-18-model-v1c-aligned/README.md",
-      "readme_sha256": "6fe445ac31a290c3eb27011a4b08a842db7c54a4422f2d38dd518a0afc4f2d98"
+      "readme_sha256": "fe26a36d69175e676f89518dafe97ea68ea34b6d2f1ee9dbdada930803263c57"
     },
     "$comment": "Subject-level permutation test of D vs a null of swapped subjects (D-017), on CPU features. Not run on GPU features (not pre-registered, D-026 c).",
     "pValue": 0.035,

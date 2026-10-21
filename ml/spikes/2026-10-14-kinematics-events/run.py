@@ -160,12 +160,13 @@ def process_trial(t, clock_offset: float = 0.0, lateral_shift: int | None = 0) -
             heel, toe = src.app_foot_y_px(df, foot, h)
             for cand in ev.CANDIDATES:
                 e = ev.detect(
-                    cand, fps, height=hgt, heel_y_px=heel, foot_index_y_px=toe, image_height=h
+                    cand, fps, height=hgt, heel_y_px=heel, foot_index_y_px=toe, image_height=h,
+                    rule="d010",  # D-032: frozen result, pinned to the D-010 descent
                 )
                 rows.append((source, cand, foot, e))
         hm = src.ankle_height_mocap(trc, foot, frames, fps)
         for cand in ("cp1_velocity", "impact"):
-            rows.append(("mocap", cand, foot, ev.detect(cand, fps, height=hm)))
+            rows.append(("mocap", cand, foot, ev.detect(cand, fps, height=hm, rule="d010")))  # D-032: frozen result, pinned to the D-010 descent
     events = [
         {
             "subject": t.subject_id,

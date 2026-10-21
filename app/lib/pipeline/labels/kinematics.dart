@@ -106,12 +106,21 @@ double nanMin(List<double> xs) => xs.where((v) => !v.isNaN).reduce((a, b) => b <
 (Map<String, int?>, Map<String, int?>) blazeposeEvents(
   Preprocessed frontal,
   Map<String, Float64List> knee,
+  double width,
   double height,
   double fps,
   PipelineConfig cfg,
 ) {
   final ic = {
-    for (final s in g.sides) s: ev.impact(src.ankleHeightImage(frontal, s, height), fps, cfg).frame,
+    for (final s in g.sides)
+      s: ev
+          .impact(
+            src.ankleHeightImage(frontal, s, height),
+            fps,
+            cfg,
+            leg: src.legLengthImage(frontal, s, width, height),
+          )
+          .frame,
   };
   final kf = {for (final s in g.sides) s: ic[s] != null ? ev.kfmax(knee[s]!, ic[s]!, fps, cfg).frame : null};
   return (ic, kf);
@@ -150,6 +159,7 @@ LandingKinematics fromBlazepose(
   final (ic, kf) = blazeposeEvents(
     frontal,
     {for (final s in g.sides) s: a['knee_flexion_$s']},
+    width,
     height,
     fps,
     cfg,

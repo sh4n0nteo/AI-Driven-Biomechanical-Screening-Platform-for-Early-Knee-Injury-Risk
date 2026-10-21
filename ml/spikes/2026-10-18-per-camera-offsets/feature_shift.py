@@ -46,7 +46,9 @@ def _module(path: Path, name: str):
 
 
 def row(t, f_pv, l_pv) -> dict:
-    k = from_blazepose(f_pv, l_pv, t.near_side, t.width, t.height, t.fps, "two_view")
+    k = from_blazepose(
+        f_pv, l_pv, t.near_side, t.width, t.height, t.fps, "two_view", descent_rule="d010"
+    )  # D-032: frozen result, pinned to the D-010 descent
     a = src.two_view(f_pv, l_pv, t.near_side, t.width, t.height, t.fps)
     return fm.feature_row(k, a)
 

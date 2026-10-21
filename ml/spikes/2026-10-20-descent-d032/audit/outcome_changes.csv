@@ -1,0 +1,9 @@
+source,subject,trial,variant,config,ic_L_d010,ic_R_d010,kf_L_d010,kf_R_d010,ic_reason_L_d010,ic_reason_R_d010,window_d010,inclusion_d010,ic_L_d032,ic_R_d032,kf_L_d032,kf_R_d032,ic_reason_L_d032,ic_reason_R_d032,window_d032,inclusion_d032,changed,change
+browser_gpu,subject5,DJ1,bilateral,single_view_primary,94.0,96.0,111.0,112.0,,,"(94, 112)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu,subject5,DJ1,bilateral,single_view_secondary,94.0,96.0,111.0,112.0,,,"(94, 112)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu,subject5,DJ1,bilateral,two_view,94.0,96.0,,117.0,,,"(94, 117)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu,subject5,DJ1,bilateral,two_view_vs_near_leg_mocap,94.0,96.0,,117.0,,,"(94, 117)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu_aligned,subject5,DJ1,bilateral,single_view_primary,94.0,96.0,111.0,112.0,,,"(94, 112)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu_aligned,subject5,DJ1,bilateral,single_view_secondary,94.0,96.0,111.0,112.0,,,"(94, 112)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu_aligned,subject5,DJ1,bilateral,two_view,94.0,96.0,,120.0,,,"(94, 120)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded
+browser_gpu_aligned,subject5,DJ1,bilateral,two_view_vs_near_leg_mocap,94.0,96.0,,120.0,,,"(94, 120)",,,,,,DESCENT_GAP,DESCENT_GAP,NO_EVENTS,NO_EVENTS,True,scored -> excluded

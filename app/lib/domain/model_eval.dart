@@ -133,8 +133,8 @@ class ModelEval {
     required this.modelsSource,
     required this.modelsRows,
     required this.models,
-    required this.cpuOnSameRowsMaeD,
-    required this.cpuOnSameRowsIccD,
+    this.cpuOnSameRowsMaeD,
+    this.cpuOnSameRowsIccD,
     required this.delegates,
     required this.singleViewSource,
     required this.singleViewRows,
@@ -172,6 +172,11 @@ class ModelEval {
     final cohort = obj(root['cohort'], 'cohort');
     final models = obj(root['models'], 'models');
     final single = obj(root['singleView'], 'singleView');
+    final defaultDelegate = delegate(field<String>(root, 'default', r'$'), 'default');
+    // Only a default other than the training delegate (CPU) has a same-row comparison.
+    final sameRows = defaultDelegate == PoseDelegate.cpu
+        ? null
+        : obj(models['cpuOnSameRows'], 'models.cpuOnSameRows');
     final sig = obj(root['significance'], 'significance');
     final delegatesJson = obj(root['delegates'], 'delegates');
 
@@ -218,7 +223,7 @@ class ModelEval {
       version: field<String>(root, 'version', r'$'),
       sourceCommit: field<String>(root, 'source_commit', r'$'),
       cutoff: field<int>(root, 'cutoff', r'$'),
-      defaultDelegate: delegate(field<String>(root, 'default', r'$'), 'default'),
+      defaultDelegate: defaultDelegate,
       cohortSource: source(cohort, 'cohort'),
       subjects: field<int>(cohort, 'subjects', 'cohort'),
       resamplings: field<int>(cohort, 'resamplings', 'cohort'),
@@ -228,8 +233,8 @@ class ModelEval {
       modelsSource: source(models, 'models'),
       modelsRows: field<int>(models, 'rows', 'models'),
       models: {for (final e in keys.entries) e.key: metrics(e.value)},
-      cpuOnSameRowsMaeD: num_(obj(models['cpuOnSameRows'], 'models.cpuOnSameRows'), 'maeMean', 'models.cpuOnSameRows'),
-      cpuOnSameRowsIccD: num_(obj(models['cpuOnSameRows'], 'models.cpuOnSameRows'), 'iccMean', 'models.cpuOnSameRows'),
+      cpuOnSameRowsMaeD: sameRows == null ? null : num_(sameRows, 'maeMean', 'models.cpuOnSameRows'),
+      cpuOnSameRowsIccD: sameRows == null ? null : num_(sameRows, 'iccMean', 'models.cpuOnSameRows'),
       delegates: {for (final d in PoseDelegate.values) d: delegateEval(d)},
       singleViewSource: source(single, 'singleView'),
       singleViewRows: field<int>(single, 'rows', 'singleView'),
@@ -280,9 +285,10 @@ class ModelEval {
   final Map<LadderModel, ModelMetrics> models;
 
   /// Model D on the training delegate's (CPU) features of the same rows as
-  /// [models]: what the default delegate's numbers are compared with.
-  final double cpuOnSameRowsMaeD;
-  final double cpuOnSameRowsIccD;
+  /// [models]: what the default delegate's numbers are compared with. Null
+  /// when the default is CPU itself (D-032: CPU since the d032 detector).
+  final double? cpuOnSameRowsMaeD;
+  final double? cpuOnSameRowsIccD;
 
   final Map<PoseDelegate, DelegateEval> delegates;
 

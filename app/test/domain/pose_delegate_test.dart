@@ -3,36 +3,34 @@ import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('chooseDelegate (D-020 addendum: GPU default, WASM-CPU fallback)', () {
-    test('GPU when WebGL2 is available or unknown', () {
-      expect(chooseDelegate(webgl2Available: true), const DelegateChoice.gpu());
-      expect(chooseDelegate(webgl2Available: null), const DelegateChoice.gpu());
+  group('chooseDelegate (D-032: CPU default, GPU only when asked for)', () {
+    test('CPU whatever WebGL2 says, with no fallback reason', () {
+      for (final w in [true, false, null]) {
+        expect(chooseDelegate(webgl2Available: w), const DelegateChoice(PoseDelegate.cpu));
+        expect(chooseDelegate(webgl2Available: w, override: 'cpu'), const DelegateChoice(PoseDelegate.cpu));
+      }
     });
 
-    test('CPU fallback without WebGL2', () {
+    test('?delegate=gpu, in any case, runs GPU where WebGL2 is available or unknown', () {
+      for (final o in ['gpu', 'GPU']) {
+        expect(chooseDelegate(webgl2Available: true, override: o), const DelegateChoice.gpu());
+        expect(chooseDelegate(webgl2Available: null, override: o), const DelegateChoice.gpu());
+      }
+    });
+
+    test('asking for GPU never forces it without WebGL2', () {
       expect(
-        chooseDelegate(webgl2Available: false),
+        chooseDelegate(webgl2Available: false, override: 'gpu'),
         const DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.webgl2Unavailable),
       );
-    });
-
-    test('?delegate=cpu forces CPU, in any case; asking for GPU never forces it without WebGL2', () {
-      for (final o in ['cpu', 'CPU']) {
-        expect(
-          chooseDelegate(webgl2Available: true, override: o),
-          const DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.requested),
-        );
-      }
-      expect(chooseDelegate(webgl2Available: true, override: 'GPU'), const DelegateChoice.gpu());
-      expect(chooseDelegate(webgl2Available: false, override: 'gpu').delegate, PoseDelegate.cpu);
     });
   });
 
   group('limits and checklist bias are selected by the delegate that ran', () {
     final e = ModelEval.current;
 
-    test('the default delegate is GPU, and each delegate has its own limits', () {
-      expect(e.defaultDelegate, PoseDelegate.gpu);
+    test('the default delegate is CPU (D-032), and each delegate has its own limits', () {
+      expect(e.defaultDelegate, PoseDelegate.cpu);
       final gpu = e.limitsFor(PoseDelegate.gpu);
       final cpu = e.limitsFor(PoseDelegate.cpu);
       expect(identical(gpu, cpu), isFalse);

@@ -116,6 +116,12 @@
       "source": "operational",
       "$comment": "Interprets CP1's 'following the descent' (D-010): the descent is the first fall from the starting ankle height (first valid frame) through starting - fraction * (starting - lowest); its window ends at the next upward velocity crossing, which excludes the rebound landing. Used by IC candidates (i) and (iii)."
     },
+    "MIN_DESCENT_DROP_LEG_FRACTION": {
+      "value": 0.1458,
+      "unit": "leg lengths",
+      "source": "operational",
+      "$comment": "D-032: a foot's descent counts only if its ankle falls at least this many leg lengths (that leg's hip-to-ankle image distance at the descent's first valid frame) from its starting to its lowest height; otherwise NO_DESCENT. Half the smallest drop measured from mocap ankle markers in the dataset's protocol (subject2 DJAsym1 R, 291.0 mm = 0.2916 leg lengths; median 0.375, 119 trial-feet), chosen before any detector or model result. Used by IC candidates (i) and (iii)."
+    },
     "APP_GROUND_TOLERANCE_FRACTION": {
       "value": 0.006,
       "unit": "fraction of image height",

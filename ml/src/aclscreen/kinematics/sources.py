@@ -314,6 +314,13 @@ def ankle_height_image(df: pd.DataFrame, side: str, height: float) -> NDArray[np
     return -df[lm_col(BP["ankle"][side], "y")].to_numpy() * height
 
 
+def leg_length_image(df: pd.DataFrame, side: str, width: float, height: float) -> NDArray:
+    """Hip-to-ankle distance in pixels per frame (D-032's leg length, same units as
+    ankle_height_image). Pixels are isotropic, so this is a length, not a vertical extent."""
+    hip, ankle = (px(df, BP[k][side], width, height) for k in ("hip", "ankle"))
+    return np.linalg.norm(hip - ankle, axis=1)
+
+
 def app_foot_y_px(df: pd.DataFrame, side: str, height: float) -> tuple[NDArray, NDArray]:
     """Heel and foot-index image y in pixels (DOWN): input of the app port (ii)."""
     return (

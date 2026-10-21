@@ -86,10 +86,10 @@ void main() {
     late ScreeningResult r;
     setUpAll(() async => r = await _result(DemoTrial.a));
 
-    test('estimate 3.2; range and state from the JSON limits of its delegate (GPU by default)', () {
+    test('estimate 3.2; range and state from the JSON limits of its delegate (CPU by default)', () {
       expect(r.config, CaptureConfig.twoView);
       expect(r.quality.passed, isTrue);
-      expect(r.provenance.delegate, const DelegateChoice.gpu());
+      expect(r.provenance.delegate, const DelegateChoice(PoseDelegate.cpu));
       expect(r.score.estimate!.toStringAsFixed(1), '3.2');
       final want = ExpectedScore.of(r);
       expect(r.score.lower, closeTo(want.lower, 1e-9));
@@ -167,33 +167,32 @@ void main() {
     });
   });
 
-  group('CPU fallback: the run gets the CPU range and checklist bias, never the GPU ones (D-020)', () {
-    const cpu = DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.webgl2Unavailable);
-    late ScreeningResult gpuRun;
+  group('GPU when asked for: the run gets the GPU range and checklist bias, never the CPU ones (D-020)', () {
     late ScreeningResult cpuRun;
+    late ScreeningResult gpuRun;
     setUpAll(() async {
-      gpuRun = await _result(DemoTrial.a);
+      cpuRun = await _result(DemoTrial.a);
       final events = await MockScreeningPipeline(
         speed: 0,
         delay: (_) async {},
-        delegate: cpu,
+        delegate: const DelegateChoice.gpu(),
       ).run(const VideoInput.demo('A'), CaptureConfig.twoView).toList();
-      cpuRun = (events.last as PipelineCompleted).result;
+      gpuRun = (events.last as PipelineCompleted).result;
     });
 
-    test('provenance records the delegate, its fallback reason, and that no pose model ran', () {
-      expect(cpuRun.provenance.delegate, cpu);
-      expect(cpuRun.provenance.poseRan, isFalse);
+    test('provenance records the delegate and that no pose model ran', () {
+      expect(gpuRun.provenance.delegate, const DelegateChoice.gpu());
+      expect(gpuRun.provenance.poseRan, isFalse);
     });
 
-    test('same estimate, CPU limits', () {
-      expect(cpuRun.score.estimate, gpuRun.score.estimate);
-      final want = ExpectedScore.at(cpuRun.score.estimate!, PoseDelegate.cpu);
-      expect(cpuRun.score.lower, closeTo(want.lower, 1e-9));
-      expect(cpuRun.score.upper, closeTo(want.upper, 1e-9));
-      final l = ModelEval.current.limitsFor(PoseDelegate.cpu);
-      expect(cpuRun.score.upper, closeTo(cpuRun.score.estimate! - l.lower, 1e-9));
-      expect(cpuRun.score.upper, isNot(closeTo(gpuRun.score.upper!, 1e-9)), reason: 'not the GPU range');
+    test('same estimate, GPU limits', () {
+      expect(gpuRun.score.estimate, cpuRun.score.estimate);
+      final want = ExpectedScore.at(gpuRun.score.estimate!, PoseDelegate.gpu);
+      expect(gpuRun.score.lower, closeTo(want.lower, 1e-9));
+      expect(gpuRun.score.upper, closeTo(want.upper, 1e-9));
+      final l = ModelEval.current.limitsFor(PoseDelegate.gpu);
+      expect(gpuRun.score.upper, closeTo(gpuRun.score.estimate! - l.lower, 1e-9));
+      expect(gpuRun.score.upper, isNot(closeTo(cpuRun.score.upper!, 1e-9)), reason: 'not the CPU range');
     });
   });
 

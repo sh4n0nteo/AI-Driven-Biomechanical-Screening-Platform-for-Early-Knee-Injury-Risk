@@ -33,6 +33,10 @@ trials; moment 4 is a live upload, with a fallback if it fails. Design reasoning
 - [ ] **Phones for moment 4:** both set to H.264 (iPhone: Settings → Camera → Formats →
       **Most Compatible**; HEVC is refused) and the same frame rate, 60 fps
       (Settings → Camera → Record Video → 1080p at 60 fps). AirDrop on.
+- [ ] **Default address only:** `http://127.0.0.1:8080/`, with no `?delegate=` in it. The
+      demo shows the default path, CPU pose (D-032): the delegate the model was trained
+      and evaluated on, and the range the app shows by default. `?delegate=gpu` is for
+      checks only.
 - [ ] Chrome: open `http://127.0.0.1:8080/` in a **fresh Incognito window**, or press
       **Cmd+Shift+R** (hard reload), so the newest build loads. The app keeps an offline
       copy of itself (D-030 service worker), so after a rebuild an ordinary reload can
@@ -77,13 +81,29 @@ New screening → **C · Low landmark quality**.
 A helper films the presenter doing one drop vertical jump off the box, on two phones
 at once: one in front, one to the side at hip height, whole body in frame
 (the placement diagram on the New screening page shows where). Keep each clip 1.5 to
-12 s, start and stop both phones around the same jump.
+12 s, start and stop both phones around the same jump. **Keep them short (about 3 s
+around the jump):** CPU pose time grows with every frame (73 ms per frame on this laptop).
 - AirDrop both clips to the laptop. New screening → **Two-view** → drop the front
   clip on **Front camera**, the side clip on **Side camera** → choose which side of
   the presenter the side phone filmed → **Run screening**.
 - "This is the real pipeline on a clip filmed a minute ago: pose, landing events,
   kinematics, the model and the checklist, all in this tab. Nothing is uploaded or
-  saved." About 8 s on this laptop.
+  saved."
+- *While it runs, read the time line out* (under the steps): "About … s for two clips on
+  this device · Elapsed … s". The expected time is measured during this run on this
+  laptop, from the frames done so far; it isn't a stored figure. On CPU expect tens of
+  seconds for two clips, not the few seconds of the demo trials. Say why: "CPU pose is
+  slower than the spec's 40 ms per frame. We kept it because it's what the model was
+  trained and evaluated on (D-032)."
+- *Narrate the stages as they tick*, so the wait is the explanation:
+  1. **Validate video:** format, length, resolution, frame rate.
+  2. **Detect pose:** 33 body landmarks per frame, both clips at once, each in its own
+     worker; the bar is the share of frames done.
+  3. **Find landing events:** initial contact and peak knee flexion, from the ankle's
+     drop and the knee angle.
+  4. **Measure kinematics:** knee, hip and trunk angles, stance width, contact timing.
+  5. **Score:** the model's estimate of the mocap-rule LESS total, and its range.
+  6. **Explain:** what moved the estimate, and the 17-item checklist.
 - If the result is "Unable to assess", that's the honest path from moment 3: read out
   the reason it gives.
 

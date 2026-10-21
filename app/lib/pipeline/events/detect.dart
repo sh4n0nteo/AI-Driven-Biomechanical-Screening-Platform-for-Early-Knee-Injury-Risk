@@ -10,6 +10,13 @@
 /// v(t) = [h(t + dt) - h(t - dt)] / (2 dt): NaN at the first and last frame and
 /// next to missing data. NaN comparisons are false, so nothing is accepted
 /// across missing data. Failures return a reason code instead of a frame.
+///
+/// D-032 (rule 'd032', the default) adds two conditions to the descent: the
+/// ankle must fall at least MIN_DESCENT_DROP_LEG_FRACTION leg lengths (the
+/// leg's hip-to-ankle image length at the descent's first valid frame), else
+/// NO_DESCENT; and no frame from the first valid frame to the window's end may
+/// be missing (an unfilled gap), else DESCENT_GAP. Rule 'd010' is the previous
+/// descent, as in the Python reference; nothing in the app uses it.
 library;
 
 import 'dart:typed_data';
@@ -17,6 +24,8 @@ import 'dart:typed_data';
 import '../config.dart';
 
 const noDescent = 'NO_DESCENT';
+const descentGap = 'DESCENT_GAP';
+const descentRules = ['d010', 'd032'];
 const noIc = 'NO_IC';
 const noKfmaxInWindow = 'NO_KFMAX_IN_WINDOW';
 
@@ -76,8 +85,17 @@ int _nanArgMax(Float64List x, int from, int to) {
   return best;
 }
 
-/// The drop's descent window (D-010), or NO_DESCENT.
-(Descent?, String?) descentWindow(Float64List h, double fps, PipelineConfig cfg) {
+/// The drop's descent window (D-010, plus D-032 under rule 'd032'), or a
+/// reason code. [leg]: hip-to-ankle length per frame, same units as [h].
+(Descent?, String?) descentWindow(
+  Float64List h,
+  double fps,
+  PipelineConfig cfg, {
+  Float64List? leg,
+  String rule = 'd032',
+}) {
+  if (!descentRules.contains(rule)) throw ArgumentError('rule must be one of $descentRules, got $rule');
+  if (rule == 'd032' && leg == null) throw ArgumentError('rule d032 needs the leg length per frame (D-032)');
   var start = -1;
   for (var i = 0; i < h.length; i++) {
     if (h[i].isFinite) {
@@ -89,6 +107,8 @@ int _nanArgMax(Float64List x, int from, int to) {
   final h0 = h[start];
   final low = h[_nanArgMin(h, 0, h.length - 1)];
   if (!(h0 > low)) return (null, noDescent);
+  // NaN leg length fails the comparison: no descent.
+  if (rule == 'd032' && !(h0 - low >= cfg.minDescentDropLegFraction * leg![start])) return (null, noDescent);
   final midLevel = h0 - cfg.icDescentMidpointFraction * (h0 - low);
   var mid = -1;
   for (var i = 0; i < h.length; i++) {
@@ -107,14 +127,19 @@ int _nanArgMax(Float64List x, int from, int to) {
     }
   }
   if (end < 0) return (null, noDescent);
+  if (rule == 'd032') {
+    for (var i = start; i <= end; i++) {
+      if (!h[i].isFinite) return (null, descentGap);
+    }
+  }
   final peak = _nanArgMin(v, start, end);
   if (peak < 0) return (null, noDescent);
   return (Descent(start, mid, peak, end), null);
 }
 
 /// Peak upward acceleration within [peakDown, end] of the descent (D-004 iii).
-Event impact(Float64List h, double fps, PipelineConfig cfg) {
-  final (d, reason) = descentWindow(h, fps, cfg);
+Event impact(Float64List h, double fps, PipelineConfig cfg, {Float64List? leg, String rule = 'd032'}) {
+  final (d, reason) = descentWindow(h, fps, cfg, leg: leg, rule: rule);
   if (d == null) return Event(null, reason);
   final a = centralVelocity(centralVelocity(h, fps), fps);
   final peak = _nanArgMax(a, d.peakDown, d.end);

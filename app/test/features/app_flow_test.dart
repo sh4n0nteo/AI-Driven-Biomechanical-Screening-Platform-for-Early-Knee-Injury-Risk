@@ -127,7 +127,7 @@ void main() {
     await _runDemo(tester, S.demoTrialA);
     expect(tester.takeException(), isNull);
     expect(find.text(S.scoreTitle.toUpperCase()), findsOneWidget);
-    final want = ExpectedScore.at(3.2, PoseDelegate.gpu);
+    final want = ExpectedScore.at(3.2, PoseDelegate.cpu);
     expect(find.byType(DemoDataPill), findsOneWidget, reason: 'a demo result is labelled');
     expect(find.text(want.stateText), findsOneWidget);
     expect(find.byType(ScoreScale), findsOneWidget);
@@ -136,7 +136,7 @@ void main() {
     // The checklist total is a header on its own card, never the result.
     expect(find.text(S.checklistErrors(6)), findsOneWidget);
     expect(
-      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
+      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: true))),
       findsOneWidget,
     );
     expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
@@ -144,25 +144,21 @@ void main() {
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
-  testWidgets('CPU fallback (?delegate=cpu): the result says CPU and shows the CPU range and bias', (
-    tester,
-  ) async {
-    const cpu = DelegateChoice(PoseDelegate.cpu, fallback: DelegateFallback.requested);
+  testWidgets('GPU (?delegate=gpu): the result says GPU and shows the GPU range and bias', (tester) async {
     await _pumpApp(
       tester,
-      pipeline: MockScreeningPipeline(speed: 0, delay: (_) async {}, delegate: cpu),
+      pipeline: MockScreeningPipeline(speed: 0, delay: (_) async {}, delegate: const DelegateChoice.gpu()),
     );
     await _runDemo(tester, S.demoTrialA);
     expect(tester.takeException(), isNull);
-    final want = ExpectedScore.at(3.2, PoseDelegate.cpu);
+    final want = ExpectedScore.at(3.2, PoseDelegate.gpu);
     expect(find.text(want.line), findsOneWidget);
-    // At one decimal the GPU and CPU ranges can print the same (here both
-    // "0.8 to 5.9"); mock_pipeline_test checks the CPU limits numerically.
+    // mock_pipeline_test checks the GPU and CPU limits numerically.
     expect(
-      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: true))),
+      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
       findsOneWidget,
     );
-    expect(find.text('CPU'), findsWidgets);
+    expect(find.text('GPU'), findsWidgets);
     expect(find.textContaining('demo data: no pose model ran'), findsWidgets);
   });
 
@@ -178,7 +174,7 @@ void main() {
     expect(find.text(S.singleViewNote), findsWidgets);
     expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
     expect(
-      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: false))),
+      find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: false))),
       findsOneWidget,
     );
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
@@ -188,7 +184,7 @@ void main() {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialD);
     expect(tester.takeException(), isNull);
-    final want = ExpectedScore.at(1.8, PoseDelegate.gpu);
+    final want = ExpectedScore.at(1.8, PoseDelegate.cpu);
     expect(find.text(want.stateText), findsOneWidget);
     expect(find.text(want.line), findsOneWidget);
     expect(find.text(S.checklistErrors(3)), findsOneWidget);
@@ -198,7 +194,7 @@ void main() {
   testWidgets('how to read this result opens to the four points', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialA);
-    final lines = S.howToRead(ModelEval.current, PoseDelegate.gpu);
+    final lines = S.howToRead(ModelEval.current, PoseDelegate.cpu);
     expect(find.text(lines.first), findsNothing);
     await tester.ensureVisible(find.text(S.howToReadTitle));
     await tester.tap(find.text(S.howToReadTitle));

@@ -200,3 +200,17 @@ and no GPU number has been computed.
   - `MODELS_row.md`;
   - `model_v1c_eval.json`;
   - the Python reference outputs.
+
+## Amendment 2026-10-20: the delegate rule under the d032 detector (D-032)
+The text above is unchanged; this records a later outcome of its rule (section c).
+- D-032 changed the event detector. Re-run with the same method, rows, partitions and
+  committed thresholds (`ml/spikes/2026-10-20-descent-d032/gpu/README.md`), D's GPU MAE is
+  **1.1049 > 1.10**: condition 1 fails, by 0.005, well inside one resampling SD (0.049).
+  Condition 2 holds (19 / 20). The d010 outcome above (1.0958, GPU default) is kept as the
+  pre-fix result.
+- **Applied as written** (owner's pre-commitment, 2026-10-20): **CPU is the default delegate.**
+  The app's range uses the CPU limits, −0.33 [−2.76, +2.11] (unchanged by d032); GPU runs only
+  when the page address asks for it, with its d032 limits, −0.34 [−3.00, +2.32].
+- Cost, known when this rule was set (D-020 addendum): CPU pose inference is 73 ms/frame
+  against CP1's < 40 ms/frame target (GPU 15.9), and a 3 s clip takes about 13.4 s end to end.
+- Details, including why subject5_DJ1 moves the GPU numbers: D-032 "Outcome".

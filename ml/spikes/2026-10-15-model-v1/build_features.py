@@ -68,6 +68,9 @@ SOURCES = {
 STAGE = SOURCES["python"]["stage"]
 # Baseline config in baseline_scores.csv that each view's checklist must equal.
 VIEWS = {"two_view": "two_view", "single_view": "single_view_primary"}
+# D-032: the v1 / v1b / v1c matrices were built with the D-010 descent. Pinned here so they
+# reproduce byte for byte; the D-032 audit sets this to "d032" to rebuild under the new rule.
+DESCENT_RULE = "d010"
 TARGETS = {"y": f"{mk.PREFIX}total", **{f"y_ge{c}": f"{mk.PREFIX}ge{c}" for c in (4, 5, 6)}}
 
 
@@ -125,7 +128,10 @@ def build(source: str = "python") -> tuple[dict[str, pd.DataFrame], list]:
             if lag is None and view == "two_view":  # unresolved sync: logged by baseline_scores
                 continue
             try:
-                k = from_blazepose(f_pv, l_pv, t.near_side, t.width, t.height, t.fps, view)
+                k = from_blazepose(
+                    f_pv, l_pv, t.near_side, t.width, t.height, t.fps, view,
+                    descent_rule=DESCENT_RULE,
+                )
                 a = (
                     src.two_view(f_pv, l_pv, t.near_side, t.width, t.height, t.fps)
                     if view == "two_view"

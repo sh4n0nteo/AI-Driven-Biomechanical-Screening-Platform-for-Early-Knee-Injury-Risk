@@ -66,14 +66,22 @@ class PipelineFault {
   String toString() => '$code: $detail';
 }
 
+/// D-032's identity check only: a build with `--dart-define=ACLSCREEN_SEQUENTIAL_POSE=true`
+/// runs the two-view clips through pose one after the other; everything else is this code.
+const sequentialPoseBuild = bool.fromEnvironment('ACLSCREEN_SEQUENTIAL_POSE');
+
 class RealScreeningPipeline implements ScreeningPipeline {
   RealScreeningPipeline({
     required this.assets,
     required this.delegate,
     PoseRunner? pose,
     DateTime Function()? clock,
+    this.sequentialPose = sequentialPoseBuild,
   }) : _pose = pose ?? _browserPose(assets.pipeline),
        _clock = clock ?? DateTime.now;
+
+  /// Pose the clips one after the other instead of at once ([sequentialPoseBuild]).
+  final bool sequentialPose;
 
   final RealPipelineAssets assets;
 
@@ -157,28 +165,43 @@ class RealScreeningPipeline implements ScreeningPipeline {
     yield done(PipelineStage.validate);
     await yieldToBrowser();
 
-    // M2: pose, frontal then lateral; each run starts a fresh worker.
+    // M2: pose, both clips at once, each on a fresh worker (D-032: same model, frames and
+    // settings as one at a time; only the wall time changes). Outcomes are read frontal
+    // first, so failure precedence and the delegate that applies are as before.
     yield start(PipelineStage.pose);
     final clips = [input.frontal!, if (twoView) input.sagittal!];
-    final runs = <PoseRun>[];
+    if (clips.any((c) => c.source == null)) {
+      yield PipelineFailed(
+        PipelineStage.pose,
+        error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'),
+      );
+      return;
+    }
+    // Progress is forwarded live while the runs are pending: the mean of the clips' fractions,
+    // so it only rises (a clip that hasn't reported yet counts as 0).
+    final fractions = List.filled(clips.length, 0.0);
+    final live = StreamController<PipelineEvent>();
+    void progress(int i, int d, int t) {
+      fractions[i] = d / t;
+      live.add(StageProgress(PipelineStage.pose, fractions.reduce((a, b) => a + b) / clips.length));
+    }
+
+    // ponytail: a failed frontal run still waits for the lateral one (no cancel in PoseRunner);
+    // the outcome is the same, only a failure is reported later.
+    final outcomes = <Future<Object>>[];
     for (final (i, clip) in clips.indexed) {
-      final source = clip.source;
-      if (source == null) {
-        yield PipelineFailed(
-          PipelineStage.pose,
-          error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'),
-        );
-        return;
-      }
-      // Progress is forwarded live while the run is pending; the run's
-      // outcome (a PoseRun or its PoseFailure) is read once it closes.
-      final live = StreamController<PipelineEvent>();
-      final outcome = _pose(
-        source,
+      Future<Object> run() => _pose(
+        clip.source!,
         delegate,
-        (d, t) => live.add(StageProgress(PipelineStage.pose, (i + d / t) / clips.length)),
-      ).then<Object>((r) => r, onError: (Object e) => e).whenComplete(live.close);
-      yield* live.stream;
+        (d, t) => progress(i, d, t),
+      ).then<Object>((r) => r, onError: (Object e) => e);
+      // Sequential (identity-check builds only): the lateral clip starts when the frontal one ends.
+      outcomes.add(sequentialPose && i > 0 ? outcomes[i - 1].then((_) => run()) : run());
+    }
+    unawaited(Future.wait(outcomes).whenComplete(live.close));
+    yield* live.stream;
+    final runs = <PoseRun>[];
+    for (final (i, outcome) in outcomes.indexed) {
       final r = await outcome;
       if (r is PoseFailure) {
         if (r.delegate != null) ran = r.delegate!;

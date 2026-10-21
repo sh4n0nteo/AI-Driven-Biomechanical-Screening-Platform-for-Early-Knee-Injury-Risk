@@ -1,0 +1,8 @@
+{
+ "mae_gpu": 1.1049414129360862,
+ "mae_max": 1.1,
+ "condition_1_mae": false,
+ "d_beats_a0_wins": 19,
+ "condition_2_wins": true,
+ "gpu_stays_default": false
+}

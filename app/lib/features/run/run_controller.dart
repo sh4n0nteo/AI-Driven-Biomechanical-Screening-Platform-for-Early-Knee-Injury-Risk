@@ -11,14 +11,21 @@ import 'e2e_hook.dart';
 enum RunPhase { running, completed, failed, cancelled }
 
 class StageState {
-  const StageState({this.status = StepStatus.pending, this.fraction = 0, this.ms});
+  const StageState({this.status = StepStatus.pending, this.fraction = 0, this.ms, this.since});
 
   final StepStatus status;
   final double fraction;
   final int? ms;
 
-  StageState copyWith({StepStatus? status, double? fraction, int? ms}) =>
-      StageState(status: status ?? this.status, fraction: fraction ?? this.fraction, ms: ms ?? this.ms);
+  /// When the stage started (for the expected time, D-032).
+  final DateTime? since;
+
+  StageState copyWith({StepStatus? status, double? fraction, int? ms, DateTime? since}) => StageState(
+    status: status ?? this.status,
+    fraction: fraction ?? this.fraction,
+    ms: ms ?? this.ms,
+    since: since ?? this.since,
+  );
 }
 
 /// Live state of the current screening run, built from the pipeline's events.
@@ -28,6 +35,7 @@ class RunState {
     required this.config,
     required this.phase,
     required this.stages,
+    required this.startedAt,
     this.failedStage,
     this.result,
     this.error,
@@ -37,6 +45,7 @@ class RunState {
   final CaptureConfig config;
   final RunPhase phase;
   final Map<PipelineStage, StageState> stages;
+  final DateTime startedAt;
   final PipelineStage? failedStage;
 
   /// Set when the run completed, or failed with an unassessable result.
@@ -56,6 +65,7 @@ class RunState {
     config: config,
     phase: phase ?? this.phase,
     stages: stages ?? this.stages,
+    startedAt: startedAt,
     failedStage: failedStage ?? this.failedStage,
     result: result ?? this.result,
     error: error ?? this.error,
@@ -80,6 +90,7 @@ class RunController extends Notifier<RunState?> {
       config: config,
       phase: RunPhase.running,
       stages: {for (final s in PipelineStage.values) s: const StageState()},
+      startedAt: DateTime.now(),
     );
     _sub = ref.read(pipelineProvider).run(input, config).listen(_on, onError: _onError);
   }
@@ -106,7 +117,7 @@ class RunController extends Notifier<RunState?> {
   void _fold(PipelineEvent e) {
     switch (e) {
       case StageStarted(:final stage):
-        _update(stage, (st) => st.copyWith(status: StepStatus.active, fraction: 0));
+        _update(stage, (st) => st.copyWith(status: StepStatus.active, fraction: 0, since: DateTime.now()));
       case StageProgress(:final stage, :final fraction):
         _update(stage, (st) => st.copyWith(fraction: fraction));
       case StageCompleted(:final stage, :final ms):
