@@ -301,6 +301,13 @@ processing motion was run 1 of its set: consistent with this, not proven by it.
   which contains all of the global micro-motion. No orphaned browser processes were found.
 - **No code bug identified, so no fix.** The one path not replayable without the dataset is a
   full successful real run immediately before the next context. Not root-caused.
+- **Status: unreproduced, with 19 clean post-real-run transitions.** In the final 20-run
+  confirmation (below), each of runs 2–20 opened a fresh context and the capture page right
+  after a full successful real run in the same browser (the exact transition that failed),
+  and found "Two-view" every time: 19 of 19.
+- **Evidence for next time:** the harness now writes a text dump of the page when a run fails
+  (route, Flutter first frame, semantics on or off and its labels, the hook's phase, the ARIA
+  tree) to the temp folder; never a screenshot (d0ca0de).
 - **Found while checking:** the nav rail's doubled labels (fixed separately, 7a96268); the
   harness never clicks the nav rail, so this was not the cause.
 
@@ -312,7 +319,7 @@ repo (`~/aclscreen-motion-captures/nfr/confirm2_final_20.*`).
 
 | | Cold (run 1) | Warm (runs 2–20) | Baseline, 10 runs (for reference) |
 |---|---|---|---|
-| NFR3 wall time, median [max] | 14.54 s | 14.65 s [**16.12 s**] | 14.54 s [15.08 s] |
+| NFR3 wall time, median [max] | 14.54 s (14,544 ms) | 14.65 s [**16.12 s**] | 14.54 s (14,541.5 ms) [15.08 s] |
 | Runs at or over 15 s (NFR3 < 15 s) | 0 | **3 of 19** (16.12, 15.23, 15.18 s) | 1 of 10 |
 | Pose stage, median | 14.32 s | 14.46 s | 14.39 s |
 | NFR4 longest main-thread task, worst | none ≥ 50 ms | **54 ms** | 52 ms |
@@ -331,3 +338,14 @@ repo (`~/aclscreen-motion-captures/nfr/confirm2_final_20.*`).
   looks like CPU pose-time variance on this machine, which was already at the limit at
   baseline (1 of 10 over). That is an inference. NFR3 had no pre-declared fail rule in this
   decision, so nothing was cut on it; it is reported for the owner and for Ch4.
+- **The cold run's 14.54 s is its own measurement, not the baseline median copied across:**
+  run 1's raw `wallMs` is 14,544 (JSON and the harness's log line agree); the baseline median
+  is 14,541.5 ms, the middle of ten different runs. They differ by 2.5 ms and round alike.
+
+## Delegate: every motion check here ran on CPU
+All harness sets in this decision ran on the **CPU** pose delegate, the app default since
+D-032, so the motion was measured against the slower, main-thread-heavier pipeline. The
+headline numbers reported elsewhere on **GPU** (D-027: end to end 8.3 s, longest task 71 ms,
+max 84) were not re-measured with this motion. **Re-measure the GPU headline numbers once at
+code freeze**, with the same harness, cold and warm reported separately, before they go into
+Ch4.
