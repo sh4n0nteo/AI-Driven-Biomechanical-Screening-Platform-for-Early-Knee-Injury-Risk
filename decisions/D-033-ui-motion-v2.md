@@ -349,3 +349,38 @@ headline numbers reported elsewhere on **GPU** (D-027: end to end 8.3 s, longest
 max 84) were not re-measured with this motion. **Re-measure the GPU headline numbers once at
 code freeze**, with the same harness, cold and warm reported separately, before they go into
 Ch4.
+
+## Addendum (2026-10-21): page entrances on every nav page
+Not a new decision: the same Reveal clock and RevealIn, extended to the pages the nav opens.
+
+- **What was added.** Home, New screening, Session, Methodology and Report each wrap their
+  content in one `Reveal` (one controller per page) and mark their first blocks with
+  `RevealIn.slot(n)`: each rises `Space.x3` (12 px) and fades in over `base`, `stagger` apart,
+  in reading order. `Reveal.total` is now a constructor parameter; the results reveal keeps
+  the default (`Motion.revealCap`), pages pass `Reveal.pageTotal`. The hand-over fraction
+  (0.4) moved into `Motion.handover`, shared by route transitions, the processing hand-off and
+  page entrances. No new duration or curve literal, no new painter, no new dependency.
+- **The 0.7 s cap, and why.** Pages are revisited many times in a session (the results reveal
+  is seen once per run), so a page entrance must be short enough never to feel like a wait:
+  it starts after `0.4 × base` (100 ms, when the route's fade-through hands over, so the two do
+  not double-fade), staggers at most six blocks, and ends at
+  `0.4 × base + 5 × stagger + base` = 100 + 350 + 250 = **700 ms**, derived from tokens.
+  Blocks from the seventh on (below the fold on most pages) are at rest from the first frame;
+  they don't wait. A visible side effect: on Home the footer (seventh block) is drawn at once
+  while the blocks above it are still fading in.
+- **When it plays.** Only when the page is navigated to (a new route makes a new page state);
+  rebuilds, resizes and provider refreshes don't replay it (tested). A past result opened from
+  Session history is unchanged (no reveal). Reduced motion: at rest on the first frame. Any
+  pointer down or key press skips to rest.
+- **Never blocks input.** Transform and opacity only; no `IgnorePointer`, no delayed enabling.
+  Tested on the capture page, opened both by URL (the harness's way) and by navigation: on
+  the page's first frame, mid-entrance and at rest, "Two-view", "Choose file" and the upload
+  zone answer hit tests, and a tap on Two-view changes the setup from single view to two-view.
+  (On in-app navigation the router builds the page one frame after `go()`; its first frame is
+  the next one, and it is tappable there.)
+- **Harness check (no dataset clip).** On a release build of this branch, 10 consecutive
+  harness-shaped runs with a generated test-pattern clip (Two-view, side Left, two uploads,
+  Run screening, result, close): **10 of 10 completed**. Video of switching through every page
+  on demo trial A: `~/aclscreen-motion-captures/pages/pages-nav-demo-a.webm`.
+- **Not measured:** no NFR dataset set was run for this (the entrance runs before a run starts
+  and after it ends; the harness's 3 s post-completion window stays on the results screen).
