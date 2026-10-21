@@ -20,7 +20,7 @@ class MethodologyPage extends ConsumerWidget {
     final wide = MediaQuery.sizeOf(context).width >= Layout.compact;
 
     // Section n enters in slot n + 1, after the title and subtitle; from
-    // section 5 on they are past the six-slot cap and at rest.
+    // section 5 on they enter with the sixth block (the six-step cap).
     Widget section(int index, String title, Widget body) => RevealIn.slot(
       index + 1,
       child: Padding(
@@ -157,7 +157,7 @@ class MethodologyPage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: Space.x8),
-            const Disclaimer(),
+            const RevealIn.slot(8, child: Disclaimer()),
           ],
         ),
       ),
