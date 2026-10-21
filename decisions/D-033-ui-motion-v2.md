@@ -178,3 +178,25 @@ Same harness, trial, machine and flags; 10 runs.
 
 - Worst NFR4 55 ms ≤ 100 ms: the motion stays. **A small worsening is reported:** 8 of 10 runs
   had one 50–55 ms task, against 4 of 10 at baseline (7 long tasks in all against 4).
+
+## Global micro-motion (2026-10-21)
+- **Nav rail:** one active indicator (fill + accent bar) slides between items by transform;
+  items no longer draw their own selected fill.
+- **Segmented control:** one pill slides to the chosen segment. Segments keep their natural
+  widths ("Upload" / "Record with webcam" differ a lot; equal widths overflowed the capture
+  header at 390 px), so the pill is painted at each segment's measured place: paint only, no
+  relayout. A segment fills itself only until the pill's first measurement exists.
+- **Buttons:** press scale 0.98 (was 0.97) over `fast`; release already eased out. **Cards:**
+  already border-colour on hover only, no shadow except the focus ring: unchanged.
+- **Routes:** a 12 px slide only within new screening → processing → results → report (forward
+  from the right, back from the left); every other move, nav-rail jumps included, is the
+  D-031 fade-through. The run → result hand-off keeps its own (no route motion, the result
+  reveals itself).
+- **AnimatedCount** (shared): a number that changes while on screen moves to its new value
+  over `long`; it shows its first value as is (a page visit is not a change). Used by the
+  session page's counts. Screen readers get the final value.
+- **Removed a decorative loop:** `SkeletonBox` (design-system gallery only) breathed forever;
+  it is now static (rule 3).
+- **Not separately harness-measured:** none of this runs during the pipeline or in the 3 s
+  after it (the hand-off route is unchanged). The final confirmation run (below) measures the
+  build with all of it in.

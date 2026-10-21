@@ -85,7 +85,7 @@ class SessionPage extends ConsumerWidget {
                 spacing: Space.x10,
                 runSpacing: Space.x5,
                 children: [
-                  Stat(label: S.sessionStatTrials, value: '${session.length}'),
+                  Stat(label: S.sessionStatTrials, value: '${session.length}', count: session.length),
                   for (final (state, label) in [
                     (ScoreState.belowCutoff, S.sessionStatBelow),
                     (ScoreState.inconclusive, S.sessionStatInconclusive),
@@ -93,7 +93,11 @@ class SessionPage extends ConsumerWidget {
                     (ScoreState.checklistOnly, S.sessionStatChecklistOnly),
                     (ScoreState.unableToAssess, S.sessionStatUnable),
                   ])
-                    Stat(label: label, value: '${count((r) => r.state == state)}'),
+                    Stat(
+                      label: label,
+                      value: '${count((r) => r.state == state)}',
+                      count: count((r) => r.state == state),
+                    ),
                 ],
               ),
             ),

@@ -198,7 +198,7 @@ class EmptyState extends StatelessWidget {
 
 /// Skeleton placeholder for content areas (no spinners on content). Pulses
 /// gently; static when reduced motion is requested.
-class SkeletonBox extends StatefulWidget {
+class SkeletonBox extends StatelessWidget {
   const SkeletonBox({super.key, this.width, required this.height, this.radius = Radii.control});
 
   final double? width;
@@ -206,53 +206,24 @@ class SkeletonBox extends StatefulWidget {
   final double radius;
 
   @override
-  State<SkeletonBox> createState() => _SkeletonBoxState();
-}
-
-class _SkeletonBoxState extends State<SkeletonBox> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(
-    vsync: this,
-    // One breath = two slow steps (out and back).
-    duration: Motion.slow * 2,
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (context.reduceMotion) {
-      _c.stop();
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final p = context.palette;
     return ExcludeSemantics(
-      child: AnimatedBuilder(
-        animation: _c,
-        builder: (_, _) => Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            color: Color.lerp(p.subtle, p.border, Motion.standard.transform(_c.value)),
-            borderRadius: BorderRadius.circular(widget.radius),
-          ),
-        ),
+      child: Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(color: p.subtle, borderRadius: BorderRadius.circular(radius)),
       ),
     );
   }
 }
 
 /// Segmented control: mutually exclusive options, selection uses the accent.
-class SegmentedControl<T> extends StatelessWidget {
+///
+/// The selected fill is one pill that slides to the chosen segment (D-033).
+/// Segments keep their natural widths, so the pill is painted at each
+/// segment's measured place: paint only, never a relayout.
+class SegmentedControl<T> extends StatefulWidget {
   const SegmentedControl({
     super.key,
     required this.options,
@@ -269,8 +240,50 @@ class SegmentedControl<T> extends StatelessWidget {
   final IconData? Function(T)? iconOf;
 
   @override
+  State<SegmentedControl<T>> createState() => _SegmentedControlState<T>();
+}
+
+class _SegmentedControlState<T> extends State<SegmentedControl<T>> {
+  final _row = GlobalKey();
+  late List<GlobalKey> _keys = [for (final _ in widget.options) GlobalKey()];
+
+  /// Each segment's place in the row, once laid out.
+  List<Rect>? _rects;
+
+  @override
+  void didUpdateWidget(SegmentedControl<T> old) {
+    super.didUpdateWidget(old);
+    if (old.options.length != widget.options.length) {
+      _keys = [for (final _ in widget.options) GlobalKey()];
+      _rects = null;
+    }
+  }
+
+  void _measure(Duration _) {
+    if (!mounted) return;
+    final row = _row.currentContext?.findRenderObject() as RenderBox?;
+    if (row == null || !row.hasSize) return;
+    final rects = <Rect>[];
+    for (final k in _keys) {
+      final box = k.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.hasSize) return;
+      rects.add(box.localToGlobal(Offset.zero, ancestor: row) & box.size);
+    }
+    final old = _rects;
+    if (old == null ||
+        old.length != rects.length ||
+        [for (var i = 0; i < rects.length; i++) old[i] != rects[i]].any((c) => c)) {
+      setState(() => _rects = rects);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final p = context.palette;
+    WidgetsBinding.instance.addPostFrameCallback(_measure);
+    final at = widget.options.indexOf(widget.selected);
+    final rects = _rects;
+    final target = rects == null || at < 0 ? null : rects[at];
     return Container(
       height: Layout.controlHeight,
       padding: const EdgeInsets.all(3),
@@ -279,31 +292,82 @@ class SegmentedControl<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.card),
         border: Border.all(color: p.border),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Stack(
         children: [
-          for (final o in options)
-            Flexible(
-              child: _Segment(
-                label: labelOf?.call(o) ?? '$o',
-                icon: iconOf?.call(o),
-                selected: o == selected,
-                onTap: () => onChanged(o),
+          if (target != null)
+            Positioned.fill(
+              child: TweenAnimationBuilder<Rect?>(
+                tween: RectTween(end: target),
+                duration: context.motion(Motion.base),
+                curve: Motion.standard,
+                builder: (_, r, _) => CustomPaint(
+                  painter: _PillPainter(rect: r!, fill: p.surface, border: p.border),
+                ),
               ),
             ),
+          Row(
+            key: _row,
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, o) in widget.options.indexed)
+                Flexible(
+                  child: _Segment(
+                    key: _keys[i],
+                    label: widget.labelOf?.call(o) ?? '$o',
+                    icon: widget.iconOf?.call(o),
+                    selected: o == widget.selected,
+                    // Until the pill has a place to go, the segment fills itself.
+                    fill: o == widget.selected && target == null,
+                    onTap: () => widget.onChanged(o),
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
   }
 }
 
+class _PillPainter extends CustomPainter {
+  _PillPainter({required this.rect, required this.fill, required this.border});
+
+  final Rect rect;
+  final Color fill;
+  final Color border;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = RRect.fromRectAndRadius(rect.deflate(0.5), const Radius.circular(Radii.control));
+    canvas
+      ..drawRRect(r, Paint()..color = fill)
+      ..drawRRect(
+        r,
+        Paint()
+          ..color = border
+          ..style = PaintingStyle.stroke,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_PillPainter old) => old.rect != rect || old.fill != fill || old.border != border;
+}
+
 class _Segment extends StatefulWidget {
-  const _Segment({required this.label, required this.selected, required this.onTap, this.icon});
+  const _Segment({
+    super.key,
+    required this.label,
+    required this.selected,
+    required this.fill,
+    required this.onTap,
+    this.icon,
+  });
 
   final String label;
   final IconData? icon;
   final bool selected;
+  final bool fill;
   final VoidCallback onTap;
 
   @override
@@ -332,11 +396,13 @@ class _SegmentState extends State<_Segment> {
             duration: context.motion(Motion.fast),
             curve: Motion.standard,
             padding: const EdgeInsets.symmetric(horizontal: Space.x3),
+            // The selected fill is the control's sliding pill; a segment draws
+            // its own only before the pill has been placed.
             decoration: BoxDecoration(
-              color: widget.selected ? p.surface : Colors.transparent,
+              color: widget.fill ? p.surface : Colors.transparent,
               borderRadius: BorderRadius.circular(Radii.control),
               border: Border.all(
-                color: _focused ? p.focusRing : (widget.selected ? p.border : Colors.transparent),
+                color: _focused ? p.focusRing : (widget.fill ? p.border : Colors.transparent),
                 width: _focused ? Borders.focusRing : 1,
               ),
             ),
