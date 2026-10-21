@@ -113,7 +113,8 @@ class _WebClipSource implements ClipSource {
     );
   }
 
-  /// Draws the clip's first frame, 160 px wide, to an off-screen canvas and
+  /// Draws the clip's first frame, 480 px wide (sharp enough for the
+  /// processing preview, D-033), to an off-screen canvas and
   /// returns it as JPEG bytes. The canvas reads the same local blob: URL, so
   /// nothing leaves the tab. Null if the frame doesn't decode within the
   /// timeout (e.g. a codec this browser can't play): the card then shows its
@@ -133,7 +134,7 @@ class _WebClipSource implements ClipSource {
     await seeked.future.timeout(const Duration(seconds: 2), onTimeout: () {});
     // HAVE_CURRENT_DATA: a frame is available to draw.
     if (video.readyState < 2) return null;
-    const width = 160;
+    const width = 480;
     final height = (width * video.videoHeight / video.videoWidth).round();
     final canvas = web.HTMLCanvasElement()
       ..width = width
