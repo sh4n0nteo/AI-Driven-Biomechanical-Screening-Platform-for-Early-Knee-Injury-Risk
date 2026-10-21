@@ -16,6 +16,7 @@ import 'failure_card.dart';
 import 'less_card.dart';
 import 'player.dart';
 import 'quality_card.dart';
+import 'reveal_plan.dart';
 import 'score_card.dart';
 
 class ResultsPage extends ConsumerWidget {
@@ -110,7 +111,7 @@ class _ResultsViewState extends State<_ResultsView> {
 
     // Cards enter in reading order, one stagger step apart. The score card's
     // own sequence (count, range, state) runs inside the first slot.
-    Widget enter(int slot, Widget child) => RevealIn(start: Motion.stagger * slot, child: child);
+    Widget enter(int slot, Widget child) => RevealIn(start: RevealPlan.card(slot), child: child);
     verdict = enter(0, verdict);
     player = enter(1, player);
 

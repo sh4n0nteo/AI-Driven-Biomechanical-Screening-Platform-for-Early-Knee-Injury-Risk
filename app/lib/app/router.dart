@@ -22,10 +22,11 @@ export 'routes.dart';
 /// transition ends, and shell pages are transparent, so without the fade-out
 /// the two would show through each other. Transform and opacity only; under
 /// reduced motion there is no transition at all.
-Page<void> _page(GoRouterState state, Widget child) => CustomTransitionPage(
+Page<void> _page(BuildContext context, GoRouterState state, Widget child) => CustomTransitionPage(
   key: state.pageKey,
   child: child,
-  transitionDuration: Motion.base,
+  // Zero under reduced motion, so no transition clock runs either.
+  transitionDuration: context.motion(Motion.base),
   reverseTransitionDuration: Duration.zero,
   transitionsBuilder: (context, animation, secondaryAnimation, child) {
     if (context.reduceMotion) return child;
@@ -62,23 +63,23 @@ GoRouter buildRouter() => GoRouter(
       builder: (context, state, child) =>
           AppShell(location: state.uri.path, resultId: state.pathParameters['id'], child: child),
       routes: [
-        GoRoute(path: Routes.home, pageBuilder: (_, s) => _page(s, const HomePage())),
-        GoRoute(path: Routes.newScreening, pageBuilder: (_, s) => _page(s, const NewScreeningPage())),
-        GoRoute(path: Routes.processing, pageBuilder: (_, s) => _page(s, const ProcessingPage())),
+        GoRoute(path: Routes.home, pageBuilder: (c, s) => _page(c, s, const HomePage())),
+        GoRoute(path: Routes.newScreening, pageBuilder: (c, s) => _page(c, s, const NewScreeningPage())),
+        GoRoute(path: Routes.processing, pageBuilder: (c, s) => _page(c, s, const ProcessingPage())),
         GoRoute(
           path: '${Routes.results}/:id',
-          pageBuilder: (_, s) {
+          pageBuilder: (c, s) {
             final fromRun = s.extra == Routes.fromRun;
             final page = ResultsPage(id: s.pathParameters['id']!, reveal: fromRun);
-            return fromRun ? _handOff(s, page) : _page(s, page);
+            return fromRun ? _handOff(s, page) : _page(c, s, page);
           },
         ),
         GoRoute(
           path: '${Routes.results}/:id/report',
-          pageBuilder: (_, s) => _page(s, ReportPage(id: s.pathParameters['id']!)),
+          pageBuilder: (c, s) => _page(c, s, ReportPage(id: s.pathParameters['id']!)),
         ),
-        GoRoute(path: Routes.session, pageBuilder: (_, s) => _page(s, const SessionPage())),
-        GoRoute(path: Routes.methodology, pageBuilder: (_, s) => _page(s, const MethodologyPage())),
+        GoRoute(path: Routes.session, pageBuilder: (c, s) => _page(c, s, const SessionPage())),
+        GoRoute(path: Routes.methodology, pageBuilder: (c, s) => _page(c, s, const MethodologyPage())),
       ],
     ),
     GoRoute(path: Routes.designSystem, builder: (_, _) => const GalleryPage()),
