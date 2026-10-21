@@ -22,7 +22,16 @@ export 'routes.dart';
 /// transition ends, and shell pages are transparent, so without the fade-out
 /// the two would show through each other. Transform and opacity only; under
 /// reduced motion there is no transition at all.
-Page<void> _page(BuildContext context, GoRouterState state, Widget child) => CustomTransitionPage(
+///
+/// Along a run's flow (new screening, processing, results, report) the two
+/// slide 12 px instead of rising: forward enters from the right, back from the
+/// left (D-033). Every other move, nav-rail jumps included, is a fade-through.
+Page<void> _page(BuildContext context, GoRouterState state, Widget child) {
+  _moveTo(state.uri.path);
+  return _transitionPage(context, state, child);
+}
+
+Page<void> _transitionPage(BuildContext context, GoRouterState state, Widget child) => CustomTransitionPage(
   key: state.pageKey,
   child: child,
   // Zero under reduced motion, so no transition clock runs either.
@@ -34,20 +43,48 @@ Page<void> _page(BuildContext context, GoRouterState state, Widget child) => Cus
     final leave = secondaryAnimation.drive(
       CurveTween(curve: const Interval(0, _handover, curve: Motion.exit)),
     );
+    // Read when the transition builds: the direction of the latest move, which
+    // is the one both the entering and the leaving page are animating.
+    final dir = _flowStep;
+    Offset at(double inT, double outT) => dir == 0
+        ? Offset(0, (1 - inT) * Space.x2)
+        : Offset(dir * Space.x3 * (1 - inT) - dir * Space.x3 * outT, 0);
     return FadeTransition(
       opacity: ReverseAnimation(leave),
       child: FadeTransition(
         opacity: enter,
         child: AnimatedBuilder(
-          animation: enter,
-          builder: (_, child) =>
-              Transform.translate(offset: Offset(0, (1 - enter.value) * Space.x2), child: child),
+          animation: Listenable.merge([enter, leave]),
+          builder: (_, child) => Transform.translate(offset: at(enter.value, leave.value), child: child),
           child: child,
         ),
       ),
     );
   },
 );
+
+/// A run's flow, in order (D-033); null off it.
+int? _flowIndex(String path) => switch (path) {
+  Routes.newScreening => 0,
+  Routes.processing => 1,
+  _ when path.startsWith('${Routes.results}/') => path.endsWith('/report') ? 3 : 2,
+  _ => null,
+};
+
+String? _lastPath;
+
+/// +1 forward along the flow, -1 back, 0 anything else (a fade-through).
+int _flowStep = 0;
+
+/// Records a move to [path] (called as its page is built; a rebuild of the
+/// same page is not a move).
+void _moveTo(String path) {
+  if (path == _lastPath) return;
+  final from = _lastPath == null ? null : _flowIndex(_lastPath!);
+  final to = _flowIndex(path);
+  _flowStep = from == null || to == null || from == to ? 0 : (to > from ? 1 : -1);
+  _lastPath = path;
+}
 
 /// Where in a route transition the old screen is gone and the new one starts.
 const double _handover = 0.4;
@@ -71,7 +108,11 @@ GoRouter buildRouter() => GoRouter(
           pageBuilder: (c, s) {
             final fromRun = s.extra == Routes.fromRun;
             final page = ResultsPage(id: s.pathParameters['id']!, reveal: fromRun);
-            return fromRun ? _handOff(s, page) : _page(c, s, page);
+            if (fromRun) {
+              _moveTo(s.uri.path);
+              return _handOff(s, page);
+            }
+            return _page(c, s, page);
           },
         ),
         GoRoute(

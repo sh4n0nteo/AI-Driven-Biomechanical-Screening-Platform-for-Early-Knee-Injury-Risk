@@ -35,6 +35,9 @@ class AppShell extends StatefulWidget {
 
   final String location;
   final String? resultId;
+
+  /// The nav rail's sliding active indicator (tests find it by this).
+  static const navIndicatorKey = ValueKey('nav-indicator');
   final Widget child;
 
   @override
@@ -162,18 +165,56 @@ class _NavList extends StatelessWidget {
             ),
             Divider(color: p.border),
             const SizedBox(height: Space.x3),
-            for (final item in _navItems)
-              _NavButton(
-                item: item,
-                wide: wide,
-                selected: _selected(item.path),
-                onTap: () {
-                  if (inDrawer) {
-                    Navigator.of(context).pop();
-                  }
-                  context.go(item.path);
-                },
-              ),
+            Stack(
+              children: [
+                // One active indicator that slides to the selected item
+                // (D-033), rather than each item fading its own in and out.
+                if (_navItems.indexWhere((i) => _selected(i.path)) case final at when at >= 0)
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: at.toDouble()),
+                      duration: context.motion(Motion.base),
+                      curve: Motion.standard,
+                      builder: (_, i, child) =>
+                          Transform.translate(offset: Offset(0, i * _NavButton.pitch), child: child),
+                      child: Container(
+                        key: AppShell.navIndicatorKey,
+                        height: _NavButton.height,
+                        margin: EdgeInsets.symmetric(horizontal: _NavButton.inset(wide), vertical: 2),
+                        child: CustomPaint(
+                          foregroundPainter: AccentBarPainter(color: p.accentText),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: p.subtle,
+                              borderRadius: BorderRadius.circular(Radii.control),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in _navItems)
+                      _NavButton(
+                        item: item,
+                        wide: wide,
+                        selected: _selected(item.path),
+                        onTap: () {
+                          if (inDrawer) {
+                            Navigator.of(context).pop();
+                          }
+                          context.go(item.path);
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
             const Spacer(),
             if (wide)
               Padding(
@@ -195,6 +236,12 @@ class _NavButton extends StatefulWidget {
   final bool selected;
   final VoidCallback onTap;
 
+  static const double height = 36;
+
+  /// One item's height plus its vertical margins: the indicator's step.
+  static const double pitch = height + 4;
+  static double inset(bool wide) => wide ? Space.x3 : Space.x3 - 2;
+
   @override
   State<_NavButton> createState() => _NavButtonState();
 }
@@ -208,13 +255,14 @@ class _NavButtonState extends State<_NavButton> {
     final p = context.palette;
     final active = widget.selected;
     final fg = active || _hovered ? p.textPrimary : p.textSecondary;
+    // The selected fill and accent bar are the rail's sliding indicator.
     Widget tile = AnimatedContainer(
       duration: context.motion(Motion.fast),
-      height: 36,
-      margin: EdgeInsets.symmetric(horizontal: widget.wide ? Space.x3 : Space.x3 - 2, vertical: 2),
+      height: _NavButton.height,
+      margin: EdgeInsets.symmetric(horizontal: _NavButton.inset(widget.wide), vertical: 2),
       padding: EdgeInsets.symmetric(horizontal: widget.wide ? Space.x3 : 0),
       decoration: BoxDecoration(
-        color: active || _hovered ? p.subtle : Colors.transparent,
+        color: !active && _hovered ? p.subtle : Colors.transparent,
         borderRadius: BorderRadius.circular(Radii.control),
         border: Border.all(color: _focused ? p.focusRing : Colors.transparent, width: Borders.focusRing),
       ),
@@ -232,12 +280,6 @@ class _NavButtonState extends State<_NavButton> {
         ],
       ),
     );
-    if (active) {
-      tile = CustomPaint(
-        foregroundPainter: AccentBarPainter(color: p.accentText),
-        child: tile,
-      );
-    }
     tile = FocusableActionDetector(
       mouseCursor: SystemMouseCursors.click,
       onShowHoverHighlight: (v) => setState(() => _hovered = v),

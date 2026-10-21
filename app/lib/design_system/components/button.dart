@@ -304,8 +304,8 @@ class _PressScale extends StatefulWidget {
   final Widget child;
   final bool enabled;
 
-  /// Small enough to read as "pressed", not as a zoom.
-  static const double pressed = 0.97;
+  /// Small enough to read as "pressed", not as a zoom (D-033).
+  static const double pressed = 0.98;
 
   @override
   State<_PressScale> createState() => _PressScaleState();
