@@ -54,7 +54,7 @@ class _LessCardState extends State<LessCard> {
             child: AnimatedBuilder(
               animation: clock,
               builder: (_, _) {
-                final now = Reveal.total * clock.value;
+                final now = Reveal.totalOf(context) * clock.value;
                 final passed = order
                     .where(
                       (r) => r.state == LessItemState.flagged && RevealPlan.lessRow(index[r.item]!) <= now,

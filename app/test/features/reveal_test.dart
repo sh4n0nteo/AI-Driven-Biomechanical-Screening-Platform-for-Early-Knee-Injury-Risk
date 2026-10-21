@@ -58,7 +58,7 @@ void main() {
     await pumpCard(tester, r);
 
     final seen = <String>{};
-    for (var ms = 0; ms <= Reveal.total.inMilliseconds + 100; ms += 16) {
+    for (var ms = 0; ms <= Reveal.resultsTotal.inMilliseconds + 100; ms += 16) {
       final line = scoreLine(tester);
       seen.add(line);
       // One decimal throughout: no "3.17" on the way to "3.2".

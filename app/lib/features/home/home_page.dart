@@ -24,84 +24,117 @@ class HomePage extends ConsumerWidget {
     final session = ref.watch(sessionProvider);
     final pipeline = ref.watch(pipelineProvider);
 
+    // Blocks enter in reading order each time the page is opened (D-033
+    // addendum); rebuilds don't replay it.
     return ShellPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(S.homeTitle, style: TypeScale.display.copyWith(color: p.textPrimary)),
-          const SizedBox(height: Space.x2),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: Text(S.homeSubtitle, style: TypeScale.bodyLarge.copyWith(color: p.textSecondary)),
-          ),
-          const SizedBox(height: Space.x6),
-          Wrap(
-            spacing: Space.x3,
-            runSpacing: Space.x3,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              AppButton.primary(
-                label: S.startScreening,
-                leadingIcon: AppIcons.newScreening,
-                onPressed: () => context.go(Routes.newScreening),
+      child: Reveal(
+        enabled: true,
+        total: Reveal.pageTotal,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            RevealIn.slot(
+              0,
+              child: Text(S.homeTitle, style: TypeScale.display.copyWith(color: p.textPrimary)),
+            ),
+            const SizedBox(height: Space.x2),
+            RevealIn.slot(
+              1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 620),
+                child: Text(S.homeSubtitle, style: TypeScale.bodyLarge.copyWith(color: p.textSecondary)),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+            ),
+            const SizedBox(height: Space.x6),
+            RevealIn.slot(
+              2,
+              child: Wrap(
+                spacing: Space.x3,
+                runSpacing: Space.x3,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Icon(AppIcons.lock, size: 15, color: p.textSecondary),
-                  const SizedBox(width: Space.x2),
-                  Flexible(
-                    child: Text(S.privacyStatement, style: TypeScale.small.copyWith(color: p.textSecondary)),
+                  AppButton.primary(
+                    label: S.startScreening,
+                    leadingIcon: AppIcons.newScreening,
+                    onPressed: () => context.go(Routes.newScreening),
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(AppIcons.lock, size: 15, color: p.textSecondary),
+                      const SizedBox(width: Space.x2),
+                      Flexible(
+                        child: Text(
+                          S.privacyStatement,
+                          style: TypeScale.small.copyWith(color: p.textSecondary),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-            ],
-          ),
-          const SizedBox(height: Space.x12),
-          const SectionHeading(S.homeSessionTitle, index: 1),
-          const SizedBox(height: Space.x3),
-          if (session.isEmpty)
-            EmptyState(
-              icon: AppIcons.session,
-              title: S.emptySessionTitle,
-              body: S.emptySessionBody,
-              action: AppButton(
-                label: S.startScreening,
-                leadingIcon: AppIcons.newScreening,
-                onPressed: () => context.go(Routes.newScreening),
-              ),
-            )
-          else ...[
-            SessionTable(results: session.take(homeSessionRows).toList()),
-            if (session.length > homeSessionRows) ...[
-              const SizedBox(height: Space.x2),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: AppButton.ghost(
-                  label: S.viewAllTrials(session.length),
-                  trailingIcon: AppIcons.chevronRight,
-                  onPressed: () => context.go(Routes.session),
+            ),
+            const SizedBox(height: Space.x12),
+            const RevealIn.slot(3, child: SectionHeading(S.homeSessionTitle, index: 1)),
+            const SizedBox(height: Space.x3),
+            if (session.isEmpty)
+              RevealIn.slot(
+                4,
+                child: EmptyState(
+                  icon: AppIcons.session,
+                  title: S.emptySessionTitle,
+                  body: S.emptySessionBody,
+                  action: AppButton(
+                    label: S.startScreening,
+                    leadingIcon: AppIcons.newScreening,
+                    onPressed: () => context.go(Routes.newScreening),
+                  ),
                 ),
+              )
+            else ...[
+              RevealIn.slot(4, child: SessionTable(results: session.take(homeSessionRows).toList())),
+              if (session.length > homeSessionRows) ...[
+                const SizedBox(height: Space.x2),
+                RevealIn.slot(
+                  4,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppButton.ghost(
+                      label: S.viewAllTrials(session.length),
+                      trailingIcon: AppIcons.chevronRight,
+                      onPressed: () => context.go(Routes.session),
+                    ),
+                  ),
+                ),
+              ],
+            ],
+            const SizedBox(height: Space.x3),
+            const RevealIn.slot(5, child: InlineBanner(text: S.sessionNotSaved)),
+            const SizedBox(height: Space.x12),
+            // The footer is the seventh block: it enters with the sixth (D-033).
+            RevealIn.slot(
+              6,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Divider(color: p.border),
+                  const SizedBox(height: Space.x4),
+                  Wrap(
+                    spacing: Space.x6,
+                    runSpacing: Space.x2,
+                    children: [
+                      _FooterItem(S.footerVersion, appVersion),
+                      _FooterItem(S.buildLabel, buildLabelFor(ref.watch(buildIdProvider))),
+                      _FooterItem(S.footerModel, pipeline.modelVersion),
+                      _FooterItem(S.rulesLabel, rulesVersion),
+                      Text(S.researchPrototype, style: TypeScale.caption.copyWith(color: p.textSecondary)),
+                    ],
+                  ),
+                ],
               ),
-            ],
+            ),
           ],
-          const SizedBox(height: Space.x3),
-          const InlineBanner(text: S.sessionNotSaved),
-          const SizedBox(height: Space.x12),
-          Divider(color: p.border),
-          const SizedBox(height: Space.x4),
-          Wrap(
-            spacing: Space.x6,
-            runSpacing: Space.x2,
-            children: [
-              _FooterItem(S.footerVersion, appVersion),
-              _FooterItem(S.buildLabel, buildLabelFor(ref.watch(buildIdProvider))),
-              _FooterItem(S.footerModel, pipeline.modelVersion),
-              _FooterItem(S.rulesLabel, rulesVersion),
-              Text(S.researchPrototype, style: TypeScale.caption.copyWith(color: p.textSecondary)),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
