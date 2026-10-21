@@ -1,11 +1,15 @@
 /// Route paths. Hash URLs (Flutter's web default) keep the static build
 /// working on any file server without rewrite rules.
+library;
+
+import '../design_system/tokens.dart' show Motion;
+
 enum ResultsEntry { fromRun }
 
 /// Where in a route transition the old screen is gone and the new one starts
 /// (D-031); also where in the processing screen's exit the result takes over
 /// (D-033).
-const double routeHandover = 0.4;
+const double routeHandover = Motion.handover;
 
 abstract final class Routes {
   static const home = '/';
