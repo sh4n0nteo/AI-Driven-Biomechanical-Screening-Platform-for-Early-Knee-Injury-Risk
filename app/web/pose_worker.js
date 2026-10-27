@@ -46,11 +46,33 @@ async function init(m) {
   // The wasm loader is import()ed, which needs an absolute URL (same origin).
   const fileset = await FilesetResolver.forVisionTasks(new URL(m.wasmBase, self.location.href).href, true);
   landmarker = await PoseLandmarker.createFromOptions(fileset, {
-    baseOptions: { modelAssetPath: m.modelUrl, delegate: m.delegate },
+    baseOptions: { modelAssetBuffer: await fetchModel(m.modelUrl), delegate: m.delegate },
     runningMode: 'VIDEO',
     numPoses: 1,
     canvas: new OffscreenCanvas(1, 1),
   });
+}
+
+// Fetches the .task and checks it is a zip before MediaPipe sees it, so a wrong file fails as
+// MODEL_FILE_INVALID naming the URL, not as MediaPipe's "Unable to open zip archive". The usual
+// culprit is a dev server answering a missing file with its index.html (200, text/html).
+// The zip test is the end-of-central-directory record ("PK\x05\x06" in the last 64 KiB + 22 B),
+// not "PK" at byte 0: the pinned pose_landmarker_heavy.task starts 00 00 50 4B.
+async function fetchModel(modelUrl) {
+  const url = new URL(modelUrl, self.location.href).href;
+  const invalid = (what) => new Error(`MODEL_FILE_INVALID: ${url}: ${what}`);
+  const res = await fetch(url);
+  const type = res.headers.get('content-type') ?? '';
+  if (!res.ok) throw invalid(`HTTP ${res.status} ${res.statusText}`);
+  if (type.includes('text/html')) throw invalid(`got an HTML page (${type}), not the model`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+    if (bytes[i] === 0x50 && bytes[i + 1] === 0x4b && bytes[i + 2] === 0x05 && bytes[i + 3] === 0x06) {
+      return bytes;
+    }
+  }
+  const head = new TextDecoder().decode(bytes.subarray(0, 60)).replace(/\s+/g, ' ');
+  throw invalid(`not a zip archive (${bytes.length} B, ${type || 'no content-type'}, starts "${head}")`);
 }
 
 function detect(m) {
