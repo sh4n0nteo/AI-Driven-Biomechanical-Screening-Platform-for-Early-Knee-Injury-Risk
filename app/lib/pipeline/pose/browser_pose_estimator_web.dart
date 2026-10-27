@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import '../../domain/capture.dart' show isHdrTransfer;
+import '../config.dart' show SyncConfig;
 import 'delegate_fallback.dart';
 import 'frame_timing.dart';
 import 'mp4_demux.dart';
@@ -21,6 +23,10 @@ import 'worker_protocol.dart';
 /// and the bitmap is transferred to web/pose_worker.js. No new sample is fed
 /// while [maxInFlight] frames wait for the worker, so memory doesn't grow with
 /// the clip. Nothing is stored or sent.
+///
+/// Clips above 60 fps (D-034): every decoded frame is still checked, but only
+/// every n-th (container pts index k divisible by n) goes to the worker, as
+/// frame k / n of a 60 fps clip, with its own presentation time.
 class BrowserPoseEstimator {
   const BrowserPoseEstimator({
     required this.targetShortEdge,
@@ -49,7 +55,16 @@ class BrowserPoseEstimator {
     Future<Uint8List> read(int start, int end) async =>
         (await blob.slice(start, end).arrayBuffer().toDart).toDart.asUint8List();
     final track = await readVideoTrack(read, blob.size);
-    final run = _Run(this, track, read, onProgress);
+    if (isHdrTransfer(track.transfer)) {
+      throw PoseFailure(PoseFailureReason.hdrVideo, 'HDR video (${track.transfer} transfer, colr box)');
+    }
+    final decimation =
+        SyncConfig.current.decimation(track.fps) ??
+        (throw PoseFailure(
+          PoseFailureReason.unsupportedTiming,
+          '${track.fps} fps is above ${SyncConfig.current.poseTargetFps} fps and not a whole multiple of it',
+        ));
+    final run = _Run(this, track, decimation, read, onProgress);
     try {
       return await run.go();
     } on PoseFailure catch (f) {
@@ -61,8 +76,9 @@ class BrowserPoseEstimator {
 }
 
 class _Run {
-  _Run(this.config, this.track, this.read, this.onProgress)
-    : frames = track.frames,
+  _Run(this.config, this.track, this.decimation, this.read, this.onProgress)
+    : frames = [for (final k in track.frames) if (k % decimation == 0) k ~/ decimation],
+      fps = track.fps / decimation,
       tracker = FrameTracker(track.frames, track.fps),
       size = resizeToShortEdge(track.displayWidth, track.displayHeight, config.targetShortEdge) {
     final n = frames.length;
@@ -78,6 +94,10 @@ class _Run {
 
   final BrowserPoseEstimator config;
   final VideoTrack track;
+  final int decimation;
+
+  /// The analysed rate; [frames] are indices at it.
+  final double fps;
   final Future<Uint8List> Function(int start, int end) read;
   final void Function(int done, int total)? onProgress;
   final List<int> frames;
@@ -177,6 +197,14 @@ class _Run {
       vf.close();
       return;
     }
+    // The decoder's colour space covers files whose HDR flag is only in the
+    // bitstream (no colr box), which upload validation can't see (D-034).
+    final transfer = vf.colorSpace.transfer;
+    if (isHdrTransfer(transfer)) {
+      vf.close();
+      fail(PoseFailure(PoseFailureReason.hdrVideo, 'HDR video ($transfer transfer, decoded frame)'));
+      return;
+    }
     final int? frame;
     try {
       frame = tracker.observe(vf.timestamp / 1e6);
@@ -185,13 +213,13 @@ class _Run {
       fail(f);
       return;
     }
-    if (frame == null) {
+    if (frame == null || frame % decimation != 0) {
       vf.close();
       return;
     }
     converting++;
     // Chained, so bitmaps reach the worker in decode-output (= frame) order.
-    sending = sending.then((_) => _send(frame!, vf));
+    sending = sending.then((_) => _send(frame! ~/ decimation, vf));
   }
 
   Future<void> _send(int frame, web.VideoFrame vf) async {
@@ -216,7 +244,7 @@ class _Run {
         }
         return;
       }
-      final message = frameMessage(frame, timestampMs(frame, track.fps)).jsify()! as JSObject;
+      final message = frameMessage(frame, timestampMs(frame, fps)).jsify()! as JSObject;
       message.setProperty(WorkerKeys.bitmap.toJS, bitmap);
       worker!.postMessage(message, [bitmap].toJS);
       inFlight++;
@@ -285,7 +313,9 @@ class _Run {
         world: world,
         inferMs: inferMs,
         modelLoadMs: modelLoadMs,
-        fps: track.fps,
+        fps: fps,
+        sourceFps: track.fps,
+        decimation: decimation,
         width: size.width,
         height: size.height,
         delegate: ran,

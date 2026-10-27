@@ -58,6 +58,9 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-028](D-028-static-hosting-offline-browsers.md) | Static hosting, offline cache and cross-browser evaluation | PROPOSED (owner decision 2026-10-18; SV sign-off pending); deployment parts (1–5, deployed-URL measurements) superseded by D-029 |
 | [D-029](D-029-no-public-deployment-local-chrome-demo.md) | No public deployment; local Chrome demo only | PROPOSED (owner decision 2026-10-18; SV sign-off pending); NFR2 and storage-rule wording superseded by D-030 |
 | [D-030](D-030-local-serving-offline-browsers.md) | Local static serving, offline cache and cross-browser evaluation | PROPOSED (owner decision 2026-10-18; SV sign-off pending) |
+| [D-034](D-034-hevc-and-high-frame-rate-uploads.md) | HEVC uploads through WebCodecs; high-frame-rate clips decimated to 60 fps; HDR refused | PROPOSED (owner request 2026-10-27; SV sign-off pending) |
+| [D-035](D-035-vfr-per-frame-timestamps.md) | Variable-frame-rate clips through per-frame timestamps (write-up only) | PROPOSED (not built) |
+| [D-036](D-036-validated-hdr-correction.md) | Validated HDR correction (write-up only; HDR refused until then) | PROPOSED (not built) |
 
 ## T14 thesis-revision list
 

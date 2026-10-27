@@ -381,7 +381,8 @@ QualityReasonCode? _poseReason(PoseFailureReason r) => switch (r) {
   PoseFailureReason.unsupportedCodec ||
   PoseFailureReason.unsupportedContainer ||
   PoseFailureReason.unsupportedTiming ||
-  PoseFailureReason.rotationMismatch => QualityReasonCode.videoUnreadable,
+  PoseFailureReason.rotationMismatch ||
+  PoseFailureReason.hdrVideo => QualityReasonCode.videoUnreadable,
   PoseFailureReason.droppedFrame ||
   PoseFailureReason.unexpectedFrame ||
   PoseFailureReason.decodeError => QualityReasonCode.decodeFailed,
@@ -428,7 +429,7 @@ LessItemResult _lessItem(LessItem item, int? points, int frame) => LessItemResul
 PoseData _noPose(VideoInput input) => PoseData(
   frontal: LandmarkSequence(
     view: CameraView.frontal,
-    fps: input.frontal?.fps ?? 0,
+    fps: input.frontal?.analysisFps ?? input.frontal?.fps ?? 0,
     imageWidth: input.frontal?.width ?? 0,
     imageHeight: input.frontal?.height ?? 0,
     frames: const [],

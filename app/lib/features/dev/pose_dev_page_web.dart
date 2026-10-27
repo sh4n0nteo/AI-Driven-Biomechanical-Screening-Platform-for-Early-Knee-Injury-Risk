@@ -81,6 +81,8 @@ class _PoseDevPageState extends State<PoseDevPage> {
           'inferMs': r.inferMs,
           'modelLoadMs': r.modelLoadMs,
           'fps': r.fps,
+          'sourceFps': r.sourceFps,
+          'decimation': r.decimation,
           'width': r.width,
           'height': r.height,
           'delegate': r.delegate.delegate.wire,

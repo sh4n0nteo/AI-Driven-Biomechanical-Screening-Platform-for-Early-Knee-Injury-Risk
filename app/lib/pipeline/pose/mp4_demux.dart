@@ -30,6 +30,7 @@ class VideoTrack {
     required this.width,
     required this.height,
     required this.rotationDeg,
+    this.transfer,
   });
 
   /// Ticks per second (mdhd).
@@ -41,10 +42,10 @@ class VideoTrack {
   /// Decode order. Every pts is a whole number of [frameDuration]s.
   final List<Mp4Sample> samples;
 
-  /// WebCodecs codec string, e.g. vp09.00.31.08 or avc1.64001f.
+  /// WebCodecs codec string, e.g. vp09.00.31.08, avc1.64001f or hvc1.1.6.L93.B0.
   final String codec;
 
-  /// Decoder configuration record (avcC body) when the codec needs one.
+  /// Decoder configuration record (avcC / hvcC body) when the codec needs one.
   final Uint8List? description;
 
   /// Coded size, before rotation.
@@ -53,6 +54,11 @@ class VideoTrack {
 
   /// Clockwise display rotation from the tkhd matrix: 0, 90, 180 or 270.
   final int rotationDeg;
+
+  /// Transfer function from the sample entry's colr box, as WebCodecs names it
+  /// ('hlg', 'pq'; other codes as their number), null without one (D-034).
+  /// The decoded frames' colour space is the authority; this is read at upload.
+  final String? transfer;
 
   /// Frames per second, as Python's ffprobe value (60/1 -> 60.0).
   double get fps => timescale / frameDuration;
@@ -107,6 +113,16 @@ Future<String?> videoSampleEntry(ByteReader read, int fileSize) async {
     return f.codec;
   } on Object {
     return null; // a malformed header is the pose pipeline's to report
+  }
+}
+
+/// The video track's transfer function for upload validation (D-034: HLG and
+/// PQ are refused), or null when the header has no colr box or can't be read.
+Future<String?> videoTransfer(ByteReader read, int fileSize) async {
+  try {
+    return (await readVideoTrack(read, fileSize)).transfer;
+  } on Object {
+    return null;
   }
 }
 
@@ -262,7 +278,21 @@ VideoTrack _track({
     width: tkhd.getUint32(matrix + 36) >> 16,
     height: tkhd.getUint32(matrix + 40) >> 16,
     rotationDeg: rotation % 360,
+    transfer: _transfer(_need(stbl, 'stsd')),
   );
+}
+
+/// The colr box (nclx, or QuickTime's nclc) of the first sample entry: u16
+/// primaries, transfer, matrix (ISO/IEC 23091-2 codes; 16 = PQ, 18 = HLG).
+String? _transfer(ByteData stsd) {
+  final entry = _children(ByteData.sublistView(stsd, 8)).first;
+  final colr = _child(ByteData.sublistView(entry.body, 78), 'colr');
+  if (colr == null || colr.lengthInBytes < 10 || !const {'nclx', 'nclc'}.contains(_fourcc(colr, 0))) return null;
+  return switch (colr.getUint16(6)) {
+    16 => 'pq',
+    18 => 'hlg',
+    final t => '$t',
+  };
 }
 
 /// WebCodecs codec string and description from the first sample entry.
@@ -282,10 +312,30 @@ VideoTrack _track({
         '${entry.type}.${hex(c.getUint8(1))}${hex(c.getUint8(2))}${hex(c.getUint8(3))}',
         Uint8List.sublistView(c),
       );
+    case 'hvc1' || 'hev1':
+      // D-034. ISO/IEC 14496-15 Annex E: <space><profile>.<compatibility flags,
+      // bit-reversed, hex>.<L|H><level>[.<constraint bytes, trailing zeros dropped>].
+      final c = _need(config, 'hvcC');
+      final b = c.getUint8(1); // profile_space(2) tier(1) profile_idc(5)
+      var flags = c.getUint32(2);
+      var reversed = 0;
+      for (var i = 0; i < 32; i++, flags >>= 1) {
+        reversed = reversed * 2 + (flags & 1); // not <<: 32-bit signed on the web
+      }
+      final constraints = [for (var i = 6; i < 12; i++) c.getUint8(i)];
+      while (constraints.isNotEmpty && constraints.last == 0) {
+        constraints.removeLast();
+      }
+      final space = const ['', 'A', 'B', 'C'][b >> 6];
+      final tier = b >> 5 & 1 == 1 ? 'H' : 'L';
+      return (
+        '${entry.type}.$space${b & 0x1f}.${reversed.toRadixString(16).toUpperCase()}.$tier${c.getUint8(12)}'
+            '${constraints.map((v) => '.${hex(v).toUpperCase()}').join()}',
+        Uint8List.sublistView(c),
+      );
     default:
-      // ponytail: HEVC (iPhone default) and AV1 need their codec strings built
-      // from hvcC / av1C; until then they fail with a fix the user can apply
-      // (codecFix in pipeline/pose/codec_support.dart).
+      // ponytail: AV1 needs its codec string built from av1C; until then it
+      // fails with a fix the user can apply (codecIssue in domain/capture.dart).
       throw PoseFailure(PoseFailureReason.unsupportedCodec, 'codec ${entry.type}', codec: entry.type);
   }
 }

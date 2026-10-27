@@ -236,11 +236,49 @@ void main() {
           stts: [
             [2, 1],
           ],
-          entry: sampleEntry('hvc1', box('hvcC', [1])),
+          entry: sampleEntry('av01', box('av1C', [0x81])),
         ),
       ),
       fails(PoseFailureReason.unsupportedCodec),
     );
+  });
+
+  test('HEVC codec strings from hvcC (D-034; ISO/IEC 14496-15 Annex E)', () {
+    // hvcC: version, space/tier/profile, 32 compatibility flags (flag 0 = MSB),
+    // 6 constraint bytes, level_idc, then fields the codec string doesn't use.
+    VideoTrack hevc(String type, int stp, int flags, List<int> constraints, int level) => parseMoov(
+      moov(
+        stts: [
+          [2, 1],
+        ],
+        entry: sampleEntry(type, box('hvcC', [1, stp, ..._u32(flags), ...constraints, level, 0xf0, 0])),
+      ),
+    );
+    // Main (profile 1; flags 1, 2), Main tier, level 3.1, progressive source flag.
+    final main = hevc('hvc1', 0x01, 0x60000000, [0xb0, 0, 0, 0, 0, 0], 93);
+    expect(main.codec, 'hvc1.1.6.L93.B0');
+    expect(main.description, isNotNull);
+    // Main 10 (profile 2; flag 2), High tier, level 5.1; zeros inside the constraints stay.
+    expect(hevc('hev1', 0x22, 0x20000000, [0x90, 0, 0, 0, 0, 1], 153).codec, 'hev1.2.4.H153.90.00.00.00.00.01');
+    // profile_space 1 -> A; flag 31 alone reverses to the top bit; no constraint bytes.
+    expect(hevc('hvc1', 0x41, 0x00000001, [0, 0, 0, 0, 0, 0], 120).codec, 'hvc1.A1.80000000.L120');
+  });
+
+  test('transfer function from the colr box (D-034: HLG 18, PQ 16)', () {
+    String? transfer(Uint8List? colr) => parseMoov(
+      moov(
+        stts: [
+          [2, 1],
+        ],
+        entry: sampleEntry('avc1', Uint8List.fromList([...box('avcC', [1, 0x64, 0, 0x1f]), ...?colr])),
+      ),
+    ).transfer;
+    Uint8List colr(String type, int trc) => box('colr', [...ascii.encode(type), ..._u16(9), ..._u16(trc), ..._u16(9), 0]);
+    expect(transfer(colr('nclx', 18)), 'hlg');
+    expect(transfer(colr('nclc', 16)), 'pq'); // QuickTime's variant
+    expect(transfer(colr('nclx', 1)), '1'); // BT.709 SDR
+    expect(transfer(box('colr', [...ascii.encode('prof'), 0, 0, 0, 0, 0, 0])), isNull); // ICC profile
+    expect(transfer(null), isNull);
   });
 
   test('timestampUs is the pts in microseconds', () {
