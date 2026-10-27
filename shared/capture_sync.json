@@ -1,5 +1,5 @@
 {
-  "$comment": "Two-view clip synchronisation constants (decisions/D-023). Read only by the app (app/lib/pipeline/config.dart SyncConfig); Python never synchronises clips (OpenCap's cameras share one frame axis). Kept out of pipeline_config.json because ml/src/aclscreen/config.py rejects unknown constants and the golden generators pin that file's SHA-256. Same schema as pipeline_config.json. Every value was fixed before the OpenCap shift test (ml/spikes/2026-10-17-two-view-sync/) and is not tuned on its results.",
+  "$comment": "Two-view clip synchronisation constants (decisions/D-023), plus the app-only analysed frame rate (POSE_TARGET_FPS, D-034). Read only by the app (app/lib/pipeline/config.dart SyncConfig); Python never synchronises clips (OpenCap's cameras share one frame axis). Kept out of pipeline_config.json because ml/src/aclscreen/config.py rejects unknown constants and the golden generators pin that file's SHA-256. Same schema as pipeline_config.json. Every value was fixed before the OpenCap shift test (ml/spikes/2026-10-17-two-view-sync/) and is not tuned on its results.",
   "version": "capture-sync 0.1",
   "constants": {
     "SYNC_MAX_LAG_S": {
@@ -36,7 +36,13 @@
       "value": 0.002,
       "unit": "fraction",
       "source": "operational",
-      "$comment": "|fps_frontal - fps_lateral| / max(fps) above this -> blocking frameRateMismatch (validation) / SYNC_FPS_MISMATCH (sync). Admits 29.97 vs 30 and 59.94 vs 60; no resampling."
+      "$comment": "|fps_frontal - fps_lateral| / max(fps) above this -> blocking frameRateMismatch (validation) / SYNC_FPS_MISMATCH (sync). Admits 29.97 vs 30 and 59.94 vs 60; no resampling. Compared on the analysed rate (after D-034 decimation). Also the \"same rate\" test of D-034: fps / n vs POSE_TARGET_FPS."
+    },
+    "POSE_TARGET_FPS": {
+      "value": 60,
+      "unit": "fps",
+      "source": "operational",
+      "$comment": "D-034: the frame rate every training clip has (OpenCap). A clip above it is analysed at it by keeping every n-th frame, n = round(fps / POSE_TARGET_FPS), only when fps / n equals it within SYNC_FPS_REL_TOLERANCE (120 -> 2, 240 -> 4); any other rate above it is refused. At or below it: untouched."
     },
     "SYNC_ASPECT_REL_TOLERANCE": {
       "value": 0.01,

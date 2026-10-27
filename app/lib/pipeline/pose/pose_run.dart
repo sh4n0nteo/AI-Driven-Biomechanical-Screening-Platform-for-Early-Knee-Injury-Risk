@@ -34,7 +34,10 @@ class PoseRun {
     required this.width,
     required this.height,
     required this.delegate,
-  }) : assert(landmarks.length == frames.length * landmarkCount * landmarkFields),
+    double? sourceFps,
+    this.decimation = 1,
+  }) : sourceFps = sourceFps ?? fps,
+       assert(landmarks.length == frames.length * landmarkCount * landmarkFields),
        assert(world.length == frames.length * landmarkCount * worldFields);
 
   /// Container pts index of each row, strictly increasing.
@@ -53,7 +56,15 @@ class PoseRun {
 
   /// Worker start to landmarker ready (wasm + model load), milliseconds.
   final double modelLoadMs;
+
+  /// The analysed frame rate: [sourceFps] / [decimation] (D-034). Every later
+  /// stage works at this rate, and [frames] are indices at it.
   final double fps;
+
+  /// The container's frame rate, and how many of its frames make one analysed
+  /// frame (1, or 2 / 4 for 120 / 240 fps clips: every n-th frame, D-034).
+  final double sourceFps;
+  final int decimation;
 
   /// Size of the image the model saw (after any resize), in pixels.
   final int width;
@@ -85,6 +96,10 @@ enum PoseFailureReason {
   /// Frame times are not whole frames at one rate (variable frame rate).
   unsupportedTiming('UNSUPPORTED_TIMING'),
   rotationMismatch('ROTATION_MISMATCH'),
+
+  /// HDR frames (HLG or PQ transfer), refused until a validated correction
+  /// exists (D-034: Chrome renders them about 30 % darker than SDR).
+  hdrVideo('HDR_VIDEO'),
   modelLoad('MODEL_LOAD'),
   workerError('WORKER_ERROR');
 

@@ -59,16 +59,37 @@ void main() {
       codec: codec,
     );
 
-    test('HEVC (hvc1, hev1, Dolby Vision dvh1/dvhe) is blocked with the HEVC code', () {
-      for (final c in ['hvc1', 'hev1', 'dvh1', 'dvhe']) {
+    test('HEVC (hvc1, hev1) passes since D-034; Dolby Vision (dvh1, dvhe) is blocked', () {
+      for (final c in ['hvc1', 'hev1']) {
+        expect(validateClip(clip(c)), isEmpty, reason: c);
+      }
+      for (final c in ['dvh1', 'dvhe']) {
         expect(validateClip(clip(c)), [
           const ValidationIssue(
-            ValidationCode.unsupportedCodecHevc,
+            ValidationCode.unsupportedCodecDolbyVision,
             ValidationSeverity.error,
             view: CameraView.frontal,
           ),
         ], reason: c);
       }
+    });
+
+    test('HDR (HLG or PQ transfer) is blocked with the HDR tip; SDR and unknown pass (D-034)', () {
+      VideoClip t(String? transfer) => VideoClip(
+        name: 'c.mov',
+        mimeType: 'video/quicktime',
+        sizeBytes: 1,
+        view: CameraView.frontal,
+        codec: 'hvc1',
+        transfer: transfer,
+      );
+      for (final tr in ['hlg', 'pq']) {
+        expect(validateClip(t(tr)).single.code, ValidationCode.hdrVideo, reason: tr);
+      }
+      for (final tr in ['1', '6', null]) {
+        expect(validateClip(t(tr)), isEmpty, reason: '$tr');
+      }
+      expect(S.validationMessage(ValidationCode.hdrVideo), contains('Settings → Camera → Record Video → HDR Video: off'));
     });
 
     test('AV1 is blocked with the AV1 code', () {
@@ -77,8 +98,8 @@ void main() {
 
     test('each gets a specific fix, not a generic error', () {
       expect(
-        S.validationMessage(ValidationCode.unsupportedCodecHevc),
-        contains('iPhone: Settings → Camera → Formats → Most Compatible, then record again'),
+        S.validationMessage(ValidationCode.unsupportedCodecDolbyVision),
+        contains('HDR Video: off, then record again'),
       );
       expect(S.validationMessage(ValidationCode.unsupportedCodecAv1), contains('Export it as H.264'));
     });
