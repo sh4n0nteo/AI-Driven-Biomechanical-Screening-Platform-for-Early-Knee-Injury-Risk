@@ -128,6 +128,17 @@ class SyncConfig {
   double get resolvedIqrFrames => _num('SYNC_RESOLVED_IQR_FRAMES');
   double get fpsRelTolerance => _num('SYNC_FPS_REL_TOLERANCE');
   double get aspectRelTolerance => _num('SYNC_ASPECT_REL_TOLERANCE');
+  double get poseTargetFps => _num('POSE_TARGET_FPS');
+
+  /// D-034: source frames per analysed frame. 1 at or below POSE_TARGET_FPS;
+  /// n when fps / n is POSE_TARGET_FPS (120 -> 2, 240 -> 4); null for any
+  /// other rate above it (refused).
+  int? decimation(double fps) {
+    final target = poseTargetFps;
+    if (fps <= target || !differ(fps, target, fpsRelTolerance)) return 1;
+    final n = (fps / target).round();
+    return differ(fps / n, target, fpsRelTolerance) ? null : n;
+  }
 
   /// True when two rates (or aspect ratios) differ by more than [tolerance]
   /// relative to the larger one.

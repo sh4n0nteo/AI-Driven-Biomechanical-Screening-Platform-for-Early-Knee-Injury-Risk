@@ -19,6 +19,7 @@ class PickedClip {
     this.height,
     this.fps,
     this.codec,
+    this.transfer,
     this.source,
     this.firstFrame,
   });
@@ -36,6 +37,9 @@ class PickedClip {
   /// MP4/MOV video sample entry type (avc1, hvc1, av01, ...) from the file
   /// header; null for other containers or if the header could not be read.
   final String? codec;
+
+  /// Transfer function from the colr box ('hlg', 'pq', ...), or null (D-034).
+  final String? transfer;
 
   /// The browser's handle to the bytes (a File), held in memory only. The
   /// real pipeline decodes frames from it (D-019); nothing is stored or sent.

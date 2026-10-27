@@ -99,6 +99,7 @@ class _WebClipSource implements ClipSource {
     // Browsers don't expose a file's frame rate; the header has it (D-019 b),
     // and two-view needs it to check both clips match (D-023 b).
     final fps = await videoFps(read, file.size);
+    final transfer = await videoTransfer(read, file.size);
     return PickedClip(
       name: file.name,
       mimeType: file.type,
@@ -108,6 +109,7 @@ class _WebClipSource implements ClipSource {
       height: ok ? video.videoHeight : null,
       fps: fps,
       codec: codec,
+      transfer: transfer,
       source: file,
       firstFrame: firstFrame,
     );

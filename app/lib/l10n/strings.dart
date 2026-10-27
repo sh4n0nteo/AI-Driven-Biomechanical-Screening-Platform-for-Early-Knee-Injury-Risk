@@ -366,9 +366,14 @@ abstract final class S {
     ValidationCode.orientationMismatch =>
       'The two clips have different orientations or shapes. Record both in the same orientation '
           '(both landscape or both portrait).',
-    ValidationCode.unsupportedCodecHevc =>
-      'This video is HEVC ("High Efficiency"), which the pose model cannot read yet. '
-          'iPhone: Settings → Camera → Formats → Most Compatible, then record again.',
+    ValidationCode.frameRateNotMultiple =>
+      'This frame rate cannot be analysed. Record at 60, 120 or 240 fps (higher rates are analysed at 60 fps).',
+    ValidationCode.hdrVideo =>
+      'This video is HDR, which the pose model is not validated on. '
+          'iPhone: Settings → Camera → Record Video → HDR Video: off, then record again.',
+    ValidationCode.unsupportedCodecDolbyVision =>
+      'This video is Dolby Vision HDR, which the pose model cannot read. '
+          'iPhone: Settings → Camera → Record Video → HDR Video: off, then record again.',
     ValidationCode.unsupportedCodecAv1 =>
       'This video is AV1, which the pose model cannot read yet. Export it as H.264 (MP4 or MOV) and upload that.',
   };
@@ -531,6 +536,8 @@ abstract final class S {
   static const failVideoTips = <String>[
     'Export or record the clip as H.264 MP4 at a constant 60 fps.',
     'On an iPhone: Settings > Camera > Formats > Most Compatible.',
+    'HEVC ("High Efficiency") clips need a browser that decodes HEVC, such as Google Chrome on a Mac.',
+    'HDR video is not supported. iPhone: Settings → Camera → Record Video → HDR Video: off.',
     'Upload the original recording; trimming apps often re-encode at a variable frame rate.',
   ];
   static const failDecodeTitle = "The video couldn't be read frame by frame";

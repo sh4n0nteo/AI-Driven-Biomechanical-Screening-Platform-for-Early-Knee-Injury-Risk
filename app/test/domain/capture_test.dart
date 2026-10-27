@@ -43,6 +43,25 @@ void main() {
     expect(hasBlockingIssues(issues), isFalse);
   });
 
+  group('above 60 fps (D-034: decimated to POSE_TARGET_FPS = 60)', () {
+    test('whole multiples of 60 are analysed at 60 fps by keeping every n-th frame', () {
+      for (final (fps, n) in [(60.0, 1), (59.94, 1), (30.0, 1), (120.0, 2), (119.88, 2), (240.0, 4), (239.76, 4)]) {
+        final c = _clip(fps: fps);
+        expect(c.decimation, n, reason: '$fps');
+        expect(c.analysisFps, fps / n, reason: '$fps');
+      }
+      expect(validateClip(_clip(fps: 240)), isEmpty); // analysed at 60: no below-60 warning
+    });
+
+    test('any other rate above 60 is refused with its own message', () {
+      for (final fps in [61.0, 75.0, 90.0, 100.0, 150.0, 180.5]) {
+        final issues = validateClip(_clip(fps: fps));
+        expect(_codes(issues), {ValidationCode.frameRateNotMultiple}, reason: '$fps');
+        expect(hasBlockingIssues(issues), isTrue);
+      }
+    });
+  });
+
   test('metadata not yet read does not block', () {
     expect(validateClip(_clip(seconds: null, w: null, h: null, fps: null)), isEmpty);
   });
@@ -83,6 +102,14 @@ void main() {
       expect(two(pair(fpsL: 50)), contains(ValidationCode.frameRateMismatch));
       expect(two(pair(fpsL: 59.94)), isNot(contains(ValidationCode.frameRateMismatch))); // 0.1 %
       expect(two(pair(fpsL: null)), isEmpty); // unknown: re-checked by the sync
+      // D-034: the analysed rate is compared, so 240 + 60 fps is a pair (both 60), 240 + 30 is not.
+      expect(two(pair(fpsL: 240)), isEmpty);
+      expect(two(pair(fpsL: 120)), isEmpty);
+      expect(two(VideoInput(
+        frontal: _clip(fps: 240),
+        sagittal: _clip(view: CameraView.sagittal, fps: 30),
+        sideCamera: ParticipantSide.left,
+      )), contains(ValidationCode.frameRateMismatch));
     });
 
     test('orientation (display aspect) must match within SYNC_ASPECT_REL_TOLERANCE (1 %)', () {
