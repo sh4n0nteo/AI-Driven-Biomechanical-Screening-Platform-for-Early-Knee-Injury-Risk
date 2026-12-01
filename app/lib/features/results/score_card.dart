@@ -11,9 +11,10 @@ import '../shared/presentation.dart';
 /// with its range and the cut-off, the state in words + icon + style, and how
 /// to read it. Single view shows the checklist-only state and no scale.
 class ScoreCard extends StatelessWidget {
-  const ScoreCard({super.key, required this.result});
+  const ScoreCard({super.key, required this.result, this.onReviewFrames});
 
   final ScreeningResult result;
+  final VoidCallback? onReviewFrames;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +49,22 @@ class ScoreCard extends StatelessWidget {
             runSpacing: Space.x2,
             children: [AppChip(label: S.captureName(r.config), icon: AppIcons.camera)],
           ),
+          if (r.reviewSuggested) ...[
+            const SizedBox(height: Space.x3),
+            Callout(
+              title: S.reviewFramesTitle,
+              body: S.checklistReviewBody(r),
+              tone: CalloutTone.info,
+              actions: [
+                if (onReviewFrames != null)
+                  AppButton(
+                    label: S.reviewFramesAction,
+                    onPressed: onReviewFrames,
+                    size: AppButtonSize.small,
+                  ),
+              ],
+            ),
+          ],
           if (r.config == CaptureConfig.singleViewFrontal) ...[
             const SizedBox(height: Space.x3),
             const Callout(body: S.singleViewNote),

@@ -323,6 +323,13 @@ void main() {
       expect(() => ModelEval.fromJson(j), throwsA(isA<ModelEvalFormatException>()));
     });
 
+    test('reads older assets without a review cue and rejects a mismatched sample count', () {
+      expect(ModelEval.fromJson(json()..remove('checklistReview')).twoViewCpuReviewBias, isNull);
+      final j = json();
+      (j['checklistReview']! as Map<String, Object?>)['trials'] = 0;
+      expect(() => ModelEval.fromJson(j), throwsA(isA<ModelEvalFormatException>()));
+    });
+
     test('rejects an unknown default delegate', () {
       expect(
         () => ModelEval.fromJson(json()..['default'] = 'webgpu'),

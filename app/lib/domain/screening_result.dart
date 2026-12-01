@@ -42,7 +42,14 @@ class Provenance {
 /// end-to-end parity harness (D-027 8) to locate the first stage that differs.
 /// Never shown; never stored.
 class RunTrace {
-  const RunTrace({this.syncLag, this.syncTrackLags, this.featureRow, this.items, this.rawEstimate, this.leaves});
+  const RunTrace({
+    this.syncLag,
+    this.syncTrackLags,
+    this.featureRow,
+    this.items,
+    this.rawEstimate,
+    this.leaves,
+  });
 
   final int? syncLag;
   final Map<String, int?>? syncTrackLags;
@@ -68,6 +75,7 @@ class ScreeningResult {
     this.features,
     this.explanation,
     this.trace,
+    this.adjustedChecklist,
   });
 
   final String id;
@@ -88,6 +96,12 @@ class ScreeningResult {
 
   /// Real runs only (D-027 8).
   final RunTrace? trace;
+
+  /// The complete two-view CPU checklist after the D-037 offset. Only real,
+  /// successfully scored runs in the evaluated configuration have this value.
+  final double? adjustedChecklist;
+
+  bool get reviewSuggested => adjustedChecklist != null && adjustedChecklist! >= score.cutoff;
 
   ScoreState get state => score.state;
 

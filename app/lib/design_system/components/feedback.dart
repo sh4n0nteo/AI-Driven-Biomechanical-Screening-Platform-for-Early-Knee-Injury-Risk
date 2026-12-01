@@ -39,6 +39,7 @@ class Callout extends StatelessWidget {
     };
     return Semantics(
       container: true,
+      explicitChildNodes: actions.isNotEmpty,
       child: CustomPaint(
         foregroundPainter: AccentBarPainter(color: bar),
         child: Container(

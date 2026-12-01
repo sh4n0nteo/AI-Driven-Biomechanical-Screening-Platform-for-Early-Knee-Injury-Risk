@@ -4,6 +4,14 @@
   "source_commit": "89ff7cf",
   "cutoff": 5,
   "default": "cpu",
+  "checklistReview": {
+    "source": {
+      "path": "ml/spikes/2026-11-27-checklist-review/README.md",
+      "readme_sha256": "8923eb9f3d340048c0b208a746eb9c6732c5b6a1cc427692954549aa09d182dd"
+    },
+    "totalExcessPoints": 94,
+    "trials": 48
+  },
   "cohort": {
     "source": {
       "path": "ml/spikes/2026-10-18-model-v1c-aligned/README.md",

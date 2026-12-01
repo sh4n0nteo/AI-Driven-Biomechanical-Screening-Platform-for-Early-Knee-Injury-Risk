@@ -106,6 +106,7 @@ class ReportModel {
         if (less != null && less.isPartial) ('', S.lessMeasurableLine(less.measurableCount)),
       ],
       notes: [
+        if (r.reviewSuggested) '${S.reviewFramesTitle}. ${S.checklistReviewBody(r)}',
         if (less != null) S.checklistBias(checklistBiasFor(r)),
         if (less != null) S.lessCutoffCitation,
         if (r.config == CaptureConfig.singleViewFrontal && less != null) S.singleViewNote,

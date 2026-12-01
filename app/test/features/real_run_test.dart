@@ -9,6 +9,7 @@ import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/results/failure_card.dart';
 import 'package:acl_screening/features/results/score_card.dart';
+import 'package:acl_screening/features/results/player.dart';
 import 'package:acl_screening/features/run/run_controller.dart';
 import 'package:acl_screening/l10n/strings.dart';
 import 'package:acl_screening/pipeline/pose/pose_run.dart' hide landmarkCount;
@@ -80,6 +81,8 @@ void main() {
     expect(r.provenance.modelVersion, RealPipelineAssets.current.booster.modelVersion);
     expect(r.score.hasEstimate, isTrue);
     expect(find.byType(ScoreCard), findsOneWidget);
+    expect(find.text(S.playerTrackedNote), findsOneWidget);
+    expect(find.text(S.playerSyntheticNote), findsNothing);
     expect(find.byType(DemoDataPill), findsNothing);
     final top = r.explanation!.ranked.first;
     expect(find.text(S.featureColumnLabels[top.column]!), findsWidgets);
@@ -93,12 +96,56 @@ void main() {
     }
   });
 
+  testWidgets('a complete CPU pair opens each flagged pose frame in the corresponding camera', (
+    tester,
+  ) async {
+    final input = readJson('$goldenDir/near_left.json.gz')['input']! as Map<String, Object?>;
+    final c = await pump(tester, replay(input));
+    await start(tester, c, inputOf(input, twoView: true), CaptureConfig.twoView);
+    final r = c.read(sessionProvider).single;
+    expect(r.reviewSuggested, isTrue);
+    expect(r.adjustedChecklist, closeTo(7 - 94 / 48, 1e-12));
+    expect(find.text(S.checklistReviewBody(r)), findsOneWidget);
+    final flags = r.explanation!.less.items.where((i) => i.state == LessItemState.flagged).toList();
+    await tester.ensureVisible(find.text(S.reviewFramesAction));
+    await tester.tap(find.text(S.reviewFramesAction));
+    await settle(tester);
+    for (final (i, row) in flags.indexed) {
+      if (i > 0) {
+        await tester.tap(find.text(S.nextFlaggedItem));
+        await settle(tester);
+      }
+      expect(find.text(S.reviewProgress(row, i + 1, flags.length)), findsOneWidget);
+      final player = tester.widget<ResultPlayer>(find.byType(ResultPlayer));
+      expect(player.controller.frame, row.frame);
+      expect(player.controller.playing, isFalse);
+      expect(player.focusItem!.value, row.item);
+      final camera = tester.widget<SegmentedControl<CameraView>>(find.byType(SegmentedControl<CameraView>));
+      if (row.item.plane != LessPlane.both) {
+        expect(
+          camera.selected,
+          row.item.plane == LessPlane.sagittal ? CameraView.sagittal : CameraView.frontal,
+        );
+      }
+    }
+    expect(tester.widget<AppButton>(find.widgetWithText(AppButton, S.nextFlaggedItem)).onPressed, isNull);
+    await tester.tap(find.text(S.previousFlaggedItem));
+    await settle(tester);
+    expect(
+      find.text(S.reviewProgress(flags[flags.length - 2], flags.length - 1, flags.length)),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a demo trial runs the mock and is labelled demo data', (tester) async {
     final c = await pump(tester, replay(clean));
     await start(tester, c, const VideoInput.demo('A'), CaptureConfig.twoView);
     final r = c.read(sessionProvider).single;
     expect(r.provenance.isDemo, isTrue);
     expect(r.provenance.poseRan, isFalse);
+    expect(r.adjustedChecklist, isNull);
+    expect(find.text(S.reviewFramesAction), findsNothing);
     expect(find.byType(DemoDataPill), findsOneWidget);
   });
 
