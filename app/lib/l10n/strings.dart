@@ -309,7 +309,8 @@ abstract final class S {
   static const newStepVideo = 'Video';
   static const newStepChecklist = 'Before you film';
   static const newStepDemo = 'Demo trials';
-  static const twoViewTradeoff = 'Every LESS item is measured. Needs two cameras filmed at the same time.';
+  static const twoViewTradeoff =
+      'Use front and side recordings of the same jump for a score estimate, its range and the full checklist.';
   static const singleViewTradeoff =
       'One camera. Side-view items are estimated or skipped, and no score is estimated.';
   static const diagramCameraFront = 'Front';
@@ -444,6 +445,7 @@ abstract final class S {
   static const resultsPlayer = 'Landing';
   static const playerFront = 'Front';
   static const playerSide = 'Side';
+  static const playerTrackedNote = 'Body landmarks tracked from your recording';
   static const playerSyntheticNote = 'Synthetic skeleton on a neutral backdrop (demo data)';
   static const play = 'Play';
   static const pause = 'Pause';
@@ -464,6 +466,15 @@ abstract final class S {
   static const leftShort = 'L';
   static const rightShort = 'R';
   static const lessChecklist = 'LESS checklist';
+  static const reviewFramesTitle = 'Review landing frames';
+  static const reviewFramesAction = 'Inspect flagged frames';
+  static const previousFlaggedItem = 'Previous item';
+  static const nextFlaggedItem = 'Next item';
+  static String checklistReviewBody(ScreeningResult r) =>
+      'The video checklist scored ${r.explanation!.less.score} points. After correction for its average '
+      'over-count, it scored ${_n2(r.adjustedChecklist!)}, reaching the ${r.score.cutoff}-point review cut-off.';
+  static String reviewProgress(LessItemResult row, int current, int count) =>
+      'Flagged item $current of $count · ${lessItems[row.item.number - 1]} · frame ${row.frame! + 1}';
   static String attributionFootnote(String base, String output) =>
       'Contributions in points of estimated score. Base value $base + contributions = $output.';
   static const gateLabel = 'Gate';

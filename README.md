@@ -6,8 +6,8 @@ features, a classifier and SHAP explanations, all on the device. Output is
 agreement with the Landing Error Scoring System (LESS): a screening flag, not a
 statement about injury.
 
-- `app/`: Flutter Web UI proof of concept, currently on a mock pipeline. See `app/README.md`
-  for how to run and verify it, the mock-to-real swap point and the design decisions.
+- `app/`: Flutter Web app. Two-view recordings run on the bundled pose and
+  scoring models. See `app/README.md` for launch instructions and demo trials.
 - `shared/less_rules.json`: every LESS threshold, band and tag, read by both the app and the
   Python pipeline.
 - `shared/pipeline_config.json`: pipeline constants (seed, gates, filter, windows), read by the

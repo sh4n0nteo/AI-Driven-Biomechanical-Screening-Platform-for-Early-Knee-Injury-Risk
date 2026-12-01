@@ -136,6 +136,7 @@ class ModelEval {
     this.cpuOnSameRowsMaeD,
     this.cpuOnSameRowsIccD,
     required this.delegates,
+    this.twoViewCpuReviewBias,
     required this.singleViewSource,
     required this.singleViewRows,
     required this.singleViewEstimateShown,
@@ -179,6 +180,16 @@ class ModelEval {
         : obj(models['cpuOnSameRows'], 'models.cpuOnSameRows');
     final sig = obj(root['significance'], 'significance');
     final delegatesJson = obj(root['delegates'], 'delegates');
+    double? reviewBias;
+    if (root.containsKey('checklistReview')) {
+      final review = obj(root['checklistReview'], 'checklistReview');
+      final trials = field<int>(review, 'trials', 'checklistReview');
+      final cpu = obj(delegatesJson['cpu'], 'delegates.cpu');
+      if (trials <= 0 || trials != field<int>(cpu, 'rows', 'delegates.cpu')) {
+        fail('checklistReview.trials: expected the number of included CPU two-view trials');
+      }
+      reviewBias = field<int>(review, 'totalExcessPoints', 'checklistReview') / trials;
+    }
 
     const keys = {LadderModel.a0: 'A0', LadderModel.a: 'A', LadderModel.aPrime: 'Aprime', LadderModel.d: 'D'};
     ModelMetrics metrics(String key) {
@@ -236,6 +247,7 @@ class ModelEval {
       cpuOnSameRowsMaeD: sameRows == null ? null : num_(sameRows, 'maeMean', 'models.cpuOnSameRows'),
       cpuOnSameRowsIccD: sameRows == null ? null : num_(sameRows, 'iccMean', 'models.cpuOnSameRows'),
       delegates: {for (final d in PoseDelegate.values) d: delegateEval(d)},
+      twoViewCpuReviewBias: reviewBias,
       singleViewSource: source(single, 'singleView'),
       singleViewRows: field<int>(single, 'rows', 'singleView'),
       singleViewEstimateShown: field<bool>(single, 'estimateShown', 'singleView'),
@@ -291,6 +303,10 @@ class ModelEval {
   final double? cpuOnSameRowsIccD;
 
   final Map<PoseDelegate, DelegateEval> delegates;
+
+  /// Mean checklist minus reference on complete CPU pairs, at full precision.
+  /// Older evaluation assets have no frame-review calibration.
+  final double? twoViewCpuReviewBias;
 
   final SourceRef singleViewSource;
   final int singleViewRows;

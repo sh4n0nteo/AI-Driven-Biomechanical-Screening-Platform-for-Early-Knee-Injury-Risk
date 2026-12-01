@@ -26,7 +26,10 @@ const angleTol = 1e-6;
 const featureTol = 1e-6;
 
 /// The browser's JSON result -> the PoseRun BrowserPoseEstimator returns.
-PoseRun poseRunFromJson(Map<String, Object?> js) {
+PoseRun poseRunFromJson(
+  Map<String, Object?> js, {
+  DelegateChoice delegate = const DelegateChoice(PoseDelegate.cpu),
+}) {
   final r = js['result']! as Map<String, Object?>;
   Float32List f32(Object? v) => Float32List.fromList([
     for (final x in v! as List<Object?>) x == null ? double.nan : (x as num).toDouble(),
@@ -43,7 +46,7 @@ PoseRun poseRunFromJson(Map<String, Object?> js) {
     fps: (r['fps']! as num).toDouble(),
     width: r['width']! as int,
     height: r['height']! as int,
-    delegate: const DelegateChoice(PoseDelegate.cpu),
+    delegate: delegate,
   );
 }
 

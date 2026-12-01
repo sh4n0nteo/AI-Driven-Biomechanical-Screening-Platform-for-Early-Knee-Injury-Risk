@@ -20,6 +20,8 @@ Map<String, Object?> e2eResultPayload(ScreeningResult r) {
     'detail': r.quality.detail,
     'estimate': r.score.estimate,
     'rawEstimate': r.score.rawEstimate,
+    'adjustedChecklist': r.adjustedChecklist,
+    'reviewSuggested': r.reviewSuggested,
     'lower': r.score.lower,
     'upper': r.score.upper,
     'delegate': r.provenance.delegate.delegate.wire,

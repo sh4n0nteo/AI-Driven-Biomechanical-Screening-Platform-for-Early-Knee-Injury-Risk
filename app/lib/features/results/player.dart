@@ -17,7 +17,17 @@ import '../shared/skeleton_painter.dart';
 /// Keys (while the player has focus): left/right step one frame, I jumps to
 /// initial contact, K to peak knee flexion, Space plays or pauses.
 class ResultPlayer extends StatefulWidget {
-  const ResultPlayer({super.key, required this.result, required this.controller, this.focusItem});
+  const ResultPlayer({
+    super.key,
+    required this.result,
+    required this.controller,
+    this.focusItem,
+    this.reviewItem,
+    this.reviewControls,
+  });
+
+  final LessItem? reviewItem;
+  final Widget? reviewControls;
 
   final ScreeningResult result;
   final PlaybackController controller;
@@ -47,6 +57,13 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
   @override
   void didUpdateWidget(ResultPlayer old) {
     super.didUpdateWidget(old);
+    if (widget.reviewItem != old.reviewItem) {
+      _view = switch (widget.reviewItem?.plane) {
+        LessPlane.sagittal => CameraView.sagittal,
+        LessPlane.frontal => CameraView.frontal,
+        LessPlane.both || null => _view,
+      };
+    }
     if (old.controller != widget.controller) {
       old.controller.removeListener(_onPlayback);
       widget.controller.addListener(_onPlayback);
@@ -150,6 +167,10 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (widget.reviewControls case final controls?) ...[
+                  controls,
+                  const SizedBox(height: Space.x2),
+                ],
                 GestureDetector(
                   onTap: _focus.requestFocus,
                   child: Container(
@@ -213,7 +234,7 @@ class _ResultPlayerState extends State<ResultPlayer> with SingleTickerProviderSt
                           right: Space.x3,
                           bottom: Space.x3,
                           child: Text(
-                            S.playerSyntheticNote,
+                            r.provenance.isDemo ? S.playerSyntheticNote : S.playerTrackedNote,
                             style: TypeScale.monoLabel.copyWith(color: p.textSecondary),
                           ),
                         ),
