@@ -34,8 +34,14 @@ String stateBody(ScoreState s) => switch (s) {
 /// A score on the LESS scale, one decimal.
 String points(double v) => v.toStringAsFixed(1);
 
-/// "3.2 (range 0.8 to 5.7)": the estimate is never shown without its range.
-String scoreText(ScoreEstimate s) => S.scoreLine(points(s.estimate!), points(s.lower!), points(s.upper!));
+/// "3.2": the estimate alone (D-038). The range still decides the state; its
+/// half-width is shown as the [marginText] disclaimer.
+String scoreText(ScoreEstimate s) => points(s.estimate!);
+
+/// "Estimate only: the lab value is usually within about ±2.4 points of it",
+/// from the limits of the delegate that produced [r].
+String marginText(ScreeningResult r) =>
+    S.scoreMargin(ModelEval.current.limitsFor(r.provenance.delegate.delegate).halfWidth);
 
 /// The video checklist's bias on test data for this run's capture setup and
 /// pose delegate (each delegate's checklist was evaluated on its own landmarks).
