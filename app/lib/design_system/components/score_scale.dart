@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../tokens.dart';
 
-/// A horizontal 0..[max] scale with an estimate (filled point), its range
-/// (whisker with end caps) and a labelled cut-off line. Plain numbers in, so
+/// A horizontal 0..[max] scale with an estimate (filled point) and a labelled
+/// cut-off line (D-038: no range is drawn). Plain numbers in, so
 /// the design system stays free of domain types. The whole figure is one
 /// semantics node with [semanticLabel]; the numbers are also written as text
 /// next to it by the caller, so nothing depends on reading the drawing.
@@ -13,8 +13,6 @@ class ScoreScale extends StatelessWidget {
     super.key,
     required this.max,
     required this.estimate,
-    required this.lower,
-    required this.upper,
     required this.cutoff,
     required this.cutoffLabel,
     required this.semanticLabel,
@@ -22,8 +20,6 @@ class ScoreScale extends StatelessWidget {
 
   final int max;
   final double estimate;
-  final double lower;
-  final double upper;
   final int cutoff;
   final String cutoffLabel;
   final String semanticLabel;
@@ -43,8 +39,6 @@ class ScoreScale extends StatelessWidget {
           painter: _ScalePainter(
             max: max,
             estimate: estimate,
-            lower: lower,
-            upper: upper,
             cutoff: cutoff,
             cutoffLabel: cutoffLabel,
             axis: p.borderStrong,
@@ -64,8 +58,6 @@ class _ScalePainter extends CustomPainter {
   _ScalePainter({
     required this.max,
     required this.estimate,
-    required this.lower,
-    required this.upper,
     required this.cutoff,
     required this.cutoffLabel,
     required this.axis,
@@ -78,8 +70,6 @@ class _ScalePainter extends CustomPainter {
 
   final int max;
   final double estimate;
-  final double lower;
-  final double upper;
   final int cutoff;
   final String cutoffLabel;
   final Color axis;
@@ -131,24 +121,13 @@ class _ScalePainter extends CustomPainter {
     final cl = text(cutoffLabel, label);
     cl.paint(canvas, Offset((cx - cl.width / 2).clamp(0, size.width - cl.width), 0));
 
-    // Range whisker with end caps, then the estimate on top.
-    const wy = axisY - 10;
-    final whisker = Paint()
-      ..color = ink
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.square;
-    canvas
-      ..drawLine(Offset(x(lower), wy), Offset(x(upper), wy), whisker)
-      ..drawLine(Offset(x(lower), wy - 5), Offset(x(lower), wy + 5), whisker)
-      ..drawLine(Offset(x(upper), wy - 5), Offset(x(upper), wy + 5), whisker)
-      ..drawCircle(Offset(x(estimate), wy), 5.5, Paint()..color = ink);
+    // The estimate.
+    canvas.drawCircle(Offset(x(estimate), axisY - 10), 5.5, Paint()..color = ink);
   }
 
   @override
   bool shouldRepaint(_ScalePainter old) =>
       old.estimate != estimate ||
-      old.lower != lower ||
-      old.upper != upper ||
       old.cutoff != cutoff ||
       old.max != max ||
       old.ink != ink ||

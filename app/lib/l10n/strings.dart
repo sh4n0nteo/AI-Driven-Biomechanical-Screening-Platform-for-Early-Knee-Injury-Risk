@@ -48,7 +48,7 @@ abstract final class S {
   static const disclaimerTitle = 'Screening aid, not a clinical assessment';
   static const disclaimerBody =
       'This tool estimates the score the Landing Error Scoring System (LESS) rules give '
-      'on lab motion capture of a landing, with a range. It does not assess injury, '
+      'on lab motion capture of a landing. It does not assess injury, '
       'forecast future injury or replace assessment by a qualified clinician.';
 
   // ---------------------------------------------------------------------------
@@ -58,7 +58,7 @@ abstract final class S {
   // ---------------------------------------------------------------------------
   static String get stateAbove => 'Above the cut-off ($lessThreshold)';
   static String get stateBelow => 'Below the cut-off ($lessThreshold)';
-  static String get stateInconclusive => 'Inconclusive: range crosses the cut-off ($lessThreshold)';
+  static String get stateInconclusive => 'Inconclusive: too close to the cut-off ($lessThreshold) to call';
   static const stateChecklistOnly = 'Checklist only: no estimated score from a single camera';
   static const verdictInsufficient = 'Unable to assess';
   static const toneAboveShort = 'Above cut-off';
@@ -66,10 +66,12 @@ abstract final class S {
   static const toneInconclusiveShort = 'Inconclusive';
   static const toneChecklistOnlyShort = 'Checklist only';
   static const toneInsufficientShort = 'Insufficient quality';
-  static const stateAboveBody = 'The whole range is at or above the cut-off.';
-  static const stateBelowBody = 'The whole range is below the cut-off.';
+  static const stateAboveBody =
+      'The estimate is far enough above the cut-off that its typical error does not reach below it.';
+  static const stateBelowBody =
+      'The estimate is far enough below the cut-off that its typical error does not reach it.';
   static const stateInconclusiveBody =
-      'The range includes the cut-off, so the estimate cannot place this landing on either side of it.';
+      'The cut-off is within the typical error of the estimate, so it cannot place this landing on either side of it.';
   static String stateChecklistOnlyBody(ModelEval e) =>
       'With one camera no score is estimated: on test data, the single-camera model ${versusAverage(e.singleViewVersusAverage)} '
       '(error ${_n2(e.singleViewMaeD)} against ${_n2(e.singleViewMaeA0)}). Only the video checklist is shown.';
@@ -88,10 +90,11 @@ abstract final class S {
   // Score card
   static const scoreTitle = 'Estimated mocap-rule LESS score';
   static const scoreSubtitle = 'lab-referenced: LESS rules applied to lab motion capture';
-  static String scoreLine(String estimate, String lower, String upper) =>
-      '$estimate (range $lower to $upper)';
-  static String scoreScaleLabel(String estimate, String lower, String upper, int cutoff) =>
-      'Estimate $estimate, range $lower to $upper, cut-off $cutoff';
+  static String scoreScaleLabel(String estimate, int cutoff) => 'Estimate $estimate, cut-off $cutoff';
+
+  /// D-038: the disclaimer under the number, in place of a drawn range.
+  static String scoreMargin(double halfWidth) =>
+      'Estimate only: the lab value is usually within about ±${halfWidth.toStringAsFixed(1)} points of it.';
   static String scaleCutoff(int cutoff) => 'Cut-off $cutoff';
 
   // ---------------------------------------------------------------------------
@@ -292,7 +295,7 @@ abstract final class S {
   static const homeColTime = 'Time';
   static const homeColCapture = 'Capture';
   static const homeColResult = 'Result';
-  static const homeColEstimate = 'Estimate (range)';
+  static const homeColEstimate = 'Estimate';
   static const notAvailable = '—';
   static const footerVersion = 'Version';
   static const footerModel = 'Model build';
@@ -310,7 +313,7 @@ abstract final class S {
   static const newStepChecklist = 'Before you film';
   static const newStepDemo = 'Demo trials';
   static const twoViewTradeoff =
-      'Use front and side recordings of the same jump for a score estimate, its range and the full checklist.';
+      'Use front and side recordings of the same jump for a score estimate and the full checklist.';
   static const singleViewTradeoff =
       'One camera. Side-view items are estimated or skipped, and no score is estimated.';
   static const diagramCameraFront = 'Front';
@@ -340,7 +343,7 @@ abstract final class S {
   static const preflightFrameRate = '60 frames per second recommended (30 minimum)';
   static const preflightClothing = 'Fitted clothing that contrasts with the background';
   static const demoTrialsBody = 'Built-in synthetic trials for demonstration. No file is needed.';
-  static const demoTrialA = 'A · Range crosses the cut-off';
+  static const demoTrialA = 'A · Too close to the cut-off';
   static const demoTrialB = 'B · Single view';
   static const demoTrialC = 'C · Low landmark quality';
   static const demoTrialD = 'D · Below the cut-off';
@@ -403,7 +406,7 @@ abstract final class S {
   ].join(' · ');
 
   static String poseDelegateRangeNote(PoseDelegate d) =>
-      'The range uses the limits measured on ${d.wire} landmarks.';
+      'The typical error uses the limits measured on ${d.wire} landmarks.';
 
   // ---------------------------------------------------------------------------
   // Processing
@@ -435,9 +438,9 @@ abstract final class S {
     'This estimates what the LESS rules would score if this landing were measured with lab motion '
         'capture. It is not a LESS score from a trained rater.',
     'It does not forecast injury. A result below the cut-off does not mean the athlete is safe.',
-    'The range comes from testing on ${e.subjects} adults: the lab value fell inside it for about 95 % '
-        'of their jumps. With so few people, the true spread may be wider.',
-    'The range is about ±${e.limitsFor(d).halfWidth.toStringAsFixed(1)} points wide, so '
+    'The typical error comes from testing on ${e.subjects} adults: the lab value was within it for about '
+        '95 % of their jumps. With so few people, the true spread may be wider.',
+    'The typical error is about ±${e.limitsFor(d).halfWidth.toStringAsFixed(1)} points, so '
         'most results will be inconclusive or below the cut-off.',
   ];
   static String lessMeasurableLine(int measured) =>
@@ -815,7 +818,7 @@ abstract final class S {
     'Tracks body landmarks in a drop vertical jump video, on this device.',
     'Measures joint angles at initial contact and at peak knee flexion.',
     'Estimates the score the Landing Error Scoring System (LESS) rules give on lab motion capture, '
-        'with a range, and says whether the range is below, across or above the cut-off.',
+        'and says whether it is below, too close to or above the cut-off once its typical error is allowed for.',
     'Shows which measurements moved the estimate, and the LESS checklist scored on the video.',
   ];
   static const methodDoesNot = <String>[
@@ -830,7 +833,7 @@ abstract final class S {
     ('Detect pose', '33 body landmarks per frame, with a confidence gate.'),
     ('Find landing events', 'Initial contact and peak knee flexion.'),
     ('Measure kinematics', 'Knee, hip and trunk angles, stance width, contact timing.'),
-    ('Score', 'The model estimates the mocap-rule LESS total and its range.'),
+    ('Score', 'The model estimates the mocap-rule LESS total and its typical error.'),
     ('Explain', 'Feature attributions and the rule-based LESS checklist.'),
   ];
 
@@ -876,26 +879,27 @@ abstract final class S {
 
   static String methodError(double mean, double sd) =>
       '${mean.toStringAsFixed(2)} ± ${sd.toStringAsFixed(2)}';
-  static const methodRangeLabel = 'The range';
+  static const methodRangeLabel = 'The typical error';
   static String methodRange(ModelEval e) {
     String between(AgreementLimits l) =>
         '${l.upper.toStringAsFixed(2)} below and ${(-l.lower).toStringAsFixed(2)} above the estimate';
     final cpu = e.limitsFor(PoseDelegate.cpu);
     final gpu = e.limitsFor(PoseDelegate.gpu);
-    return "The range shown with each estimate is ${e.displayName}'s 95 % limits of agreement with lab motion "
+    return "The typical error behind each estimate is ${e.displayName}'s 95 % limits of agreement with lab motion "
         'capture, measured separately for each pose delegate. On CPU landmarks (the default) the lab value was '
         'between ${between(cpu)} for about 95 % of test jumps; on GPU landmarks (only when asked for in the page '
         'address) between ${between(gpu)}. '
-        'Each result uses the limits of the delegate that produced it. The result compares the whole range, '
-        'not the estimate, with the cut-off.';
+        'Each result uses the limits of the delegate that produced it. The result compares the whole span of '
+        'these limits around the estimate, not the estimate alone, with the cut-off. The span is not drawn; '
+        'the result states its half-width (D-038).';
   }
 
   static const methodModelLimitsLabel = 'What these numbers cannot show';
   static List<String> methodModelLimits(ModelEval e) => [
     'Tested on ${e.subjects} adults only. Results may not hold for other people, cameras or ages.',
     _significanceLine(e),
-    'The range spans about ±${e.limitsFor(e.defaultDelegate).halfWidth.toStringAsFixed(1)} points around the '
-        'estimate.',
+    'The typical error is about ±${e.limitsFor(e.defaultDelegate).halfWidth.toStringAsFixed(1)} points around '
+        'the estimate.',
     ?_delegateLine(e),
     // Provenance of the training landmarks (D-020, D-026), not a result.
     'The model was trained on landmarks from this app running in a browser on one Apple M4 computer '

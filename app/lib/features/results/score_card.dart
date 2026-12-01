@@ -1,5 +1,3 @@
-import 'dart:ui' show lerpDouble;
-
 import 'package:flutter/material.dart';
 
 import '../../design_system/design_system.dart';
@@ -7,14 +5,17 @@ import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 import '../shared/presentation.dart';
 
-/// "Estimated mocap-rule LESS score" (D-018): the estimate on a 0..19 scale
-/// with its range and the cut-off, the state in words + icon + style, and how
+/// "Estimated mocap-rule LESS score" (D-018, D-038): the estimate on a 0..19
+/// scale with the cut-off and a line on its typical error, the state in words + icon + style, and how
 /// to read it. Single view shows the checklist-only state and no scale.
 class ScoreCard extends StatelessWidget {
   const ScoreCard({super.key, required this.result, this.onReviewFrames});
 
   final ScreeningResult result;
   final VoidCallback? onReviewFrames;
+
+  /// The estimate's number, for tests (it no longer carries a "(range" tag).
+  static const estimateKey = Key('score-estimate');
 
   @override
   Widget build(BuildContext context) {
@@ -28,8 +29,8 @@ class ScoreCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (s.hasEstimate) ...[_ScoreFigure(score: s), const SizedBox(height: Space.x3)],
-          // The state appears only once the count and range have landed, so
+          if (s.hasEstimate) ...[_ScoreFigure(result: r), const SizedBox(height: Space.x3)],
+          // The state appears only once the count has landed, so
           // no number on the way is shown beside a state it would not give.
           RevealIn(
             start: s.hasEstimate ? _stateAt : Duration.zero,
@@ -80,81 +81,61 @@ class ScoreCard extends StatelessWidget {
 }
 
 // Reveal order inside the score card (D-031 5): the point travels and the
-// estimate counts up, then the range grows out of the point, then the state.
+// estimate counts up, then the state.
 const Duration _countFor = Motion.slow;
-const Duration _rangeFor = Motion.base;
-final Duration _stateAt = _countFor + _rangeFor;
+const Duration _stateAt = _countFor;
 
-/// The scale and the "3.2 (range 0.9 to 6.2)" line, driven by the screen's
-/// reveal clock. At rest (no reveal, reduced motion, or finished) it is the
-/// plain figure and the plain line.
+/// The scale, the "3.2" line and its typical-error disclaimer (D-038), driven
+/// by the screen's reveal clock. At rest (no reveal, reduced motion, or
+/// finished) it is the plain figure.
 class _ScoreFigure extends StatelessWidget {
-  const _ScoreFigure({required this.score});
+  const _ScoreFigure({required this.result});
 
-  final ScoreEstimate score;
+  final ScreeningResult result;
 
   @override
   Widget build(BuildContext context) {
     final clock = Reveal.maybeOf(context);
     final figure = clock == null
-        ? _at(context, 1, 1)
+        ? _at(context, 1)
         : AnimatedBuilder(
             animation: clock,
-            builder: (context, _) => _at(
-              context,
-              Reveal.slice(clock.value, Duration.zero, _countFor, Motion.emphasized),
-              Reveal.slice(clock.value, _countFor, _rangeFor),
-            ),
+            builder: (context, _) =>
+                _at(context, Reveal.slice(clock.value, Duration.zero, _countFor, Motion.emphasized)),
           );
     return RepaintBoundary(child: figure);
   }
 
   /// [count]: 0..1 of the point's travel from 0 to the estimate.
-  /// [range]: 0..1 of the whisker growing out of the point to its ends.
-  Widget _at(BuildContext context, double count, double range) {
+  Widget _at(BuildContext context, double count) {
     final p = context.palette;
-    final s = score;
+    final s = result.score;
     final estimate = s.estimate! * count;
-    final settled = count == 1 && range == 1;
-    final style = TypeScale.h2.tabular.copyWith(color: p.textPrimary);
-
-    // Counts at the precision the line shows (one decimal, via points()); the
-    // range text fades in with the whisker. Screen readers get the final line.
+    // Counts at the precision the line shows (one decimal, via points()).
+    // Screen readers get the final number.
     final full = scoreText(s);
-    final head = points(s.estimate!);
-    final line = settled || !full.startsWith(head)
-        ? Text(full, style: style)
-        : Semantics(
-            label: full,
-            excludeSemantics: true,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: points(estimate)),
-                  TextSpan(
-                    text: full.substring(head.length),
-                    style: TextStyle(color: p.textPrimary.withValues(alpha: range)),
-                  ),
-                ],
-              ),
-              style: style,
-            ),
-          );
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ScoreScale(
           max: lessMaxScore,
           estimate: estimate,
-          lower: lerpDouble(estimate, s.lower!, range)!,
-          upper: lerpDouble(estimate, s.upper!, range)!,
           cutoff: s.cutoff,
           cutoffLabel: S.scaleCutoff(s.cutoff),
-          semanticLabel: S.scoreScaleLabel(points(s.estimate!), points(s.lower!), points(s.upper!), s.cutoff),
+          semanticLabel: S.scoreScaleLabel(full, s.cutoff),
         ),
         const SizedBox(height: Space.x3),
-        line,
+        Semantics(
+          label: full,
+          excludeSemantics: true,
+          child: Text(
+            points(estimate),
+            key: ScoreCard.estimateKey,
+            style: TypeScale.h2.tabular.copyWith(color: p.textPrimary),
+          ),
+        ),
+        const SizedBox(height: Space.x1),
+        Text(marginText(result), style: TypeScale.small.copyWith(color: p.textSecondary)),
       ],
     );
   }
@@ -163,7 +144,7 @@ class _ScoreFigure extends StatelessWidget {
 class _HowToRead extends StatefulWidget {
   const _HowToRead({required this.delegate});
 
-  /// The run's pose delegate: the range width it describes is that delegate's.
+  /// The run's pose delegate: the typical error it describes is that delegate's.
   final PoseDelegate delegate;
 
   @override

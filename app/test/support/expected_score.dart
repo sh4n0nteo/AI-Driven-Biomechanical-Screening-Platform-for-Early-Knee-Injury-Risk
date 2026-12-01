@@ -32,7 +32,7 @@ class ExpectedScore {
   final double upper;
   final ScoreState state;
 
-  String get line => S.scoreLine(points(estimate), points(lower), points(upper));
-  String get scaleLabel => S.scoreScaleLabel(points(estimate), points(lower), points(upper), lessThreshold);
+  String get line => points(estimate);
+  String get scaleLabel => S.scoreScaleLabel(points(estimate), lessThreshold);
   String get stateText => stateLabel(state);
 }

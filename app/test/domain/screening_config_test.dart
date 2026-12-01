@@ -30,7 +30,7 @@ void main() {
 
     test('UI copy is derived from the constant', () {
       expect(S.stateBelow, 'Below the cut-off (5)');
-      expect(S.stateInconclusive, 'Inconclusive: range crosses the cut-off (5)');
+      expect(S.stateInconclusive, 'Inconclusive: too close to the cut-off (5) to call');
       expect(S.stateAbove, 'Above the cut-off (5)');
       expect(S.lessCutoffCitation, contains('$lessThreshold'));
       expect(S.lessItems, hasLength(lessItemCount));

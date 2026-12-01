@@ -746,11 +746,9 @@ class _VerdictSection extends StatelessWidget {
           child: ScoreScale(
             max: 19,
             estimate: 3.2,
-            lower: 0.8,
-            upper: 5.7,
             cutoff: 5,
             cutoffLabel: S.scaleCutoff(5),
-            semanticLabel: S.scoreScaleLabel('3.2', '0.8', '5.7', 5),
+            semanticLabel: S.scoreScaleLabel('3.2', 5),
           ),
         ),
       ],
