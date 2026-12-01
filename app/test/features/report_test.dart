@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import '../support/expected_score.dart';
+import '../pipeline/golden_io.dart';
+import '../pipeline/real_pipeline_test.dart' show runReal, resultOf;
 
 Future<ScreeningResult> _result(DemoTrial t) async {
   final last = (await MockScreeningPipeline(
@@ -60,6 +62,15 @@ void main() {
     expect(String.fromCharCodes(pdf.take(5)), '%PDF-');
     expect(_pages(pdf), 2);
     expect(m.fileName, 'landing-screen-S001.pdf');
+  });
+
+  test('a checklist review is also recorded in the generated two-page report', () async {
+    final input = readJson('$goldenDir/near_left.json.gz')['input']! as Map<String, Object?>;
+    final result = resultOf(await runReal(input));
+    final report = ReportModel.from(result, generatedAt: at);
+    expect(report.notes, contains('${S.reviewFramesTitle}. ${S.checklistReviewBody(result)}'));
+    expect(report.facts, contains((S.reportEstimate, ExpectedScore.of(result).line)));
+    expect(_pages(await buildReportPdf(report, _fonts())), report.pageCount);
   });
 
   test('below the cut-off: state and range in the report', () async {

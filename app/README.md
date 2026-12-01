@@ -24,6 +24,14 @@ stand-in model) as the viva fallback, and a "Demo data" pill marks every demo ru
 result. The evaluation numbers shown are model v1c's (`shared/model_v1_eval.json`). See
 [The real pipeline](#the-real-pipeline).
 
+With two simultaneous views, use the point estimate and its range to read the landing score.
+When the complete CPU checklist reaches the review cut-off after its measured bias correction,
+select **Inspect flagged frames**. The player highlights the relevant joints and selects the
+camera plane for each finding. **Previous item** and **Next item** step through the scored
+pose frames. The PDF records why the checklist prompted a review. A single front view
+produces the measurable checklist items. The model comparison and review limits are in
+[the evaluation](../ml/spikes/2026-11-27-checklist-review/README.md).
+
 ---
 
 ## Contents
@@ -43,6 +51,12 @@ result. The evaluation numbers shown are model v1c's (`shared/model_v1_eval.json
 
 ## Run it
 
+If your ZIP includes `app/build/web`, extract it, open a terminal in the
+`app` folder and run `node tool/serve.mjs`. Open <http://127.0.0.1:8080/>
+in Chrome. The packaged release runs with Node.js and Chrome.
+
+### Develop from source
+
 Requirements: Flutter **3.47** stable (Dart 3.13) and Chrome. Built and tested
 with Flutter 3.47.7.
 
@@ -55,7 +69,8 @@ flutter run -d chrome          # debug, hot reload
 Open `/#/design-system` for the component gallery (every component in every
 state, light and dark).
 
-> **Windows:** `app/assets/shared` is a symlink to `../../shared` (the LESS
+> The downloadable ZIP carries byte-identical, ordinary files in both shared folders so it extracts on Windows.
+> **Windows Git checkouts:** `app/assets/shared` is a symlink to `../../shared` (the LESS
 > rule file shared with the Python pipeline, the shipped model v1c and its
 > evaluation numbers). Clone with
 > `git clone -c core.symlinks=true …` or the asset will be missing and the app

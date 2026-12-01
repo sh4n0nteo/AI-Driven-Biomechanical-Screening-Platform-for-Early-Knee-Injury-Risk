@@ -7,10 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Synthetic MP4 boxes with known answers (ISO/IEC 14496-12 layouts).
 
-Uint8List box(String type, List<int> body) =>
-    Uint8List.fromList([..._u32(8 + body.length), ...ascii.encode(type), ...body]);
+Uint8List box(String type, List<int> body, {bool wide = false}) => Uint8List.fromList([
+  ..._u32(wide ? 1 : 8 + body.length),
+  ...ascii.encode(type),
+  if (wide) ..._u64(16 + body.length),
+  ...body,
+]);
 List<int> _u32(int v) => [v >> 24 & 255, v >> 16 & 255, v >> 8 & 255, v & 255];
 List<int> _u16(int v) => [v >> 8 & 255, v & 255];
+List<int> _u64(int v) => [..._u32(v ~/ 0x100000000), ..._u32(v & 0xffffffff)];
 List<int> full(int version, List<int> body) => [version, 0, 0, 0, ...body];
 
 /// tkhd v0 with a rotation matrix for [deg] (clockwise, image y down).
@@ -63,6 +68,7 @@ Uint8List moov({
   required List<List<int>> stts,
   List<List<int>>? ctts,
   int? editMediaTime,
+  bool wide = false,
   int deg = 0,
   Uint8List? entry,
   List<int>? sizes,
@@ -87,10 +93,10 @@ Uint8List moov({
           ],
     ),
     ...box(
-      'stco',
+      wide ? 'co64' : 'stco',
       full(0, [
         ..._u32((chunkOffsets ?? [1000]).length),
-        for (final o in chunkOffsets ?? [1000]) ..._u32(o),
+        for (final o in chunkOffsets ?? [1000]) ...(wide ? _u64(o) : _u32(o)),
       ]),
     ),
     if (keys != null) ...box('stss', full(0, [..._u32(keys.length), for (final k in keys) ..._u32(k)])),
@@ -101,7 +107,15 @@ Uint8List moov({
       if (editMediaTime != null)
         ...box(
           'edts',
-          box('elst', full(0, [..._u32(1), ..._u32(0), ..._u32(editMediaTime), ..._u32(0x10000)])),
+          box(
+            'elst',
+            full(wide ? 1 : 0, [
+              ..._u32(1),
+              ...(wide ? _u64(0) : _u32(0)),
+              ...(wide ? _u64(editMediaTime) : _u32(editMediaTime)),
+              ..._u32(0x10000),
+            ]),
+          ),
         ),
       ...box('mdia', [...mdhd(60), ...hdlr('vide'), ...box('minf', stbl)]),
     ]),
@@ -312,6 +326,36 @@ void main() {
         ),
       ]);
       expect((await read(file)).frames, [0, 5, 6]);
+    });
+
+    test('64-bit box sizes, chunk offsets and edit times keep their values', () async {
+      const offset = 0x10000000a;
+      final file = Uint8List.fromList([
+        ...box('ftyp', ascii.encode('isom')),
+        ...box(
+          'moov',
+          moov(
+            wide: true,
+            stts: [
+              [3, 2],
+            ],
+            ctts: [
+              [3, 2],
+            ],
+            editMediaTime: 2,
+            chunkOffsets: [offset],
+          ),
+          wide: true,
+        ),
+      ]);
+      final track = await read(file);
+      expect(track.frames, [0, 1, 2]);
+      expect(track.samples.map((s) => s.offset), [offset, offset + 10, offset + 20]);
+    });
+
+    test('truncated extended-size box gets a container error', () async {
+      final file = Uint8List.fromList([..._u32(1), ...ascii.encode('ftyp'), 0, 0]);
+      await expectLater(read(file), fails(PoseFailureReason.unsupportedContainer));
     });
 
     test('not an MP4 (e.g. WebM) is an unsupported container', () async {

@@ -46,11 +46,12 @@ class BrowserPoseEstimator {
   static const modelUrl = 'models/pose_landmarker_heavy.task';
 
   Future<PoseRun> run(Object clip, {void Function(int done, int total)? onProgress}) async {
-    // First visit (D-030 addendum): wait until the offline cache has taken this page over (or
-    // refused, or failed), so the worker created below reads the model from the cache instead
-    // of downloading it a second time. Settled at once on a returning visit; absent in dev.
-    final handOff = web.window.getProperty<JSPromise?>('__aclOffline'.toJS);
-    if (handOff != null) await handOff.toDart;
+    if (web.window.getProperty<JSFunction?>('VideoDecoder'.toJS) == null) {
+      throw const PoseFailure(
+        PoseFailureReason.unsupportedCodec,
+        'This browser does not provide WebCodecs video decoding. Open the app in Chrome over HTTPS or localhost.',
+      );
+    }
     final blob = clip as web.Blob;
     Future<Uint8List> read(int start, int end) async =>
         (await blob.slice(start, end).arrayBuffer().toDart).toDart.asUint8List();
@@ -133,11 +134,6 @@ class _Run {
   bool get finished => done.isCompleted;
 
   Future<PoseRun> go() async {
-    final t0 = web.window.performance.now();
-    ran = await startWithFallback(config.choice, _start);
-    started = true;
-    modelLoadMs = web.window.performance.now() - t0;
-
     final description = track.description;
     final decoderConfig = description == null
         ? web.VideoDecoderConfig(codec: track.codec, codedWidth: track.width, codedHeight: track.height)
@@ -151,6 +147,23 @@ class _Run {
     if (!support.supported) {
       throw PoseFailure(PoseFailureReason.unsupportedCodec, 'this browser cannot decode ${track.codec}');
     }
+
+    // On a first visit, give the offline cache time to finish so the worker can
+    // reuse its model download (D-030). If the hand-off stalls or fails, the
+    // worker can still fetch the same assets from the server.
+    final handOff = web.window.getProperty<JSPromise?>('__aclOffline'.toJS);
+    if (handOff != null) {
+      try {
+        await handOff.toDart.timeout(const Duration(seconds: 10), onTimeout: () => null);
+      } catch (_) {
+        // Cache availability is optional for a screening.
+      }
+    }
+    final t0 = web.window.performance.now();
+    ran = await startWithFallback(config.choice, _start);
+    started = true;
+    modelLoadMs = web.window.performance.now() - t0;
+
     final d = decoder = web.VideoDecoder(
       web.VideoDecoderInit(
         output: _onDecoded.toJS,
@@ -355,7 +368,11 @@ class _Run {
       ),
     );
     try {
-      await ready.future;
+      await ready.future.timeout(
+        const Duration(seconds: 45),
+        onTimeout: () =>
+            throw const PoseFailure(PoseFailureReason.modelLoad, 'The pose model did not finish loading.'),
+      );
     } catch (_) {
       w.terminate();
       worker = null;
