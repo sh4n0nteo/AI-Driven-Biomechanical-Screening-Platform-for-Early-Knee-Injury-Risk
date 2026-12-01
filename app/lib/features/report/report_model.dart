@@ -106,6 +106,7 @@ class ReportModel {
         if (less != null && less.isPartial) ('', S.lessMeasurableLine(less.measurableCount)),
       ],
       notes: [
+        if (r.score.hasEstimate) marginText(r),
         if (r.reviewSuggested) '${S.reviewFramesTitle}. ${S.checklistReviewBody(r)}',
         if (less != null) S.checklistBias(checklistBiasFor(r)),
         if (less != null) S.lessCutoffCitation,
