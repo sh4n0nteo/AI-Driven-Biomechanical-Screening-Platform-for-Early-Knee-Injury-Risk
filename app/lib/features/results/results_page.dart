@@ -67,6 +67,31 @@ class _ResultsViewState extends State<_ResultsView> {
 
   /// The LESS item in focus, shared by the checklist and the player.
   final ValueNotifier<LessItem?> _focusItem = ValueNotifier(null);
+  final _playerKey = GlobalKey();
+  int? _reviewIndex;
+
+  late final _flagged =
+      widget.result.explanation?.less.items
+          .where((row) => row.state == LessItemState.flagged && row.frame != null)
+          .toList() ??
+      const <LessItemResult>[];
+
+  void _review(int index) {
+    final row = _flagged[index];
+    _playback
+      ..pause()
+      ..seek(row.frame!);
+    _focusItem.value = row.item;
+    setState(() => _reviewIndex = index);
+  }
+
+  void _startReview() {
+    _review(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final player = _playerKey.currentContext;
+      if (player != null) Scrollable.ensureVisible(player, duration: context.motion(Motion.base));
+    });
+  }
 
   @override
   void dispose() {
@@ -85,8 +110,49 @@ class _ResultsViewState extends State<_ResultsView> {
 
     Widget verdict = r.state == ScoreState.unableToAssess
         ? FailureCard(result: r, controller: _playback)
-        : ScoreCard(result: r);
-    Widget player = ResultPlayer(result: r, controller: _playback, focusItem: _focusItem);
+        : ScoreCard(
+            result: r,
+            onReviewFrames: r.reviewSuggested && _flagged.isNotEmpty ? _startReview : null,
+          );
+    final index = _reviewIndex;
+    Widget player = ResultPlayer(
+      key: _playerKey,
+      result: r,
+      controller: _playback,
+      focusItem: _focusItem,
+      reviewItem: index == null ? null : _flagged[index].item,
+      reviewControls: index == null
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    S.reviewProgress(_flagged[index], index + 1, _flagged.length),
+                    style: TypeScale.smallStrong.copyWith(color: context.palette.textPrimary),
+                  ),
+                ),
+                Wrap(
+                  spacing: Space.x2,
+                  children: [
+                    AppButton.ghost(
+                      label: S.previousFlaggedItem,
+                      leadingIcon: AppIcons.chevronLeft,
+                      size: AppButtonSize.small,
+                      onPressed: index > 0 ? () => _review(index - 1) : null,
+                    ),
+                    AppButton.ghost(
+                      label: S.nextFlaggedItem,
+                      trailingIcon: AppIcons.chevronRight,
+                      size: AppButtonSize.small,
+                      onPressed: index + 1 < _flagged.length ? () => _review(index + 1) : null,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    );
     final quality = QualityCard(result: r);
 
     Widget pair(Widget a, Widget b, {int flexA = 1, int flexB = 1, double sideBySideFrom = 1000}) {

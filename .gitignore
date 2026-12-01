@@ -34,3 +34,4 @@ ml/spikes/**/renders/
 # Vendored browser libraries: fetched by app/tool/fetch_vendor.sh, recorded in VENDOR.md (D-019)
 app/web/vendor/*
 !app/web/vendor/VENDOR.md
+.claude/worktrees/

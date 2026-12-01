@@ -9,14 +9,19 @@ import 'package:flutter_test/flutter_test.dart';
 /// or tag may be written down. These tests fail if one is hard-coded in Dart.
 void main() {
   final shared = File('../shared/less_rules.json');
-  final bundled = File('assets/shared/less_rules.json');
   Map<String, Object?> fresh() => jsonDecode(shared.readAsStringSync()) as Map<String, Object?>;
 
   tearDown(() => LessRules.install(LessRules.fromJson(fresh())));
 
-  test('the app bundles the shared rule file itself, not a copy', () {
-    expect(FileSystemEntity.isLinkSync('assets/shared'), isTrue);
-    expect(bundled.readAsStringSync(), shared.readAsStringSync());
+  test('the bundled assets match the authoritative shared files in checkouts and extracted ZIPs', () {
+    final assets = Directory('assets/shared');
+    if (FileSystemEntity.isLinkSync(assets.path)) {
+      expect(assets.resolveSymbolicLinksSync(), Directory('../shared').resolveSymbolicLinksSync());
+    }
+    for (final file in Directory('../shared').listSync().whereType<File>()) {
+      final name = file.uri.pathSegments.last;
+      expect(File('${assets.path}/$name').readAsBytesSync(), file.readAsBytesSync(), reason: name);
+    }
     expect(File('pubspec.yaml').readAsStringSync(), contains('- assets/shared/less_rules.json'));
   });
 

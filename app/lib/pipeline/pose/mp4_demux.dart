@@ -79,6 +79,19 @@ class VideoTrack {
 /// Reads bytes [start, end) of the clip (a File.slice in the browser).
 typedef ByteReader = Future<Uint8List> Function(int start, int end);
 
+/// MP4 stores some sizes, offsets and edit times as 64-bit fields. Dart's
+/// JavaScript backend cannot read them with ByteData's 64-bit accessors.
+int _uint64(ByteData bytes, int offset) {
+  final high = bytes.getUint32(offset);
+  if (high >= 0x200000) {
+    throw const PoseFailure(
+      PoseFailureReason.unsupportedContainer,
+      '64-bit field exceeds exact integer range',
+    );
+  }
+  return high * 0x100000000 + bytes.getUint32(offset + 4);
+}
+
 /// Finds the top-level moov box without reading the whole file, then parses it.
 Future<VideoTrack> readVideoTrack(ByteReader read, int fileSize) async {
   var offset = 0;
@@ -91,12 +104,17 @@ Future<VideoTrack> readVideoTrack(ByteReader read, int fileSize) async {
     var size = head.getUint32(0);
     var headerSize = 8;
     if (size == 1) {
-      size = head.getUint64(8);
+      if (head.lengthInBytes < 16) {
+        throw PoseFailure(PoseFailureReason.unsupportedContainer, 'truncated $type box header');
+      }
+      size = _uint64(head, 8);
       headerSize = 16;
     } else if (size == 0) {
       size = fileSize - offset;
     }
-    if (size < headerSize) break;
+    if (size < headerSize || size > fileSize - offset) {
+      throw PoseFailure(PoseFailureReason.unsupportedContainer, 'invalid $type box size: $size');
+    }
     if (type == 'moov') return parseMoov(await read(offset + headerSize, offset + size));
     offset += size;
   }
@@ -190,8 +208,11 @@ VideoTrack _track({
     if (elst.getUint32(4) != 1) {
       throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'edit list with more than one entry');
     }
-    final mediaTime = elst.getUint8(0) == 1 ? elst.getInt64(16) : elst.getInt32(12);
-    if (mediaTime < 0) throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'empty edit');
+    final wide = elst.getUint8(0) == 1;
+    final timeOffset = wide ? 16 : 12;
+    final signedWord = elst.getInt32(timeOffset);
+    if (signedWord < 0) throw const PoseFailure(PoseFailureReason.unsupportedTiming, 'empty edit');
+    final mediaTime = wide ? _uint64(elst, timeOffset) : signedWord;
     for (var i = 0; i < pts.length; i++) {
       pts[i] -= mediaTime;
     }
@@ -230,7 +251,7 @@ VideoTrack _track({
   final co64 = _child(stbl, 'co64');
   final chunkOffsets = stco != null
       ? [for (var i = 0; i < stco.getUint32(4); i++) stco.getUint32(8 + i * 4)]
-      : [for (var i = 0; i < co64!.getUint32(4); i++) co64.getUint64(8 + i * 8)];
+      : [for (var i = 0; i < co64!.getUint32(4); i++) _uint64(co64, 8 + i * 8)];
   final stsc = _need(stbl, 'stsc');
   final stscEntries = stsc.getUint32(4);
   final stss = _child(stbl, 'stss');
@@ -348,12 +369,13 @@ Iterable<({String type, ByteData body})> _children(ByteData d) sync* {
     var size = d.getUint32(offset);
     var header = 8;
     if (size == 1) {
-      size = d.getUint64(offset + 8);
+      if (offset + 16 > d.lengthInBytes) return;
+      size = _uint64(d, offset + 8);
       header = 16;
     } else if (size == 0) {
       size = d.lengthInBytes - offset;
     }
-    if (size < header || offset + size > d.lengthInBytes) return;
+    if (size < header || size > d.lengthInBytes - offset) return;
     yield (type: _fourcc(d, offset + 4), body: ByteData.sublistView(d, offset + header, offset + size));
     offset += size;
   }

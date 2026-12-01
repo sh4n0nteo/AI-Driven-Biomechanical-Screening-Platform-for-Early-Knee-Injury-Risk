@@ -323,6 +323,14 @@ class RealScreeningPipeline implements ScreeningPipeline {
             cutoff: assets.less.cutoff,
             maxScore: assets.less.maxScore,
           );
+    final bias = ModelEval.current.twoViewCpuReviewBias;
+    final adjustedChecklist =
+        estimate != null &&
+            !less.isPartial &&
+            bias != null &&
+            runs.every((run) => run.delegate.delegate == PoseDelegate.cpu)
+        ? (less.score - bias).clamp(0.0, assets.less.maxScore.toDouble()).toDouble()
+        : null;
     yield done(PipelineStage.score);
     await yieldToBrowser();
 
@@ -360,6 +368,7 @@ class RealScreeningPipeline implements ScreeningPipeline {
         events: events,
         kinematics: kinematics,
         explanation: explanation,
+        adjustedChecklist: adjustedChecklist,
         trace: RunTrace(
           syncLag: sync?.lag,
           syncTrackLags: sync?.perTrackLags,
