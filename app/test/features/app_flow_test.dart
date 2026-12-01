@@ -120,7 +120,7 @@ void main() {
     expect(find.byType(DemoDataPill), findsNothing);
   });
 
-  testWidgets('A: inconclusive, estimate with its range on the scale, checklist with its bias', (
+  testWidgets('A: inconclusive, one number on the scale with its typical error, checklist with its bias', (
     tester,
   ) async {
     await _pumpApp(tester);
@@ -133,6 +133,9 @@ void main() {
     expect(find.byType(ScoreScale), findsOneWidget);
     expect(find.bySemanticsLabel(want.scaleLabel), findsOneWidget);
     expect(find.text(want.line), findsOneWidget);
+    // D-038: no range line; the CPU limits' half-width is stated instead.
+    expect(find.textContaining('(range '), findsNothing);
+    expect(find.text(S.scoreMargin(ModelEval.current.limitsFor(PoseDelegate.cpu).halfWidth)), findsOneWidget);
     // The checklist total is a header on its own card, never the result.
     expect(find.text(S.checklistErrors(6)), findsOneWidget);
     expect(
@@ -144,7 +147,9 @@ void main() {
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
-  testWidgets('GPU (?delegate=gpu): the result says GPU and shows the GPU range and bias', (tester) async {
+  testWidgets('GPU (?delegate=gpu): the result says GPU and shows the GPU typical error and bias', (
+    tester,
+  ) async {
     await _pumpApp(
       tester,
       pipeline: MockScreeningPipeline(speed: 0, delay: (_) async {}, delegate: const DelegateChoice.gpu()),
@@ -153,6 +158,7 @@ void main() {
     expect(tester.takeException(), isNull);
     final want = ExpectedScore.at(3.2, PoseDelegate.gpu);
     expect(find.text(want.line), findsOneWidget);
+    expect(find.text(S.scoreMargin(ModelEval.current.limitsFor(PoseDelegate.gpu).halfWidth)), findsOneWidget);
     // mock_pipeline_test checks the GPU and CPU limits numerically.
     expect(
       find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
@@ -170,6 +176,7 @@ void main() {
     expect(find.byIcon(AppIcons.checklistOnly), findsWidgets);
     expect(find.byType(ScoreScale), findsNothing);
     expect(find.textContaining('(range '), findsNothing);
+    expect(find.textContaining('Estimate only'), findsNothing);
     expect(find.text(S.driversTitle.toUpperCase()), findsNothing);
     expect(find.text(S.singleViewNote), findsWidgets);
     expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
@@ -180,7 +187,7 @@ void main() {
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
-  testWidgets('D: below the cut-off, estimate 1.8 with its range', (tester) async {
+  testWidgets('D: below the cut-off, estimate 1.8', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialD);
     expect(tester.takeException(), isNull);
