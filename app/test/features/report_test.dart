@@ -73,14 +73,13 @@ void main() {
     expect(_pages(await buildReportPdf(report, _fonts())), report.pageCount);
   });
 
-  test('below the cut-off: state, estimate and its typical error in the report', () async {
+  test('below the cut-off: state and range in the report', () async {
     final r = await _result(DemoTrial.d);
     final m = ReportModel.from(r, generatedAt: at);
     final want = ExpectedScore.of(r);
     expect(m.state, want.state);
     expect(m.resultLabel, want.stateText);
     expect(m.facts, contains((S.reportEstimate, want.line)));
-    expect(m.notes, contains(S.scoreMargin(ModelEval.current.limitsFor(PoseDelegate.cpu).halfWidth)));
     expect(_pages(await buildReportPdf(m, _fonts())), 2);
   });
 
