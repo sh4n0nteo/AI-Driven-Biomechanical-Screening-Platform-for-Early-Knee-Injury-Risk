@@ -98,7 +98,7 @@ class ReportModel {
       resultLabel: stateLabel(r.state),
       resultBody: r.state == ScoreState.unableToAssess
           ? (noLanding ? S.failLandingBody : S.failQualityBody)
-          : stateBody(r.state),
+          : stateBody(r.score),
       facts: [
         if (r.score.hasEstimate) (S.reportEstimate, scoreText(r.score)),
         (S.captureLabel, S.captureName(r.config)),
@@ -106,7 +106,6 @@ class ReportModel {
         if (less != null && less.isPartial) ('', S.lessMeasurableLine(less.measurableCount)),
       ],
       notes: [
-        if (r.score.hasEstimate) marginText(r),
         if (r.reviewSuggested) '${S.reviewFramesTitle}. ${S.checklistReviewBody(r)}',
         if (less != null) S.checklistBias(checklistBiasFor(r)),
         if (less != null) S.lessCutoffCitation,

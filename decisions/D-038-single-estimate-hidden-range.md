@@ -2,7 +2,7 @@
 
 - **ID:** D-038
 - **Date:** 2026-12-01
-- **Status:** PROPOSED (owner decision 2026-12-01; SV sign-off pending)
+- **Status:** REJECTED (owner decision 2026-12-03: range restored; see Reversal)
 
 Amends D-018 §1–3 (and D-037's "keep a numerical score, agreement interval and its
 explanation together") for what the user sees. Written before the app code changes. No change
@@ -45,3 +45,12 @@ screen as the typical-error sentence, so the weak result is still reported (CLAU
 - Ch4 (app evaluation: what is shown and why).
 
 ## SV sign-off date
+
+## Reversal (2026-12-03)
+Shipped in PR #13, then reverted by owner decision. The range is shown again exactly as
+D-018 specifies. On review, the range felt uninformative because nothing on the card said
+what the cut-off (5) it is compared with is. The fix kept instead: one line on the score card
+explaining the cut-off (published LESS threshold, Padua et al. 2015). That line changes copy
+only, not the output, the state rule or the cut-off, so it needs no decision of its own.
+Removing the cut-off from the app was considered and rejected: without it the state, and so
+the range, has nothing to be read against.
