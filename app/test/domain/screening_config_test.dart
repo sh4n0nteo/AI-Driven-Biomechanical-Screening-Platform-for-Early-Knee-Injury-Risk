@@ -30,8 +30,17 @@ void main() {
 
     test('UI copy is derived from the constant', () {
       expect(S.stateBelow, 'Below the cut-off (5)');
-      expect(S.stateInconclusive, 'Inconclusive: too close to the cut-off (5) to call');
+      expect(S.stateInconclusive, 'Inconclusive: range crosses the cut-off (5)');
       expect(S.stateAbove, 'Above the cut-off (5)');
+      // Inconclusive names the end of the range that crosses the cut-off, on both sides of it.
+      expect(
+        S.stateInconclusiveBody('3.2', '1.1', '6.0', 5),
+        contains('below the cut-off, but the lab value could be as high as 6.0'),
+      );
+      expect(
+        S.stateInconclusiveBody('5.6', '3.2', '8.1', 5),
+        contains('at or above the cut-off, but the lab value could be as low as 3.2'),
+      );
       expect(S.lessCutoffCitation, contains('$lessThreshold'));
       expect(S.lessItems, hasLength(lessItemCount));
     });
