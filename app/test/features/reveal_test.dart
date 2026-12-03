@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/expected_score.dart';
 
 /// The result reveal (D-031 5): the estimate counts at the precision the line
-/// shows, and the state never appears before the count has landed.
+/// shows, and the state never appears before the count and range have landed.
 void main() {
   Future<ScreeningResult> demoA(WidgetTester tester) async {
     final events = await tester.runAsync(
@@ -41,7 +41,10 @@ void main() {
         ),
       );
 
-  String scoreLine(WidgetTester tester) => tester.widget<Text>(find.byKey(ScoreCard.estimateKey)).data!;
+  String scoreLine(WidgetTester tester) => tester
+      .widgetList<Text>(find.byType(Text))
+      .map((t) => t.data ?? t.textSpan!.toPlainText())
+      .singleWhere((s) => s.contains('(range'));
 
   double badgeOpacity(WidgetTester tester) => tester
       .widgetList<FadeTransition>(
@@ -59,7 +62,7 @@ void main() {
       final line = scoreLine(tester);
       seen.add(line);
       // One decimal throughout: no "3.17" on the way to "3.2".
-      expect(line, matches(RegExp(r'^\d+\.\d$')), reason: 'at $ms ms');
+      expect(line, matches(RegExp(r'^\d+\.\d \(range')), reason: 'at $ms ms');
       if (badgeOpacity(tester) > 0) {
         expect(line, want.line, reason: 'state visible at $ms ms before the count landed');
       }

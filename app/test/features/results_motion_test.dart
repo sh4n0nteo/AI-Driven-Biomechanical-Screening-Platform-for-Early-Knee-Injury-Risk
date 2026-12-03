@@ -52,7 +52,10 @@ void main() {
     expect(find.byType(ResultsPage), findsOneWidget);
   }
 
-  String scoreLine(WidgetTester tester) => tester.widget<Text>(find.byKey(ScoreCard.estimateKey)).data!;
+  String scoreLine(WidgetTester tester) => tester
+      .widgetList<Text>(find.descendant(of: find.byType(ResultsPage), matching: find.byType(Text)))
+      .map((t) => t.data ?? t.textSpan!.toPlainText())
+      .firstWhere((s) => s.contains('(range'));
 
   Animation<double> clock(WidgetTester tester) => Reveal.maybeOf(tester.element(find.byType(ScoreCard)))!;
 
