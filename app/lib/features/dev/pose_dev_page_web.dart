@@ -1,9 +1,7 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
@@ -11,10 +9,8 @@ import '../../domain/capture.dart';
 import '../../l10n/strings.dart';
 import '../../pipeline/pose/browser_pose_estimator.dart';
 import '../../pipeline/pose/pose_run.dart';
+import '../../pipeline/real_pipeline.dart';
 import '../runtime/runtime_probe.dart';
-
-/// A symlink to shared/pipeline_config.json, like the other shared assets.
-const pipelineConfigAsset = 'assets/shared/pipeline_config.json';
 
 /// Pose parity harness page (D-019). A plain file input (#pose-input, for
 /// Playwright's setInputFiles) runs [BrowserPoseEstimator] on the chosen clip
@@ -58,11 +54,8 @@ class _PoseDevPageState extends State<PoseDevPage> {
     if (file == null) return;
     setState(() => state = 'running');
     _publish({'state': state});
-    final config = jsonDecode(await rootBundle.loadString(pipelineConfigAsset)) as Map<String, Object?>;
-    final constants = config['constants']! as Map<String, Object?>;
-    final target = (constants['TARGET_SHORT_EDGE_PX']! as Map<String, Object?>)['value']! as int;
     final estimator = BrowserPoseEstimator(
-      targetShortEdge: target,
+      targetShortEdge: RealPipelineAssets.current.pipeline.targetShortEdgePx,
       choice: chooseDelegate(webgl2Available: readRuntime().webgl2Available, override: widget.delegate),
     );
     final t0 = web.window.performance.now();
