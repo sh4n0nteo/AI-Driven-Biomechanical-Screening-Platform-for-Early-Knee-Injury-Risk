@@ -14,8 +14,6 @@ import '../features/session/session_page.dart';
 import 'routes.dart';
 import 'shell.dart';
 
-export 'routes.dart';
-
 /// Screens change with a fade-through (D-031): the outgoing screen fades out
 /// over the first 40% of Motion.base, then the incoming one fades in and
 /// rises 8px. Flutter keeps the old page under the new one until the

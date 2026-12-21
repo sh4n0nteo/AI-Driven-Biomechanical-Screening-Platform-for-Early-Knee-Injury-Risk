@@ -19,11 +19,8 @@ abstract final class S {
   // Product
   // ---------------------------------------------------------------------------
   static const productName = 'Landing Screen';
-  static const productTagline = 'Drop-vertical-jump screening against the LESS checklist';
   static const researchPrototype = 'Research prototype';
   static const versionLabel = 'Version';
-  static const modelBuildLabel = 'Model build';
-  static const rulesVersionLabel = 'Rules version';
 
   // ---------------------------------------------------------------------------
   // Trust signals
@@ -198,9 +195,6 @@ abstract final class S {
   static const tryAgain = 'Try again';
   static const useDemoTrial = 'Use a demo trial';
   static const cancel = 'Cancel';
-  static const viewReport = 'View report';
-  static const continueLabel = 'Continue';
-  static const learnMore = 'Learn more';
   static const illustrative = 'Illustrative';
   static const illustrativeRange = 'Typical range (illustrative)';
   static const themeLight = 'Light';
@@ -272,7 +266,6 @@ abstract final class S {
   static const runtimeBrowser = 'This browser';
   static const runtimeNoRun = 'No screening has run in this tab yet.';
   static const runtimeData = 'Data';
-  static const runtimeDataDemo = 'Demo: synthetic landmarks';
   static const runtimeDataReal = 'Video from this device';
   static const runtimeTotal = 'Total';
   static const runtimeSimulated = 'simulated';
@@ -473,8 +466,6 @@ abstract final class S {
   static const jumpToKfmax = 'Go to peak knee flexion';
   static const markerIc = 'IC';
   static const markerKfmax = 'KFmax';
-  static const markerIcLong = 'Initial contact';
-  static const markerKfmaxLong = 'Peak knee flexion';
   static String frameCounter(int frame, int total, int ms) => 'Frame $frame / $total · $ms ms';
   static const playerKeysHint = 'Keyboard';
   static const readoutKnee = 'Knee flexion';
@@ -495,7 +486,6 @@ abstract final class S {
       'Flagged item $current of $count · ${lessItems[row.item.number - 1]} · frame ${row.frame! + 1}';
   static String attributionFootnote(String base, String output) =>
       'Contributions in points of estimated score. Base value $base + contributions = $output.';
-  static const gateLabel = 'Gate';
   static const belowGate = 'Below gate';
   static String framesOf(int a, int b) => '$a / $b';
   static const curvesTitle = 'Kinematic curves';
@@ -520,7 +510,6 @@ abstract final class S {
   static const trialNotFoundBody =
       'Results live only in this tab. Reloading or closing the tab clears them. Run the screening again to see it.';
   static const backHome = 'Back to home';
-  static const unableBody = 'The quality checks did not pass, so no result was produced for this landing.';
 
   // ---------------------------------------------------------------------------
   // Failure screens (unable to assess)
@@ -775,7 +764,6 @@ abstract final class S {
   static const gallerySectionEmpty = 'Empty state';
   static const gallerySectionFeedback = 'Callouts, banners and loading';
   static const gallerySectionControls = 'Controls';
-  static const galleryStateDefault = 'Default';
   static const galleryStateDisabled = 'Disabled';
   static const galleryStateLoading = 'Loading';
   static const galleryPrimary = 'Primary';
