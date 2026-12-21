@@ -1,6 +1,4 @@
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/capture/capture_setup.dart';
@@ -9,6 +7,8 @@ import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/demo.dart';
 
 /// D-023 capture contract on the New screening page: the side camera's side is
 /// asked for two-view and blocks until chosen; mismatched frame rates block.
@@ -40,7 +40,7 @@ Future<void> _pumpNew(WidgetTester tester, CaptureSetup setup) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        pipelineProvider.overrideWithValue(MockScreeningPipeline(speed: 0, delay: (_) async {})),
+        ...demoOverrides(),
         captureSetupProvider.overrideWith(() => _Seeded(setup)),
       ],
       child: const ScreeningApp(),

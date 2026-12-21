@@ -1,52 +1,65 @@
 import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/domain/domain.dart';
+import 'package:acl_screening/pipeline/pose/pose_run.dart' show PoseFailure, PoseFailureReason;
 import 'package:acl_screening/pipeline/real_pipeline.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _Recorder implements ScreeningPipeline {
-  _Recorder(this.name);
-
-  final String name;
-  final runs = <VideoInput>[];
-
-  @override
-  String get backendName => name;
-
-  @override
-  bool get isDemo => false;
-
-  @override
-  String get modelVersion => name;
-
-  @override
-  Stream<PipelineEvent> run(VideoInput input, CaptureConfig config) {
-    runs.add(input);
-    return const Stream.empty();
-  }
-}
-
 const _upload = VideoInput(
-  frontal: VideoClip(name: 'f.mp4', mimeType: 'video/mp4', sizeBytes: 1, view: CameraView.frontal),
+  frontal: VideoClip(
+    name: 'f.mp4',
+    mimeType: 'video/mp4',
+    sizeBytes: 1,
+    view: CameraView.frontal,
+    source: 'bytes',
+  ),
 );
 
 void main() {
-  test('the default pipeline routes recordings to the real pipeline (D-027 1)', () {
+  test('the default pipeline is the one real pipeline, with the demo replay (D-039)', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
-    final p = container.read(pipelineProvider) as CompositeScreeningPipeline;
-    expect(p.real, isA<RealScreeningPipeline>());
+    final p = container.read(pipelineProvider) as RealScreeningPipeline;
+    expect(p.demoPose, isNotNull);
     expect(p.modelVersion, RealPipelineAssets.current.booster.modelVersion);
   });
 
-  test('the composite sends demo trials to the mock and everything else to the real pipeline', () {
-    final real = _Recorder('real');
-    final demo = _Recorder('demo');
-    final p = CompositeScreeningPipeline(real: real, demo: demo);
-    p.run(const VideoInput.demo('A'), CaptureConfig.twoView);
-    p.run(_upload, CaptureConfig.singleViewFrontal);
-    expect(demo.runs.map((i) => i.demoTrialId), ['A']);
-    expect(real.runs, [_upload]);
+  test('demo trials pose through the replay, recordings through the browser runner, never crossed', () async {
+    final browser = <Object>[];
+    final replay = <Object>[];
+    PoseRunner recorder(List<Object> into) => (clip, choice, onProgress) async {
+      into.add(clip);
+      throw const PoseFailure(PoseFailureReason.noPose, 'recorded');
+    };
+    final p = RealScreeningPipeline(
+      assets: RealPipelineAssets.current,
+      delegate: const DelegateChoice(PoseDelegate.cpu),
+      pose: recorder(browser),
+      demoPose: recorder(replay),
+    );
+    await p.run(const VideoInput.demo('A'), CaptureConfig.twoView).toList();
+    await p.run(_upload, CaptureConfig.singleViewFrontal).toList();
+    expect(replay, ['A/frontal', 'A/lateral']);
+    expect(browser, ['bytes']);
+    // The replay refuses anything that is not a demo clip.
+    final run = demoPoseRunner(DemoLibrary((_) async => '{}'), delay: (_) async {});
+    await expectLater(run('bytes', const DelegateChoice(PoseDelegate.cpu), (_, _) {}), throwsArgumentError);
+    await expectLater(
+      run('Z/frontal', const DelegateChoice(PoseDelegate.cpu), (_, _) {}),
+      throwsArgumentError,
+    );
+    await expectLater(
+      run('B/lateral', const DelegateChoice(PoseDelegate.cpu), (_, _) {}),
+      throwsArgumentError,
+    );
+  });
+
+  test('a pipeline without the replay refuses demo input', () {
+    final p = RealScreeningPipeline(
+      assets: RealPipelineAssets.current,
+      delegate: const DelegateChoice(PoseDelegate.cpu),
+    );
+    expect(() => p.run(const VideoInput.demo('A'), CaptureConfig.twoView).toList(), throwsArgumentError);
   });
 
   test('the delegate override is read before or inside the # part of the page address', () {

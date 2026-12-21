@@ -6,6 +6,7 @@ import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
 import '../../l10n/strings.dart';
 import '../../pipeline/model/labels.dart' show featureUnits;
+import '../../pipeline/real_pipeline.dart' show RealPipelineAssets;
 
 RiskTone toneOf(ScoreState s) => switch (s) {
   ScoreState.aboveCutoff => RiskTone.elevated,
@@ -92,16 +93,9 @@ LessRowState rowStateOf(LessItemState s) => switch (s) {
   LessItemState.notMeasurable => LessRowState.notMeasurable,
 };
 
-/// Value and unit as separate strings, for MeasureText.
-(String, String) formatFeature(double value, FeatureUnit unit) => switch (unit) {
-  FeatureUnit.degrees => (value.toStringAsFixed(1), S.unitDegrees),
-  FeatureUnit.shoulderWidths => (value.toStringAsFixed(2), S.unitShoulderWidth),
-  FeatureUnit.hipWidths => (value.toStringAsFixed(2), S.unitHipWidth),
-  FeatureUnit.milliseconds => (value.round().toString(), S.unitMs),
-  FeatureUnit.ratio => (value.toStringAsFixed(2), ''),
-  FeatureUnit.points => (value.round().toString(), S.unitPoints),
-  FeatureUnit.count => (value.round().toString(), ''),
-};
+/// A landmark below this visibility is treated as missing: the gate the
+/// pipeline applied (VISIBILITY_GATE, shared/pipeline_config.json).
+double get landmarkConfidenceGate => RealPipelineAssets.current.pipeline.visibilityGate;
 
 /// A NaN (a frame or leg the pipeline could not measure) shows as a dash.
 String degrees(double v) => v.isFinite ? '${v.toStringAsFixed(1)}${S.unitDegrees}' : S.noValue;
@@ -119,58 +113,29 @@ String clockTime(DateTime t) =>
 String trialLabel(ScreeningResult r) =>
     r.input.isDemo ? S.demoTrialName(r.input.demoTrialId!) : (r.input.frontal?.name ?? S.uploadedTrial);
 
-/// What an attribution's bar says: the demo model's observation sentence, or
-/// the shipped model's column label (S.featureColumnLabels).
-String attributionSentence(Attribution a) => a.feature != null
-    ? S.driverSentence(a.feature!, raisesEstimate: a.value > 0)
-    : S.featureColumnLabels[a.column]!;
+/// What an attribution's bar says: the model column's label.
+String attributionSentence(Attribution a) => S.featureColumnLabels[a.column]!;
 
-/// The measured value next to the bar, formatted with its unit.
+/// The measured value next to the bar, and its unit (feature_dictionary.csv's
+/// unit, as separate strings for MeasureText).
 (String, String) attributionValue(Attribution a) {
   final v = a.observed;
   if (v == null) return (S.notMeasuredShort, '');
-  return formatFeature(v, a.feature?.unit ?? _columnUnit[featureUnits[a.column]]!);
+  return switch (featureUnits[a.column]!) {
+    'deg' => (v.toStringAsFixed(1), S.unitDegrees),
+    'shoulder widths' => (v.toStringAsFixed(2), S.unitShoulderWidth),
+    'hip widths' => (v.toStringAsFixed(2), S.unitHipWidth),
+    'ms' => (v.round().toString(), S.unitMs),
+    'ratio' => (v.toStringAsFixed(2), ''),
+    'points' => (v.round().toString(), S.unitPoints),
+    'count' => (v.round().toString(), ''),
+    final unit => throw StateError('unknown unit $unit for ${a.column}'),
+  };
 }
 
-/// feature_dictionary.csv unit -> display unit.
-const _columnUnit = {
-  'deg': FeatureUnit.degrees,
-  'ms': FeatureUnit.milliseconds,
-  'hip widths': FeatureUnit.hipWidths,
-  'shoulder widths': FeatureUnit.shoulderWidths,
-  'ratio': FeatureUnit.ratio,
-  'points': FeatureUnit.points,
-  'count': FeatureUnit.count,
-};
-
-/// Frame the player jumps to for an attribution; null when there is no frame
-/// to show (see [frameForFeature]).
-int? attributionFrame(Attribution a, LandingEvents e) =>
-    a.feature != null ? frameForFeature(a.feature!, e) : (a.frame ?? e.icFrame);
-
-/// Frame a feature is judged at (for "show in player").
-///
-/// A per-leg feature needs that leg's events. With trial-level events
-/// ([LandingEvents.trial]) there are none, and jumping to the trial frame could
-/// show the other leg's contact (D-027 4: nothing approximated), so the result
-/// is null and the row offers no jump. A plain check, not an assert, so it
-/// holds in profile and release builds too.
-int? frameForFeature(FeatureId id, LandingEvents e) => switch (id) {
-  FeatureId.kneeFlexionIcLeft ||
-  FeatureId.fppaIcLeft ||
-  FeatureId.footAngleIcLeft => e.hasSides ? e.left.icFrame : null,
-  FeatureId.kneeFlexionIcRight ||
-  FeatureId.fppaIcRight ||
-  FeatureId.footAngleIcRight => e.hasSides ? e.right.icFrame : null,
-  FeatureId.kneeFlexionPeakLeft || FeatureId.fppaPeakLeft => e.hasSides ? e.left.kfmaxFrame : null,
-  FeatureId.kneeFlexionPeakRight || FeatureId.fppaPeakRight => e.hasSides ? e.right.kfmaxFrame : null,
-  FeatureId.kneeFlexionDisplacement ||
-  FeatureId.valgusDisplacement ||
-  FeatureId.kneeMedialOffsetMax ||
-  FeatureId.hipFlexionAtPeak ||
-  FeatureId.trunkFlexionAtPeak => e.kfmaxFrame,
-  _ => e.icFrame,
-};
+/// Frame the player jumps to for an attribution: the frame its input is read
+/// at, else initial contact.
+int attributionFrame(Attribution a, LandingEvents e) => a.frame ?? e.icFrame;
 
 /// What the results screen and the report say about an unassessable run: the
 /// last reason recorded wins, as on screen.

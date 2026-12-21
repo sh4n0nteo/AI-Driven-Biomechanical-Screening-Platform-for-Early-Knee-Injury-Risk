@@ -125,3 +125,13 @@ class PoseFailure implements Exception {
   @override
   String toString() => '${reason.wire}: $detail';
 }
+
+/// Runs pose on one clip (a File or Blob). In the app: [BrowserPoseEstimator]
+/// for recordings and the demo replay for built-in trials (D-039); in VM
+/// tests: a replay of stored landmarks.
+typedef PoseRunner =
+    Future<PoseRun> Function(
+      Object clip,
+      DelegateChoice choice,
+      void Function(int done, int total) onProgress,
+    );

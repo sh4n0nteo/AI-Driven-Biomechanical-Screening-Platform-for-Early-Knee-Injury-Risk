@@ -88,7 +88,9 @@ class Stat extends StatelessWidget {
               if (count case final n?)
                 AnimatedCount(value: n, format: (v) => '$v', style: valueStyle.tabular)
               else
-                MeasureText(value: value, unit: unit, style: valueStyle),
+                Flexible(
+                  child: MeasureText(value: value, unit: unit, style: valueStyle),
+                ),
               if (trailing != null) ...[const SizedBox(width: Space.x2), trailing!],
             ],
           ),

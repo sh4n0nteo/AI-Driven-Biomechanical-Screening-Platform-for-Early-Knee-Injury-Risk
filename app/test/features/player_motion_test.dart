@@ -1,5 +1,3 @@
-import 'package:acl_screening/data/mock/fixtures.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/results/less_card.dart';
@@ -11,6 +9,8 @@ import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/demo.dart';
+
 /// Player motion (D-031): a jump seeks once and the playhead glides; steps
 /// and playback move it instantly; a LESS item in focus rings its joints.
 void main() {
@@ -19,12 +19,7 @@ void main() {
   late ValueNotifier<LessItem?> focus;
 
   Future<void> pump(WidgetTester tester) async {
-    r = (await tester.runAsync(
-      () => MockScreeningPipeline(
-        speed: 0,
-        delay: (_) async {},
-      ).run(VideoInput.demo(DemoTrial.a.id), DemoTrial.a.config).toList(),
-    ))!.whereType<PipelineCompleted>().single.result;
+    r = (await tester.runAsync(() => demoResult(DemoTrial.a)))!;
     c = PlaybackController(length: r.pose.frameCount, fps: r.pose.fps, initialFrame: 10);
     focus = ValueNotifier(null);
     addTearDown(c.dispose);

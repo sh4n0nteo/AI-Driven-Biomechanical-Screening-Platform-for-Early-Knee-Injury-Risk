@@ -1,9 +1,8 @@
 /// The screening pipeline contract (M1-M6, timings for M9).
 ///
-/// The UI depends only on this file. The mock pipeline and, later, the real
-/// on-device pipeline (pose model in a Web Worker, ONNX Runtime Web) both
-/// implement [ScreeningPipeline]; swapping one for the other is a provider
-/// override and touches no screen.
+/// The UI depends only on this file. One implementation runs recordings and
+/// demo trials (RealScreeningPipeline, D-027, D-039); tests replace it with a
+/// provider override and touch no screen.
 library;
 
 import 'capture.dart';
@@ -81,9 +80,6 @@ abstract interface class ScreeningPipeline {
 
   /// Shown in provenance and the runtime panel (e.g. "WebGPU", "mock").
   String get backendName;
-
-  /// True while results are synthetic; drives the "Demo data" pill.
-  bool get isDemo;
 
   /// Model build tag shown in the footer and provenance.
   String get modelVersion;
