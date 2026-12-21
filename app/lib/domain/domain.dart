@@ -4,7 +4,6 @@ library;
 
 export 'capture.dart';
 export 'explanation.dart';
-export 'features.dart';
 export 'kinematics.dart';
 export 'landing_events.dart';
 export 'less.dart';

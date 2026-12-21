@@ -1,5 +1,3 @@
-import 'package:acl_screening/data/mock/fixtures.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/results/score_card.dart';
@@ -7,18 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/expected_score.dart';
+import '../support/demo.dart';
 
 /// The result reveal (D-031 5): the estimate counts at the precision the line
 /// shows, and the state never appears before the count and range have landed.
 void main() {
   Future<ScreeningResult> demoA(WidgetTester tester) async {
-    final events = await tester.runAsync(
-      () => MockScreeningPipeline(
-        speed: 0,
-        delay: (_) async {},
-      ).run(VideoInput.demo(DemoTrial.a.id), DemoTrial.a.config).toList(),
-    );
-    return (events!.last as PipelineCompleted).result;
+    return (await tester.runAsync(() => demoResult(DemoTrial.a)))!;
   }
 
   Future<void> pumpCard(WidgetTester tester, ScreeningResult r, {bool reveal = true, bool reduce = false}) =>

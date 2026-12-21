@@ -1,20 +1,15 @@
 /// M6: explanation (feature attributions) plus the LESS checklist.
 library;
 
-import 'features.dart';
 import 'less.dart';
 
 /// One input's signed contribution to the estimated mocap-rule LESS score,
 /// in score points. Positive raises the estimate.
-///
-/// Exactly one of [feature] (the demo model's domain feature) and [column]
-/// (the shipped model's input column, feature_dictionary.csv) is set.
 class Attribution {
-  const Attribution({required this.value, this.feature, this.column, this.observed, this.frame})
-    : assert((feature == null) != (column == null));
+  const Attribution({required this.value, required this.column, this.observed, this.frame});
 
-  final FeatureId? feature;
-  final String? column;
+  /// The model input it explains (a feature_dictionary.csv column).
+  final String column;
   final double value;
 
   /// The measured input value it explains (shown next to the bar); null when

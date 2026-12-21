@@ -4,7 +4,7 @@ stage, for the Dart port in app/lib/pipeline/ (D-007, D-021).
     cd ml && .venv/bin/python tests/data/make_pipeline_golden.py
 
 Direction: Python is the oracle (the frozen code model v1/v1b was trained on); Dart must
-reproduce it (app/test/pipeline/golden_test.dart). The opposite of make_app_less_golden.py.
+reproduce it (app/test/pipeline/golden_test.dart).
 
 Files:
 - filter.json    Butterworth design (b, a, zi, design cutoff) at several fps, and
@@ -286,10 +286,23 @@ def _kf(points, n):
     return np.interp(np.arange(n), t, v)
 
 
-def _drop_jump(n=80, t_drop=15, offsets=None, valgus=None, box=0.30, takeoff=58, flight=20):
+def _drop_jump(
+    n=80,
+    t_drop=15,
+    offsets=None,
+    valgus=None,
+    box=0.30,
+    takeoff=58,
+    flight=20,
+    knee_ic=22,
+    knee_peak=85,
+    thigh_peak=60,
+    lean_peak=40,
+):
     """Analytic drop jump in metres, anatomical axes: lat = + toward the participant's LEFT,
     up, fwd = facing direction. Box -> free fall -> landing flexion -> rebound -> second
-    landing. offsets: per-side contact delay (frames); valgus: medial knee shift (m).
+    landing. offsets: per-side contact delay (frames); valgus: medial knee shift (m);
+    knee_ic / knee_peak / thigh_peak / lean_peak: the landing's key angles (degrees, D-039).
     Returns ({BlazePose index: (n, 3) array (lat, up, fwd)}, hip centre)."""
     offsets = offsets or {"L": 0, "R": 0}
     valgus = valgus or {"L": 0.03, "R": 0.03}
@@ -308,13 +321,13 @@ def _drop_jump(n=80, t_drop=15, offsets=None, valgus=None, box=0.30, takeoff=58,
         h = np.where((t >= takeoff + o) & (hop > 0), hop, h)
         t2 = takeoff + o + flight
         knee = _kf(
-            [(0, 8), (t_drop + o, 8), (t_drop + o + 6, 18), (tc, 22), (tc + 14, 85),
+            [(0, 8), (t_drop + o, 8), (t_drop + o + 6, 18), (tc, knee_ic), (tc + 14, knee_peak),
              (takeoff + o - 4, 55), (takeoff + o, 15), (takeoff + o + 10, 12), (t2, 25),
              (t2 + 12, 55), (max(n, t2 + 13), 50)],
             n,
         )  # fmt: skip
         thigh = _kf(
-            [(0, 5), (tc, 20), (tc + 14, 60), (takeoff + o, 10), (t2, 15), (t2 + 12, 40),
+            [(0, 5), (tc, 20), (tc + 14, thigh_peak), (takeoff + o, 10), (t2, 15), (t2 + 12, 40),
              (max(n, t2 + 13), 35)],
             n,
         )  # fmt: skip
@@ -342,7 +355,7 @@ def _drop_jump(n=80, t_drop=15, offsets=None, valgus=None, box=0.30, takeoff=58,
         )
     hip_mid = (hips["L"] + hips["R"]) / 2
     lean = np.radians(
-        _kf([(0, 5), (30, 15), (44, 40), (takeoff, 10), (max(n, takeoff + 1), 30)], n)
+        _kf([(0, 5), (30, 15), (44, lean_peak), (takeoff, 10), (max(n, takeoff + 1), 30)], n)
     )
     side_lean = np.radians(_kf([(0, 1), (44, 4), (max(n, 45), 2)], n))
     for s in SIDES:

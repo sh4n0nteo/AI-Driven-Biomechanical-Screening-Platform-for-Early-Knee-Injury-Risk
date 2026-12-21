@@ -23,18 +23,13 @@ import 'model/booster.dart';
 import 'model/errors.dart';
 import 'pose/browser.dart';
 import 'pose/browser_pose_estimator.dart';
+import 'pose/demo_replay.dart';
 import 'pose/pose_run.dart' hide landmarkCount;
 import 'pose/preprocess.dart';
 import 'pose/sync.dart';
 
-/// Runs pose on one clip (a File or Blob). In the app: [BrowserPoseEstimator];
-/// in VM tests: a replay of stored landmarks.
-typedef PoseRunner =
-    Future<PoseRun> Function(
-      Object clip,
-      DelegateChoice choice,
-      void Function(int done, int total) onProgress,
-    );
+export 'pose/demo_replay.dart' show DemoLibrary, DemoTrial, demoPoseRunner;
+export 'pose/pose_run.dart' show PoseRunner;
 
 /// The shared files the real pipeline reads, parsed once at start-up
 /// (main.dart) or from disk in tests.
@@ -75,6 +70,7 @@ class RealScreeningPipeline implements ScreeningPipeline {
     required this.assets,
     required this.delegate,
     PoseRunner? pose,
+    this.demoPose,
     DateTime Function()? clock,
     this.sequentialPose = sequentialPoseBuild,
   }) : _pose = pose ?? _browserPose(assets.pipeline),
@@ -88,6 +84,9 @@ class RealScreeningPipeline implements ScreeningPipeline {
   /// The delegate to try (D-020 addendum); each run records what ran.
   final DelegateChoice delegate;
   final PoseRunner _pose;
+
+  /// Replays a built-in trial's synthetic landmarks (D-039); null = no demos.
+  final PoseRunner? demoPose;
   final DateTime Function() _clock;
   int _runs = 0;
 
@@ -100,16 +99,23 @@ class RealScreeningPipeline implements ScreeningPipeline {
   @override
   String get backendName => 'MediaPipe PoseLandmarker (in-browser)';
 
-  @override
-  bool get isDemo => false;
+  /// A demo run's backend: no pose model runs (D-039 §4).
+  static const demoBackendName = 'Synthetic landmarks (demo replay)';
 
   @override
   String get modelVersion => assets.booster.modelVersion;
 
   @override
-  Stream<PipelineEvent> run(VideoInput input, CaptureConfig config) async* {
-    if (input.isDemo) throw ArgumentError('demo trials run on the mock pipeline (D-027 1)');
-    final id = 'R${(++_runs).toString().padLeft(3, '0')}';
+  Stream<PipelineEvent> run(VideoInput input, CaptureConfig requested) async* {
+    // A demo trial poses its own synthetic clips through the replay runner, a
+    // recording its files through the browser runner; never the other way round (D-039 §5).
+    final demo = input.isDemo ? DemoTrial.byId(input.demoTrialId) : null;
+    if (input.isDemo && (demo == null || demoPose == null)) {
+      throw ArgumentError.value(input.demoTrialId, 'demoTrialId', 'no such demo trial (D-039)');
+    }
+    final poseRunner = demo == null ? _pose : demoPose!;
+    final config = demo?.config ?? requested;
+    final id = '${demo == null ? 'R' : 'S'}${(++_runs).toString().padLeft(3, '0')}';
     final cfg = assets.pipeline;
     final twoView = config == CaptureConfig.twoView;
     final timings = <StageTiming>[];
@@ -119,10 +125,10 @@ class RealScreeningPipeline implements ScreeningPipeline {
     Provenance provenance(bool poseRan) => Provenance(
       modelVersion: assets.booster.modelVersion,
       rulesVersion: rulesVersion,
-      backend: backendName,
-      isDemo: false,
+      backend: demo == null ? backendName : demoBackendName,
+      isDemo: demo != null,
       delegate: ran,
-      poseRan: poseRan,
+      poseRan: demo == null && poseRan,
       modelSha256: assets.booster.modelSha256,
     );
 
@@ -169,8 +175,10 @@ class RealScreeningPipeline implements ScreeningPipeline {
     // settings as one at a time; only the wall time changes). Outcomes are read frontal
     // first, so failure precedence and the delegate that applies are as before.
     yield start(PipelineStage.pose);
-    final clips = [input.frontal!, if (twoView) input.sagittal!];
-    if (clips.any((c) => c.source == null)) {
+    final List<Object?> clips = demo != null
+        ? demoClips(demo)
+        : [input.frontal!.source, if (twoView) input.sagittal!.source];
+    if (clips.any((c) => c == null)) {
       yield PipelineFailed(
         PipelineStage.pose,
         error: const PipelineFault('NO_SOURCE', 'the clip has no bytes'),
@@ -190,8 +198,8 @@ class RealScreeningPipeline implements ScreeningPipeline {
     // the outcome is the same, only a failure is reported later.
     final outcomes = <Future<Object>>[];
     for (final (i, clip) in clips.indexed) {
-      Future<Object> run() => _pose(
-        clip.source!,
+      Future<Object> run() => poseRunner(
+        clip!,
         delegate,
         (d, t) => progress(i, d, t),
       ).then<Object>((r) => r, onError: (Object e) => e);
@@ -224,9 +232,8 @@ class RealScreeningPipeline implements ScreeningPipeline {
 
     // M3: per-view preprocess and the two-view sync.
     yield start(PipelineStage.events);
-    final nearSide = input.sideCamera == null
-        ? null
-        : (input.sideCamera == ParticipantSide.left ? 'left' : 'right');
+    final side = demo?.sideCamera ?? input.sideCamera;
+    final nearSide = side == null ? null : (side == ParticipantSide.left ? 'left' : 'right');
     final rawF = rawFromBrowser(runs[0]);
     final rawL = twoView ? rawFromBrowser(runs[1]) : null;
     final fPv = preprocess(rawF, cfg.gateLandmarks('frontal'), cfg);
@@ -290,7 +297,7 @@ class RealScreeningPipeline implements ScreeningPipeline {
       return;
     }
     final (ic, kfmax) = vr.window!;
-    final events = LandingEvents.trial(icFrame: ic, kfmaxFrame: kfmax, fps: rawF.fps);
+    final events = LandingEvents(icFrame: ic, kfmaxFrame: kfmax, fps: rawF.fps);
     final kinematics = KinematicSeries(
       kneeFlexionLeft: vr.angles!['knee_flexion_L'],
       kneeFlexionRight: vr.angles!['knee_flexion_R'],
@@ -461,6 +468,9 @@ PoseData _poseData(RawLandmarks f, RawLandmarks? l, int lag) {
     sagittal: l == null ? null : seq(l, CameraView.sagittal, lag),
   );
 }
+
+/// One clip's raw landmarks as the player draws them (the processing preview).
+LandmarkSequence landmarkSequenceOf(PoseRun run) => _poseData(rawFromBrowser(run), null, 0).frontal;
 
 final _nanLandmarks = List.unmodifiable(
   List.filled(landmarkCount, const Landmark(double.nan, double.nan, double.nan, double.nan)),

@@ -49,31 +49,6 @@ const double recommendedFps = 60;
 const double minFps = 30;
 
 // -----------------------------------------------------------------------------
-// M2: landmark quality gate (FR10)
-// -----------------------------------------------------------------------------
-
-/// A landmark below this visibility is treated as unreliable.
-const double landmarkConfidenceGate = 0.5;
-
-/// A joint group fails the gate when it stays below [landmarkConfidenceGate]
-/// for at least this many consecutive frames (100 ms at 60 fps).
-const int gateMinConsecutiveFrames = 6;
-
-// -----------------------------------------------------------------------------
-// M3: landing event detection
-// -----------------------------------------------------------------------------
-
-/// Ankle within this fraction of image height of its lowest point = on ground.
-const double groundToleranceFraction = 0.006;
-
-/// The foot must first be at least this far (fraction of image height) above
-/// the ground for a landing to count (it must come from the box).
-const double minDropHeightFraction = 0.04;
-
-/// Peak knee flexion is searched for within this window after contact.
-const double kfmaxSearchSeconds = 0.4;
-
-// -----------------------------------------------------------------------------
 // Provenance
 // -----------------------------------------------------------------------------
 

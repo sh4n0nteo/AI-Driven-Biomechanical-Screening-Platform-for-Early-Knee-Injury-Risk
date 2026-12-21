@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/l10n/strings.dart';
+import 'package:acl_screening/pipeline/config.dart';
+import 'package:acl_screening/pipeline/labels/kinematics.dart';
+import 'package:acl_screening/pipeline/labels/less_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// shared/less_rules.json is the only place a LESS threshold, band, cut-off
@@ -71,22 +74,33 @@ void main() {
     expect(lessSensitivityThresholds, [8, 10]);
   });
 
-  test('scoring reads the file: moving a threshold moves the decision', () {
-    final features = FeatureVector({
-      FeatureId.kneeFlexionIcLeft: const FeatureValue(32, MeasurementBasis.measured),
-      FeatureId.kneeFlexionIcRight: const FeatureValue(32, MeasurementBasis.measured),
-    });
-    const events = LandingEvents(
-      left: SideEvents(icFrame: 40, kfmaxFrame: 60),
-      right: SideEvents(icFrame: 40, kfmaxFrame: 60),
-      fps: 60,
+  test('scoring reads the file: moving a threshold moves the decision (the port, D-039)', () {
+    Sided both(double v) => {'L': v, 'R': v};
+    const none = <String, double?>{'L': null, 'R': null};
+    final k = LandingKinematics(
+      view: 'two_view',
+      icTimeS: both(0.5),
+      kfmaxTimeS: both(0.8),
+      kneeFlexionIc: both(32),
+      kneeFlexionKfmax: none,
+      hipFlexionIc: none,
+      hipFlexionKfmax: none,
+      trunkFlexionIc: null,
+      trunkFlexionKfmax: null,
+      footAngleIc: none,
+      kneeMedialOffsetIc: none,
+      kneeMedialOffsetMax: none,
+      trunkLateralIc: null,
+      stanceWidthIc: null,
+      footProgressionIc: none,
+      footProgressionMax: none,
+      footProgressionMin: none,
     );
-    expect(scoreLess(features, events).of(LessItem.kneeFlexionIc).state, LessItemState.notFlagged);
+    expect(LessRulesPort(LessConfig.fromJson(fresh())).score(k)[1], 0);
     final json = fresh();
     final item1 = (json['items']! as List).cast<Map<String, Object?>>().first;
     ((item1['thresholds']! as Map<String, Object?>)['minDeg']! as Map<String, Object?>)['value'] = 35;
-    LessRules.install(LessRules.fromJson(json));
-    expect(scoreLess(features, events).of(LessItem.kneeFlexionIc).state, LessItemState.flagged);
+    expect(LessRulesPort(LessConfig.fromJson(json)).score(k)[1], 1);
   });
 
   test('no Dart file writes a LESS value down', () {

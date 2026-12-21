@@ -38,10 +38,10 @@ the real pipeline in").
 
    | Trial | View | Parameters | Outcome |
    |---|---|---|---|
-   | A | two-view | stiff landing: `knee_ic` 10, `knee_peak` 60, `thigh_peak` 40, `lean_peak` 20 | inconclusive, estimate ≈ 4.7, checklist 8; review cue shown on CPU (D-037) |
+   | A | two-view | stiff landing: `knee_ic` 10, `knee_peak` 60, `thigh_peak` 40, `lean_peak` 20 | inconclusive, estimate ≈ 4.6, checklist 7; review cue shown on CPU (D-037) |
    | B | single view (frontal) | soft landing: `knee_ic` 35, `knee_peak` 100, `thigh_peak` 75 | checklist only (D-018) |
    | C | two-view | defaults; frontal ankles and toes at visibility 0.1875 for frames 36–41 | unable to assess, `LANDING_GAP_GT_3` |
-   | D | two-view | soft landing as B | below the cut-off, estimate ≈ 2.1 |
+   | D | two-view | soft landing as B | below the cut-off, estimate ≈ 2.0, checklist 5 |
    | E | two-view | 10 cm step (`box` 0.1) | unable to assess, `NO_EVENTS` |
 
    The exact numbers are pinned by `app/test/pipeline/demo_trials_test.dart`.
@@ -58,6 +58,8 @@ the real pipeline in").
    - `app/lib/domain`'s angle functions, landing-event detector, feature vector, LESS
      scorer and quality gate;
    - `app/lib/data/mock/synthetic_dvj.dart`;
+   - `app/tool/no_asserts_check.dart` and its CI step, which guarded the old chain's
+     trial-events check with asserts off;
    - the hard-coded `screening_config.dart` copies of `0.006`, `0.04` and `0.4 s`.
      `landmarkConfidenceGate` now reads `VISIBILITY_GATE` from `pipeline_config.json`.
 

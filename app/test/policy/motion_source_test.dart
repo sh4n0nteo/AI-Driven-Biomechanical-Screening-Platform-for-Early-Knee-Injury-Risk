@@ -18,8 +18,6 @@ void main() {
     // Tooltip hover delays (how long before a tooltip opens).
     ('lib/design_system/theme.dart', 'waitDuration:'),
     ('lib/design_system/components/less_item_row.dart', 'waitDuration:'),
-    // The mock pipeline's simulated stage times.
-    ('lib/data/mock/mock_screening_pipeline.dart', '_delay(Duration('),
     // The processing screen's once-a-second elapsed-time tick, and the
     // expected-run-time arithmetic (D-032).
     ('lib/features/processing/processing_page.dart', 'Timer.periodic('),

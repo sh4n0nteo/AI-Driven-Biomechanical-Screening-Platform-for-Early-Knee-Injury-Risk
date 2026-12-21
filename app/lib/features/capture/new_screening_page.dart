@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
 import '../../app/shell.dart';
-import '../../data/mock/fixtures.dart';
+import '../../pipeline/real_pipeline.dart' show DemoTrial;
 import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
 import '../../l10n/strings.dart';

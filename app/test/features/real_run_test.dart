@@ -1,10 +1,8 @@
 import 'dart:async';
 
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
 import 'package:acl_screening/app/session.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/results/failure_card.dart';
@@ -21,10 +19,11 @@ import 'package:go_router/go_router.dart';
 
 import '../pipeline/golden_io.dart';
 import '../pipeline/real_pipeline_test.dart' show inputOf, replay;
+import '../support/demo.dart';
 
-/// The provider swap (D-027 1): the app's composite pipeline sends a recording
-/// to the real pipeline and a demo trial to the mock, the "Demo data" pill
-/// follows the run, and a real failure shows the failure card with its code.
+/// One pipeline (D-039): a recording poses through the browser runner and a
+/// demo trial through its replay, the "Demo data" pill follows the run, and a
+/// real failure shows the failure card with its code.
 /// Pose is replayed from a synthetic golden; everything after it is real.
 void main() {
   final clean = readJson('$goldenDir/clean_bilateral.json.gz')['input']! as Map<String, Object?>;
@@ -37,14 +36,12 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          pipelineProvider.overrideWithValue(
-            CompositeScreeningPipeline(
-              real: RealScreeningPipeline(
-                assets: RealPipelineAssets.current,
-                delegate: const DelegateChoice.gpu(),
-                pose: pose,
-              ),
-              demo: MockScreeningPipeline(speed: 0, delay: (_) async {}),
+          ...demoOverrides(
+            RealScreeningPipeline(
+              assets: RealPipelineAssets.current,
+              delegate: const DelegateChoice.gpu(),
+              pose: pose,
+              demoPose: demoPoseRunner(testDemos, delay: (_) async {}),
             ),
           ),
         ],
@@ -138,7 +135,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a demo trial runs the mock and is labelled demo data', (tester) async {
+  testWidgets('a demo trial runs the real pipeline on its replay and is labelled demo data', (tester) async {
     final c = await pump(tester, replay(clean));
     await start(tester, c, const VideoInput.demo('A'), CaptureConfig.twoView);
     final r = c.read(sessionProvider).single;

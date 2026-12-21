@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from dataclasses import replace
 
@@ -22,7 +21,7 @@ from aclscreen.labels.kinematics import (
     near_leg_only,
     strike_index,
 )
-from aclscreen.paths import ML_DIR, REPO_ROOT
+from aclscreen.paths import ML_DIR
 
 GOLDEN = ML_DIR / "tests" / "data" / "app_less_golden.json"
 
@@ -277,13 +276,6 @@ def test_strike_index_analytic():
 
 
 # ---------------------------------------------------------------- Dart golden vectors
-
-
-def test_golden_matches_current_dart_sources():
-    for rel, digest in _golden()["sha256"].items():
-        assert hashlib.sha256((REPO_ROOT / rel).read_bytes()).hexdigest() == digest, (
-            f"{rel} changed: regenerate with ml/tests/data/make_app_less_golden.py"
-        )
 
 
 @pytest.mark.parametrize("name", sorted(_golden()["cases"]))
