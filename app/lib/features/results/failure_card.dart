@@ -25,22 +25,9 @@ class FailureCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final q = result.quality;
-    final reason = q.reasons.lastOrNull ?? QualityReasonCode.lowLandmarkConfidence;
+    final (:reason, :title, :body, :tips) = failureCopyOf(q);
     final noLanding = reason == QualityReasonCode.landingNotDetected;
     final spans = reason == QualityReasonCode.lowLandmarkConfidence;
-    final (title, body, tips) = switch (reason) {
-      QualityReasonCode.lowLandmarkConfidence => (S.failQualityTitle, S.failQualityBody, S.failQualityTips),
-      QualityReasonCode.landingNotDetected => (S.failLandingTitle, S.failLandingBody, S.failLandingTips),
-      QualityReasonCode.videoUnreadable => (S.failVideoTitle, S.failVideoBody, S.failVideoTips),
-      QualityReasonCode.decodeFailed => (S.failDecodeTitle, S.failDecodeBody, S.failDecodeTips),
-      QualityReasonCode.noPose => (S.failNoPoseTitle, S.failNoPoseBody, S.failNoPoseTips),
-      QualityReasonCode.syncUnresolved => (
-        S.failSyncTitle,
-        q.code == 'LANDING_SYNC_NO_OVERLAP' ? S.failSyncOverlapBody : S.failSyncBody,
-        S.failSyncTips,
-      ),
-      QualityReasonCode.degenerateGeometry => (S.failGeometryTitle, S.failGeometryBody, S.failGeometryTips),
-    };
 
     Widget numbered(List<String> lines) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -83,16 +70,10 @@ class FailureCard extends ConsumerWidget {
           const SizedBox(height: Space.x4),
           Semantics(
             header: true,
-            child: Text(
-              title,
-              style: TypeScale.title.copyWith(color: p.textPrimary),
-            ),
+            child: Text(title, style: TypeScale.title.copyWith(color: p.textPrimary)),
           ),
           const SizedBox(height: Space.x2),
-          Text(
-            body,
-            style: TypeScale.body.copyWith(color: p.textSecondary),
-          ),
+          Text(body, style: TypeScale.body.copyWith(color: p.textSecondary)),
           const SizedBox(height: Space.x5),
           Divider(color: p.border),
           const SizedBox(height: Space.x4),

@@ -86,7 +86,9 @@ class ReportModel {
     final ranked = r.explanation?.ranked.take(5).toList() ?? const <Attribution>[];
     final maxAbs = ranked.isEmpty ? 1.0 : ranked.first.value.abs();
     final q = r.quality;
-    final noLanding = q.reasons.contains(QualityReasonCode.landingNotDetected);
+    final fail = failureCopyOf(q);
+    final noLanding = fail.reason == QualityReasonCode.landingNotDetected;
+    final spans = fail.reason == QualityReasonCode.lowLandmarkConfidence;
     String secs(int frame) => (frame / q.fps).toStringAsFixed(2);
 
     return ReportModel(
@@ -96,9 +98,7 @@ class ReportModel {
       isDemo: r.provenance.isDemo,
       state: r.state,
       resultLabel: stateLabel(r.state),
-      resultBody: r.state == ScoreState.unableToAssess
-          ? (noLanding ? S.failLandingBody : S.failQualityBody)
-          : stateBody(r.score),
+      resultBody: r.state == ScoreState.unableToAssess ? fail.body : stateBody(r.score),
       facts: [
         if (r.score.hasEstimate) (S.reportEstimate, scoreText(r.score)),
         (S.captureLabel, S.captureName(r.config)),
@@ -139,18 +139,19 @@ class ReportModel {
       failure: r.state != ScoreState.unableToAssess
           ? null
           : ReportFailure(
-              title: noLanding ? S.failLandingTitle : S.failQualityTitle,
-              body: noLanding ? S.failLandingBody : S.failQualityBody,
+              title: fail.title,
+              body: fail.body,
               detailTitle: noLanding ? S.failWhatChecked : S.failWhatFailed,
-              details: noLanding
-                  ? S.failLandingChecks
-                  : [
-                      for (final s in q.spans)
-                        '${S.failSpanTitle(S.jointGroup(s.group), S.cameraName(s.view))}: '
-                            '${S.failSpanFrames(s.startFrame + 1, s.endFrame + 1, secs(s.startFrame), secs(s.endFrame))}. '
-                            '${S.failSpanConfidence((s.minConfidence * 100).round(), (landmarkConfidenceGate * 100).round())}.',
-                    ],
-              tips: noLanding ? S.failLandingTips : S.failQualityTips,
+              details: [
+                if (noLanding) ...S.failLandingChecks,
+                if (spans)
+                  for (final s in q.spans)
+                    '${S.failSpanTitle(S.jointGroup(s.group), S.cameraName(s.view))}: '
+                        '${S.failSpanFrames(s.startFrame + 1, s.endFrame + 1, secs(s.startFrame), secs(s.endFrame))}. '
+                        '${S.failSpanConfidence((s.minConfidence * 100).round(), (landmarkConfidenceGate * 100).round())}.',
+                if (q.code != null) S.failCode(q.code!, q.detail),
+              ],
+              tips: fail.tips,
             ),
       quality: [
         (S.framesAnalysed, S.framesOf(q.framesAnalysed, q.framesTotal)),
