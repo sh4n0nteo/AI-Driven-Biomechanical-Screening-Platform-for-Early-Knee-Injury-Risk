@@ -88,8 +88,8 @@ class _AppChipState extends State<AppChip> {
   }
 }
 
-/// Persistent top-bar pill shown whenever the mock pipeline is active, so
-/// mock output can never be mistaken for model output. High-contrast neutral,
+/// Persistent top-bar pill shown whenever a demo trial is shown, so replayed
+/// synthetic landmarks can never be mistaken for a filmed landing. High-contrast neutral,
 /// deliberately not a semantic or brand colour.
 class DemoDataPill extends StatelessWidget {
   const DemoDataPill({super.key});
