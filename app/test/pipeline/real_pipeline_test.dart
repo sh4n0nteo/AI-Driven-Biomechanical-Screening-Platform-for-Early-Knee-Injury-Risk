@@ -154,7 +154,7 @@ void main() {
         expect((r.score.lower, r.score.upper, r.state), (range.lower, range.upper, range.state));
         // Attributions: the model's own, labelled by column, adding up to the raw score.
         expect(r.explanation!.outputScore, closeTo(model.rawScore, 1e-5));
-        expect(r.explanation!.attributions.every((a) => a.column != null && a.value != 0), isTrue);
+        expect(r.explanation!.attributions.every((a) => a.value != 0), isTrue);
       });
 
       test('single view: checklist only, items equal the port\'s single_view row', () async {

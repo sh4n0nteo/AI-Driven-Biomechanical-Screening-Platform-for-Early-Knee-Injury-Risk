@@ -1,10 +1,7 @@
 import 'dart:async';
 
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
-import 'package:acl_screening/data/mock/fixtures.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/processing/processing_page.dart';
@@ -16,13 +13,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../support/demo.dart';
+
 /// A pipeline the test drives event by event.
 class _Scripted implements ScreeningPipeline {
   final events = StreamController<PipelineEvent>();
   @override
   String get backendName => 'test';
-  @override
-  bool get isDemo => true;
   @override
   String get modelVersion => 'test';
   @override
@@ -51,16 +48,10 @@ void main() {
     tester.view.physicalSize = const Size(1440, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final done = await tester.runAsync(
-      () => MockScreeningPipeline(
-        speed: 0,
-        delay: (_) async {},
-      ).run(VideoInput.demo(DemoTrial.a.id), DemoTrial.a.config).toList(),
-    );
-    result = (done!.last as PipelineCompleted).result;
+    result = (await tester.runAsync(() => demoResult(DemoTrial.a)))!;
     pipeline = _Scripted();
     await tester.pumpWidget(
-      ProviderScope(overrides: [pipelineProvider.overrideWithValue(pipeline)], child: const ScreeningApp()),
+      ProviderScope(overrides: demoOverrides(pipeline), child: const ScreeningApp()),
     );
     await tester.pump();
     ProviderScope.containerOf(

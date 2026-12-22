@@ -3,7 +3,6 @@ library;
 
 import 'capture.dart';
 import 'explanation.dart';
-import 'features.dart';
 import 'kinematics.dart';
 import 'landing_events.dart';
 import 'pipeline.dart';
@@ -72,7 +71,6 @@ class ScreeningResult {
     required this.provenance,
     this.events,
     this.kinematics,
-    this.features,
     this.explanation,
     this.trace,
     this.adjustedChecklist,
@@ -91,7 +89,6 @@ class ScreeningResult {
   /// Null when no landing was found or the quality gate failed.
   final LandingEvents? events;
   final KinematicSeries? kinematics;
-  final FeatureVector? features;
   final Explanation? explanation;
 
   /// Real runs only (D-027 8).

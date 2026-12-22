@@ -1,8 +1,6 @@
 /// M2: pose estimation output.
 library;
 
-import 'dart:math' as math;
-
 import 'capture.dart';
 
 /// The 33 landmarks of the BlazePose / MediaPipe Pose topology, in index order,
@@ -79,22 +77,7 @@ class PoseFrame {
   Landmark operator [](PoseLandmark l) => landmarks[l.index];
 }
 
-/// A 2D point in pixels (isotropic, unlike normalised coordinates).
-class Px {
-  const Px(this.x, this.y);
-
-  final double x;
-  final double y;
-
-  Px operator -(Px o) => Px(x - o.x, y - o.y);
-  Px operator +(Px o) => Px(x + o.x, y + o.y);
-  Px operator *(double k) => Px(x * k, y * k);
-  double get length => math.sqrt(x * x + y * y);
-  static Px mid(Px a, Px b) => Px((a.x + b.x) / 2, (a.y + b.y) / 2);
-}
-
-/// Frames × 33 landmarks from one camera, plus what is needed to turn
-/// normalised coordinates into undistorted pixel geometry.
+/// Frames × 33 landmarks from one camera, with its image size and rate.
 class LandmarkSequence {
   LandmarkSequence({
     required this.view,
@@ -112,21 +95,6 @@ class LandmarkSequence {
 
   int get length => frames.length;
 
-  double get durationMs => length / fps * 1000;
-
-  int msOfFrame(int frame) => (frame / fps * 1000).round();
-
-  /// Landmark position in pixels. Angles must be computed here, not on
-  /// normalised coordinates: normalised x and y have different scales unless
-  /// the image is square.
-  Px px(int frame, PoseLandmark l) {
-    final p = frames[frame][l];
-    return Px(p.x * imageWidth, p.y * imageHeight);
-  }
-
-  /// Relative depth expressed in pixels (z uses the x scale).
-  double depthPx(int frame, PoseLandmark l) => frames[frame][l].z * imageWidth;
-
   double visibility(int frame, PoseLandmark l) => frames[frame][l].visibility;
 }
 
@@ -137,8 +105,6 @@ class PoseData {
 
   final LandmarkSequence frontal;
   final LandmarkSequence? sagittal;
-
-  CaptureConfig get config => sagittal == null ? CaptureConfig.singleViewFrontal : CaptureConfig.twoView;
 
   double get fps => frontal.fps;
   int get frameCount => frontal.length;

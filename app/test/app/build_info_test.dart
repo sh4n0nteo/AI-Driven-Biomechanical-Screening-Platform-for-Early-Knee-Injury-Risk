@@ -1,11 +1,11 @@
 import 'package:acl_screening/app/app.dart';
 import 'package:acl_screening/app/build_info.dart';
-import 'package:acl_screening/app/providers.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../support/demo.dart';
 
 /// D-030 6: the home footer names the build that is running.
 void main() {
@@ -22,7 +22,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ProviderScope(
       overrides: [
-        pipelineProvider.overrideWithValue(MockScreeningPipeline(speed: 0, delay: (_) async {})),
+        ...demoOverrides(),
         if (served != null) buildIdProvider.overrideWith((ref) async => served),
       ],
       child: const ScreeningApp(),
