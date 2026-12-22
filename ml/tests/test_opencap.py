@@ -99,6 +99,12 @@ def test_velocity_contact_on_synthetic_drop():
     assert got == pytest.approx(1.0, abs=0.03)
 
 
+def test_velocity_contact_is_none_when_the_foot_never_descends():
+    # Rising only: no downward velocity, so no contact. Index j - 1 must not wrap to the end.
+    t = np.arange(0, 1.0, 0.01)
+    assert oc.velocity_contact(t, 60 + 100 * t, t_end=1.0) is None
+
+
 # ---------------------------------------------------------------- video frame indices
 
 
