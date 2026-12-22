@@ -26,8 +26,8 @@ abstract final class S {
   // ---------------------------------------------------------------------------
   static const demoData = 'Demo data';
   static const demoDataTooltip =
-      'Results come from a synthetic mock pipeline, not from a trained model. '
-      'Use for interface review only.';
+      'Synthetic landmarks replayed through the real pipeline and model. '
+      'No video was filmed.';
   static const onDevice = 'On-device';
   static const onDeviceTooltip = 'Video is processed in this browser tab. Nothing is uploaded.';
   static const privacyStatement = 'Processed on this device. Nothing is uploaded or saved.';
@@ -240,7 +240,7 @@ abstract final class S {
   static String reportGenerated(String when) =>
       'Generated on this device, $when. Not saved anywhere: this file is the only copy.';
   static String reportPage(int n, int of) => 'Page $n of $of';
-  static const reportDemoStamp = 'DEMO DATA · synthetic landmarks and a demo model';
+  static const reportDemoStamp = 'DEMO DATA · synthetic landmarks, real model';
   static const reportResult = 'Result';
   static const reportChecklist = 'Video checklist';
   static const reportEstimate = 'Estimated mocap-rule LESS score';
@@ -276,7 +276,7 @@ abstract final class S {
   static const runtimeHeap = 'JavaScript heap in use';
   static const runtimeHeapNote = 'After a demo run: no pose model ran, so its weights are not counted.';
   static const runtimeModelMemory = 'Model weights in memory';
-  static const runtimeModelNone = 'None (mock pipeline)';
+  static const runtimeModelNone = 'None (demo replay: no pose model ran)';
   static const runtimeThreads = 'CPU threads';
   static const runtimeNotReported = 'Not reported by this browser';
   static const runtimeUnavailable = 'Browser details are only available in the web build.';
@@ -1068,5 +1068,5 @@ abstract final class S {
       '$version, results commit $commit';
   static const methodDataDemo = 'Demo trials';
   static const methodDataDemoValue =
-      'The built-in demo trials A to E: synthetic landmarks and a demo model, labelled as demo data. Uploads run the real pipeline.';
+      'The built-in demo trials A to E replay synthetic landmarks through the real pipeline and model, labelled as demo data.';
 }
