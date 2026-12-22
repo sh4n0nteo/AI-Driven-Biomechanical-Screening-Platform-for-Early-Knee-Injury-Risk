@@ -441,7 +441,7 @@ def velocity_contact(time: NDArray, y_mm: NDArray, t_end: float) -> float | None
     v = np.gradient(y, t)
     i_min = int(np.argmin(v))
     up = np.flatnonzero(v[i_min:] >= 0)
-    if not up.size:
+    if not up.size or up[0] == 0:
         return None
     j = i_min + int(up[0])
     return float(t[j - 1] + (0 - v[j - 1]) * (t[j] - t[j - 1]) / (v[j] - v[j - 1]))

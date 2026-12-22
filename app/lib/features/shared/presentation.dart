@@ -171,3 +171,25 @@ int? frameForFeature(FeatureId id, LandingEvents e) => switch (id) {
   FeatureId.trunkFlexionAtPeak => e.kfmaxFrame,
   _ => e.icFrame,
 };
+
+/// What the results screen and the report say about an unassessable run: the
+/// last reason recorded wins, as on screen.
+typedef FailureCopy = ({QualityReasonCode reason, String title, String body, List<String> tips});
+
+FailureCopy failureCopyOf(QualityReport q) {
+  final reason = q.reasons.lastOrNull ?? QualityReasonCode.lowLandmarkConfidence;
+  final (title, body, tips) = switch (reason) {
+    QualityReasonCode.lowLandmarkConfidence => (S.failQualityTitle, S.failQualityBody, S.failQualityTips),
+    QualityReasonCode.landingNotDetected => (S.failLandingTitle, S.failLandingBody, S.failLandingTips),
+    QualityReasonCode.videoUnreadable => (S.failVideoTitle, S.failVideoBody, S.failVideoTips),
+    QualityReasonCode.decodeFailed => (S.failDecodeTitle, S.failDecodeBody, S.failDecodeTips),
+    QualityReasonCode.noPose => (S.failNoPoseTitle, S.failNoPoseBody, S.failNoPoseTips),
+    QualityReasonCode.syncUnresolved => (
+      S.failSyncTitle,
+      q.code == 'LANDING_SYNC_NO_OVERLAP' ? S.failSyncOverlapBody : S.failSyncBody,
+      S.failSyncTips,
+    ),
+    QualityReasonCode.degenerateGeometry => (S.failGeometryTitle, S.failGeometryBody, S.failGeometryTips),
+  };
+  return (reason: reason, title: title, body: body, tips: tips);
+}

@@ -111,6 +111,42 @@ void main() {
     expect(e.failure!.tips, S.failLandingTips);
   });
 
+  test('every failure kind: the report says what the results screen says, with the code', () async {
+    final c = await _result(DemoTrial.c);
+    ScreeningResult failedWith(QualityReasonCode reason, String code) => ScreeningResult(
+      id: c.id,
+      createdAt: c.createdAt,
+      config: c.config,
+      input: c.input,
+      pose: c.pose,
+      quality: c.quality.withReason(reason, code: code),
+      score: c.score,
+      timings: c.timings,
+      provenance: c.provenance,
+    );
+    final want = {
+      QualityReasonCode.videoUnreadable: (S.failVideoTitle, S.failVideoBody, S.failVideoTips),
+      QualityReasonCode.decodeFailed: (S.failDecodeTitle, S.failDecodeBody, S.failDecodeTips),
+      QualityReasonCode.noPose: (S.failNoPoseTitle, S.failNoPoseBody, S.failNoPoseTips),
+      QualityReasonCode.syncUnresolved: (S.failSyncTitle, S.failSyncBody, S.failSyncTips),
+      QualityReasonCode.degenerateGeometry: (S.failGeometryTitle, S.failGeometryBody, S.failGeometryTips),
+    };
+    for (final MapEntry(key: reason, value: (title, body, tips)) in want.entries) {
+      final m = ReportModel.from(failedWith(reason, 'CODE_X'), generatedAt: at);
+      expect(m.failure!.title, title, reason: '$reason');
+      expect(m.failure!.body, body, reason: '$reason');
+      expect(m.resultBody, body, reason: '$reason');
+      expect(m.failure!.tips, tips, reason: '$reason');
+      expect(m.failure!.details, contains(S.failCode('CODE_X', null)), reason: '$reason');
+      expect(_pages(await buildReportPdf(m, _fonts())), 1, reason: '$reason');
+    }
+    final overlap = ReportModel.from(
+      failedWith(QualityReasonCode.syncUnresolved, 'LANDING_SYNC_NO_OVERLAP'),
+      generatedAt: at,
+    );
+    expect(overlap.failure!.body, S.failSyncOverlapBody);
+  });
+
   test('report wording passes the vocabulary rule and has no probability or confidence band', () async {
     final banned = RegExp(
       r'predict|diagnos|will get injured|injury probability|probabilit|confidence: |calibrated',
