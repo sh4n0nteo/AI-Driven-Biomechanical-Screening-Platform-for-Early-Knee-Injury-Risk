@@ -1,7 +1,5 @@
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/features/results/results_page.dart';
 import 'package:acl_screening/features/results/score_card.dart';
@@ -11,6 +9,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../support/demo.dart';
 
 /// The results choreography and reduced motion everywhere (D-033): the reveal
 /// lands within Motion.revealCap, a click or key skips it to rest, and under
@@ -28,7 +28,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [pipelineProvider.overrideWithValue(MockScreeningPipeline(speed: 0, delay: (_) async {}))],
+        overrides: demoOverrides(),
         child: const ScreeningApp(),
       ),
     );

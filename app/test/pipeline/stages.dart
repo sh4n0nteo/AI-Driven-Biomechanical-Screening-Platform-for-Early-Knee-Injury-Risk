@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:acl_screening/pipeline/config.dart';
 import 'package:acl_screening/pipeline/events/detect.dart';
 import 'package:acl_screening/pipeline/features/build.dart';
@@ -8,10 +6,12 @@ import 'package:acl_screening/pipeline/kinematics/sources.dart';
 import 'package:acl_screening/pipeline/labels/kinematics.dart';
 import 'package:acl_screening/pipeline/labels/less_rules.dart';
 import 'package:acl_screening/pipeline/pose/browser.dart';
-import 'package:acl_screening/pipeline/pose/pose_run.dart';
+import 'package:acl_screening/pipeline/pose/demo_replay.dart';
 import 'package:acl_screening/pipeline/pose/preprocess.dart';
 
 import 'golden_io.dart';
+
+export 'package:acl_screening/pipeline/pose/demo_replay.dart' show poseRunFromJson;
 
 /// Runs one trial dump (ml/tests/data/make_pipeline_golden.py `dump_trial`
 /// format: synthetic goldens and the real-data parity files alike) through the
@@ -24,31 +24,6 @@ import 'golden_io.dart';
 const coordTol = 1e-9;
 const angleTol = 1e-6;
 const featureTol = 1e-6;
-
-/// The browser's JSON result -> the PoseRun BrowserPoseEstimator returns.
-PoseRun poseRunFromJson(
-  Map<String, Object?> js, {
-  DelegateChoice delegate = const DelegateChoice(PoseDelegate.cpu),
-}) {
-  final r = js['result']! as Map<String, Object?>;
-  Float32List f32(Object? v) => Float32List.fromList([
-    for (final x in v! as List<Object?>) x == null ? double.nan : (x as num).toDouble(),
-  ]);
-  final frames = Int32List.fromList((r['frames']! as List<Object?>).cast<int>());
-  return PoseRun(
-    frames: frames,
-    timestampsMs: Int32List.fromList((r['timestampsMs']! as List<Object?>).cast<int>()),
-    detected: (r['detected']! as List<Object?>).cast<bool>(),
-    landmarks: f32(r['landmarks']),
-    world: f32(r['world']),
-    inferMs: Float64List(frames.length),
-    modelLoadMs: 0,
-    fps: (r['fps']! as num).toDouble(),
-    width: r['width']! as int,
-    height: r['height']! as int,
-    delegate: delegate,
-  );
-}
 
 /// Columns the goldens store: image x, y and world x, y, z of the landmarks a stage reads.
 const usedLandmarks = [11, 12, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];

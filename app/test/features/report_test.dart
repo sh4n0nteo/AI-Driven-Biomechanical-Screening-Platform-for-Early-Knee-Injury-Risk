@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:acl_screening/data/mock/fixtures.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/report/report_model.dart';
 import 'package:acl_screening/features/report/report_pdf.dart';
@@ -9,21 +7,12 @@ import 'package:acl_screening/l10n/strings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../support/demo.dart';
 import '../support/expected_score.dart';
 import '../pipeline/golden_io.dart';
 import '../pipeline/real_pipeline_test.dart' show runReal, resultOf;
 
-Future<ScreeningResult> _result(DemoTrial t) async {
-  final last = (await MockScreeningPipeline(
-    speed: 0,
-    delay: (_) async {},
-  ).run(VideoInput.demo(t.id), t.config).toList()).last;
-  return switch (last) {
-    PipelineCompleted(:final result) => result,
-    PipelineFailed(:final result?) => result,
-    _ => throw StateError('no result'),
-  };
-}
+Future<ScreeningResult> _result(DemoTrial t) => demoResult(t);
 
 ReportFonts _fonts() {
   pw.Font font(String p) => pw.Font.ttf(File(p).readAsBytesSync().buffer.asByteData());
@@ -51,7 +40,7 @@ void main() {
     expect(m.state, want.state);
     expect(m.resultLabel, want.stateText);
     expect(m.facts, contains((S.reportEstimate, want.line)));
-    expect(m.facts, contains((S.reportChecklist, S.checklistErrors(6))));
+    expect(m.facts, contains((S.reportChecklist, S.checklistErrors(r.explanation!.less.score))));
     expect(
       m.notes,
       contains(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: true))),
@@ -97,11 +86,14 @@ void main() {
   });
 
   test('failed trial: one page with what failed and how to re-record', () async {
-    final c = ReportModel.from(await _result(DemoTrial.c), generatedAt: at);
+    final r = await _result(DemoTrial.c);
+    final c = ReportModel.from(r, generatedAt: at);
     expect(c.failure!.title, S.failQualityTitle);
-    // The feet drop out on both cameras.
-    expect(c.failure!.details, hasLength(2));
-    expect(c.failure!.details, everyElement(startsWith('Feet')));
+    // The front camera loses the ankles for six frames after contact: one span, then the code.
+    expect(c.failure!.details, [
+      startsWith(S.failSpanTitle(S.jointGroup(JointGroup.ankles), S.cameraName(CameraView.frontal))),
+      S.failCode(r.quality.code!, r.quality.detail),
+    ]);
     expect(c.failure!.tips, S.failQualityTips);
     expect(c.lessRows, isEmpty);
     expect(_pages(await buildReportPdf(c, _fonts())), 1);

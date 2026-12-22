@@ -1,8 +1,6 @@
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
 import 'package:acl_screening/app/session.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/capture/capture_setup.dart';
@@ -18,6 +16,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../support/demo.dart';
 
 /// Page entrances (D-033 addendum): every nav page's first blocks enter on one
 /// Reveal clock within 0.7 s, only when the page is navigated to; reduced
@@ -41,7 +41,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     container = ProviderContainer(
-      overrides: [pipelineProvider.overrideWithValue(MockScreeningPipeline(speed: 0, delay: (_) async {}))],
+      overrides: demoOverrides(),
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const ScreeningApp()));
