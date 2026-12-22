@@ -45,7 +45,7 @@ produces the measurable checklist items. The model comparison and review limits 
 7. [Project layout](#project-layout)
 8. [Design decisions](#design-decisions)
 9. [What is still simulated](#what-is-still-simulated)
-10. [What the real integration will change](#what-the-real-integration-will-change)
+10. [Still open](#still-open)
 
 ---
 
@@ -79,12 +79,19 @@ state, light and dark).
 ### Release build
 
 ```bash
+# once per checkout: the pose runtime and pose model (downloaded, not committed)
+./tool/fetch_vendor.sh
+curl -fL https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task \
+     -o ../models/pose_landmarker_heavy.task
+
 ./tool/build_web.sh            # flutter build web --release --no-web-resources-cdn, plus a strict CSP and the offline manifest
 node tool/serve.mjs            # the static host: http://127.0.0.1:8080/
 ```
 
 Always build through the script. Plain `flutter build web` loads CanvasKit
-from Google's CDN, which breaks the zero-network rule.
+from Google's CDN, which breaks the zero-network rule. The script stops with a SHA-256 mismatch if either download is
+missing or differs from `web/vendor/VENDOR.md` and `models/MODELS.md`. It needs a Unix shell
+(macOS, Linux, or WSL on Windows).
 
 ### Local serving and offline (D-030)
 
@@ -134,7 +141,7 @@ come from `ml/tests/data/make_demo_trials.py` (the pipeline goldens' drop jump a
 No demo trial is above the cut-off: with model v1c's CPU limits that needs an
 estimate of at least 7.11, and the stiffest synthetic landing tried reached 4.7.
 
-Uploads (MP4 or MOV, H.264 or VP9) run the real pipeline. Two-view gives the estimate,
+Uploads (MP4 or MOV; H.264, VP9, or HEVC in browsers that decode it, D-034) run the real pipeline. Two-view gives the estimate,
 its range and the checklist; single view gives the checklist only. Webcam recording is
 off (D-027 2): browsers record WebM or a fragmented, variable-frame-rate MP4, which the
 frame-exact decoder refuses, so the tab says so and offers upload instead.
@@ -154,7 +161,7 @@ frame-exact decoder refuses, so the tab says so and offers upload instead.
 
 ```bash
 flutter analyze                # clean
-flutter test                   # 671 tests (7 more need ACLSCREEN_DATA_ROOT)
+flutter test                   # 726 tests (7 more need ACLSCREEN_DATA_ROOT)
 node tool/serve_check.mjs      # serve.mjs: MIME, CSP header, gzip, static only, shaping
 ./tool/build_web.sh            # ends with check_hashes.sh build (the offline manifest)
 PLAYWRIGHT_MODULE=/path/to/playwright/index.mjs node tool/network_audit.mjs
@@ -324,7 +331,7 @@ Each row is **choice → why → rejected alternative**.
 | **State from the whole range** | Below = upper < 5; above = lower ≥ 5; inconclusive otherwise. So two-view estimates from 2.53 to 7.38 are inconclusive, which is the honest outcome at this agreement. | The point estimate against 5 (claims a precision the model doesn't have) |
 | **Single view = checklist only** | Single-view D carries no information about the landing: model v1 equalled the training mean, models v1b and v1c are worse than it (1.20 vs 1.11 on GPU landmarks; single view isn't synced, so v1c's single-view numbers are v1b's). The app states whichever comparison the JSON gives | Showing the mean with a range (looks like a measurement) |
 | **Pose on WASM-CPU by default; GPU only when asked for (D-026 c, D-032)** | The pre-registered rule (D-020 addendum, re-run for v1c in D-026 c) keeps GPU only if D's MAE on GPU landmarks is ≤ 1.10 and D beats the training mean in ≥ 15 / 20 repeats. Under the d032 event detector GPU gets 1.1049 (d010: 1.0958), so the rule makes CPU the default; CPU meets both conditions (1.03, 20 / 20). The cost: CPU pose is 4.6× slower (73 vs 15.9 ms/frame on an M4), fails CP1's 40 ms/frame target and sits at NFR3's 15 s for a 3 s clip. `?delegate=gpu` runs GPU, falling back to WASM-CPU where WebGL2 is missing or the GPU model fails to start. Each run records the delegate that ran; the range and the checklist bias come from that delegate's evaluation | GPU default (breaks the pre-registered rule); CPU only (no fast path for checks) |
-| **HEVC and AV1 are refused at upload with a specific fix** | The pose decoder supports H.264 and VP9 only. The codec is read from the MP4/MOV header on upload: HEVC (the iPhone default) gets "Settings → Camera → Formats → Most Compatible", AV1 an H.264 export. An H.264 .mov (what that setting produces) passes validation and demuxes (`mov_h264_test`) | A generic "unsupported" error after a failed run |
+| **HDR, Dolby Vision and AV1 are refused at upload with a specific fix (D-034)** | The codec and transfer function are read from the MP4/MOV header on upload. H.264, VP9 and HEVC are decoded (HEVC only where the browser supports it, such as Chrome on a Mac). HDR and Dolby Vision get "HDR Video: off", AV1 an H.264 export | A generic "unsupported" error after a failed run |
 | **Qualifier in the card title, never in the state labels** | D-015 names the labels "mocap-rule LESS". The card says "Estimated mocap-rule LESS score (lab-referenced)"; the states say "Below the cut-off (5)" and never use plain "LESS". | "LESS score" (implies rater-scored LESS) |
 | **Video checklist shown with its measured bias, never as the result** | On test data the checklist over-counted by 2.56 errors (two-view) and under-counted by 0.33 (single view); A0 beat even the bias-corrected checklist. Its items stay useful as evidence of what was seen. | Checklist total as the headline (it agrees worse with mocap-rule LESS than the average does) |
 | **Attributions in score space, captioned as this model's** | Base value + attributions = the unclipped estimate. The caption says they describe this model on 9 people, not risk factors. | Log-odds attributions (there is no classifier any more) |
