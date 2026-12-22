@@ -25,7 +25,7 @@ uv run ruff check . && uv run ruff format --check .
 |---|---|
 | `src/aclscreen/config.py` | Every constant, loaded from `shared/pipeline_config.json` and `shared/less_rules.json` into frozen dataclasses. Import `PIPELINE` / `LESS`; never hard-code a value |
 | `src/aclscreen/paths.py` | `DATA_ROOT`, `RAW`, `INTERIM`, `PROCESSED`, resolved lazily from `$ACLSCREEN_DATA_ROOT`. Data never lives in the repo |
-| `src/aclscreen/{data,pose,kinematics,events,labels,features,model,eval}/` | Pipeline stages (empty for now) |
+| `src/aclscreen/{data,pose,kinematics,events,labels,features,model,eval}/` | Pipeline stages |
 | `tests/` | Synthetic, analytic tests first; `@pytest.mark.data` for tests on real data |
 | `spikes/YYYY-MM-DD-name/` | Throwaway investigations, each with a README (question, method, numbers, verdict) |
 
