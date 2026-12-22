@@ -16,9 +16,7 @@ $ACLSCREEN_DATA_ROOT/
   processed/                            features, labels, model inputs
 ```
 
-On the owner's machine the root is
-`/Users/teoshae-nern/Downloads/Year 3 - Sem 3/Capstone 2/data`. The path contains
-spaces. Code only ever handles it as a `pathlib.Path` from `aclscreen.paths`. In a
+The path may contain spaces. Code only ever handles it as a `pathlib.Path` from `aclscreen.paths`. In a
 shell, quote it.
 
 ### Setting the environment variable
@@ -27,7 +25,7 @@ shell, quote it.
 cd ml
 cp .env.example .env
 # edit .env:
-# ACLSCREEN_DATA_ROOT=/Users/teoshae-nern/Downloads/Year 3 - Sem 3/Capstone 2/data
+# ACLSCREEN_DATA_ROOT=/absolute/path/to/data
 ```
 
 `ml/.env` is gitignored. An exported `ACLSCREEN_DATA_ROOT` takes precedence over the file.
@@ -41,7 +39,7 @@ symlinked into the repo either.
 | Dataset | Citation | Access / licence |
 |---|---|---|
 | OpenCap LabValidation (`LabValidation_withVideos`) | Uhlrich SD, Falisse A, Kidziński Ł, et al. (2023). OpenCap: Human movement dynamics from smartphone videos. *PLoS Comput Biol* 19(10): e1011462 | SimTK (OpenCap project). **TODO (owner):** copy the exact licence and download date from the SimTK page |
-| Limroongreungrat | **TODO (owner):** full citation | **TODO (owner):** source, licence, download date |
+| Limroongreungrat | Limroongreungrat W, Mawhinney C, Kongthongsung S, Pitaksathienkul C (2022). Landing Error Scoring System: Data from youth volleyball players. *Data in Brief* 41: 107916 | Mendeley Data, [doi:10.17632/vff594767s.1](https://doi.org/10.17632/vff594767s.1), CC BY 4.0 |
 
 Public data only (RULES.md non-negotiable 3). One OpenCap participant (subject 6)
 chose not to share video; that is logged in `manifests/exclusions.csv`, not worked around.

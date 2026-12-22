@@ -58,9 +58,15 @@ File name: `D-NNN-short-slug.md`. IDs are never reused.
 | [D-028](D-028-static-hosting-offline-browsers.md) | Static hosting, offline cache and cross-browser evaluation | PROPOSED (owner decision 2026-10-18; SV sign-off pending); deployment parts (1–5, deployed-URL measurements) superseded by D-029 |
 | [D-029](D-029-no-public-deployment-local-chrome-demo.md) | No public deployment; local Chrome demo only | PROPOSED (owner decision 2026-10-18; SV sign-off pending); NFR2 and storage-rule wording superseded by D-030 |
 | [D-030](D-030-local-serving-offline-browsers.md) | Local static serving, offline cache and cross-browser evaluation | PROPOSED (owner decision 2026-10-18; SV sign-off pending) |
+| [D-031](D-031-ui-motion-direction.md) | UI motion and visual polish: tokens, no animation library, no traffic light, no ring | ACCEPTED (owner decision 2026-10-19; SV sign-off pending) |
+| [D-032](D-032-descent-physical-drop-no-gap.md) | A descent needs a physical drop and never bridges an unfilled gap | ACCEPTED (owner decision 2026-10-20; SV sign-off pending) |
+| [D-033](D-033-ui-motion-v2.md) | UI motion v2: perceptible timing, the pipeline made visible, skippable reveals | PROPOSED (owner decision 2026-10-21; SV sign-off pending) |
 | [D-034](D-034-hevc-and-high-frame-rate-uploads.md) | HEVC uploads through WebCodecs; high-frame-rate clips decimated to 60 fps; HDR refused | PROPOSED (owner request 2026-10-27; SV sign-off pending) |
 | [D-035](D-035-vfr-per-frame-timestamps.md) | Variable-frame-rate clips through per-frame timestamps (write-up only) | PROPOSED (not built) |
 | [D-036](D-036-validated-hdr-correction.md) | Validated HDR correction (write-up only; HDR refused until then) | PROPOSED (not built) |
+| [D-037](D-037-checklist-review.md) | Evaluate item calibration and add an independent checklist review cue | PROPOSED |
+| [D-038](D-038-single-estimate-hidden-range.md) | Show the estimate as one number; the range decides the state but is not drawn | REJECTED (owner decision 2026-12-03: range restored) |
+| [D-039](D-039-one-pipeline-demo-replay.md) | One screening pipeline: demo trials replay synthetic landmarks through the real pipeline | PROPOSED (owner decision 2026-12-22; SV sign-off pending) |
 
 ## T14 thesis-revision list
 
