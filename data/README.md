@@ -38,7 +38,7 @@ symlinked into the repo either.
 
 | Dataset | Citation | Access / licence |
 |---|---|---|
-| OpenCap LabValidation (`LabValidation_withVideos`) | Uhlrich SD, Falisse A, Kidziński Ł, et al. (2023). OpenCap: Human movement dynamics from smartphone videos. *PLoS Comput Biol* 19(10): e1011462 | SimTK (OpenCap project). **TODO (owner):** copy the exact licence and download date from the SimTK page |
+| OpenCap LabValidation (`LabValidation_withVideos`) | Uhlrich SD, Falisse A, Kidziński Ł, et al. (2023). OpenCap: Human movement dynamics from smartphone videos. *PLoS Comput Biol* 19(10): e1011462 | [SimTK, OpenCap project](https://simtk.org/projects/opencap). Copyright (c) 2022 Stanford University, [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) (read from the project page 2026-12-22). `manifests/` and the CSVs in `ml/spikes/` are derived from it |
 | Limroongreungrat | Limroongreungrat W, Mawhinney C, Kongthongsung S, Pitaksathienkul C (2022). Landing Error Scoring System: Data from youth volleyball players. *Data in Brief* 41: 107916 | Mendeley Data, [doi:10.17632/vff594767s.1](https://doi.org/10.17632/vff594767s.1), CC BY 4.0 |
 
 Public data only (RULES.md non-negotiable 3). One OpenCap participant (subject 6)
