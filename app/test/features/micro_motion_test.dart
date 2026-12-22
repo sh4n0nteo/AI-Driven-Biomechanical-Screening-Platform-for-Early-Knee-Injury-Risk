@@ -1,8 +1,6 @@
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
 import 'package:acl_screening/app/shell.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/features/report/report_page.dart';
 import 'package:acl_screening/features/results/results_page.dart';
@@ -12,6 +10,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../support/demo.dart';
 
 /// Global micro-motion (D-033): the nav indicator and the segmented pill slide
 /// rather than fade, routes slide only along a run's flow, and changing
@@ -23,7 +23,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [pipelineProvider.overrideWithValue(MockScreeningPipeline(speed: 0, delay: (_) async {}))],
+        overrides: demoOverrides(),
         child: const ScreeningApp(),
       ),
     );

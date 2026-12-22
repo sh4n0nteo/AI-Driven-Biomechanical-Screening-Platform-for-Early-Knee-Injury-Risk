@@ -19,8 +19,8 @@ address asks for it, D-032) → per-view
 gate, gap fill and filter → two-view clip sync (D-023) → the Dart port of the Python
 training path (events, angles, checklist, inclusion, feature row; D-021) → **model v1c**
 (XGBoost depth 2, evaluated with TreeSHAP in Dart; D-022, D-026) → the D-018 range. The
-built-in demo trials A–E stay on a **mock pipeline** (synthetic landmarks, a linear
-stand-in model) as the viva fallback, and a "Demo data" pill marks every demo run and
+built-in demo trials A–E run through the same pipeline from synthetic landmarks
+(D-039): only pose is replayed instead of run. A "Demo data" pill marks every demo run and
 result. The evaluation numbers shown are model v1c's (`shared/model_v1_eval.json`). See
 [The real pipeline](#the-real-pipeline).
 
@@ -121,15 +121,18 @@ Built-in synthetic trials on the New screening page:
 
 | Trial | Shows | Capture | Outcome |
 |---|---|---|---|
-| A · Range crosses the cut-off | Knees in and straight at contact, upright hips, slightly narrow stance | Two-view | Estimate 3.2, range 0.8 to 5.7: **inconclusive**; video checklist 6 errors |
-| B · Single view | Soft, aligned landing; side-view items skipped or estimated | Single-view | **Checklist only** (no estimate); video checklist 0 errors, 10 of 17 measurable |
-| C · Low landmark quality | Foot landmarks drop below the confidence gate during the landing | Two-view | **Unable to assess** (failure screen) |
-| D · Below the cut-off | Soft, well-flexed landing with slight knee valgus | Two-view | Estimate 1.8, range 0.0 to 4.3: **below the cut-off**; video checklist 3 errors |
-| E · No landing | Squat on the floor, no drop from the box | Two-view | **Unable to assess** (failure screen) |
+| A · Range crosses the cut-off | Stiff landing: knees nearly straight at contact, little flexion after | Two-view | Estimate 4.6, range 2.5 to 7.3: **inconclusive**; video checklist 7 errors; review cue (D-037) |
+| B · Single view | Soft, deep landing, front camera only | Single-view | **Checklist only** (no estimate); video checklist 5 errors, 9 of 17 measurable |
+| C · Low landmark quality | Front camera's ankle and toe landmarks fall below the gate for six frames after contact | Two-view | **Unable to assess**: `LANDING_GAP_GT_3` (failure screen) |
+| D · Below the cut-off | Soft, deep landing | Two-view | Estimate 2.0, range 0.0 to 4.8: **below the cut-off**; video checklist 5 errors |
+| E · No landing | A 10 cm step instead of a drop from the box | Two-view | **Unable to assess**: `NO_EVENTS` (failure screen) |
+
+CPU delegate; the numbers are pinned by `test/pipeline/demo_trials_test.dart`. The landmarks
+come from `ml/tests/data/make_demo_trials.py` (the pipeline goldens' drop jump and cameras);
+`ml/tests/test_pipeline_golden.py` checks the committed files are its output.
 
 No demo trial is above the cut-off: with model v1c's CPU limits that needs an
-estimate of at least 7.11, and model v1c never estimated 5 or more. The demo trials'
-estimates come from the mock model; their ranges use v1c's real limits.
+estimate of at least 7.11, and the stiffest synthetic landing tried reached 4.7.
 
 Uploads (MP4 or MOV, H.264 or VP9) run the real pipeline. Two-view gives the estimate,
 its range and the checklist; single view gives the checklist only. Webcam recording is
@@ -191,9 +194,9 @@ browser's own Performance API.
 
 ## The real pipeline
 
-`lib/app/providers.dart` builds a `CompositeScreeningPipeline`: demo trials go to
-`MockScreeningPipeline` (which throws on anything else), every recording to
-`RealScreeningPipeline` (`lib/pipeline/real_pipeline.dart`). Every screen reads the
+`lib/app/providers.dart` builds one `RealScreeningPipeline` (`lib/pipeline/real_pipeline.dart`)
+with two pose runners: the browser runner for recordings, and the demo replay
+(`lib/pipeline/pose/demo_replay.dart`) for trials A–E, which refuses anything else (D-039). Every screen reads the
 pipeline through `pipelineProvider` and nothing else.
 
 | Stage | What runs |
@@ -264,11 +267,9 @@ app/
     main.dart                  installs the LESS rules, then ProviderScope + app
     app/                       router (hash URLs), shell (nav, top bar, Runtime drawer), providers (swap point), session
     design_system/             tokens, theme, icons, components (button, chip, verdict badge, cards, stepper, ...)
-    domain/                    pure Dart: capture, pose, kinematics, quality gate, landing events,
-                               features, LESS rules and scoring, score range and state, model v1c evaluation,
-                               explanation, pipeline interface
-    data/mock/                 seeded synthetic DVJ generator, demo fixtures A-E, linear score model with exact SHAP,
-                               MockScreeningPipeline
+    domain/                    pure Dart result types: capture, pose, quality, landing events, LESS items,
+                               score range and state, model v1c evaluation, explanation, pipeline interface
+    pipeline/                  the one pipeline: Dart port of ml/src (D-021), pose runners, demo replay (D-039)
     features/                  capture, processing, results, report, session, methodology, runtime, home, gallery
     l10n/strings.dart          every user-visible string
   test/                        domain, data, design system, policy, feature and flow tests
@@ -339,9 +340,7 @@ Each row is **choice → why → rejected alternative**.
 
 | Choice | Why | Rejected |
 |---|---|---|
-| Seeded 3D synthetic DVJ projected to two cameras | Deterministic tests, and every displayed number is computed by the real domain code from landmarks | Hand-typed numbers per screen |
-| Trailing leg holds its angle while the pelvis tilts | A late foot in the air should not fold its knee | Folding the knee to reach the floor (gave a 39° artefact) |
-| Mock model is linear in score points with exact SHAP (φᵢ = wᵢ(xᵢ − μᵢ)) | Attributions sum exactly to the estimate, so the UI's additivity is testable | Made-up attribution numbers |
+| Demo trials replay Python-generated synthetic landmarks through the real pipeline (D-039) | The demo runs the code an upload runs; every number on screen comes from model v1c | A second, hand-tuned pipeline for demos (the old mock: 23 differences from Python, D-021) |
 | Session in memory only | Rule 5; health data never touches storage | `localStorage` / IndexedDB history |
 | Runtime details reads the browser's request log | The privacy claim can be checked live, in the viva | Telling users to trust it |
 | The panel is called "Runtime details" | The name in the original spec contains a banned word | Whitelisting that word in the vocabulary test |
@@ -353,8 +352,8 @@ Each row is **choice → why → rejected alternative**.
 
 | Part | Now |
 |---|---|
-| Demo trials A–E | Synthetic landmarks and a hand-weighted linear model with exact SHAP, labelled "Demo data"; ranges use model v1c's real limits |
-| Demo stage timings | Simulated per fixture (trial A: 8.4 s); real runs show measured timings |
+| Demo trials A–E | Synthetic landmarks replace pose; every later stage and model v1c run for real. Labelled "Demo data" |
+| Demo pose timing | Paced over a fixed time per trial (trial A: 5.1 s); every later stage is measured |
 | Player | The skeleton is drawn on a neutral backdrop, not over the video |
 | Webcam | Off (D-027 2) |
 | LESS values | Provisional values tagged as such |

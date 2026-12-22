@@ -1,8 +1,6 @@
 import 'package:acl_screening/app/app.dart';
-import 'package:acl_screening/app/providers.dart';
 import 'package:acl_screening/app/routes.dart';
 import 'package:acl_screening/app/session.dart';
-import 'package:acl_screening/data/mock/mock_screening_pipeline.dart';
 import 'package:acl_screening/design_system/design_system.dart';
 import 'package:acl_screening/domain/domain.dart';
 import 'package:acl_screening/features/capture/new_screening_page.dart';
@@ -19,12 +17,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../support/expected_score.dart';
+import '../support/demo.dart';
 
 class _RealPipeline implements ScreeningPipeline {
   @override
   String get backendName => 'test';
-  @override
-  bool get isDemo => false;
   @override
   String get modelVersion => 'test';
   @override
@@ -40,12 +37,7 @@ Future<void> _pumpApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        pipelineProvider.overrideWithValue(pipeline ?? MockScreeningPipeline(speed: 0, delay: (_) async {})),
-      ],
-      child: const ScreeningApp(),
-    ),
+    ProviderScope(overrides: [...demoOverrides(pipeline)], child: const ScreeningApp()),
   );
   await tester.pump();
 }
@@ -78,7 +70,20 @@ double _routeOpacity(WidgetTester tester, Finder page) => tester
     .widgetList<FadeTransition>(find.ancestor(of: page, matching: find.byType(FadeTransition)))
     .fold(1.0, (a, f) => a * f.opacity.value);
 
+/// The demo trials' real results (D-039), from the same pipeline the app runs.
+final _want = <DemoTrial, ScreeningResult>{};
+late ScreeningResult _gpuA;
+
+int _errors(ScreeningResult r) => r.explanation!.less.score;
+
 void main() {
+  setUpAll(() async {
+    for (final t in DemoTrial.values) {
+      _want[t] = await demoResult(t);
+    }
+    _gpuA = await demoResult(DemoTrial.a, delegate: const DelegateChoice.gpu());
+  });
+
   testWidgets('screens fade through, but a run hands over to Results with no route fade (D-031)', (
     tester,
   ) async {
@@ -128,7 +133,7 @@ void main() {
     await _runDemo(tester, S.demoTrialA);
     expect(tester.takeException(), isNull);
     expect(find.text(S.scoreTitle.toUpperCase()), findsOneWidget);
-    final want = ExpectedScore.at(3.2, PoseDelegate.cpu);
+    final want = ExpectedScore.of(_want[DemoTrial.a]!);
     expect(find.byType(DemoDataPill), findsOneWidget, reason: 'a demo result is labelled');
     expect(find.text(want.stateText), findsOneWidget);
     expect(find.byType(ScoreScale), findsOneWidget);
@@ -142,26 +147,25 @@ void main() {
     );
     expect(find.textContaining('could be as high as ${points(want.upper)}'), findsOneWidget);
     // The checklist total is a header on its own card, never the result.
-    expect(find.text(S.checklistErrors(6)), findsOneWidget);
+    expect(find.text(S.checklistErrors(_errors(_want[DemoTrial.a]!))), findsOneWidget);
     expect(
       find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: true))),
       findsOneWidget,
     );
     expect(find.text(S.driversTitle.toUpperCase()), findsOneWidget);
     expect(find.text(S.driversCaveat(9)), findsOneWidget);
+    // A's complete two-view CPU checklist reaches the D-037 review cut-off.
+    expect(_want[DemoTrial.a]!.reviewSuggested, isTrue);
+    expect(find.text(S.checklistReviewBody(_want[DemoTrial.a]!)), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
   testWidgets('GPU (?delegate=gpu): the result says GPU and shows the GPU range and bias', (tester) async {
-    await _pumpApp(
-      tester,
-      pipeline: MockScreeningPipeline(speed: 0, delay: (_) async {}, delegate: const DelegateChoice.gpu()),
-    );
+    await _pumpApp(tester, pipeline: demoPipeline(delegate: const DelegateChoice.gpu()));
     await _runDemo(tester, S.demoTrialA);
     expect(tester.takeException(), isNull);
-    final want = ExpectedScore.at(3.2, PoseDelegate.gpu);
+    final want = ExpectedScore.of(_gpuA);
     expect(find.text(want.line), findsOneWidget);
-    // mock_pipeline_test checks the GPU and CPU limits numerically.
     expect(
       find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.gpu, twoView: true))),
       findsOneWidget,
@@ -181,7 +185,10 @@ void main() {
     expect(find.text(S.cutoffExplainer), findsNothing);
     expect(find.text(S.driversTitle.toUpperCase()), findsNothing);
     expect(find.text(S.singleViewNote), findsWidgets);
-    expect(find.text(S.lessNotMeasurable), findsNWidgets(7));
+    expect(
+      find.text(S.lessNotMeasurable),
+      findsNWidgets(lessItemCount - _want[DemoTrial.b]!.explanation!.less.measurableCount),
+    );
     expect(
       find.text(S.checklistBias(ModelEval.current.checklistBiasFor(PoseDelegate.cpu, twoView: false))),
       findsOneWidget,
@@ -189,14 +196,14 @@ void main() {
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
-  testWidgets('D: below the cut-off, estimate 1.8 with its range', (tester) async {
+  testWidgets('D: below the cut-off, estimate with its range', (tester) async {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialD);
     expect(tester.takeException(), isNull);
-    final want = ExpectedScore.at(1.8, PoseDelegate.cpu);
+    final want = ExpectedScore.of(_want[DemoTrial.d]!);
     expect(find.text(want.stateText), findsOneWidget);
     expect(find.text(want.line), findsOneWidget);
-    expect(find.text(S.checklistErrors(3)), findsOneWidget);
+    expect(find.text(S.checklistErrors(_errors(_want[DemoTrial.d]!))), findsOneWidget);
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
   });
 
@@ -232,12 +239,16 @@ void main() {
     expect(find.text(S.verdictInsufficient), findsOneWidget);
     expect(find.byIcon(AppIcons.insufficient), findsWidgets);
     expect(find.text(S.failQualityTitle), findsOneWidget);
-    // Fixture C drops the foot landmarks for frames 37 to 59 (1-based).
+    final c = _want[DemoTrial.c]!;
+    final span = c.quality.spans.single;
+    String secs(int f) => (f / c.quality.fps).toStringAsFixed(2);
+    expect(find.text(S.failSpanTitle(S.jointGroup(span.group), S.cameraName(span.view))), findsOneWidget);
     expect(
-      find.text(S.failSpanTitle(S.jointGroup(JointGroup.feet), S.cameraName(CameraView.frontal))),
-      findsOneWidget,
+      find.text(
+        S.failSpanFrames(span.startFrame + 1, span.endFrame + 1, secs(span.startFrame), secs(span.endFrame)),
+      ),
+      findsWidgets,
     );
-    expect(find.text(S.failSpanFrames(37, 59, '0.60', '0.97')), findsWidgets);
     expect(find.text(S.timelineLowConfidence.toUpperCase()), findsOneWidget);
     for (final tip in S.failQualityTips) {
       expect(find.text(tip), findsOneWidget);
@@ -247,7 +258,12 @@ void main() {
     expect(find.byKey(Disclaimer.testKey), findsOneWidget);
     expect(find.text(S.driversTitle.toUpperCase()), findsNothing);
     // The player opens on the first failed frame.
-    expect(find.text(S.frameCounter(37, 150, (36 / 60 * 1000).round())), findsOneWidget);
+    expect(
+      find.text(
+        S.frameCounter(span.startFrame + 1, c.pose.frameCount, (span.startFrame / c.pose.fps * 1000).round()),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('failure (no landing): what was checked, three tips, two ways on', (tester) async {
@@ -282,7 +298,9 @@ void main() {
     final container = ProviderScope.containerOf(tester.element(find.byType(ScreeningApp)));
     final events = container.read(sessionProvider).first.events!;
 
-    String counter(int frame) => S.frameCounter(frame + 1, 150, (frame / 60 * 1000).round());
+    final pose = container.read(sessionProvider).first.pose;
+    String counter(int frame) =>
+        S.frameCounter(frame + 1, pose.frameCount, (frame / pose.fps * 1000).round());
     expect(find.text(counter(events.icFrame)), findsOneWidget);
 
     await tester.tap(find.text(S.playerSyntheticNote));
@@ -304,13 +322,14 @@ void main() {
     await _pumpApp(tester);
     await _runDemo(tester, S.demoTrialA);
     final container = ProviderScope.containerOf(tester.element(find.byType(ScreeningApp)));
-    final events = container.read(sessionProvider).first.events!;
+    final r = container.read(sessionProvider).first;
+    final k = r.events!.kfmaxFrame;
     final item = find.text(S.lessItems[LessItem.jointDisplacement.number - 1]);
     await tester.ensureVisible(item);
     await tester.tap(item);
     await tester.pump();
     expect(
-      find.text(S.frameCounter(events.kfmaxFrame + 1, 150, (events.kfmaxFrame / 60 * 1000).round())),
+      find.text(S.frameCounter(k + 1, r.pose.frameCount, (k / r.pose.fps * 1000).round())),
       findsOneWidget,
     );
   });
@@ -430,8 +449,13 @@ void main() {
     await chord(LogicalKeyboardKey.controlLeft);
     expect(find.byKey(RuntimeDrawer.testKey), findsOneWidget);
     expect(find.text(S.runtimeTitle), findsOneWidget);
-    expect(find.text(S.stageMs(8400)), findsOneWidget);
-    expect(find.text(S.stageMs(5120)), findsOneWidget);
+    final last = ProviderScope.containerOf(
+      tester.element(find.byType(ScreeningApp)),
+    ).read(sessionProvider).last;
+    expect(find.text(S.stageMs(last.totalMs)), findsWidgets);
+    for (final t in last.timings) {
+      expect(find.text(S.stageMs(t.ms)), findsWidgets, reason: t.stage.name);
+    }
     expect(find.text(S.runtimeModelNone), findsOneWidget);
     expect(find.text(S.runtimeUnavailable), findsOneWidget);
 

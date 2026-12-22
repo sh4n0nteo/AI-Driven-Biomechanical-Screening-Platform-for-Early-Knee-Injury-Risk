@@ -1,6 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/mock/mock_screening_pipeline.dart';
 import '../domain/domain.dart';
 import '../features/runtime/runtime_probe.dart';
 import '../pipeline/real_pipeline.dart';
@@ -19,35 +19,24 @@ final delegateChoiceProvider = Provider<DelegateChoice>(
       chooseDelegate(webgl2Available: readRuntime().webgl2Available, override: delegateOverrideFromUrl()),
 );
 
-/// Built-in demo trials go to the mock, every recording to the real pipeline
-/// (D-027 1). The mock refuses a recording, so nothing falls back to it.
-class CompositeScreeningPipeline implements ScreeningPipeline {
-  const CompositeScreeningPipeline({required this.real, required this.demo});
+/// The built-in demo trials' synthetic landmarks (D-039), read from the
+/// bundle once each. Tests read them from disk.
+final demoLibraryProvider = Provider<DemoLibrary>((ref) => DemoLibrary(rootBundle.loadString));
 
-  final ScreeningPipeline real;
-  final ScreeningPipeline demo;
-
-  @override
-  Stream<PipelineEvent> run(VideoInput input, CaptureConfig config) =>
-      (input.isDemo ? demo : real).run(input, config);
-
-  @override
-  String get backendName => real.backendName;
-
-  /// Per run since D-027: read [Provenance.isDemo] of the run or result.
-  @override
-  bool get isDemo => false;
-
-  @override
-  String get modelVersion => real.modelVersion;
-}
+/// A demo trial's frontal landmarks, for the processing preview.
+final demoPreviewProvider = FutureProvider.family<LandmarkSequence, DemoTrial>(
+  (ref, trial) async => landmarkSequenceOf(
+    await ref.watch(demoLibraryProvider).run(trial, 'frontal', ref.watch(delegateChoiceProvider)),
+  ),
+);
 
 /// THE swap point: every screen reads the pipeline through this provider and
-/// nothing else. Tests override it with a single pipeline.
-final pipelineProvider = Provider<ScreeningPipeline>((ref) {
-  final delegate = ref.watch(delegateChoiceProvider);
-  return CompositeScreeningPipeline(
-    real: RealScreeningPipeline(assets: RealPipelineAssets.current, delegate: delegate),
-    demo: MockScreeningPipeline(delegate: delegate),
-  );
-});
+/// nothing else. One pipeline for recordings and demo trials (D-039); tests
+/// override it.
+final pipelineProvider = Provider<ScreeningPipeline>(
+  (ref) => RealScreeningPipeline(
+    assets: RealPipelineAssets.current,
+    delegate: ref.watch(delegateChoiceProvider),
+    demoPose: demoPoseRunner(ref.watch(demoLibraryProvider)),
+  ),
+);

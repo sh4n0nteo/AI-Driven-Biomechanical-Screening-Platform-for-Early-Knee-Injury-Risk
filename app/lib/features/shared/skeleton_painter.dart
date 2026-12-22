@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/domain.dart';
+import 'presentation.dart' show landmarkConfidenceGate;
 
 /// Bones of the 33-landmark topology drawn by the player.
 const List<(PoseLandmark, PoseLandmark)> skeletonBones = [
