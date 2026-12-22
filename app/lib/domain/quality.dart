@@ -3,7 +3,6 @@ library;
 
 import 'capture.dart';
 import 'pose.dart';
-import 'screening_config.dart';
 
 /// Landmarks grouped the way results are explained to a user.
 enum JointGroup {
@@ -138,69 +137,5 @@ class QualityReport {
     spans: spans,
     code: code ?? this.code,
     detail: detail ?? this.detail,
-  );
-}
-
-double _groupVisibility(LandmarkSequence s, int f, JointGroup g) =>
-    g.landmarks.map((l) => s.visibility(f, l)).fold(1.0, (a, b) => a < b ? a : b);
-
-/// Runs the confidence gate over every view.
-QualityReport assessQuality(PoseData pose) {
-  final views = [pose.frontal, ?pose.sagittal];
-  final n = pose.frameCount;
-  final sums = {for (final g in JointGroup.values) g: 0.0};
-  var samples = 0;
-  final spans = <LowConfidenceSpan>[];
-  var framesAnalysed = 0;
-
-  for (var f = 0; f < n; f++) {
-    var frameOk = true;
-    for (final s in views) {
-      for (final g in JointGroup.values) {
-        final v = _groupVisibility(s, f, g);
-        sums[g] = sums[g]! + v;
-        if (g.gated && v < landmarkConfidenceGate) frameOk = false;
-      }
-      samples++;
-    }
-    if (frameOk) framesAnalysed++;
-  }
-
-  for (final s in views) {
-    for (final g in JointGroup.values.where((g) => g.gated)) {
-      int? start;
-      var minConf = 1.0;
-      for (var f = 0; f <= n; f++) {
-        final low = f < n && _groupVisibility(s, f, g) < landmarkConfidenceGate;
-        if (low) {
-          start ??= f;
-          final v = _groupVisibility(s, f, g);
-          if (v < minConf) minConf = v;
-        } else if (start != null) {
-          if (f - start >= gateMinConsecutiveFrames) {
-            spans.add(
-              LowConfidenceSpan(
-                group: g,
-                view: s.view,
-                startFrame: start,
-                endFrame: f - 1,
-                minConfidence: minConf,
-              ),
-            );
-          }
-          start = null;
-          minConf = 1.0;
-        }
-      }
-    }
-  }
-
-  return QualityReport(
-    groupConfidence: {for (final g in JointGroup.values) g: samples == 0 ? 0 : sums[g]! / samples},
-    framesAnalysed: framesAnalysed,
-    framesTotal: n,
-    fps: pose.fps,
-    reasons: spans.isEmpty ? const [] : const [QualityReasonCode.lowLandmarkConfidence],
-    spans: spans,
   );
 }

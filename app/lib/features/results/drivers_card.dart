@@ -56,11 +56,9 @@ class _DriversCardState extends State<DriversCard> {
                     unit: unit,
                     attribution: a.value,
                     maxAbsAttribution: maxAbs,
-                    onTap: frame == null
-                        ? null
-                        : () => widget.controller
-                            ..pause()
-                            ..seek(frame),
+                    onTap: () => widget.controller
+                      ..pause()
+                      ..seek(frame),
                   ),
                 );
               },

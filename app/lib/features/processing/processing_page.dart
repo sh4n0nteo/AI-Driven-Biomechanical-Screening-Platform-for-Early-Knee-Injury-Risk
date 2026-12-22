@@ -7,11 +7,10 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/routes.dart';
 import '../../app/shell.dart';
-import '../../data/mock/fixtures.dart';
-import '../../data/mock/synthetic_dvj.dart';
 import '../../design_system/design_system.dart';
 import '../../domain/domain.dart';
-import '../../pipeline/real_pipeline.dart' show PipelineFault;
+import '../../app/providers.dart';
+import '../../pipeline/real_pipeline.dart' show DemoTrial, PipelineFault;
 import '../../l10n/strings.dart';
 import '../capture/capture_setup.dart';
 import '../run/run_controller.dart';
@@ -365,18 +364,17 @@ class _ProcessingPageState extends ConsumerState<ProcessingPage> with SingleTick
 
 /// A demo trial's synthetic skeleton, at the frame the pose stage's reported
 /// progress has reached: it moves only while that stage advances (D-033).
-class _DemoSkeleton extends StatelessWidget {
+class _DemoSkeleton extends ConsumerWidget {
   const _DemoSkeleton({required this.trial, required this.pose});
 
   final DemoTrial trial;
   final StageState pose;
 
-  static final _sequences = <DemoTrial, LandmarkSequence>{};
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
-    final seq = _sequences.putIfAbsent(trial, () => generateDvj(trial.params).pose.frontal);
+    final seq = ref.watch(demoPreviewProvider(trial)).value;
+    if (seq == null) return const SizedBox.shrink();
     final at = switch (pose.status) {
       StepStatus.pending => 0.0,
       StepStatus.done => 1.0,

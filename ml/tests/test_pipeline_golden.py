@@ -32,11 +32,14 @@ def test_golden_is_not_stale(path):
         )
 
 
-def _load_generator():
+def _load_generator(name="make_pipeline_golden"):
     import importlib.util
+    import sys
 
-    path = REPO_ROOT / "ml" / "tests" / "data" / "make_pipeline_golden.py"
-    spec = importlib.util.spec_from_file_location("make_pipeline_golden", path)
+    data = REPO_ROOT / "ml" / "tests" / "data"
+    if str(data) not in sys.path:
+        sys.path.insert(0, str(data))
+    spec = importlib.util.spec_from_file_location(name, data / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -79,3 +82,11 @@ def test_python_oracle_reproduces_its_golden(case):
     doc = json.loads(gzip.decompress((GOLDEN / f"{case}.json.gz").read_bytes()))
     got = json.loads(json.dumps(gen.enc(gen.dump_trial(_decode(doc["input"])))))
     _assert_matches(got, doc["stages"])
+
+
+@pytest.mark.parametrize("trial", ["A", "B", "C", "D", "E"])
+def test_demo_trial_files_are_the_generator_output(trial):
+    """app/assets/demo/<trial>.json is exactly what make_demo_trials.py writes (D-039)."""
+    gen = _load_generator("make_demo_trials")
+    stored = json.loads((REPO_ROOT / "app" / "assets" / "demo" / f"{trial}.json").read_text())
+    _assert_matches(_decode(json.loads(json.dumps(gen.document(trial)))), _decode(stored))

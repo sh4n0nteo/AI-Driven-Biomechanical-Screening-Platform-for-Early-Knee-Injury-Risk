@@ -62,8 +62,8 @@ New screening → **A · Range crosses the cut-off**.
   state that number wouldn't give. One risk colour; inconclusive is drawn, not coloured."
 
 ### 2. From a checklist item to the body (about 60 s)
-Scroll to the **LESS checklist** and click **05 · Medial knee position at initial
-contact** (flagged).
+Scroll to the **LESS checklist** and click **01 · Knee flexion at initial contact**
+(flagged).
 - "The playhead glides to the frame so you can follow it; the video seeks once."
 - "The joints this item is judged on are ringed: in the risk colour because it's
   flagged." Click **03 · Trunk flexion** (not flagged): "a neutral ring; no green,

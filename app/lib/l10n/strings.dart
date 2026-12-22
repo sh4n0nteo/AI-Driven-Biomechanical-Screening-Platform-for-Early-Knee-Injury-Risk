@@ -1,5 +1,4 @@
 import '../domain/capture.dart';
-import '../domain/features.dart';
 import '../domain/less.dart';
 import '../domain/less_rules.dart';
 import '../domain/model_eval.dart';
@@ -617,48 +616,6 @@ abstract final class S {
     LessGroup.peakFlexion => lessGroupPeakFlexion,
     LessGroup.overall => lessGroupOverall,
   };
-
-  /// Plain-language description of what was observed for a feature.
-  /// Describes the observation and its direction only, never a cause.
-  static String driverSentence(FeatureId id, {required bool raisesEstimate}) {
-    String side(String leftText, String rightText) => id.name.endsWith('Left') ? leftText : rightText;
-    return switch (id) {
-      FeatureId.fppaIcLeft || FeatureId.fppaIcRight =>
-        raisesEstimate
-            ? side('Left knee moved inward at initial contact', 'Right knee moved inward at initial contact')
-            : side(
-                'Left knee stayed over the foot at initial contact',
-                'Right knee stayed over the foot at initial contact',
-              ),
-      FeatureId.kneeFlexionIcLeft || FeatureId.kneeFlexionIcRight =>
-        raisesEstimate
-            ? side(
-                'Left knee was fairly straight at initial contact',
-                'Right knee was fairly straight at initial contact',
-              )
-            : side(
-                'Left knee was well bent at initial contact',
-                'Right knee was well bent at initial contact',
-              ),
-      FeatureId.stanceWidthIc =>
-        raisesEstimate
-            ? 'Feet landed closer together than shoulder width'
-            : 'Feet landed about shoulder width apart',
-      FeatureId.trunkFlexionIc =>
-        raisesEstimate
-            ? 'Trunk was fairly upright at initial contact'
-            : 'Trunk leaned forward at initial contact',
-      FeatureId.kneeFlexionDisplacement =>
-        raisesEstimate ? 'Knees bent less through the landing' : 'Knees bent deeply through the landing',
-      FeatureId.valgusDisplacement =>
-        raisesEstimate
-            ? 'Knees moved further inward during the landing'
-            : 'Knees held their alignment during the landing',
-      FeatureId.contactOffset =>
-        raisesEstimate ? 'Feet touched down at different times' : 'Feet touched down together',
-      _ => id.name,
-    };
-  }
 
   /// Plain-language label for every input column of the shipped model (D-022),
   /// for its TreeSHAP attributions, in feature_dictionary.csv order

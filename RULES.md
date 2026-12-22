@@ -5,7 +5,7 @@ BSc Computer Science capstone (Sunway University). Spec of record = CP1 proposal
 code changes. If a request would break a rule below, stop and say so.
 
 ## Repo map
-- app/      Flutter Web UI proof of concept (mock pipeline). Swap point:
+- app/      Flutter Web app; one pipeline, demos replay synthetic landmarks (D-039). Swap point:
             app/lib/app/providers.dart. Pure-Dart domain logic in app/lib/domain/.
 - shared/   less_rules.json and pipeline_config.json: the ONLY home for thresholds and
             constants, read by both app/ and ml/.
