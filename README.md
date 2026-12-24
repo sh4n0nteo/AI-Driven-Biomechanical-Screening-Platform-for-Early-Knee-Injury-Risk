@@ -30,7 +30,7 @@ cd ../ml && uv sync && uv run pytest -m "not data"  # needs uv; it installs Pyth
 Recorded results: 726 passed, 7 skipped (app); 383 passed, 1 skipped, 14 deselected (Python). The
 skipped and deselected tests need the dataset or the pose model.
 
-The final report cites commit `e9e6bd3`. Later commits on this branch change documentation only.
+The final report cites the submitted commit. Later commits on this branch change documentation only.
 
 ## Layout
 
@@ -45,4 +45,5 @@ The final report cites commit `e9e6bd3`. Later commits on this branch change doc
 - `data/`: README and committed manifests only; the data itself lives outside the repo at
   `$ACLSCREEN_DATA_ROOT` (see `data/README.md`).
 - `decisions/`: every deviation from the CP1 proposal, logged before the code changes.
+  `COMMIT-MAP.md` there maps older commit numbers to the current ones.
 - `logbook/`: weekly log. `RULES.md`: rules for AI-assisted sessions.
